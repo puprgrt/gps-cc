@@ -9,27 +9,39 @@ import aiOrchestrator from '@/server/core/AIOrchestrator';
  */
 export async function POST(req: NextRequest) {
   try {
-    const { prompt, history } = await req.json();
+    const { prompt, history, preferredModel } = await req.json();
 
-    if (!prompt || typeof prompt !== 'string') {
+    if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
       return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
     }
 
-    // Include recent history context into prompt text if available
-    let combinedText = prompt;
-    if (history && Array.isArray(history) && history.length > 0) {
-      const recentContext = history
-        .slice(-3)
-        .map((m: { sender: string; text: string }) => `${m.sender === 'user' ? 'Warga/Admin' : 'PURI'}: ${m.text}`)
-        .join('\n');
-      combinedText = `[Riwayat Percakapan Sebelumnya]:\n${recentContext}\n\n[Pertanyaan Saat Ini]:\n${prompt}`;
+    const conversationHistory = Array.isArray(history)
+      ? history
+          .slice(-8)
+          .filter((m: { text?: unknown }) => typeof m?.text === 'string' && m.text.trim().length > 0)
+          .map((m: { sender?: string; text: string }) => ({
+            sender_type: m.sender === 'user' ? ('user' as const) : ('bot' as const),
+            text: m.text.trim(),
+          }))
+      : undefined;
+
+    // Remove duplicated current prompt if caller already appended it to history
+    if (
+      conversationHistory &&
+      conversationHistory.length > 0 &&
+      conversationHistory[conversationHistory.length - 1].sender_type === 'user' &&
+      conversationHistory[conversationHistory.length - 1].text === prompt.trim()
+    ) {
+      conversationHistory.pop();
     }
 
     // Process through PURI Multi-Modal AI Orchestrator 2026
     const result = await aiOrchestrator.processMessage({
       conversationId: `web-assistant-${Date.now()}`,
       senderName: 'Admin / Warga Web',
-      userText: combinedText,
+      userText: prompt.trim(),
+      preferredModel: typeof preferredModel === 'string' ? preferredModel : undefined,
+      conversationHistory,
     });
 
     return NextResponse.json({
@@ -38,6 +50,7 @@ export async function POST(req: NextRequest) {
       modelName: result.modelName,
       isFromCache: result.isFromCache,
       confidenceScore: result.confidenceScore,
+      fallbackHistory: result.fallbackHistory,
       routingDecision: result.routingDecision,
       executionTimeMs: result.executionTimeMs,
     });

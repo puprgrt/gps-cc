@@ -359,7 +359,7 @@ class AIProviderInterface {
         provider: this.providerName,
         status: status.lastErrorType === 'BILLING_EXHAUSTED' ? 'billing_exhausted'
           : status.lastErrorType === 'AUTH_ERROR' ? 'auth_error'
-          : 'circuit_open',
+            : 'circuit_open',
         latencyMs: 0,
         error: `Circuit breaker open. ${status.consecutiveFailures} failures. Cooldown: ${Math.ceil(status.cooldownRemainingMs / 1000)}s`,
         lastErrorType: status.lastErrorType,
@@ -439,14 +439,18 @@ class AIProviderInterface {
       msg.includes('credit balance is too low') ||
       msg.includes('insufficient_quota') ||
       msg.includes('exceeded your current quota') ||
+      msg.includes('exceeded_current_quota_error') ||
+      msg.includes('insufficient balance') ||
+      msg.includes('suspended due to insufficient balance') ||
+      msg.includes('recharge your account') ||
       msg.includes('check your plan and billing') ||
       msg.includes('no credits remaining') ||
       msg.includes('billing_not_active') ||
       msg.includes('billing account') ||
       msg.includes('payment required') ||
       (status === 402) || // 402 Payment Required
-      // OpenAI returns 429 for credit exhaustion, but with specific messages
-      (status === 429 && (msg.includes('credit') || msg.includes('quota') || msg.includes('insufficient')))
+      // OpenAI / Moonshot return 429 for credit exhaustion
+      (status === 429 && (msg.includes('credit') || msg.includes('quota') || msg.includes('insufficient') || msg.includes('balance') || msg.includes('suspended')))
     );
   }
 
@@ -465,7 +469,10 @@ class AIProviderInterface {
       msg.includes('invalid_authentication') ||
       msg.includes('invalid api key') ||
       msg.includes('invalid_api_key') ||
+      msg.includes('invalid x-api-key') ||
       msg.includes('api key not valid') ||
+      msg.includes('not scoped to a workspace') ||
+      msg.includes('anthropic-workspace-id') ||
       msg.includes('unauthorized') ||
       msg.includes('authentication_error')
     );

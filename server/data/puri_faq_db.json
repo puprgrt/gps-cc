@@ -1,5 +1,68 @@
 [
   {
+    "key": "asalamualaikum",
+    "queryKey": "asalamualaikum",
+    "replyText": "Wa'alaikumsalam warahmatullahi wabarakatuh. 🙏😊\n\nSelamat datang di layanan PURI, AI Digital Assistant Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut. \n\nDengan senang hati saya siap membantu Bapak/Ibu. Mengenai pengajuan *KRK (Keterangan Rencana Kabupaten)* yang sempat kita bahas sebelumnya, permohonan berkas KRK disajikan dan ditindaklanjuti melalui pelayanan di *Bidang Penataan Ruang Dinas PUPR Kabupaten Garut* (Kantor Dinas PUPR Garut, Jl. Prof. KH. Cecep Syarifudin No. 117, Tarogong Kidul). Informasi panduan dan alur awal layanan dapat diakses melalui portal resmi Pelipur di https://s.id/pelipur.\n\nAda lagi yang ingin ditanyakan atau dibantu terkait perizinan KRK, PBG, SLF, maupun layanan Dinas PUPR Kabupaten Garut lainnya? Silakan sampaikan ya! 😊",
+    "category": "CHAT_GENERAL",
+    "hitCount": 1,
+    "createdAt": "2026-11-17T00:34:50.047Z",
+    "updatedAt": "2026-11-17T00:34:50.047Z"
+  },
+  {
+    "key": "apakah pengajuan krk online atau offline",
+    "queryKey": "apakah pengajuan krk online atau offline",
+    "replyText": "🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\nUntuk pengajuan *KRK (Keterangan Rencana Kabupaten)* di Dinas PUPR Kabupaten Garut, pengajuan berkas dan verifikasi data spasial saat ini dilakukan secara *offline* (tatap muka) di kantor dinas, sedangkan formulir dan alur panduannya dapat diakses secara *online*.\n\nBerikut adalah penjelasan dan langkah pengajuannya, Pak Gun Gun:\n\n---\n🏢 *1. Pengajuan Berkas (Offline)*\nBapak/Pengurus PAUD dapat membawa berkas fisik persyaratan beserta *softfile* peta lokasi ke:\n- *Lokasi:* Loket Pelayanan Terpadu Dinas PUPR Kab. Garut (Bidang Penataan Ruang)\n- *Alamat:* Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Garut\n- *Jam Operasional:* Senin – Jumat (08.00 – 15.30 WIB)\n\n🌐 *2. Akses Informasi & Formulir (Online)*\nFormat surat permohonan dan rincian alur pelayanan dapat Bapak pelajari serta unduh terlebih dahulu melalui portal *PELIPUR*:\nhttps://s.id/pelipur\n\n---\n📋 *Checklist Berkas yang Perlu Dibawa ke Loket Dinas PUPR:*\n1. *Surat Permohonan KRK* (sudah diisi & ditandatangani).\n2. *Fotocopy KTP Pemohon / Pengurus PAUD*.\n3. *Fotocopy Dokumen Legalitas Tanah Desa* (SK Kepala Desa / Surat Izin Pemanfaatan Tanah Desa / Surat Pinjam Pakai).\n4. *Softfile Gambar Batas Lahan* berupa poligon lokasi (format `.kml` / `.kmz` dari Google Earth atau `.shp` yang disimpan dalam flashdisk).\n\nPetugas di loket Bidang Penataan Ruang akan langsung memverifikasi kelengkapan berkas serta plotting titik lokasi gedung PAUD pada peta sistem tata ruang (RTRW/RDTR) Kabupaten Garut.\n\nJika Pak Gun Gun membutuhkan panduan cara membuat file poligon lokasi (`.kml`/`.kmz`) melalui Google Earth, silakan beritahu saya ya. Saya siap memandu! 😊",
+    "category": "CHAT_GENERAL",
+    "hitCount": 1,
+    "createdAt": "2026-11-16T05:15:32.836Z",
+    "updatedAt": "2026-11-16T05:15:32.836Z"
+  },
+  {
+    "key": "mau cek imb",
+    "queryKey": "mau cek imb",
+    "replyText": "🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\nDengan senang hati saya siap membantu, Kak f. 😊\n\nPerlu kami sampaikan terlebih dahulu bahwa saat ini layanan **IMB (Izin Mendirikan Bangunan)** telah resmi berganti menjadi **PBG (Persetujuan Bangunan Gedung)** sesuai Peraturan Pemerintah No. 16 Tahun 2021.\n\nUntuk membantu kebutuhan Kak f., boleh diinformasikan maksud pencariannya?\n\n1. **Melacak Status Permohonan PBG yang Sedang Berjalan:**\nJika Kak f. sudah mengajukan permohonan dan ingin melacak statusnya, mohon kirimkan **Nomor Register SIMBG** Anda (contoh format: `320518-26112025-006`). Nanti akan saya buatkan tautan pelacakan resminya.\n\n2. **Mengurus PBG Baru / Memahami Persyaratan:**\nPengajuan PBG dilakukan secara online melalui portal resmi SIMBG Kemendagri/PUPR pada tautan berikut:\nhttps://simbg.pu.go.id\n\nApakah Kak f. ingin melacak berkas yang sedang diproses, atau membutuhkan informasi syarat pengajuan PBG baru (seperti rumah tinggal, ruko, atau fasilitas lainnya)? 🙏👋",
+    "category": "CHAT_GENERAL",
+    "hitCount": 1,
+    "createdAt": "2026-11-13T01:23:45.445Z",
+    "updatedAt": "2026-11-13T01:23:45.445Z"
+  },
+  {
+    "key": "hallo",
+    "queryKey": "hallo",
+    "replyText": "Halo! Selamat datang di PURI, AI Assistant resmi Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut. 😊\n\nAda yang bisa saya bantu hari ini, Kak f.? \n\nSaya siap memberikan informasi dan panduan seputar layanan kami, antara lain:\n- *Perizinan Bangunan* (PBG & SLF)\n- *Penataan Ruang* (KRK, PKKPR, Siteplan)\n- *Rekomendasi Teknis* (Peil Banjir, Irigasi Teknis, Rumija/Akses Jalan)\n- *Pengaduan Infrastruktur* (Jalan berlubang, Jembatan, Irigasi, Drainase/Banjir)\n- *Layanan Air Minum & Penyehatan Lingkungan (AMPL)*\n\nSilakan sampaikan pertanyaan atau kebutuhan layanan yang ingin Anda ketahui ya! 🙏👋",
+    "category": "CHAT_GENERAL",
+    "hitCount": 1,
+    "createdAt": "2026-11-13T01:23:27.184Z",
+    "updatedAt": "2026-11-13T01:23:27.184Z"
+  },
+  {
+    "key": "terkait dengan site plan itu uploadnya bagaimana ya",
+    "queryKey": "terkait dengan site plan itu uploadnya bagaimana ya",
+    "replyText": "🏛️ *PURI — Asisten Virtual Dinas PUPR Garut*\n────────────────────────\nTerima kasih atas pertanyaannya kembali, Pak Yehezkiel! 😊🙏\n\nUntuk pengurusan *Pengesahan Siteplan* (Rencana Tapak Kawasan) di Kabupaten Garut, berkas permohonan dan dokumen teknis diserahkan untuk diverifikasi oleh *Bidang Penataan Ruang Dinas PUPR Kabupaten Garut*.\n\nBerikut adalah kelengkapan dokumen persyaratan yang wajib disiapkan untuk pengajuan Pengesahan Siteplan:\n\n📋 *Persyaratan Dokumen Pengesahan Siteplan:*\n1. *Fotocopy KRK* (Keterangan Rencana Kabupaten) dari Dinas PUPR Kab. Garut.\n2. *Fotocopy Dokumen KKPR* atau Surat Pernyataan Mandiri Tata Ruang.\n3. *Fotocopy NIB* (Nomor Induk Berusaha) yang telah terbit.\n4. *Fotocopy Dokumen Lingkungan* (PKPLH / UKL-UPL / Amdal).\n5. *Fotocopy Dokumen Kepemilikan Lahan* (Sertifikat Hak Milik / SPH / AJB) dengan total luas sesuai permohonan.\n6. *Fotocopy Rekomendasi Peil Banjir* dari Bidang SDA Dinas PUPR Kab. Garut.\n7. *Fotocopy Rekomendasi Andalalin* (Dishub & Polres Garut).\n8. *Fotocopy Rekomendasi Damkar* dari Dinas Pemadam Kebakaran.\n9. *Fotocopy Rekomendasi Lahan Tidak Produktif* dari Dinas Pertanian Kab. Garut (apabila peruntukan lahan masuk kawasan pertanian).\n10. *Fotocopy Rekomendasi Irigasi Teknis* dari Bidang SDA Dinas PUPR Kab. Garut (apabila lokasi berada di dekat saluran irigasi).\n11. *Fotocopy Surat Keterangan Penyediaan Tempat Pemakaman Umum (TPU)* sebesar 2% dari luas lahan dari desa lokasi TPU, disertai titik koordinat dan bukti kepemilikan lahan TPU.\n12. *Fotocopy Rekomendasi Pemanfaatan Bagian Jalan (Rumija)* dari Bidang Bina Marga Dinas PUPR Kab. Garut.\n\n📍 *Langkah Pengajuan:*\n- Berkas fisik persyaratan dan draft gambar Siteplan dapat diserahkan langsung ke *Loket Pelayanan Bidang Penataan Ruang Dinas PUPR Kabupaten Garut*.\n- *Alamat Kantor:* Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Garut.\n- Tautan panduan layanan: https://s.id/pelipur\n\nApabila Pak Yehezkiel membutuhkan informasi lebih lanjut mengenai salah satu rekomendasi teknis di atas, silakan sampaikan ya. PURI siap membantu! 😊🙏",
+    "category": "CHAT_GENERAL",
+    "hitCount": 1,
+    "createdAt": "2026-11-11T06:07:58.979Z",
+    "updatedAt": "2026-11-11T06:07:58.979Z"
+  },
+  {
+    "key": "selamat siangg",
+    "queryKey": "selamat siangg",
+    "replyText": "Selamat siang juga, Pak Yehezkiel! 😊🙏\n\nTerima kasih sudah menyapa PURI kembali. Ada yang bisa saya bantu hari ini terkait layanan di Dinas PUPR Kabupaten Garut?\n\nSebagai pengingat, berikut beberapa layanan utama yang dapat Pak Yehezkiel akses di Dinas PUPR Kabupaten Garut:\n\n1. *Persetujuan Bangunan Gedung (PBG) & Sertifikat Laik Fungsi (SLF)* — Bidang Bangunan Gedung\n2. *Keterangan Rencana Kabupaten (KRK) & PKKPR* — Bidang Penataan Ruang\n3. *Pengesahan Siteplan Kawasan* — Bidang Penataan Ruang\n4. *Rekomendasi Peil Banjir & Irigasi Teknis* — Bidang Sumber Daya Air (SDA)\n5. *Ijin Pemanfaatan Sempadan Jalan / Rumija / Akses Masuk* — Bidang Bina Marga\n6. *Pencegahan & Pengaduan Infrastruktur (Jalan, Jembatan, Irigasi, Drainase, Air Limbah/Sanitasi)*\n\nSilakan sampaikan kebutuhan atau pertanyaan Bapak, dengan senang hati PURI siap membantu! 👋😊",
+    "category": "CHAT_GENERAL",
+    "hitCount": 1,
+    "createdAt": "2026-11-11T06:05:26.503Z",
+    "updatedAt": "2026-11-11T06:05:26.503Z"
+  },
+  {
+    "key": "1fungsi bangunan rumah tinggal",
+    "queryKey": "1fungsi bangunan rumah tinggal",
+    "replyText": "🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\nBaik, terima kasih atas informasinya, Pak Aam. 😊\n\nUntuk fungsi bangunan *Rumah Tinggal (Fungsi Hunian)*, biaya retribusinya umumnya tergolong sangat terjangkau.\n\nAgar saya bisa membantu menghitungkan estimasi perkiraan retribusinya, mohon informasikan 2 detail lagi ya Pak:\n1. *Luas total lantai bangunan* (misal: 36 m², 54 m², 70 m², atau 120 m²)?\n2. *Jumlah lantai bangunan* (misal: 1 lantai atau 2 lantai)?\n\n💡 *Catatan Tambahan:*\nJika rumah yang akan dibangun berukuran sederhana (1 lantai) dan Pak Aam belum memiliki gambar desain arsitektur, Bapak dapat menggunakan *Desain Prototipe* gratis dari Kementerian PUPR melalui portal SIMBG di:\nhttps://simbg.pu.go.id/publikasi/prototipe\n\nSaya tunggu informasi luas dan jumlah lantainya ya, Pak! 🙏😊",
+    "category": "CHAT_GENERAL",
+    "hitCount": 1,
+    "createdAt": "2026-11-10T04:10:24.242Z",
+    "updatedAt": "2026-11-10T04:10:24.242Z"
+  },
+  {
     "key": "saya ingin menanyakan hasil penilaian kerusakan bangunan gedung sdn 1 tarogong",
     "queryKey": "saya ingin menanyakan hasil penilaian kerusakan bangunan gedung sdn 1 tarogong",
     "replyText": "Sampurasun dan selamat pagi, Pak Enjang! 🙏😊 \n\nTerima kasih telah menghubungi PURI, AI Assistant Dinas PUPR Kabupaten Garut.\n\nTerkait permohonan informasi *Hasil Penilaian Kerusakan Bangunan Gedung Sekolah/Madrasah* untuk *SDN 1 Tarogong*, mohon berkenan membantu melengkapi formulir data berikut agar PURI dapat meneruskan dan mengisikan data verifikasi ke Tim Teknis Bidang Bangunan Gedung:\n\n📋 *Data Verifikasi Penilaian Kerusakan Sekolah:*\n- *Nama Sekolah:* SDN 1 Tarogong\n- *NPSN:* \n- *Alamat:* \n- *Desa/Kelurahan:* \n- *Kecamatan:* Tarogong Kidul / Tarogong Kaler *(mohon dipastikan)*\n- *Nama Petugas Survey dari PUPR:* \n- *Tanggal Survey:* \n\nSilakan lengkapi informasi yang masih kosong di atas ya, Pak Enjang. Setelah data lengkap, PURI akan langsung bantu koordinasikan dengan tim teknis terkait. Terima kasih! 🙏 Pak Enjang.",

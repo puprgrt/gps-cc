@@ -25,7 +25,7 @@ const DEFAULT_AI_SETTINGS = {
   GEMINI: {
     provider: 'GEMINI',
     name: 'Google Gemini AI',
-    model: 'gemini-2.0-flash',
+    model: 'gemini-2.5-flash',
     isActive: true,
     temperature: 0.7,
     maxTokens: 2048,
@@ -43,7 +43,7 @@ const DEFAULT_AI_SETTINGS = {
   CLAUDE: {
     provider: 'CLAUDE',
     name: 'Anthropic Claude',
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     isActive: true,
     temperature: 0.5,
     maxTokens: 2048,
@@ -68,6 +68,32 @@ const DEFAULT_AI_SETTINGS = {
     description: 'Ultimate Zero-Cloud Fallback Engine (100% Offline Resilience)',
   },
 };
+
+function normalizeModelId(provider, model) {
+  if (!model) return DEFAULT_AI_SETTINGS[provider]?.model;
+  if (provider === 'GEMINI') {
+    if (['gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-1.5-flash'].includes(model)) {
+      return 'gemini-2.5-flash';
+    }
+    if (['gemini-3.5-flash-lite', 'gemini-2.0-flash-lite-preview-02-05'].includes(model)) {
+      return 'gemini-2.5-flash-lite';
+    }
+  }
+  if (provider === 'CLAUDE') {
+    if (['claude-3-5-sonnet-20241022', 'claude-sonnet-5', 'claude-3.5-sonnet'].includes(model)) {
+      return 'claude-sonnet-4-20250514';
+    }
+  }
+  if (provider === 'KIMI') {
+    if (['moonshot-v1-8k', 'moonshot-v1-32k', 'kimi-v1'].includes(model)) {
+      return 'kimi-k2.6';
+    }
+    if (model === 'moonshot-v1-128k') {
+      return 'kimi-k3';
+    }
+  }
+  return model;
+}
 
 class AISettingsService {
   constructor() {
@@ -97,10 +123,7 @@ class AISettingsService {
           for (const key of Object.keys(settings)) {
             if (parsed[key]) {
               settings[key] = { ...settings[key], ...parsed[key] };
-              // Auto-migrate legacy models in local JSON
-              if (settings[key].model === 'gemini-2.0-flash' || settings[key].model === 'gemini-2.5-flash' || settings[key].model === 'gemini-1.5-flash') settings[key].model = 'gemini-3.6-flash';
-              if (settings[key].model === 'claude-3-5-sonnet-20241022') settings[key].model = 'claude-sonnet-5';
-              if (settings[key].model === 'moonshot-v1-8k') settings[key].model = 'kimi-k2.6';
+              settings[key].model = normalizeModelId(key, settings[key].model);
             }
           }
         }
@@ -133,21 +156,18 @@ class AISettingsService {
         if (!error && Array.isArray(data) && data.length > 0) {
           const cloudSettings = { ...DEFAULT_AI_SETTINGS };
           for (const row of data) {
-            if (row.provider && DEFAULT_AI_SETTINGS[row.provider]) {
-              let activeModel = row.model || DEFAULT_AI_SETTINGS[row.provider].model;
-              // Auto-migrate legacy models in Supabase DB
-              if (activeModel === 'gemini-2.0-flash' || activeModel === 'gemini-2.5-flash' || activeModel === 'gemini-1.5-flash') activeModel = 'gemini-3.6-flash';
-              if (activeModel === 'claude-3-5-sonnet-20241022') activeModel = 'claude-sonnet-5';
-              if (activeModel === 'moonshot-v1-8k') activeModel = 'kimi-k2.6';
+            const targetProvider = row.provider === 'LOCAL_AI' ? 'LOCAL' : row.provider;
+            if (targetProvider && DEFAULT_AI_SETTINGS[targetProvider]) {
+              const activeModel = normalizeModelId(targetProvider, row.model || DEFAULT_AI_SETTINGS[targetProvider].model);
 
-              cloudSettings[row.provider] = {
-                provider: row.provider,
-                name: row.name || DEFAULT_AI_SETTINGS[row.provider].name,
+              cloudSettings[targetProvider] = {
+                provider: targetProvider,
+                name: row.name || DEFAULT_AI_SETTINGS[targetProvider].name,
                 model: activeModel,
                 isActive: row.is_active !== false,
                 temperature: row.temperature ?? 0.7,
                 maxTokens: row.max_tokens ?? 2048,
-                description: row.description || DEFAULT_AI_SETTINGS[row.provider].description,
+                description: row.description || DEFAULT_AI_SETTINGS[targetProvider].description,
               };
             }
           }

@@ -100,7 +100,6 @@ class MessageHandler {
             if (mediaBuffer) {
               mediaBase64 = mediaBuffer.toString('base64');
               enrichedMetadata.size = mediaBuffer.length;
-              enrichedMetadata.base64 = mediaBase64;
               const mime = enrichedMetadata.mimetype || (type === 'image' ? 'image/jpeg' : 'application/pdf');
               try {
                 const uploaded = await supabaseService.uploadWhatsAppMedia({
@@ -148,7 +147,7 @@ class MessageHandler {
         });
         
         // Fetch dynamic Bot Settings, Menu Flows, & Keyword Rules with fallback
-        let botSettings = { is_active: true, is_menu_active: true, is_keyword_active: true, model: 'gemini-2.0-flash', min_text_length: 2 };
+        let botSettings = { is_active: true, is_menu_active: true, is_keyword_active: true, model: 'auto', min_text_length: 2 };
         let menuFlows = [];
         let keywordRules = [];
 
@@ -232,11 +231,30 @@ class MessageHandler {
 
         // Priority 2: Keyword Reply Rules (Check if is_keyword_active is enabled)
         const isKeywordEnabled = botSettings.is_keyword_active ?? true;
+        const isAiEnabled = botSettings.is_active ?? true;
         if (!handledByBot && isKeywordEnabled && type === 'text' && keywordRules.length > 0) {
+          const greetingKeywords = new Set(['halo', 'hai', 'hi', 'assalamualaikum', 'pagi', 'siang', 'sore', 'malam', 'punten', 'sampurasun', 'halo, puri.']);
+          const isDetailedMessage =
+            cleanInput.length > 35 ||
+            cleanInput.includes('?') ||
+            /\b(jl\.?|jalan|desa|kecamatan|kp\.?|kampung|rt|rw|syarat|cara|bagaimana|kenapa|kapan|berapa|rusak|ambruk|banjir|longsor|pbg|slf|krk|pkkpr)\b/i.test(cleanInput);
+
           const matchedKeyword = keywordRules.find(k => {
-            const kw = k.keyword.toLowerCase();
+            const kw = (k.keyword || '').toLowerCase().trim();
+            if (!kw) return false;
             if (k.match_type === 'EXACT') return cleanInput === kw;
+
+            // Prevent greeting keywords from swallowing full questions/complaints meant for AI
+            if (greetingKeywords.has(kw) && isAiEnabled && (cleanInput.length > 25 || isDetailedMessage)) {
+              return false;
+            }
+
             if (k.match_type === 'STARTS_WITH') return cleanInput.startsWith(kw);
+
+            // For CONTAINS rules when AI is active, let AI handle detailed questions/complaints
+            if (isAiEnabled && isDetailedMessage && cleanInput !== kw) {
+              return false;
+            }
             return cleanInput.includes(kw); // CONTAINS (default)
           });
 
@@ -259,8 +277,7 @@ class MessageHandler {
           }
         }
 
-        // Priority 3: Gemini AI Fallback (Check if is_active is enabled)
-        const isAiEnabled = botSettings.is_active ?? true;
+        // Priority 3: AI Orchestrator Reply (Check if is_active is enabled)
         const isValidText = text && text.length >= (botSettings.min_text_length || 2);
         const isMediaMessage = (type === 'document' || type === 'image');
         if (!handledByBot && isAiEnabled && (isValidText || isMediaMessage)) {
@@ -541,8 +558,16 @@ class MessageHandler {
   async tryHandleHumanEscalation(senderJid, text, pushName, cleanPhone) {
     if (!text) return false;
     const lower = text.trim().toLowerCase();
-    const escalateKeywords = ['operator', 'admin', 'petugas', 'staf', 'manusia', 'cs', 'bantuan langsung', 'hubungi petugas'];
-    const isEscalating = escalateKeywords.some(kw => lower === kw || lower.startsWith(kw + ' ') || lower.includes(' ' + kw));
+    const exactEscalateCommands = new Set([
+      'operator', 'admin', 'petugas', 'staf', 'manusia', 'cs',
+      'bantuan langsung', 'hubungi petugas', 'hubungi operator', 'hubungi admin',
+      'minta operator', 'minta admin', 'operator manusia', 'bicara operator',
+    ]);
+    const explicitEscalationPhrase =
+      /\b(hubungi|minta|sambungkan|terhubung|bicara|chat|komunikasi)\s+(?:ke|dengan)?\s*(operator|admin|petugas|staf|cs|manusia)\b/i.test(lower) ||
+      /\boperator\s+manusia\b/i.test(lower);
+
+    const isEscalating = exactEscalateCommands.has(lower) || explicitEscalationPhrase;
 
     if (isEscalating) {
       const replyText = `🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\n🙏 *PENGALIHAN KE OPERATOR MANUSIA*\n\nPesan Anda telah kami teruskan ke *Operator Bidang Pelayanan PUPR Garut*. Petugas kami akan segera merespons obrolan ini pada jam kerja operasional (Senin - Jumat, 08:00 - 15:30 WIB).\n\nTerima kasih atas kesabaran Anda!`;

@@ -17,20 +17,32 @@ export async function POST(req: NextRequest) {
     });
     if (errorResponse) return errorResponse;
 
-    const { text, forceCategory } = payload;
+    const { text, forceCategory, conversationHistory, preferredModel } = payload;
 
-    if (!text || typeof text !== 'string') {
+    if (!text || typeof text !== 'string' || !text.trim()) {
       return NextResponse.json(
         { success: false, error: 'Teks pesan tidak boleh kosong' },
         { status: 400 }
       );
     }
 
+    const sanitizedHistory = Array.isArray(conversationHistory)
+      ? conversationHistory
+          .slice(-8)
+          .filter((m: { text?: unknown }) => typeof m?.text === 'string' && m.text.trim().length > 0)
+          .map((m: { sender_type?: string; sender?: string; text: string }) => ({
+            sender_type: (m.sender_type === 'user' || m.sender === 'user') ? ('user' as const) : ('bot' as const),
+            text: m.text.trim(),
+          }))
+      : undefined;
+
     const result = await aiOrchestrator.processMessage({
       conversationId: `sim-${Date.now()}`,
       senderName: 'Warga Simulasi',
-      userText: text,
+      userText: text.trim(),
       forceCategory: forceCategory || undefined,
+      preferredModel: typeof preferredModel === 'string' ? preferredModel : undefined,
+      conversationHistory: sanitizedHistory,
     });
 
     return NextResponse.json({

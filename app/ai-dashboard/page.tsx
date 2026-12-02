@@ -80,10 +80,10 @@ export default function AIOrchestratorDashboard() {
 
   // Comprehensive AI Settings state
   const [aiSettings, setAiSettings] = useState<Record<string, any>>({
-    GEMINI: { provider: 'GEMINI', name: 'Google Gemini AI', model: 'gemini-2.0-flash', isActive: true, temperature: 0.7 },
+    GEMINI: { provider: 'GEMINI', name: 'Google Gemini AI', model: 'gemini-2.5-flash', isActive: true, temperature: 0.7 },
     OPENAI: { provider: 'OPENAI', name: 'OpenAI ChatGPT', model: 'gpt-4o-mini', isActive: true, temperature: 0.7 },
-    CLAUDE: { provider: 'CLAUDE', name: 'Anthropic Claude', model: 'claude-3-5-sonnet-20241022', isActive: true, temperature: 0.5 },
-    KIMI: { provider: 'KIMI', name: 'Kimi AI Global (Moonshot)', model: 'moonshot-v1-8k', isActive: true, temperature: 0.6 },
+    CLAUDE: { provider: 'CLAUDE', name: 'Anthropic Claude', model: 'claude-sonnet-4-20250514', isActive: true, temperature: 0.5 },
+    KIMI: { provider: 'KIMI', name: 'Kimi AI Global (Moonshot)', model: 'kimi-k2.6', isActive: true, temperature: 0.6 },
     LOCAL: { provider: 'LOCAL', name: 'Local AI (Ollama / On-Premise)', model: 'qwen2.5:7b', isActive: true, temperature: 0.5 },
   });
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
@@ -109,8 +109,8 @@ export default function AIOrchestratorDashboard() {
     },
     {
       id: 'GEMINI',
-      name: 'Google Gemini 2.0',
-      model: aiSettings.GEMINI?.model || 'gemini-2.0-flash',
+      name: 'Google Gemini',
+      model: aiSettings.GEMINI?.model || 'gemini-2.5-flash',
       role: 'Membaca PDF Besar, Vision & RAG',
       icon: <Cpu className="h-5 w-5 text-blue-400" />,
       freeTier: 'Ya (Konteks Sangat Panjang)',
@@ -120,7 +120,7 @@ export default function AIOrchestratorDashboard() {
     {
       id: 'CLAUDE',
       name: 'Anthropic Claude',
-      model: aiSettings.CLAUDE?.model || 'claude-3-5-sonnet-20241022',
+      model: aiSettings.CLAUDE?.model || 'claude-sonnet-4-20250514',
       role: 'Analisis Regulasi, Perda & Kepatuhan',
       icon: <Scale className="h-5 w-5 text-amber-400" />,
       freeTier: 'Ya (Terbatas / High Precision)',
@@ -130,7 +130,7 @@ export default function AIOrchestratorDashboard() {
     {
       id: 'KIMI',
       name: 'Kimi AI Global (Moonshot)',
-      model: aiSettings.KIMI?.model || 'moonshot-v1-8k',
+      model: aiSettings.KIMI?.model || 'kimi-k2.6',
       role: 'Analisis Teknis, Penalaran & Kapasitas Besar',
       icon: <Code2 className="h-5 w-5 text-purple-400" />,
       freeTier: 'Ya (Kapasitas Tinggi & Penalaran)',
@@ -274,7 +274,7 @@ export default function AIOrchestratorDashboard() {
 
   const getProviderStatusBadge = (id: string) => {
     const found = healthList.find((h) => h.provider === id);
-    const status = found ? found.status : 'healthy';
+    const status = found ? found.status : (id === 'CACHE' ? 'healthy' : 'offline');
     if (status === 'healthy') {
       return (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400 border border-emerald-500/20">
@@ -288,6 +288,30 @@ export default function AIOrchestratorDashboard() {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400 border border-amber-500/20">
           <span className="h-2 w-2 rounded-full bg-amber-500" />
           Degraded
+        </span>
+      );
+    }
+    if (status === 'billing_exhausted') {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300 border border-rose-500/30">
+          <span className="h-2 w-2 rounded-full bg-rose-400" />
+          Saldo / Credit Habis
+        </span>
+      );
+    }
+    if (status === 'auth_error') {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-300 border border-red-500/30">
+          <span className="h-2 w-2 rounded-full bg-red-400" />
+          Auth / API Key Error
+        </span>
+      );
+    }
+    if (status === 'circuit_open') {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-semibold text-orange-300 border border-orange-500/30">
+          <span className="h-2 w-2 rounded-full bg-orange-400" />
+          Cooldown (Circuit Open)
         </span>
       );
     }
@@ -473,6 +497,16 @@ export default function AIOrchestratorDashboard() {
                       {getProviderLatency(prov.id, prov.defaultLatency)}
                     </span>
                   </div>
+                  {(() => {
+                    const healthEntry = healthList.find((h) => h.provider === prov.id);
+                    if (!healthEntry?.error) return null;
+                    return (
+                      <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-2.5 py-2 text-[11px] text-red-300 break-words">
+                        <span className="font-semibold">Diagnostik: </span>
+                        {healthEntry.error.slice(0, 160)}
+                      </div>
+                    );
+                  })()}
                 </CardContent>
               </Card>
             ))}
@@ -765,14 +799,14 @@ export default function AIOrchestratorDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300">Model Gemini (Active):</label>
                     <select
-                      value={aiSettings.GEMINI?.model || 'gemini-2.0-flash'}
+                      value={aiSettings.GEMINI?.model || 'gemini-2.5-flash'}
                       onChange={(e) => handleSettingChange('GEMINI', 'model', e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                     >
-                      <option value="gemini-2.0-flash">gemini-2.0-flash (Recommended 2026)</option>
-                      <option value="gemini-2.0-flash-lite-preview-02-05">gemini-2.0-flash-lite (Hemat Token)</option>
-                      <option value="gemini-1.5-flash">gemini-1.5-flash (Stabil v1.5)</option>
-                      <option value="gemini-1.5-pro">gemini-1.5-pro (Penalaran Mendalam)</option>
+                      <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended GA)</option>
+                      <option value="gemini-2.0-flash">gemini-2.0-flash (Stabil & Cepat)</option>
+                      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Hemat Token)</option>
+                      <option value="gemini-2.5-pro">gemini-2.5-pro (Penalaran Mendalam)</option>
                     </select>
                   </div>
                   <div className="space-y-2">
@@ -864,13 +898,13 @@ export default function AIOrchestratorDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300">Model Kimi (Active):</label>
                     <select
-                      value={aiSettings.KIMI?.model || 'moonshot-v1-8k'}
+                      value={aiSettings.KIMI?.model || 'kimi-k2.6'}
                       onChange={(e) => handleSettingChange('KIMI', 'model', e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
                     >
-                      <option value="moonshot-v1-8k">moonshot-v1-8k (Standard 8K Context)</option>
-                      <option value="moonshot-v1-32k">moonshot-v1-32k (Extended 32K Context)</option>
-                      <option value="moonshot-v1-128k">moonshot-v1-128k (Max 128K Context)</option>
+                      <option value="kimi-k2.6">kimi-k2.6 (Flagship General & Technical)</option>
+                      <option value="kimi-k3">kimi-k3 (Extended Reasoning)</option>
+                      <option value="kimi-k3.1-pro">kimi-k3.1-pro (High Precision)</option>
                     </select>
                   </div>
                   <div className="space-y-2">
@@ -913,11 +947,11 @@ export default function AIOrchestratorDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300">Model Claude (Active):</label>
                     <select
-                      value={aiSettings.CLAUDE?.model || 'claude-3-5-sonnet-20241022'}
+                      value={aiSettings.CLAUDE?.model || 'claude-sonnet-4-20250514'}
                       onChange={(e) => handleSettingChange('CLAUDE', 'model', e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
                     >
-                      <option value="claude-3-5-sonnet-20241022">claude-3-5-sonnet (High Reasoning)</option>
+                      <option value="claude-sonnet-4-20250514">claude-sonnet-4 (High Reasoning)</option>
                       <option value="claude-3-haiku-20240307">claude-3-haiku (Kecepatan Tinggi)</option>
                     </select>
                   </div>
@@ -948,8 +982,8 @@ export default function AIOrchestratorDashboard() {
                     <label className="inline-flex items-center cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={aiSettings.LOCAL_AI?.isActive ?? true}
-                        onChange={(e) => handleSettingChange('LOCAL_AI', 'isActive', e.target.checked)}
+                        checked={aiSettings.LOCAL?.isActive ?? true}
+                        onChange={(e) => handleSettingChange('LOCAL', 'isActive', e.target.checked)}
                         className="sr-only peer"
                       />
                       <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-600 relative"></div>
@@ -961,8 +995,8 @@ export default function AIOrchestratorDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300">Model Lokal Open-Weight:</label>
                     <select
-                      value={aiSettings.LOCAL_AI?.model || 'qwen2.5:7b'}
-                      onChange={(e) => handleSettingChange('LOCAL_AI', 'model', e.target.value)}
+                      value={aiSettings.LOCAL?.model || 'qwen2.5:7b'}
+                      onChange={(e) => handleSettingChange('LOCAL', 'model', e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
                     >
                       <option value="qwen2.5:7b">Qwen 2.5 7B (Rekomendasi Bahasa Indonesia)</option>
@@ -974,15 +1008,15 @@ export default function AIOrchestratorDashboard() {
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs text-slate-300">
                       <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-teal-400">{aiSettings.LOCAL_AI?.temperature ?? 0.5}</span>
+                      <span className="font-mono text-teal-400">{aiSettings.LOCAL?.temperature ?? 0.5}</span>
                     </div>
                     <input
                       type="range"
                       min="0"
                       max="1"
                       step="0.1"
-                      value={aiSettings.LOCAL_AI?.temperature ?? 0.5}
-                      onChange={(e) => handleSettingChange('LOCAL_AI', 'temperature', parseFloat(e.target.value))}
+                      value={aiSettings.LOCAL?.temperature ?? 0.5}
+                      onChange={(e) => handleSettingChange('LOCAL', 'temperature', parseFloat(e.target.value))}
                       className="w-full accent-teal-500"
                     />
                   </div>

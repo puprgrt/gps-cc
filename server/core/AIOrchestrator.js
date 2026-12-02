@@ -46,19 +46,19 @@ class AIOrchestrator {
 
     // PURI AI Smart Orchestration Engine - Intelligent Model Routing (Production Optimized)
     this.routingTable = {
-      FAQ: ['GEMINI', 'OPENAI', 'CLAUDE', 'LOCAL'],
-      SERVICE_REQUIREMENT: ['GEMINI', 'OPENAI', 'CLAUDE', 'LOCAL'],
+      FAQ: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
+      SERVICE_REQUIREMENT: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
       CHAT_GENERAL: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
       DOCUMENT_PDF: ['GEMINI', 'CLAUDE', 'OPENAI', 'KIMI', 'LOCAL'],
       REGULATION_LAW: ['GEMINI', 'CLAUDE', 'OPENAI', 'KIMI', 'LOCAL'],
       CODING_TECHNICAL: ['GEMINI', 'KIMI', 'OPENAI', 'CLAUDE', 'LOCAL'],
-      VISION_BUILDING: ['GEMINI', 'OPENAI', 'CLAUDE', 'LOCAL'],
-      VISION_ROAD: ['GEMINI', 'OPENAI', 'LOCAL'],
+      VISION_BUILDING: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
+      VISION_ROAD: ['GEMINI', 'OPENAI', 'KIMI', 'LOCAL'],
       VISION_IMAGE: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      SUMMARY: ['GEMINI', 'CLAUDE', 'OPENAI', 'LOCAL'],
-      TRANSLATION: ['GEMINI', 'OPENAI', 'CLAUDE', 'LOCAL'],
+      SUMMARY: ['GEMINI', 'CLAUDE', 'OPENAI', 'KIMI', 'LOCAL'],
+      TRANSLATION: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
       CRITICAL_EMERGENCY: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      OUT_OF_SCOPE: ['GEMINI', 'OPENAI', 'CLAUDE', 'LOCAL'],
+      OUT_OF_SCOPE: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
     };
 
     // Cost tracking metrics in memory (persisted via Supabase/Firestore logs if needed)
@@ -545,6 +545,8 @@ class AIOrchestrator {
    * @param {string} request.userText
    * @param {Object} [request.mediaPayload] - { base64, mimetype, fileName }
    * @param {string} [request.forceCategory]
+   * @param {string} [request.preferredModel]
+   * @param {string} [request.customSystemPrompt]
    * @param {Array} [request.conversationHistory] - Previous messages
    * @returns {Promise<import('../domain/aiOrchestrator').AIOrchestratorResponse>}
    */
@@ -610,9 +612,16 @@ class AIOrchestrator {
     const ragResult = ragService.retrieveContext(userText);
     
     // Build Comprehensive System Prompt using PURI Prompt Engine
+    // Avoid duplicating 50KB+ full PURI spec if bot_settings.system_prompt already contains it
     let supplementPrompts = [];
-    if (request.customSystemPrompt) {
-      supplementPrompts.push(request.customSystemPrompt);
+    if (request.customSystemPrompt && typeof request.customSystemPrompt === 'string') {
+      const trimmedCustom = request.customSystemPrompt.trim();
+      const isDuplicateFullSpec =
+        trimmedCustom.length > 4000 &&
+        (trimmedCustom.includes('IDENTITAS PURI') || trimmedCustom.includes('Pelayanan Umum Responsif dan Informatif'));
+      if (!isDuplicateFullSpec && trimmedCustom.length > 0) {
+        supplementPrompts.push(trimmedCustom.slice(0, 4000));
+      }
     }
     
     const ragContextForPrompt = ragResult; // use local var
@@ -802,15 +811,24 @@ class AIOrchestrator {
 
     // 5. If all Cloud providers fail, try Local AI
     if (!selectedResponse) {
-      if (this.providers.LOCAL.isConfigured()) {
+      const localSetting = allAiSettings.LOCAL;
+      const isLocalEnabledInSettings = !localSetting || localSetting.isActive !== false;
+      if (isLocalEnabledInSettings && this.providers.LOCAL.isConfigured()) {
         try {
           console.info('[AIOrchestrator] Attempting Local AI (Ollama) fallback...');
-          const response = await this.providers.LOCAL.generateResponse({
-            systemPrompt,
-            userText,
-            media,
-            conversationHistory: sanitizedHistory,
-          });
+          const response = await this.providers.LOCAL.generateResponse(
+            {
+              systemPrompt,
+              userText,
+              media,
+              conversationHistory: sanitizedHistory,
+            },
+            {
+              model: localSetting?.model,
+              temperature: localSetting?.temperature,
+              maxTokens: localSetting?.maxTokens,
+            }
+          );
 
           if (response && response.text) {
             selectedResponse = {
@@ -1605,6 +1623,10 @@ class AIOrchestrator {
       ragResult,
       selectedResponse.text
     );
+    routingDecision.confidenceScore = finalConfidence;
+    if (finalConfidence < 95) {
+      routingDecision.status = 'NEEDS_SUPERVISOR_REVIEW';
+    }
 
     const executionTimeMs = Date.now() - startTime;
 
@@ -1659,13 +1681,16 @@ class AIOrchestrator {
 
       results.push({
         provider: key,
-        status: statusObj.status,
-        latencyMs: statusObj.latencyMs,
+        status: statusObj.status || 'offline',
+        latencyMs: statusObj.latencyMs ?? 0,
         successRate: this.calculateSuccessRate(key),
         lastCheckedAt: new Date().toISOString(),
         consecutiveErrors: cbStatus.consecutiveFailures,
         circuitBreakerOpen: cbStatus.isOpen,
         cooldownRemainingMs: cbStatus.cooldownRemainingMs,
+        isConfigured: provider.isConfigured(),
+        lastErrorType: statusObj.lastErrorType || cbStatus.lastErrorType || null,
+        error: statusObj.error || null,
       });
     }
 

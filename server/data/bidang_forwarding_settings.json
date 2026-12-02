@@ -29,8 +29,8 @@
       "autoForwardPengaduan": true,
       "autoForwardPermohonan": true,
       "forwardEmergencyOnly": false,
-      "lastForwardedAt": "2026-11-02T03:12:12.850Z",
-      "totalForwardedCount": 1
+      "lastForwardedAt": "2026-11-12T09:36:17.575Z",
+      "totalForwardedCount": 7
     },
     "BANGUNAN_GEDUNG": {
       "bidang": "BANGUNAN_GEDUNG",
@@ -104,6 +104,90 @@
     }
   },
   "history": [
+    {
+      "id": "hist-1794476177575-369",
+      "ticketNumber": "TKT-20261112-016",
+      "type": "DARURAT",
+      "bidang": "SDA",
+      "targetNomorWa": "6281383981866",
+      "targetName": "Milka Fradesy, ST.",
+      "pelaporName": "Ibu Mia",
+      "judul": "Erosi & penggerusan tanah tebing pemakaman oleh aliran sungai (potensi longsor)",
+      "prioritas": "KRITIS",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-12T09:36:17.575Z"
+    },
+    {
+      "id": "hist-1794475120537-376",
+      "ticketNumber": "TKT-20261112-015",
+      "type": "PENGADUAN",
+      "bidang": "SDA",
+      "targetNomorWa": "6281383981866",
+      "targetName": "Milka Fradesy, ST.",
+      "pelaporName": "Mia Sumiati",
+      "judul": "Potensi longsor tebing pemakaman yang tergerus dan mengancam lahan persawahan serta saluran irigasi (Pengusulan Pembangunan Kirmir/TPT)",
+      "prioritas": "TINGGI",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-12T09:18:40.537Z"
+    },
+    {
+      "id": "hist-1794475089896-357",
+      "ticketNumber": "TKT-20261112-014",
+      "type": "PENGADUAN",
+      "bidang": "SDA",
+      "targetNomorWa": "6281383981866",
+      "targetName": "Milka Fradesy, ST.",
+      "pelaporName": "Ibu Mia Sumiati",
+      "judul": "Tebing tergerus curam dan berpotensi longsor susulan menimbun lahan persawahan (permohonan kajian teknis & kirmir penahan tanah)",
+      "prioritas": "TINGGI",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-12T09:18:09.896Z"
+    },
+    {
+      "id": "hist-1794475089679-945",
+      "ticketNumber": "TKT-20261112-013",
+      "type": "PENGADUAN",
+      "bidang": "SDA",
+      "targetNomorWa": "6281383981866",
+      "targetName": "Milka Fradesy, ST.",
+      "pelaporName": "Ibu Mia Sumiati",
+      "judul": "Potensi tanah longsor / erosi tebing yang mengancam area persawahan dan saluran air",
+      "prioritas": "TINGGI",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-12T09:18:09.679Z"
+    },
+    {
+      "id": "hist-1794475081908-317",
+      "ticketNumber": "TKT-20261112-012",
+      "type": "PENGADUAN",
+      "bidang": "SDA",
+      "targetNomorWa": "6281383981866",
+      "targetName": "Milka Fradesy, ST.",
+      "pelaporName": "Ibu Mia Sumiati",
+      "judul": "Tebing tanah tergerus curam & potensi longsor susulan yang mengancam persawahan serta bangunan/pemakaman",
+      "prioritas": "TINGGI",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-12T09:18:01.908Z"
+    },
+    {
+      "id": "hist-1794475080924-709",
+      "ticketNumber": "TKT-20261112-011",
+      "type": "DARURAT",
+      "bidang": "SDA",
+      "targetNomorWa": "6281383981866",
+      "targetName": "Milka Fradesy, ST.",
+      "pelaporName": "Ibu Mia Sumiati",
+      "judul": "Tebing tergerus curam & potensi longsor susulan yang mengancam area persawahan serta pemakaman (Pengajuan Kirmir/Pengaman Teknis)",
+      "prioritas": "KRITIS",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-12T09:18:00.924Z"
+    },
     {
       "id": "hist-1793589132850-949",
       "ticketNumber": "TKT-20261102-010",

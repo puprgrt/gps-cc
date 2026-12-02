@@ -29,7 +29,8 @@ class KimiProvider extends AIProviderInterface {
   constructor() {
     super('KIMI', 'kimi-k2.6');
     this.name = 'Moonshot Kimi AI';
-    this.apiUrl = 'https://api.moonshot.cn/v1/chat/completions';
+    this.apiUrl = process.env.MOONSHOT_API_URL || 'https://api.moonshot.ai/v1/chat/completions';
+    this.fallbackApiUrl = 'https://api.moonshot.cn/v1/chat/completions';
   }
 
   isConfigured() {
@@ -45,6 +46,7 @@ class KimiProvider extends AIProviderInterface {
    * @returns {string}
    */
   migrateModelName(modelName) {
+    if (!modelName) return this.defaultModel;
     const migrated = MODEL_MIGRATION_MAP[modelName];
     if (migrated) {
       console.info(`[KIMI] Auto-migrated deprecated model "${modelName}" → "${migrated}"`);
@@ -55,7 +57,7 @@ class KimiProvider extends AIProviderInterface {
 
   async generateResponse(payload, options = {}) {
     const start = Date.now();
-    const apiKey = process.env.MOONSHOT_API_KEY || process.env.KIMI_API_KEY;
+    const apiKey = (process.env.KIMI_API_KEY || process.env.MOONSHOT_API_KEY || '').trim();
     if (!apiKey) {
       throw new Error('[KIMI] API Key (MOONSHOT_API_KEY or KIMI_API_KEY) is not configured.');
     }
@@ -80,45 +82,60 @@ class KimiProvider extends AIProviderInterface {
 
     messages.push({ role: 'user', content: userText });
 
+    const endpointsToTry = process.env.MOONSHOT_API_URL
+      ? [process.env.MOONSHOT_API_URL]
+      : [this.apiUrl, this.fallbackApiUrl];
+
     // Use executeWithRetry for automatic retry + rate limit + circuit breaker
     return this.executeWithRetry(async () => {
-      const response = await fetch(this.apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: modelName,
-          messages,
-          temperature: options.temperature || 0.2,
-          max_tokens: options.maxTokens || 2048,
-        }),
-        signal: this.createTimeoutSignal(),
-      });
+      let lastAuthErr = null;
+      for (const endpoint of endpointsToTry) {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: modelName,
+            messages,
+            temperature: options.temperature ?? 0.3,
+            max_tokens: options.maxTokens || 2048,
+          }),
+          signal: this.createTimeoutSignal(),
+        });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        const err = new Error(`[KIMI] API Request Failed (${response.status}): ${errorText}`);
-        err.status = response.status;
-        if (this.isRateLimitError(err)) {
-          err.isRateLimit = true;
+        if (!response.ok) {
+          const errorText = await response.text();
+          const err = new Error(`[KIMI] API Request Failed (${response.status}): ${errorText}`);
+          err.status = response.status;
+          if (this.isBillingError(err)) {
+            err.isBillingExhausted = true;
+          } else if (this.isRateLimitError(err)) {
+            err.isRateLimit = true;
+          }
+          // If 401 invalid auth on international endpoint, try China endpoint (or vice versa) before failing
+          if (response.status === 401 && endpoint !== endpointsToTry[endpointsToTry.length - 1]) {
+            lastAuthErr = err;
+            continue;
+          }
+          throw err;
         }
-        throw err;
+
+        const data = await response.json();
+        const text = data.choices?.[0]?.message?.content || '';
+        const latencyMs = Date.now() - start;
+        const tokensUsed = data.usage?.total_tokens || Math.ceil((systemPrompt.length + userText.length + text.length) / 4);
+
+        return {
+          text,
+          confidence: 96,
+          modelName,
+          tokensUsed,
+          latencyMs,
+        };
       }
-
-      const data = await response.json();
-      const text = data.choices?.[0]?.message?.content || '';
-      const latencyMs = Date.now() - start;
-      const tokensUsed = data.usage?.total_tokens || Math.ceil((systemPrompt.length + userText.length + text.length) / 4);
-
-      return {
-        text,
-        confidence: 96,
-        modelName,
-        tokensUsed,
-        latencyMs,
-      };
+      throw lastAuthErr || new Error('[KIMI] Authentication failed on all endpoints.');
     });
   }
 }

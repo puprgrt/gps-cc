@@ -66,6 +66,11 @@ class OpenAIProvider extends AIProviderInterface {
           },
         ],
       });
+    } else if (media && media.fileName) {
+      messages.push({
+        role: 'user',
+        content: `${userText}\n\n[Lampiran Dokumen: ${media.fileName} (${media.mimetype || 'dokumen'})]`,
+      });
     } else {
       messages.push({ role: 'user', content: userText });
     }
@@ -81,7 +86,7 @@ class OpenAIProvider extends AIProviderInterface {
         body: JSON.stringify({
           model: modelName,
           messages,
-          temperature: options.temperature || 0.4,
+          temperature: options.temperature ?? 0.5,
           max_tokens: options.maxTokens || 2048,
         }),
         signal: this.createTimeoutSignal(),

@@ -21,11 +21,18 @@ class LocalAIProvider extends AIProviderInterface {
   constructor() {
     super('LOCAL', 'qwen2.5:7b');
     this.name = 'Local AI Cluster (Ollama)';
-    this.baseUrl = process.env.LOCAL_AI_URL || 'http://localhost:11434';
+    this.baseUrl = this.normalizeBaseUrl(process.env.LOCAL_AI_URL || 'http://localhost:11434');
     // Local AI timeout: default 12s, configurable via LOCAL_AI_TIMEOUT_MS
     this.requestTimeoutMs = parseInt(process.env.LOCAL_AI_TIMEOUT_MS, 10) || 12000;
     // Disable circuit breaker for local (it should always be attempted as last resort)
     this._circuitBreakerThreshold = 999;
+  }
+
+  normalizeBaseUrl(rawUrl) {
+    return String(rawUrl || 'http://localhost:11434')
+      .trim()
+      .replace(/\/api\/(generate|chat|tags)\/?$/i, '')
+      .replace(/\/+$/, '');
   }
 
   isConfigured() {
@@ -39,22 +46,40 @@ class LocalAIProvider extends AIProviderInterface {
 
   /**
    * Fast health check to determine if Ollama service is reachable
-   * @returns {Promise<{isOnline: boolean, models?: string[], error?: string}>}
+   * Returns standard health shape expected by AIOrchestrator.getHealthDashboard()
+   * @returns {Promise<{provider: string, status: 'healthy' | 'degraded' | 'offline', latencyMs: number, isOnline: boolean, models?: string[], error?: string}>}
    */
   async checkHealth() {
+    const start = Date.now();
+    if (!this.isConfigured()) {
+      return { provider: this.providerName, status: 'offline', latencyMs: 0, isOnline: false, error: 'Disabled via LOCAL_AI_ENABLED=false' };
+    }
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2000);
       const res = await fetch(`${this.baseUrl}/api/tags`, { signal: controller.signal });
       clearTimeout(timeoutId);
+      const latencyMs = Date.now() - start;
       if (res.ok) {
         const data = await res.json();
         const models = (data.models || []).map((m) => m.name);
-        return { isOnline: true, models };
+        return {
+          provider: this.providerName,
+          status: latencyMs < 5000 ? 'healthy' : 'degraded',
+          latencyMs,
+          isOnline: true,
+          models,
+        };
       }
-      return { isOnline: false, error: `HTTP ${res.status}` };
+      return { provider: this.providerName, status: 'offline', latencyMs, isOnline: false, error: `HTTP ${res.status}` };
     } catch (err) {
-      return { isOnline: false, error: err.message };
+      return {
+        provider: this.providerName,
+        status: 'offline',
+        latencyMs: Date.now() - start,
+        isOnline: false,
+        error: err.message,
+      };
     }
   }
 

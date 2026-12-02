@@ -1,4 +1,4 @@
-const localDb = require('../services/localDbService');
+const supabaseService = require('../services/supabaseService');
 
 class CallHandler {
   constructor(client) {
@@ -36,7 +36,7 @@ class CallHandler {
           };
           
           const cleanPhone = '+' + callerJid.split('@')[0];
-          await localDb.saveMessage(`conv-${callerJid}`, botMsgObj, { name: cleanPhone, phoneNumber: cleanPhone });
+          await supabaseService.saveMessage(`conv-${callerJid}`, botMsgObj, { name: cleanPhone, phoneNumber: cleanPhone }).catch(() => {});
           
         } catch (error) {
           console.error('[PUPR Baileys] Error saat menolak panggilan:', error);

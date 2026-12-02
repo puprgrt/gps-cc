@@ -109,10 +109,21 @@ export default function AICustomerServicePage() {
     setIsLoading(true);
 
     try {
+      const historyPayload = messages
+        .filter((m) => m.id !== 'welcome-1' && !m.id.startsWith('err-'))
+        .slice(-8)
+        .map((m) => ({
+          sender_type: m.sender === 'user' ? 'user' : 'bot',
+          text: m.text,
+        }));
+
       const res = await fetch('/api/ai-orchestrator/simulate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: userText }),
+        body: JSON.stringify({
+          text: userText,
+          conversationHistory: historyPayload,
+        }),
       });
 
       const json = await res.json();

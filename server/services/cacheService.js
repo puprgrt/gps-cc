@@ -99,11 +99,17 @@ class CacheService {
     }
 
     // 2. Canonical topic mapping (Semantic Cache - Point 5)
-    // "Apa syarat PBG?" -> "Persyaratan PBG" -> "Dokumen PBG" -> "Syarat membuat PBG"
+    // Only intercept short, generic FAQ questions so detailed/specific queries still go to AI
     const lowerWords = key.split(/\s+/);
+    const hasSpecificModifier = [
+      'renovasi', 'lantai', 'ruko', 'pabrik', 'gudang', 'komersial', 'biaya',
+      'retribusi', 'slf', 'mbr', 'prototipe', 'status', 'lacak', 'simbg',
+      'kecamatan', 'desa', 'jalan', 'jembatan', 'rusak', 'banjir', 'irigasi',
+    ].some((m) => lowerWords.includes(m));
+
     const hasPbg = lowerWords.includes('pbg') || lowerWords.includes('imb');
-    const hasSyarat = lowerWords.includes('syarat') || lowerWords.includes('persyaratan') || lowerWords.includes('dokumen') || lowerWords.includes('urus') || lowerWords.includes('membuat');
-    if (hasPbg && hasSyarat) {
+    const hasSyarat = lowerWords.includes('syarat') || lowerWords.includes('persyaratan') || lowerWords.includes('dokumen');
+    if (hasPbg && hasSyarat && !hasSpecificModifier && key.length <= 65) {
       const pbgEntry = this.cacheMap.get('apa syarat pbg persetujuan bangunan gedung') ||
         Array.from(this.cacheMap.values()).find((e) => e.replyText && e.replyText.includes('Persyaratan PBG'));
       if (pbgEntry) {
@@ -115,7 +121,7 @@ class CacheService {
     }
 
     const hasAlamat = lowerWords.includes('alamat') || (lowerWords.includes('dimana') && lowerWords.includes('kantor')) || lowerWords.includes('lokasi');
-    if (hasAlamat && lowerWords.includes('pupr')) {
+    if (hasAlamat && lowerWords.includes('pupr') && key.length <= 65) {
       const alamatEntry = this.cacheMap.get('dimana alamat kantor pupr garut alamat dinas pupr garut') ||
         Array.from(this.cacheMap.values()).find((e) => e.replyText && e.replyText.includes('Alamat Kantor'));
       if (alamatEntry) {
@@ -128,7 +134,7 @@ class CacheService {
 
     // 3. Jaccard Token Similarity Matching (Semantic Cache & Duplicate Detection - Point 5 & 17)
     const userTokens = new Set(lowerWords.filter((w) => w.length > 2));
-    if (userTokens.size >= 2) {
+    if (userTokens.size >= 2 && key.length <= 80) {
       for (const [cachedKey, entry] of this.cacheMap.entries()) {
         const cachedTokens = new Set(cachedKey.split(/\s+/).filter((w) => w.length > 2));
         if (cachedTokens.size < 2) continue;
@@ -140,8 +146,8 @@ class CacheService {
         const union = userTokens.size + cachedTokens.size - intersection;
         const jaccard = intersection / union;
 
-        // If similarity >= 0.65 or keyword containment for long queries
-        if (jaccard >= 0.65 || (key.length > 15 && key.includes(cachedKey))) {
+        // Require high similarity (>= 0.8) to avoid hijacking nuanced citizen questions
+        if (jaccard >= 0.8) {
           entry.hitCount += 1;
           entry.updatedAt = new Date().toISOString();
           this.hitCountTotal += 1;

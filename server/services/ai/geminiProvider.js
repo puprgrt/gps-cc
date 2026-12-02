@@ -5,11 +5,7 @@
  * ============================================================================
  *
  * Google Gemini adapter using official @google/genai SDK.
- * Primary choice for reading large PDF documents, RAG synthesis, and Vision.
- *
- * Model Updates (2026):
- * - Default: gemini-3.6-flash (GA, stable)
- * - Fallback: gemini-3.5-flash-lite (cost-efficient)
+ * Supports both Google AI Studio keys (AIza...) and Vertex AI Express keys (AQ...).
  *
  * Anti-Limit: Inherits retry, timeout, rate limiter, circuit breaker from base.
  */
@@ -17,23 +13,28 @@
 const { GoogleGenAI } = require('@google/genai');
 const AIProviderInterface = require('./aiProviderInterface');
 
-// Map of deprecated/discontinued models to their current official GA replacements
+// Map legacy/retired or deprecated Gemini model IDs to supported GA models
 const MODEL_MIGRATION_MAP = {
-  'gemini-2.0-flash': 'gemini-3.6-flash',
-  'gemini-2.0-flash-lite-preview-02-05': 'gemini-3.5-flash-lite',
-  'gemini-1.5-flash': 'gemini-3.5-flash',
-  'gemini-1.5-pro': 'gemini-3.6-flash',
-  'gemini-pro': 'gemini-3.6-flash',
-  'gemini-1.0-pro': 'gemini-3.6-flash',
-  'gemini-flash': 'gemini-flash-latest',
+  'gemini-3.6-flash': 'gemini-2.5-flash',
+  'gemini-3.7-flash': 'gemini-2.5-flash',
+  'gemini-3.5-flash': 'gemini-2.5-flash',
+  'gemini-3.5-flash-lite': 'gemini-2.5-flash-lite',
+  'gemini-2.0-flash-lite-preview-02-05': 'gemini-2.5-flash-lite',
+  'gemini-1.5-flash': 'gemini-2.5-flash',
+  'gemini-1.5-pro': 'gemini-2.5-pro',
+  'gemini-pro': 'gemini-2.5-flash',
+  'gemini-1.0-pro': 'gemini-2.5-flash',
+  'gemini-flash': 'gemini-2.5-flash',
+  'gemini-flash-latest': 'gemini-2.5-flash',
 };
 
 class GeminiProvider extends AIProviderInterface {
   constructor() {
-    super('GEMINI', 'gemini-3.6-flash');
-    this.name = 'Google Gemini (3.6 Flash)';
+    super('GEMINI', 'gemini-2.5-flash');
+    this.name = 'Google Gemini (2.5 Flash)';
     this.client = null;
-    this.fallbackModels = ['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+    this._clientKey = null;
+    this.fallbackModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
   }
 
   isConfigured() {
@@ -41,14 +42,21 @@ class GeminiProvider extends AIProviderInterface {
   }
 
   getClient() {
-    if (!this.client && process.env.GEMINI_API_KEY) {
-      this.client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) return null;
+
+    const useVertexAi = process.env.GEMINI_USE_VERTEXAI === 'true' || apiKey.startsWith('AQ.');
+    const cacheKey = `${apiKey}:${useVertexAi}`;
+
+    if (!this.client || this._clientKey !== cacheKey) {
+      this.client = new GoogleGenAI(useVertexAi ? { vertexai: true, apiKey } : { apiKey });
+      this._clientKey = cacheKey;
     }
     return this.client;
   }
 
   /**
-   * Migrate deprecated model names to current GA models
+   * Normalize / migrate deprecated or invalid model names to supported GA models
    * @param {string} modelName
    * @returns {string}
    */
@@ -56,7 +64,7 @@ class GeminiProvider extends AIProviderInterface {
     if (!modelName) return this.defaultModel;
     const migrated = MODEL_MIGRATION_MAP[modelName];
     if (migrated) {
-      console.info(`[GEMINI] Auto-migrated deprecated model "${modelName}" → "${migrated}"`);
+      console.info(`[GEMINI] Auto-migrated model "${modelName}" → "${migrated}"`);
       return migrated;
     }
     return modelName;
@@ -69,26 +77,29 @@ class GeminiProvider extends AIProviderInterface {
       throw new Error('[GEMINI] API Key (GEMINI_API_KEY) is not configured in .env.');
     }
 
-    let primaryModel = this.migrateModelName(options.model || this.defaultModel);
+    const primaryModel = this.migrateModelName(options.model || this.defaultModel);
     const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUPR Kabupaten Garut.';
     const userText = payload.userText || '';
     const media = payload.media;
 
-    // Inject current model identity into System Prompt so AI knows what model it runs on
-    const enrichedSystemPrompt =
-      systemPrompt +
-      `\n\n[PURI SYSTEM METADATA]: Anda saat ini sedang dieksekusi menggunakan Provider [GEMINI] dengan model [${primaryModel}]. Jika pengguna/warga/admin menanyakan "cek model yang digunakan", "pakai model apa", atau "status model", Anda WAJIB menjawab dengan jelas menyebutkan nama model tersebut.`;
+    const contentsPayload = [];
 
-    let contentsPayload = [];
-
-    // Add conversation history if available
+    // Add conversation history if available (must alternate user/model and start with user)
     if (payload.conversationHistory && payload.conversationHistory.length > 0) {
       for (const msg of payload.conversationHistory) {
         if (!msg.text) continue;
-        contentsPayload.push({
-          role: msg.sender_type === 'user' ? 'user' : 'model',
-          parts: [{ text: msg.text }]
-        });
+        const role = msg.sender_type === 'user' ? 'user' : 'model';
+        if (contentsPayload.length === 0 && role !== 'user') continue;
+        const last = contentsPayload[contentsPayload.length - 1];
+        if (last && last.role === role) {
+          last.parts[0].text += '\n' + msg.text;
+        } else {
+          contentsPayload.push({ role, parts: [{ text: msg.text }] });
+        }
+      }
+      // Ensure last item in history isn't 'user' before pushing current 'user' message
+      if (contentsPayload.length > 0 && contentsPayload[contentsPayload.length - 1].role === 'user') {
+        contentsPayload.pop();
       }
     }
 
@@ -97,7 +108,7 @@ class GeminiProvider extends AIProviderInterface {
       contentsPayload.push({
         role: 'user',
         parts: [
-          { text: `${userText}` },
+          { text: userText || '[Lampiran Media]' },
           {
             inlineData: {
               data: media.base64,
@@ -109,29 +120,32 @@ class GeminiProvider extends AIProviderInterface {
     } else {
       contentsPayload.push({
         role: 'user',
-        parts: [{ text: `${userText}` }]
+        parts: [{ text: userText }],
       });
     }
 
-    // Fallback chain: primary model → gemini-3.6-flash → gemini-3.7-flash → gemini-3.5-flash → gemini-flash-latest
-    const modelsToTry = [...new Set([primaryModel, 'gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])];
+    const modelsToTry = [...new Set([primaryModel, ...this.fallbackModels])];
     let lastError = null;
 
     for (const modelName of modelsToTry) {
       try {
-        // Use executeWithRetry for automatic retry + rate limit + circuit breaker
         const result = await this.executeWithRetry(async () => {
           const response = await aiClient.models.generateContent({
             model: modelName,
             contents: contentsPayload,
             config: {
-              systemInstruction: enrichedSystemPrompt,
-            }
+              systemInstruction: systemPrompt,
+              temperature: options.temperature ?? 0.5,
+              maxOutputTokens: options.maxTokens || 2048,
+            },
           });
 
-          const text = response.text || '';
+          const text =
+            response.text ||
+            response.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
+            '';
           const latencyMs = Date.now() - start;
-          const estimatedTokens = Math.ceil((enrichedSystemPrompt.length + userText.length + text.length) / 4);
+          const estimatedTokens = Math.ceil((systemPrompt.length + userText.length + text.length) / 4);
 
           return {
             text,
@@ -145,12 +159,17 @@ class GeminiProvider extends AIProviderInterface {
         return result;
       } catch (err) {
         lastError = err;
-        // If circuit breaker is open or project-level non-retryable error, don't try other models
+        const msgLower = (err.message || '').toLowerCase();
+        const isInvalidRequestOrArg =
+          (err.status === 400 || msgLower.includes('invalid_argument')) &&
+          !msgLower.includes('not found') &&
+          !msgLower.includes('model');
         const isNonRetryableProjectError =
           err.isCircuitOpen ||
           err.isProjectBlocked ||
           err.isAuthError ||
           err.isBillingExhausted ||
+          isInvalidRequestOrArg ||
           this.isProjectBlockedError(err) ||
           this.isAuthenticationError(err) ||
           this.isBillingError(err);

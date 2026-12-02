@@ -47,11 +47,16 @@ export interface AIModelProfile {
  */
 export interface AIProviderHealthStatus {
   provider: AIModelProvider;
-  status: 'healthy' | 'degraded' | 'offline' | 'rate_limited';
+  status: 'healthy' | 'degraded' | 'offline' | 'rate_limited' | 'circuit_open' | 'billing_exhausted' | 'auth_error';
   latencyMs: number;
   successRate: number;
   lastCheckedAt: string;
   consecutiveErrors: number;
+  circuitBreakerOpen?: boolean;
+  cooldownRemainingMs?: number;
+  isConfigured?: boolean;
+  lastErrorType?: string | null;
+  error?: string | null;
 }
 
 /**
@@ -84,6 +89,13 @@ export interface AIOrchestratorRequest {
   };
   forceCategory?: AITaskCategory;
   requireConsensus?: boolean;
+  preferredModel?: string;
+  customSystemPrompt?: string;
+  conversationHistory?: Array<{
+    sender_type: 'user' | 'bot' | 'operator';
+    text: string;
+    timestamp?: string;
+  }>;
 }
 
 /**
@@ -95,7 +107,7 @@ export interface AIOrchestratorResponse {
   modelName: string;
   isFromCache: boolean;
   confidenceScore: number;
-  fallbackHistory: AIModelProvider[];
+  fallbackHistory: string[];
   routingDecision: HierarchicalRoutingDecision;
   executionTimeMs: number;
   timestamp: string;

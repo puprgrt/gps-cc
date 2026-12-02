@@ -129,7 +129,7 @@ export function AIAssistantWidget() {
             }`}
           >
             <div
-              className={`max-w-[85%] px-3 py-2 rounded-xl leading-relaxed ${
+              className={`max-w-[85%] px-3 py-2 rounded-xl leading-relaxed whitespace-pre-wrap ${
                 msg.sender === 'user'
                   ? 'bg-blue-600 text-white rounded-br-none'
                   : 'bg-white/5 border border-white/10 text-slate-200 rounded-bl-none'
