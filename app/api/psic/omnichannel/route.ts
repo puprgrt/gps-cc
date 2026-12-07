@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { PSICService } from '@/services/psicService';
 import { RAGService } from '@/services/ragService';
 import type { BidangPUPR } from '@/domain/aiRouting';
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
  * Menerima pesan dari WhatsApp Baileys, Telegram Bot API, atau Website Widget
  * ============================================================================
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const tokenError = verifyWebhookToken(request, 'PSIC_WEBHOOK_TOKEN');
   if (tokenError) return tokenError;
   const { errorResponse, payload } = await validateApiRequest(request, { rateLimitMaxRequests: 60, payloadLimitBytes: 128 * 1024 });
