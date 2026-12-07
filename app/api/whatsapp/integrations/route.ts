@@ -57,7 +57,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   ],
   apiKeys: [],
   telegramBridge: {
-    isActive: true,
+    isActive: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
     botToken: process.env.TELEGRAM_BOT_TOKEN || '',
     chatId: process.env.TELEGRAM_CHAT_ID || '',
     channelName: 'Tim Reaksi Cepat (TRC) PUPR Garut',
@@ -106,9 +106,7 @@ function redactSettings(settings: WhatsAppIntegrationSettings): WhatsAppIntegrat
     webhooks: (settings.webhooks || []).map((webhook) => ({
       ...webhook,
       secretToken: maskSecret(webhook.secretToken),
-      customHeaders: webhook.customHeaders
-        ? Object.fromEntries(Object.keys(webhook.customHeaders).map((key) => [key, maskSecret(webhook.customHeaders?.[key])]))
-        : undefined,
+      customHeaders: undefined,
     })),
     apiKeys: (settings.apiKeys || []).map(({ fullKey: _fullKey, keyHash: _keyHash, ...key }) => key),
     telegramBridge: { ...settings.telegramBridge, botToken: maskSecret(settings.telegramBridge?.botToken) },
@@ -288,8 +286,11 @@ export async function POST(req: NextRequest) {
     // 2. ACTION: Generate REST API Key Baru
     if (action === 'generate_api_key') {
       const { name, role, allowedBidang, rateLimitPerMinute } = body;
-      if (!name) {
-        return NextResponse.json({ success: false, error: 'Nama aplikasi/kunci wajib diisi.' }, { status: 400 });
+      if (typeof name !== 'string' || !name.trim() || name.length > 80) {
+        return NextResponse.json({ success: false, error: 'Nama aplikasi/kunci wajib diisi dan maksimal 80 karakter.' }, { status: 400 });
+      }
+      if (!['full_access', 'send_only', 'read_only'].includes(role)) {
+        return NextResponse.json({ success: false, error: 'Role API key tidak valid.' }, { status: 400 });
       }
 
       const randomSecret = crypto.randomBytes(24).toString('hex');
