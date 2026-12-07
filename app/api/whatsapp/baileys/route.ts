@@ -4,10 +4,8 @@ import { requireApiRole } from '@/lib/routeAuth';
 function getTargetUrl(): string {
   let targetUrl = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
   
-  // Jika Vercel tidak sengaja diarahkan ke dirinya sendiri (circular), paksa ke Railway
-  if (targetUrl.includes('vercel.app')) {
-    targetUrl = 'https://gps-cc-whatsapp-bot-production.up.railway.app';
-  }
+  // Hindari proxy berputar ke deployment GPS-CC itu sendiri.
+  if (targetUrl.includes('vercel.app')) return '';
 
   return targetUrl.replace(/\/$/, '');
 }
