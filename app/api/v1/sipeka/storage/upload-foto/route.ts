@@ -9,9 +9,7 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
-    const instansiNpsn = (formData.get('instansiNpsn') as string) || 'NPSN-20224001';
-    const bangunanNup = (formData.get('bangunanNup') as string) || 'BMD-01';
-    const bangunanNama = (formData.get('bangunanNama') as string) || 'Bangunan Gedung';
+    const instansiNpsn = (formData.get('instansiNpsn') as string) || '';
     const permohonanId = (formData.get('permohonanId') as string) || 'REQ-UNKNOWN';
     const userOAuthToken = (formData.get('userOAuthToken') as string) || undefined;
 
@@ -27,8 +25,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Permohonan tidak ditemukan atau bukan milik akun Anda.' }, { status: 403 });
     }
 
-    const trustedBangunanNup = permohonan.bangunan?.nup_bmd || bangunanNup;
-    const trustedBangunanNama = permohonan.bangunan?.nama_bangunan || bangunanNama;
+    if (!access.user?.sipekaInstansiNpsn || instansiNpsn !== access.user.sipekaInstansiNpsn) {
+      return NextResponse.json({ success: false, error: 'Identitas instansi tidak cocok dengan akun SSO.' }, { status: 403 });
+    }
+    const trustedBangunanNup = permohonan.bangunan?.nup_bmd;
+    const trustedBangunanNama = permohonan.bangunan?.nama_bangunan;
+    if (!trustedBangunanNup || !trustedBangunanNama) {
+      return NextResponse.json({ success: false, error: 'Data bangunan pada permohonan belum lengkap.' }, { status: 400 });
+    }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
@@ -39,7 +43,7 @@ export async function POST(req: NextRequest) {
       bangunanNup: trustedBangunanNup,
       bangunanNama: trustedBangunanNama,
       permohonanId,
-      fileName: file.name,
+      fileName: file.name.replace(/[^\\p{L}\\p{N}._-]/gu, '_').slice(0, 120),
       mimeType: file.type || 'image/jpeg',
       fileBuffer: buffer,
     });
