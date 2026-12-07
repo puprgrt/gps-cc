@@ -62,3 +62,23 @@ export function verifyWebhookToken(
   }
   return null;
 }
+
+export async function requireSipekaRole(
+  expectedRole: string,
+  allowedGpsRoles: AppRole[] = ['super_admin', 'admin', 'operator']
+) {
+  const access = await requireApiRole(allowedGpsRoles);
+  if (access.response) return access;
+
+  if (!access.user?.nip || access.user.sipekaRole !== expectedRole) {
+    return {
+      user: null,
+      response: NextResponse.json(
+        { success: false, error: 'Identitas dan jabatan SIPEKA belum terverifikasi melalui SSO.' },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return access;
+}
