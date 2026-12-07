@@ -9,6 +9,8 @@ import cacheService from '@/server/services/cacheService';
  * and 0-Token semantic FAQ cache entries.
  */
 export async function GET(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const { searchParams } = new URL(req.url);
     const requestedBidang = searchParams.get('bidang') || null;
@@ -51,6 +53,8 @@ export async function GET(req: NextRequest) {
  * Adds a new SOP / Regulation document to the RAG Knowledge Base.
  */
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { bidang, title, keywords, content } = body;
