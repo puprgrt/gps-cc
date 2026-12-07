@@ -109,6 +109,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.bidang = (user as any).bidang || (profile as any)?.bidang || "SEKRETARIAT";
         token.nip = (user as any).nip || (profile as any)?.nip || undefined;
         token.sipekaRole = (user as any).sipekaRole || (profile as any)?.sipeka_role || (profile as any)?.sipekaRole || undefined;
+        token.sipekaUserId = (user as any).sipekaUserId || (profile as any)?.sipeka_user_id || (profile as any)?.sipekaUserId || undefined;
       }
       if (account?.access_token) token.accessToken = account.access_token;
       return token;
@@ -120,6 +121,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         (session.user as any).bidang = token.bidang || "SEKRETARIAT";
         (session.user as any).nip = token.nip || undefined;
         (session.user as any).sipekaRole = token.sipekaRole || undefined;
+        (session.user as any).sipekaUserId = token.sipekaUserId || undefined;
         if (token.accessToken) (session as any).accessToken = token.accessToken;
       }
       return session;
