@@ -3,6 +3,8 @@ import { requireApiRole, requireSipekaRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const list = await SipekaService.getPermohonanList();
     return NextResponse.json({
@@ -17,6 +19,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireSipekaRole('PENGELOLA_BG');
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { pengelolaId, bangunanId, altForm, suratPermohonanGdriveId } = body;
