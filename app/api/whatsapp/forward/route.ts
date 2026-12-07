@@ -95,15 +95,20 @@ export async function POST(req: NextRequest) {
       }, { status: 500 });
     }
 
+    if (access.user?.role === 'operator' && input.bidang !== access.user.bidang) {
+      return NextResponse.json({ success: false, error: 'Operator hanya dapat meneruskan pesan untuk bidangnya sendiri.' }, { status: 403 });
+    }
+
     const contact = settings.contacts[input.bidang];
-    if (!contact) {
+    if (!contact || !contact.isActive) {
       return NextResponse.json({
         success: false,
         error: `Bidang ${input.bidang} tidak ditemukan.`
       }, { status: 404 });
     }
 
-    const targetWa = (input.targetNomorWa || contact.nomorWa || '').replace(/\D/g, '');
+    const requestedTarget = access.user?.role === 'operator' ? contact.nomorWa : (input.targetNomorWa || contact.nomorWa);
+    const targetWa = requestedTarget.replace(/\D/g, '');
     let cleanWa = targetWa;
     if (cleanWa.startsWith('0')) {
       cleanWa = '62' + cleanWa.substring(1);
