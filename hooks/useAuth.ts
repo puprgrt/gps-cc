@@ -52,6 +52,7 @@ export function useAuth() {
     },
 
     logout: async () => {
+      await supabase.auth.signOut();
       await signOut({ callbackUrl: "/login" });
     },
 
