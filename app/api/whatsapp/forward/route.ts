@@ -9,7 +9,7 @@ import type {
   ForwardHistoryItem
 } from '@/domain/whatsappIntegration';
 
-const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+const BAILEYS_URL = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
 const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim();
 
 const LOCAL_FILE_PATH = path.join(process.cwd(), 'server/data/bidang_forwarding_settings.json');
