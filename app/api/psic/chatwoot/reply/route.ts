@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { ChatwootService } from '@/services/chatwootService';
 import { supabase } from '@/lib/supabase';
 
