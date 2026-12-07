@@ -1,12 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { requireApiRole } from '@/lib/routeAuth';
-import { SipekaService } from '@/sipeka/services/sipekaService';
-import { SipekaWorkflowEngine } from '@/sipeka/workflow/stateMachine';
 
-export async function GET(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function GET() {
   const access = await requireApiRole(['super_admin', 'admin', 'operator']);
   if (access.response) return access.response;
 
