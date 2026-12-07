@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type User as SupabaseUser } from "@supabase/supabase-js";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -36,7 +36,7 @@ function createSupabaseAuthClient(accessToken?: string) {
 
 async function resolveSupabaseUser(input: { email?: string; password?: string; accessToken?: string }) {
   const supabase = createSupabaseAuthClient(input.accessToken);
-  let authUser;
+  let authUser: SupabaseUser | null = null;
 
   if (input.accessToken) {
     const { data, error } = await supabase.auth.getUser(input.accessToken);
