@@ -1,5 +1,5 @@
 import { useSession, signIn, signOut } from "next-auth/react";
-import { User, UserRole } from '@/domain/models';
+import { UserRole } from '@/domain/models';
 
 export function useAuth() {
   const { data: session, status } = useSession();
@@ -18,12 +18,13 @@ export function useAuth() {
     loginWithSSO: async () => {
       await signIn("keycloak");
     },
-    loginWithCredentials: async (email?: string, password?: string) => {
-      const targetEmail = email || "admin@garutkab.go.id";
-      const targetPassword = password || "PUPRAdmin2024!";
+    loginWithCredentials: async (email: string, password: string) => {
+      if (!email.trim() || !password) {
+        throw new Error('Email dan kata sandi wajib diisi.');
+      }
       await signIn("credentials", {
-        email: targetEmail,
-        password: targetPassword,
+        email: email.trim(),
+        password,
         callbackUrl: "/",
       });
     },
