@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
 import { Bot, Sparkles, Save, CheckCircle, ToggleLeft, ToggleRight, RefreshCw, ArrowLeft, Settings2, ListTree, Plus, Trash2, Edit3, Key, Hash, FileText, Building2 } from 'lucide-react';
 import { WhatsAppService } from '@/services/whatsappService';
@@ -357,7 +358,7 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
             </button>
           )}
           <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 p-1.5 flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
-            <img src="/favicon.ico" alt="PURI" className="w-full h-full object-contain" />
+            <Image src="/favicon.ico" alt="PURI" width={40} height={40} unoptimized className="w-full h-full object-contain" />
           </div>
           <div>
             <h2 className="text-base font-bold flex items-center gap-2">
@@ -415,7 +416,7 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
               : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10'
           }`}
         >
-          <img src="/favicon.ico" alt="PURI" className="w-4 h-4 object-contain" />
+          <Image src="/favicon.ico" alt="PURI" width={16} height={16} unoptimized className="w-4 h-4 object-contain" />
           <span>Bot AI Center (Prompt & Model)</span>
         </button>
 
