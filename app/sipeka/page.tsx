@@ -26,25 +26,30 @@ import { cn } from '@/lib/utils';
 export default function SipekaDashboardPage() {
   const [permohonanList, setPermohonanList] = useState<PermohonanPenilaian[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
+    let isActive = true;
     async function loadData() {
       try {
         const res = await fetch('/api/v1/sipeka/permohonan');
+        if (!res.ok) throw new Error('Layanan SIPEKA tidak dapat dihubungi.');
         const json = await res.json();
-        if (json.success && json.data) {
-          setPermohonanList(json.data);
-        }
+        if (!json.success || !Array.isArray(json.data)) throw new Error(json.error || 'Format data permohonan tidak sesuai.');
+        if (isActive) setPermohonanList(json.data);
       } catch (err) {
         console.error('Gagal mengambil data permohonan SIPEKA:', err);
+        if (isActive) setLoadError('Data permohonan belum dapat dimuat. Periksa koneksi dan coba kembali.');
       } finally {
-        setIsLoading(false);
+        if (isActive) setIsLoading(false);
       }
     }
-    loadData();
-  }, []);
+    void loadData();
+    return () => { isActive = false; };
+  }, [reloadKey]);
 
   // Filtered List
   const filteredList = permohonanList.filter((p) => {
@@ -72,7 +77,7 @@ export default function SipekaDashboardPage() {
               <Building2 className="w-4 h-4" />
               <span>Bidang Bangunan Gedung • Dinas PUPR Kabupaten Garut</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
               SIPEKA (Sistem Penilaian Kerusakan Bangunan Gedung)
             </h1>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
@@ -114,8 +119,8 @@ export default function SipekaDashboardPage() {
             <span className="text-xs font-semibold">Total Permohonan</span>
             <FileText className="w-4 h-4 text-[#F2A900]" />
           </div>
-          <div className="text-2xl font-black text-white">{totalPermohonan}</div>
-          <span className="text-[10px] text-slate-400 mt-1 block">Tercatat di Database</span>
+          <div className="text-2xl font-black text-slate-900">{totalPermohonan}</div>
+          <span className="text-[10px] text-slate-500 mt-1 block">Tercatat di Database</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111B2E] border border-white/10 shadow-lg">
@@ -190,8 +195,13 @@ export default function SipekaDashboardPage() {
 
         {/* Tabel / Kartu Permohonan */}
         {isLoading ? (
-          <div className="py-12 text-center text-xs text-slate-400 animate-pulse">
+          <div className="py-12 text-center text-xs text-slate-400 animate-pulse" role="status">
             Memuat data permohonan penilaian bangunan gedung...
+          </div>
+        ) : loadError ? (
+          <div className="py-10 text-center">
+            <p className="text-sm font-semibold text-rose-300">{loadError}</p>
+            <button type="button" onClick={() => { setIsLoading(true); setLoadError(null); setReloadKey((key) => key + 1); }} className="mt-4 rounded-lg bg-[#E6A817] px-4 py-2 text-xs font-bold text-[#123B63]">Coba muat kembali</button>
           </div>
         ) : filteredList.length === 0 ? (
           <div className="py-12 text-center text-slate-400 text-xs">
