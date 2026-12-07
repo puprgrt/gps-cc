@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Activity, ArrowLeft, RefreshCw, TrendingUp } from 'lucide-react';
+import { ArrowLeft, RefreshCw, TrendingUp } from 'lucide-react';
 import { useDashboard } from '@/hooks/useDashboard';
 
 export default function AnalyticsPage() {
