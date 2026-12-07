@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       bangunanNup: trustedBangunanNup,
       bangunanNama: trustedBangunanNama,
       permohonanId,
-      fileName: file.name.replace(/[^\p{L}\p{N}._-]/gu, '_').slice(0, 120),
+      fileName: file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120),
       mimeType: file.type || 'image/jpeg',
       fileBuffer: buffer,
     });
