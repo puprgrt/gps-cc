@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import type { ComplaintTicket, ComplaintStatus } from '@/domain/models';
-import { requireApiRole } from '@/lib/routeAuth';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server/data');
 const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
@@ -123,7 +123,7 @@ export async function PATCH(
     if (body.notifyCitizen && item.nomorKontak) {
       try {
         const baileysUrl = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
-        const apiKey = process.env.BAILEYS_API_KEY?.trim();
+        const apiKey = isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim()) ? process.env.BAILEYS_API_KEY!.trim() : '';
         
         const statusMap: Record<string, string> = {
           SELESAI: '✅ SELESAI',
