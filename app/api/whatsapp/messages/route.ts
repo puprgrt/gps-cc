@@ -7,7 +7,7 @@ function getBaileysUrl(): string {
 }
 
 function getBaileysApiKey(): string {
-  return String(process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026').replace(/^["']|["']$/g, '').trim();
+  return String(process.env.BAILEYS_API_KEY || '').replace(/^["']|["']$/g, '').trim();
 }
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
@@ -24,6 +24,7 @@ export async function GET() {
 
     // 1. Try fetching from Baileys Standalone Server
     try {
+      if (!apiKey) throw new Error('BAILEYS_API_KEY belum dikonfigurasi.');
       const res = await fetch(`${baileysUrl}/api/conversations`, {
         headers: {
           'x-baileys-api-key': apiKey,
@@ -77,6 +78,7 @@ export async function GET() {
 async function postToBaileysWithRetry(endpoint: string, payload: any, maxRetries = 2): Promise<{ ok: boolean; status: number; data: any; error?: string }> {
   const baileysUrl = getBaileysUrl();
   const apiKey = getBaileysApiKey();
+  if (!apiKey) return { ok: false, status: 503, data: {}, error: 'Gateway WhatsApp belum dikonfigurasi.' };
 
   for (let i = 1; i <= maxRetries; i++) {
     try {
