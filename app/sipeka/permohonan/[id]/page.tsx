@@ -466,7 +466,7 @@ export default function PermohonanDetailPage() {
               <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Tahap 8: Auto-Generate Surat Hasil Analisis & TTE Kadis PUPR</span>
+                  <span>Tahap 8: Penerbitan Dokumen & TTE Resmi (Belum Aktif)</span>
                 </div>
                 <p className="text-xs text-slate-300">
                   Tahap penerbitan dokumen dan penandatanganan elektronik dinonaktifkan sampai integrasi resmi BSrE tersedia.
@@ -508,7 +508,7 @@ export default function PermohonanDetailPage() {
               <div className="p-5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Tahap 10: Selesai & Terarsip Digital</span>
+                  <span>Tahap 10: Selesai Administratif</span>
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed">
                   Tahap administratif selesai. Penerbitan Surat Hasil Analisis resmi masih menunggu integrasi BSrE dan generator PDF.
