@@ -1,141 +1,58 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
-import { LogIn, KeyRound, AlertCircle, ShieldCheck } from 'lucide-react';
+import { LogIn, AlertCircle, ShieldCheck, Landmark } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 
 export default function LoginPage() {
-  const router = useRouter();
-  const { loginWithSSO, loginWithCredentials, isLoading } = useAuth();
+  const { loginWithSSO, isLoading } = useAuth();
   const [error, setError] = useState('');
 
   const handleSSOLogin = async () => {
     setError('');
     try {
       await loginWithSSO();
-    } catch (err: any) {
-      setError('Gagal terhubung ke layanan otentikasi PUPR-ID.');
-    }
-  };
-
-  const handleAdminLogin = async () => {
-    setError('');
-    try {
-      if (loginWithCredentials) {
-        await loginWithCredentials("admin@garutkab.go.id", "PUPRAdmin2024!");
-      } else {
-        setError('Layanan login kredensial tidak tersedia.');
-      }
-    } catch (err: any) {
-      setError('Gagal login ke akun Admin PUPR.');
+    } catch {
+      setError('Gagal terhubung ke layanan otentikasi PUPR-ID. Silakan coba kembali.');
     }
   };
 
   return (
-    <div className="relative w-full min-h-screen flex items-center justify-center bg-gray-50 bg-[url('/bg-garut.jpg')] bg-cover bg-center p-4 overflow-x-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-garut-blue/90 to-garut-blue/40 z-0"></div>
-      
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="modal-container-auth w-[92vw] sm:w-[480px] min-w-[360px] sm:min-w-[440px] max-w-[500px] shrink-0 p-8 sm:p-10 my-8 rounded-3xl glass-card border border-white/20 shadow-2xl relative z-10 bg-white/10 backdrop-blur-xl flex flex-col items-center"
-      >
-        {/* Header dengan Logo Garut dan PURI */}
-        <div className="flex flex-col items-center mb-8 w-full">
-          <div className="flex items-center justify-center gap-4 mb-4">
-            <div className="h-16 w-16 bg-white/90 p-2 rounded-2xl flex items-center justify-center shadow-lg border border-white/40">
-              <img src="/favicon.ico" alt="Logo Kabupaten Garut" className="h-12 w-12 object-contain" />
-            </div>
-            <div className="h-16 w-16 bg-white/90 p-2 rounded-2xl flex items-center justify-center shadow-lg border border-white/40">
-              <img src="/puri.png" alt="Logo PURI PUPR Garut" className="h-12 w-12 object-contain" />
-            </div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F3F6F4] px-4 py-10">
+      <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#E6A817] via-white to-[#176B45]" />
+      <div className="absolute -right-28 -top-28 h-96 w-96 rounded-full bg-[#176B45]/[0.06]" />
+      <div className="absolute -bottom-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-[#123B63]/[0.06]" />
+      <motion.section initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}
+        className="relative z-10 w-full max-w-[460px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_60px_rgba(18,59,99,.12)]">
+        <div className="h-1.5 bg-[#123B63]" />
+        <div className="px-7 py-8 sm:px-10 sm:py-10">
+          <div className="mb-7 flex items-center justify-center gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white p-2"><img src="/favicon.ico" alt="Identitas Kabupaten Garut" className="h-full w-full object-contain" /></div>
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white p-2"><img src="/puri.png" alt="PURI PUPR Garut" className="h-full w-full object-contain" /></div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white text-center tracking-tight">
-            GPS-CC Portal
-          </h1>
-          <p className="text-white/80 text-sm sm:text-base mt-2 text-center font-medium">
-            Sistem Otentikasi Terpusat PUPR-ID & PURI
-          </p>
-          <div className="mt-3 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 text-xs font-semibold flex items-center gap-1.5">
-            <span>🏛️</span>
-            <span>Dinas PUPR Kabupaten Garut</span>
+          <div className="text-center">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#EAF2ED] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#176B45]"><Landmark className="h-3.5 w-3.5" /> Pemerintah Kabupaten Garut</div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#123B63]">GPS-CC Portal</h1>
+            <p className="mt-2 text-sm font-medium text-slate-600">Dinas Pekerjaan Umum dan Penataan Ruang</p>
+            <p className="mt-1 text-xs text-slate-500">Command Center Pelayanan Publik Kabupaten Garut</p>
           </div>
+          {error && <div role="alert" className="mt-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800"><AlertCircle className="mt-0.5 h-5 w-5 shrink-0" /><p>{error}</p></div>}
+          <div className="mt-8 space-y-3">
+            <Button type="button" onClick={handleSSOLogin} disabled={isLoading}
+              className="h-12 w-full rounded-lg bg-[#123B63] text-sm font-bold text-white shadow-sm transition hover:bg-[#0B2945]">
+              <LogIn className="mr-2 h-4 w-4" /> {isLoading ? 'Menghubungkan…' : 'Masuk dengan PUPR-ID'}
+            </Button>
+          </div>
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#D8E5DC] bg-[#F4F8F5] p-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#176B45]" />
+            <div><p className="text-xs font-bold text-[#123B63]">Akses resmi dan terlindungi</p><p className="mt-1 text-xs leading-relaxed text-slate-600">Gunakan akun dinas melalui PUPR-ID. Kredensial tidak ditampilkan atau disimpan pada halaman ini.</p></div>
+          </div>
+          <p className="mt-7 text-center text-[11px] leading-relaxed text-slate-500">Sistem informasi dan koordinasi layanan infrastruktur daerah<br /><span className="font-semibold text-slate-600">Kabupaten Garut · Jawa Barat</span></p>
         </div>
-
-        {/* Error Message */}
-        {error && (
-          <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            className="w-full bg-danger/20 border border-danger/50 text-white p-3.5 rounded-xl flex items-start gap-3 mb-6"
-          >
-            <AlertCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
-            <p className="text-sm font-medium leading-relaxed">{error}</p>
-          </motion.div>
-        )}
-
-        <div className="space-y-3.5 w-full">
-          <Button 
-            type="button" 
-            onClick={handleAdminLogin}
-            className="w-full bg-garut-gold hover:bg-yellow-500 text-garut-blue font-extrabold h-12 sm:h-13 py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center text-base"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Memproses Login...' : (
-              <>
-                <KeyRound className="w-5 h-5 mr-2.5 shrink-0" />
-                <span>Login Akun Admin PUPR (Aktif)</span>
-              </>
-            )}
-          </Button>
-
-          <Button 
-            type="button" 
-            variant="outline"
-            onClick={handleSSOLogin}
-            className="w-full bg-white/15 border-white/30 text-white hover:bg-white/25 font-semibold h-11 py-2.5 px-6 rounded-xl transition-all flex items-center justify-center text-sm"
-            disabled={isLoading}
-          >
-            <LogIn className="w-4 h-4 mr-2 shrink-0" />
-            <span>Login dengan PUPR-ID (SSO Keycloak)</span>
-          </Button>
-        </div>
-
-        {/* Info Akun Aktif */}
-        <div className="w-full mt-6 p-4 rounded-2xl bg-white/10 border border-white/20 text-white/90 text-xs sm:text-sm space-y-2">
-          <div className="flex items-center gap-2 font-bold text-yellow-300">
-            <ShieldCheck className="w-4 h-4 shrink-0" />
-            <span>Kredensial Akun Aktif (Demo & Operasional)</span>
-          </div>
-          <div className="bg-black/30 p-3 rounded-xl space-y-1.5 font-mono text-xs">
-            <div className="flex justify-between items-center">
-              <span className="text-white/70">Super Admin:</span>
-              <span className="text-white font-semibold">admin@garutkab.go.id</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-white/70">Password:</span>
-              <span className="text-yellow-300 font-bold">PUPRAdmin2024!</span>
-            </div>
-            <div className="border-t border-white/10 my-1 pt-1 flex justify-between items-center">
-              <span className="text-white/70">Operator TIK:</span>
-              <span className="text-white">operator@pupr.garutkab.go.id</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-white/70">Password:</span>
-              <span className="text-yellow-300 font-bold">Operator2026!</span>
-            </div>
-          </div>
-        </div>
-
-        <p className="text-center text-white/70 text-xs sm:text-sm mt-6 leading-relaxed w-full">
-          Single Sign-On (SSO) ini terintegrasi langsung dengan <br className="hidden sm:inline" />
-          <span className="font-semibold text-white">Platform Identitas Digital Terpadu DPUPR Kab. Garut</span>.
-        </p>
-      </motion.div>
-    </div>
+        <div className="flex h-1.5"><div className="w-1/3 bg-[#E6A817]" /><div className="w-1/3 bg-white border-y border-slate-100" /><div className="w-1/3 bg-[#176B45]" /></div>
+      </motion.section>
+    </main>
   );
 }
