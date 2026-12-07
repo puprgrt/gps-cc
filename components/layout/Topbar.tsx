@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, Settings, Menu, Search, LogOut, Clock3 } from 'lucide-react';
+import { Settings, Menu, Search, LogOut, Clock3 } from 'lucide-react';
 import { useSidebar } from '@/hooks/useSidebar';
 import { useAuth } from '@/hooks/useAuth';
 import { Badge } from '@/components/ui/badge';
