@@ -10,7 +10,7 @@ import type {
 } from '@/domain/whatsappIntegration';
 
 const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
-const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
+const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim();
 
 const LOCAL_FILE_PATH = path.join(process.cwd(), 'server/data/bidang_forwarding_settings.json');
 
@@ -74,6 +74,9 @@ export async function POST(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin', 'operator']);
   if (access.response) return access.response;
   try {
+    if (!BAILEYS_API_KEY) {
+      return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
+    }
     const input: ForwardDispatchInput = await req.json();
 
     if (!input.bidang) {
