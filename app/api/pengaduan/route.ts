@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import type { ComplaintTicket, ComplaintStats } from '@/domain/models';
 import { requireApiRole } from '@/lib/routeAuth';
+import { validateApiRequest } from '@/lib/apiSecurity';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server/data');
 const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
@@ -109,9 +110,15 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const { errorResponse, payload } = await validateApiRequest(req, { rateLimitMaxRequests: 5, payloadLimitBytes: 64 * 1024 });
+  if (errorResponse) return errorResponse;
   try {
-    const body = await req.json();
-    if (!body.pelapor || !body.judul || !body.lokasi) {
+    const body = payload || {};
+    if (typeof body.pelapor !== 'string' || !body.pelapor.trim() || body.pelapor.length > 100 ||
+        typeof body.judul !== 'string' || !body.judul.trim() || body.judul.length > 200 ||
+        typeof body.lokasi !== 'string' || !body.lokasi.trim() || body.lokasi.length > 300 ||
+        (body.deskripsi !== undefined && (typeof body.deskripsi !== 'string' || body.deskripsi.length > 5000)) ||
+        (body.nomorKontak !== undefined && (typeof body.nomorKontak !== 'string' || body.nomorKontak.length > 30))) {
       return NextResponse.json(
         { success: false, error: 'Data pelapor, judul, dan lokasi wajib diisi.' },
         { status: 400 }
@@ -126,6 +133,8 @@ export async function POST(req: NextRequest) {
     const dd = String(now.getDate()).padStart(2, '0');
     const nomorTiket = `TKT-${yyyy}${mm}${dd}-${String(seq).padStart(3, '0')}`;
 
+    const allowedBidang = ['SEKRETARIAT', 'PENATAAN_RUANG', 'BANGUNAN_GEDUNG', 'BINA_MARGA', 'SDA', 'AMPL', 'JASA_KONSTRUKSI'];
+    const bidang = allowedBidang.includes(body.bidang) ? body.bidang : 'SEKRETARIAT';
     const newTicket: ComplaintTicket = {
       id: `tkt-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       nomorTiket,
@@ -135,18 +144,18 @@ export async function POST(req: NextRequest) {
       kecamatan: body.kecamatan || 'Garut Kota',
       judul: body.judul,
       deskripsi: body.deskripsi || body.judul,
-      bidang: body.bidang || 'SEKRETARIAT',
-      bidangLabel: body.bidangLabel || body.bidang || 'Sekretariat',
+      bidang,
+      bidangLabel: bidang,
       kategori: body.kategori || 'Pengaduan Layanan',
-      prioritas: body.prioritas || 'NORMAL',
+      prioritas: 'NORMAL',
       status: 'PENDING',
-      langkahPenanganan: body.langkahPenanganan || 'Menunggu verifikasi operator bidang.',
-      ringkasanBot: body.ringkasanBot || undefined,
-      assignedOperator: body.assignedOperator || 'Operator Command Center',
-      catatanPetugas: body.catatanPetugas || 'Tiket dibuat secara manual oleh operator.',
+      langkahPenanganan: 'Menunggu verifikasi operator bidang.',
+      ringkasanBot: undefined,
+      assignedOperator: 'Menunggu Penugasan',
+      catatanPetugas: 'Menunggu verifikasi petugas.',
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
-      source: body.source || 'MANUAL',
+      source: 'PUBLIC_WEB',
     };
 
     complaints.unshift(newTicket);
