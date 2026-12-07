@@ -8,9 +8,11 @@ import type { BidangForwardingSettings } from '@/domain/whatsappIntegration';
 const BAILEYS_URL = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
 const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim() || '';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder_key';
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAdmin = supabaseUrl && supabaseServiceKey
+  ? createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  : null;
 
 const LOCAL_FILE_PATH = path.join(process.cwd(), 'server/data/bidang_forwarding_settings.json');
 
@@ -58,8 +60,8 @@ export async function GET() {
       // Baileys server offline atau belum berjalan, lanjutkan ke Supabase / lokal
     }
 
-    // 2. Coba Supabase
-    try {
+    // 2. Coba Supabase jika service role tersedia
+    if (supabaseAdmin) try {
       const { data, error } = await supabaseAdmin
         .from('wa_bidang_forwarding_settings')
         .select('settings_data')
@@ -103,8 +105,8 @@ export async function POST(req: NextRequest) {
     // 1. Simpan ke file lokal agar selalu persisten
     writeLocalSettings(settingsPayload);
 
-    // 2. Coba simpan ke Supabase jika tabel tersedia
-    try {
+    // 2. Coba simpan ke Supabase jika service role tersedia
+    if (supabaseAdmin) try {
       await supabaseAdmin
         .from('wa_bidang_forwarding_settings')
         .upsert({
