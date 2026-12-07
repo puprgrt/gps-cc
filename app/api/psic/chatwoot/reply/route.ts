@@ -15,6 +15,8 @@ import { supabase } from '@/lib/supabase';
  */
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const { conversationId, chatwootConversationId, content, isPrivateNote = false, senderName } =
       await req.json();
