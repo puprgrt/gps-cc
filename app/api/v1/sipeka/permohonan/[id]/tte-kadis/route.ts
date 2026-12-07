@@ -17,12 +17,6 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'NIP penandatangan harus cocok dengan identitas SSO.' }, { status: 403 });
     }
 
-    if (!signerNip) {
-      return NextResponse.json(
-        { success: false, error: 'NIP Kepala Dinas PUPR penandatangan wajib disertakan.' },
-        { status: 400 }
-      );
-    }
 
     const result = await SipekaService.executeTTE({
       permohonanId: id,
