@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
 
 export async function GET() {
