@@ -65,14 +65,14 @@ export default function SipekaDashboardPage() {
   return (
     <div className="min-h-screen p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Top Banner Kedinasan PUPR Garut */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0A2540] via-[#0D1B2A] to-[#0A111F] border border-[#F2A900]/30 p-6 md:p-8 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#123B63] via-[#123B63] to-[#176B45] border border-[#E6A817]/40 p-6 md:p-8 shadow-2xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#F2A900]/20 text-[#F2A900] border border-[#F2A900]/40">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-amber-200 border border-white/20">
               <Building2 className="w-4 h-4" />
               <span>Bidang Bangunan Gedung • Dinas PUPR Kabupaten Garut</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
               SIPEKA (Sistem Penilaian Kerusakan Bangunan Gedung)
             </h1>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
@@ -84,7 +84,7 @@ export default function SipekaDashboardPage() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/sipeka/kalkulator"
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0A2540] text-[#F2A900] border border-[#F2A900]/40 hover:bg-[#0A2540]/80 transition-all flex items-center gap-2 shadow-md"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 text-white border border-white/25 hover:bg-[#0A2540]/80 transition-all flex items-center gap-2 shadow-md"
             >
               <Calculator className="w-4 h-4" />
               <span>Kalkulator PUPR</span>
@@ -92,7 +92,7 @@ export default function SipekaDashboardPage() {
 
             <Link
               href="/sipeka/permohonan/baru"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2 shadow-lg shadow-[#F2A900]/20"
+              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#E6A817] text-[#123B63] hover:bg-amber-400 transition-all flex items-center gap-2 shadow-lg shadow-[#F2A900]/20"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Ajukan Permohonan</span>
@@ -109,8 +109,8 @@ export default function SipekaDashboardPage() {
 
       {/* Grid Metrik Ringkasan (IDDS KPI Cards) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-[#111B2E] border border-white/10 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 mb-1">
             <span className="text-xs font-semibold">Total Permohonan</span>
             <FileText className="w-4 h-4 text-[#F2A900]" />
           </div>
@@ -262,7 +262,7 @@ export default function SipekaDashboardPage() {
                     {/* Tombol Aksi Detail */}
                     <Link
                       href={`/sipeka/permohonan/${item.id}`}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A2540] text-[#F2A900] border border-[#F2A900]/30 hover:bg-[#0A2540]/80 transition-all flex items-center gap-1.5 shadow-sm"
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#123B63] text-white border border-[#123B63]/20 hover:bg-[#0A2540]/80 transition-all flex items-center gap-1.5 shadow-sm"
                     >
                       <span>Kelola & Detail</span>
                       <ChevronRight className="w-4 h-4" />
