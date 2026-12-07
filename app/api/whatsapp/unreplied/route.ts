@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireApiRole } from '@/lib/routeAuth';
 
 const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
-const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
+const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim() || '';
 
 export async function GET(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin', 'operator']);
