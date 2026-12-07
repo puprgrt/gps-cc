@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import type { ComplaintTicket, ComplaintStats } from '@/domain/models';
+import { requireApiRole } from '@/lib/routeAuth';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server/data');
 const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
@@ -33,6 +34,9 @@ function writeComplaintsToFile(data: ComplaintTicket[]): boolean {
 }
 
 export async function GET(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status');
