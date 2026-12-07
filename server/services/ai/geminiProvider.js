@@ -13,39 +13,40 @@
 const { GoogleGenAI } = require('@google/genai');
 const AIProviderInterface = require('./aiProviderInterface');
 
-// Map legacy/retired or deprecated Gemini model IDs to supported GA models
+// Map retired/legacy Gemini model IDs to active GA models
 const MODEL_MIGRATION_MAP = {
-  'gemini-3.6-flash': 'gemini-2.5-flash',
-  'gemini-3.7-flash': 'gemini-2.5-flash',
-  'gemini-3.5-flash': 'gemini-2.5-flash',
-  'gemini-3.5-flash-lite': 'gemini-2.5-flash-lite',
-  'gemini-2.0-flash-lite-preview-02-05': 'gemini-2.5-flash-lite',
-  'gemini-1.5-flash': 'gemini-2.5-flash',
-  'gemini-1.5-pro': 'gemini-2.5-pro',
-  'gemini-pro': 'gemini-2.5-flash',
-  'gemini-1.0-pro': 'gemini-2.5-flash',
-  'gemini-flash': 'gemini-2.5-flash',
-  'gemini-flash-latest': 'gemini-2.5-flash',
+  'gemini-2.5-flash': 'gemini-3.6-flash',
+  'gemini-2.5-pro': 'gemini-3.6-flash',
+  'gemini-2.5-flash-lite': 'gemini-3.5-flash-lite',
+  'gemini-2.0-flash': 'gemini-3.6-flash',
+  'gemini-2.0-flash-lite-preview-02-05': 'gemini-3.5-flash-lite',
+  'gemini-1.5-flash': 'gemini-3.5-flash',
+  'gemini-1.5-pro': 'gemini-3.6-flash',
+  'gemini-pro': 'gemini-3.6-flash',
+  'gemini-1.0-pro': 'gemini-3.6-flash',
+  'gemini-flash': 'gemini-flash-latest',
 };
 
 class GeminiProvider extends AIProviderInterface {
   constructor() {
-    super('GEMINI', 'gemini-2.5-flash');
-    this.name = 'Google Gemini (2.5 Flash)';
+    super('GEMINI', 'gemini-3.6-flash');
+    this.name = 'Google Gemini (3.6 Flash)';
     this.client = null;
     this._clientKey = null;
-    this.fallbackModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+    this.fallbackModels = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
   }
 
   isConfigured() {
-    return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
+    const key = (process.env.GEMINI_API_KEY || '').trim();
+    return Boolean(key.length > 0 && !key.startsWith('your_'));
   }
 
   getClient() {
     const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-    if (!apiKey) return null;
+    if (!apiKey || apiKey.startsWith('your_')) return null;
 
-    const useVertexAi = process.env.GEMINI_USE_VERTEXAI === 'true' || apiKey.startsWith('AQ.');
+    // Only use Vertex AI if explicitly requested via GEMINI_USE_VERTEXAI=true
+    const useVertexAi = process.env.GEMINI_USE_VERTEXAI === 'true';
     const cacheKey = `${apiKey}:${useVertexAi}`;
 
     if (!this.client || this._clientKey !== cacheKey) {

@@ -13,7 +13,7 @@ import type { HierarchicalRoutingDecision } from './aiRouting';
 /**
  * Supported AI Providers in PURI AI Orchestrator
  */
-export type AIModelProvider = 'OPENAI' | 'GEMINI' | 'CLAUDE' | 'KIMI' | 'LOCAL';
+export type AIModelProvider = 'GEMINI' | 'NVIDIA' | 'KIMI' | 'LOCAL';
 
 /**
  * Task Categories for Smart Task Distribution

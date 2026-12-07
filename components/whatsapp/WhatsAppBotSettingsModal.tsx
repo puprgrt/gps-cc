@@ -547,11 +547,10 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
                 className="w-full bg-slate-900 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-blue-500/50"
               >
                 <option value="auto">🚀 PURI 6-Tier AI Orchestrator (Auto-Route Smart Consensus - Rekomendasi Utama)</option>
-                <option value="gemini-2.5-flash">🔥 Google Gemini 2.5 Flash (Vision & Context Panjang - Unggulan PURI)</option>
-                <option value="gemini-2.0-flash">⚡ Google Gemini 2.0 Flash (Stabil & Cepat)</option>
-                <option value="gemini-2.5-flash-lite">⚡ Google Gemini 2.5 Flash-Lite (Hemat Quota & Cepat)</option>
-                <option value="gpt-4o-mini">✨ OpenAI ChatGPT-4o Mini (CS & FAQ Publik 24/7)</option>
-                <option value="claude-sonnet-4-20250514">🧠 Anthropic Claude Sonnet 4 (Analisis Regulasi & PBG)</option>
+                <option value="gemini-3.6-flash">🔥 Google Gemini 3.6 Flash (Vision &amp; Context Panjang - Unggulan PURI)</option>
+                <option value="gemini-3.5-flash">⚡ Google Gemini 3.5 Flash (Stabil &amp; Cepat)</option>
+                <option value="gemini-3.5-flash-lite">⚡ Google Gemini 3.5 Flash-Lite (Hemat Quota &amp; Cepat)</option>
+                <option value="meta/llama-3.3-70b-instruct">🟢 NVIDIA NIM AI Cloud (Llama 3.3 70B Instruct)</option>
                 <option value="kimi-k2.6">🌙 Kimi AI Global Moonshot (BIM / IFC / GIS Spasial)</option>
                 <option value="qwen2.5:7b">🖥️ Local AI Ollama Qwen 2.5 (Offline On-Premise Tanpa Kuota)</option>
               </select>

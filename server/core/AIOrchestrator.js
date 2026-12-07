@@ -5,7 +5,7 @@
  * ============================================================================
  *
  * Implements:
- * 1. Smart Task Routing across OpenAI, Gemini, Claude, Kimi, & Local AI
+ * 1. Smart Task Routing across Gemini, NVIDIA NIM, Kimi, & Local AI
  * 2. RAG First & 0-Token Cache Engine integration
  * 3. Fallback Circuit Breaker (Cloud Free Tier -> Local Open-Weight)
  * 4. AI Confidence Engine & Consensus for Regulatory/Critical cases
@@ -13,17 +13,15 @@
  * 6. Health Monitoring & Cost Metrics tracking
  * 7. Anti-Limit Protection: exponential backoff, timeout, rate limiter, circuit breaker
  *
- * Model Versions (Juli 2026 - All Current GA):
- * - OPENAI: gpt-4o-mini
- * - GEMINI: gemini-3.6-flash
- * - CLAUDE: claude-sonnet-5
+ * Model Versions (2026):
+ * - GEMINI: gemini-3.6-flash (Primary)
+ * - NVIDIA: meta/llama-3.3-70b-instruct (NVIDIA NIM AI Cloud)
  * - KIMI: kimi-k2.6
  * - LOCAL: qwen2.5:7b (open-weight, zero limits)
  */
 
-const OpenAIProvider = require('../services/ai/openAiProvider');
 const GeminiProvider = require('../services/ai/geminiProvider');
-const ClaudeProvider = require('../services/ai/claudeProvider');
+const NvidiaProvider = require('../services/ai/nvidiaProvider');
 const KimiProvider = require('../services/ai/kimiProvider');
 const LocalAIProvider = require('../services/ai/localAiProvider');
 
@@ -37,35 +35,33 @@ const adminAlertService = require('../services/adminAlertService');
 class AIOrchestrator {
   constructor() {
     this.providers = {
-      OPENAI: new OpenAIProvider(),
       GEMINI: new GeminiProvider(),
-      CLAUDE: new ClaudeProvider(),
+      NVIDIA: new NvidiaProvider(),
       KIMI: new KimiProvider(),
       LOCAL: new LocalAIProvider(),
     };
 
     // PURI AI Smart Orchestration Engine - Intelligent Model Routing (Production Optimized)
     this.routingTable = {
-      FAQ: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      SERVICE_REQUIREMENT: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      CHAT_GENERAL: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      DOCUMENT_PDF: ['GEMINI', 'CLAUDE', 'OPENAI', 'KIMI', 'LOCAL'],
-      REGULATION_LAW: ['GEMINI', 'CLAUDE', 'OPENAI', 'KIMI', 'LOCAL'],
-      CODING_TECHNICAL: ['GEMINI', 'KIMI', 'OPENAI', 'CLAUDE', 'LOCAL'],
-      VISION_BUILDING: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      VISION_ROAD: ['GEMINI', 'OPENAI', 'KIMI', 'LOCAL'],
-      VISION_IMAGE: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      SUMMARY: ['GEMINI', 'CLAUDE', 'OPENAI', 'KIMI', 'LOCAL'],
-      TRANSLATION: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      CRITICAL_EMERGENCY: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
-      OUT_OF_SCOPE: ['GEMINI', 'OPENAI', 'CLAUDE', 'KIMI', 'LOCAL'],
+      FAQ: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      SERVICE_REQUIREMENT: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      CHAT_GENERAL: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      DOCUMENT_PDF: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      REGULATION_LAW: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      CODING_TECHNICAL: ['GEMINI', 'KIMI', 'NVIDIA', 'LOCAL'],
+      VISION_BUILDING: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      VISION_ROAD: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      VISION_IMAGE: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      SUMMARY: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      TRANSLATION: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      CRITICAL_EMERGENCY: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
+      OUT_OF_SCOPE: ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'],
     };
 
     // Cost tracking metrics in memory (persisted via Supabase/Firestore logs if needed)
     this.metricsMap = {
-      OPENAI: { totalRequests: 0, successCount: 0, fallbackCount: 0, cacheHitCount: 0, estimatedTokens: 0, totalLatencyMs: 0 },
       GEMINI: { totalRequests: 0, successCount: 0, fallbackCount: 0, cacheHitCount: 0, estimatedTokens: 0, totalLatencyMs: 0 },
-      CLAUDE: { totalRequests: 0, successCount: 0, fallbackCount: 0, cacheHitCount: 0, estimatedTokens: 0, totalLatencyMs: 0 },
+      NVIDIA: { totalRequests: 0, successCount: 0, fallbackCount: 0, cacheHitCount: 0, estimatedTokens: 0, totalLatencyMs: 0 },
       KIMI: { totalRequests: 0, successCount: 0, fallbackCount: 0, cacheHitCount: 0, estimatedTokens: 0, totalLatencyMs: 0 },
       LOCAL: { totalRequests: 0, successCount: 0, fallbackCount: 0, cacheHitCount: 0, estimatedTokens: 0, totalLatencyMs: 0 },
     };
@@ -689,13 +685,12 @@ class AIOrchestrator {
     });
 
     // 4. Circuit Breaker-Aware Fallback Execution (Dynamic AI Settings integrated)
-    let preferredProviders = [...(this.routingTable[taskCategory] || ['OPENAI', 'GEMINI', 'CLAUDE', 'KIMI', 'LOCAL'])];
+    let preferredProviders = [...(this.routingTable[taskCategory] || ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'])];
     if (request.preferredModel && request.preferredModel !== 'auto') {
       const pm = request.preferredModel.toLowerCase();
       let topProvider = null;
       if (pm.includes('gemini')) topProvider = 'GEMINI';
-      else if (pm.includes('gpt') || pm.includes('openai')) topProvider = 'OPENAI';
-      else if (pm.includes('claude')) topProvider = 'CLAUDE';
+      else if (pm.includes('nvidia') || pm.includes('llama') || pm.includes('nemotron') || pm.includes('deepseek') || pm.includes('meta/')) topProvider = 'NVIDIA';
       else if (pm.includes('moonshot') || pm.includes('kimi')) topProvider = 'KIMI';
       else if (pm.includes('qwen') || pm.includes('local') || pm.includes('ollama')) topProvider = 'LOCAL';
 
@@ -1670,7 +1665,7 @@ class AIOrchestrator {
    */
   async getHealthDashboard() {
     const results = [];
-    const providerKeys = ['OPENAI', 'GEMINI', 'CLAUDE', 'KIMI', 'LOCAL'];
+    const providerKeys = ['GEMINI', 'NVIDIA', 'KIMI', 'LOCAL'];
 
     for (const key of providerKeys) {
       const provider = this.providers[key];

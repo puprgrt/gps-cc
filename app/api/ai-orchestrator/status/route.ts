@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 /**
  * GET /api/ai-orchestrator/status
  * Returns real-time health checks, latency, and uptime status
- * for all PURI AI Orchestrator models (OpenAI, Gemini, Claude, Kimi, Local AI).
+ * for all PURI AI Orchestrator models (Gemini, NVIDIA NIM, Kimi, Local AI).
  */
 export async function GET() {
   try {

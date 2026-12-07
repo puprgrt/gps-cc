@@ -4,10 +4,9 @@
  * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
  * ============================================================================
  *
- * Manages configuration and default models for all 5 PURI AI Engines:
- * - GEMINI (Google Gemini 3.6 Flash / 3.5 Flash-Lite)
- * - OPENAI (OpenAI GPT-4o-mini / GPT-4o)
- * - CLAUDE (Anthropic Claude Sonnet 5 / Haiku 3.5)
+ * Manages configuration and default models for all PURI AI Engines:
+ * - GEMINI (Google Gemini 3.6 Flash / 3.5 Flash / 3.5 Flash-Lite)
+ * - NVIDIA (NVIDIA NIM AI Cloud - Llama 3.3 70B / Nemotron / DeepSeek)
  * - KIMI (Moonshot Kimi K2.6 / K3)
  * - LOCAL (Ollama Qwen 2.5 / Gemma 2 / Llama 3)
  *
@@ -25,29 +24,20 @@ const DEFAULT_AI_SETTINGS = {
   GEMINI: {
     provider: 'GEMINI',
     name: 'Google Gemini AI',
-    model: 'gemini-2.5-flash',
-    isActive: true,
-    temperature: 0.7,
-    maxTokens: 2048,
-    description: 'Membaca PDF Besar, Vision RAG, dan Analisis Konteks Panjang',
-  },
-  OPENAI: {
-    provider: 'OPENAI',
-    name: 'OpenAI ChatGPT',
-    model: 'gpt-4o-mini',
-    isActive: true,
-    temperature: 0.7,
-    maxTokens: 2048,
-    description: 'AI Utama Pelayanan, Percakapan Warga, dan Klasifikasi Domain',
-  },
-  CLAUDE: {
-    provider: 'CLAUDE',
-    name: 'Anthropic Claude',
-    model: 'claude-sonnet-4-20250514',
+    model: 'gemini-3.6-flash',
     isActive: true,
     temperature: 0.5,
     maxTokens: 2048,
-    description: 'Penalaran Hukum Perda, Kepatuhan PBG, dan Telaah Dokumen',
+    description: 'AI Utama, Membaca PDF Besar, Vision RAG, dan Analisis Konteks Panjang',
+  },
+  NVIDIA: {
+    provider: 'NVIDIA',
+    name: 'NVIDIA NIM AI Cloud',
+    model: 'meta/llama-3.3-70b-instruct',
+    isActive: true,
+    temperature: 0.5,
+    maxTokens: 2048,
+    description: 'AI Cloud Kecepatan Tinggi untuk Pelayanan Warga, Penalaran, & Teknis',
   },
   KIMI: {
     provider: 'KIMI',
@@ -72,16 +62,11 @@ const DEFAULT_AI_SETTINGS = {
 function normalizeModelId(provider, model) {
   if (!model) return DEFAULT_AI_SETTINGS[provider]?.model;
   if (provider === 'GEMINI') {
-    if (['gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-1.5-flash'].includes(model)) {
-      return 'gemini-2.5-flash';
+    if (['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.5-pro'].includes(model)) {
+      return 'gemini-3.6-flash';
     }
-    if (['gemini-3.5-flash-lite', 'gemini-2.0-flash-lite-preview-02-05'].includes(model)) {
-      return 'gemini-2.5-flash-lite';
-    }
-  }
-  if (provider === 'CLAUDE') {
-    if (['claude-3-5-sonnet-20241022', 'claude-sonnet-5', 'claude-3.5-sonnet'].includes(model)) {
-      return 'claude-sonnet-4-20250514';
+    if (['gemini-2.5-flash-lite', 'gemini-2.0-flash-lite-preview-02-05'].includes(model)) {
+      return 'gemini-3.5-flash-lite';
     }
   }
   if (provider === 'KIMI') {
@@ -185,7 +170,7 @@ class AISettingsService {
 
   /**
    * Get setting for a specific provider
-   * @param {string} providerName - GEMINI | OPENAI | CLAUDE | KIMI | LOCAL
+   * @param {string} providerName - GEMINI | NVIDIA | KIMI | LOCAL
    */
   async getProviderSetting(providerName) {
     const all = await this.getAllSettings();

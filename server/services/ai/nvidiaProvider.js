@@ -1,37 +1,37 @@
 /**
  * ============================================================================
- * OPENAI (CHATGPT) PROVIDER (2026 EDITION)
+ * NVIDIA NIM AI CLOUD PROVIDER (2026 EDITION)
  * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
  * ============================================================================
  *
- * OpenAI adapter via standard REST API fetch.
- * Primary AI for general chat, reasoning, and public service conversations.
+ * NVIDIA NIM Cloud API adapter via OpenAI-compatible Chat Completions endpoint.
+ * Primary high-throughput cloud inference for general chat, reasoning, and technical analysis.
  *
- * Model Status (Juli 2026):
- * - gpt-4o-mini: ✅ Still active (core model not deprecated)
- * - Some snapshot previews deprecated on July 23, 2026
+ * Endpoint: https://integrate.api.nvidia.com/v1/chat/completions
+ * Default Model: meta/llama-3.3-70b-instruct
  *
  * Anti-Limit: Inherits retry, timeout, rate limiter, circuit breaker from base.
  */
 
 const AIProviderInterface = require('./aiProviderInterface');
 
-class OpenAIProvider extends AIProviderInterface {
+class NvidiaProvider extends AIProviderInterface {
   constructor() {
-    super('OPENAI', 'gpt-4o-mini');
-    this.name = 'OpenAI ChatGPT';
-    this.apiUrl = 'https://api.openai.com/v1/chat/completions';
+    super('NVIDIA', process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct');
+    this.name = 'NVIDIA NIM AI Cloud';
+    this.apiUrl = process.env.NVIDIA_API_URL || 'https://integrate.api.nvidia.com/v1/chat/completions';
   }
 
   isConfigured() {
-    return Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 0);
+    const key = (process.env.NVIDIA_API_KEY || '').trim();
+    return Boolean(key.length > 0 && !key.startsWith('your_'));
   }
 
   async generateResponse(payload, options = {}) {
     const start = Date.now();
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      throw new Error('[OPENAI] API Key (OPENAI_API_KEY) is not configured.');
+    const apiKey = (process.env.NVIDIA_API_KEY || '').trim();
+    if (!apiKey || apiKey.startsWith('your_')) {
+      throw new Error('[NVIDIA] API Key (NVIDIA_API_KEY) is not configured in .env.');
     }
 
     const modelName = options.model || this.defaultModel;
@@ -48,34 +48,20 @@ class OpenAIProvider extends AIProviderInterface {
         if (!msg.text) continue;
         messages.push({
           role: msg.sender_type === 'user' ? 'user' : 'assistant',
-          content: msg.text
+          content: msg.text,
         });
       }
     }
 
-    if (media && media.base64 && (media.mimetype || '').startsWith('image/')) {
+    if (media && media.fileName) {
       messages.push({
         role: 'user',
-        content: [
-          { type: 'text', text: userText },
-          {
-            type: 'image_url',
-            image_url: {
-              url: `data:${media.mimetype || 'image/jpeg'};base64,${media.base64}`,
-            },
-          },
-        ],
-      });
-    } else if (media && media.fileName) {
-      messages.push({
-        role: 'user',
-        content: `${userText}\n\n[Lampiran Dokumen: ${media.fileName} (${media.mimetype || 'dokumen'})]`,
+        content: `${userText}\n\n[Lampiran Media/Dokumen: ${media.fileName} (${media.mimetype || 'file'})]`,
       });
     } else {
       messages.push({ role: 'user', content: userText });
     }
 
-    // Use executeWithRetry for automatic retry + rate limit + circuit breaker
     return this.executeWithRetry(async () => {
       const response = await fetch(this.apiUrl, {
         method: 'POST',
@@ -94,9 +80,11 @@ class OpenAIProvider extends AIProviderInterface {
 
       if (!response.ok) {
         const errorText = await response.text();
-        const err = new Error(`[OPENAI] API Request Failed (${response.status}): ${errorText}`);
+        const err = new Error(`[NVIDIA] API Request Failed (${response.status}): ${errorText}`);
         err.status = response.status;
-        if (this.isRateLimitError(err)) {
+        if (this.isBillingError(err)) {
+          err.isBillingExhausted = true;
+        } else if (this.isRateLimitError(err)) {
           err.isRateLimit = true;
         }
         throw err;
@@ -118,4 +106,4 @@ class OpenAIProvider extends AIProviderInterface {
   }
 }
 
-module.exports = OpenAIProvider;
+module.exports = NvidiaProvider;

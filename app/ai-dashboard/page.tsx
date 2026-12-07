@@ -80,9 +80,8 @@ export default function AIOrchestratorDashboard() {
 
   // Comprehensive AI Settings state
   const [aiSettings, setAiSettings] = useState<Record<string, any>>({
-    GEMINI: { provider: 'GEMINI', name: 'Google Gemini AI', model: 'gemini-2.5-flash', isActive: true, temperature: 0.7 },
-    OPENAI: { provider: 'OPENAI', name: 'OpenAI ChatGPT', model: 'gpt-4o-mini', isActive: true, temperature: 0.7 },
-    CLAUDE: { provider: 'CLAUDE', name: 'Anthropic Claude', model: 'claude-sonnet-4-20250514', isActive: true, temperature: 0.5 },
+    GEMINI: { provider: 'GEMINI', name: 'Google Gemini AI', model: 'gemini-3.6-flash', isActive: true, temperature: 0.5 },
+    NVIDIA: { provider: 'NVIDIA', name: 'NVIDIA NIM AI Cloud', model: 'meta/llama-3.3-70b-instruct', isActive: true, temperature: 0.5 },
     KIMI: { provider: 'KIMI', name: 'Kimi AI Global (Moonshot)', model: 'kimi-k2.6', isActive: true, temperature: 0.6 },
     LOCAL: { provider: 'LOCAL', name: 'Local AI (Ollama / On-Premise)', model: 'qwen2.5:7b', isActive: true, temperature: 0.5 },
   });
@@ -98,34 +97,24 @@ export default function AIOrchestratorDashboard() {
   // b. Providers reference data (dynamically linked to AI Settings)
   const providersInfo: ProviderCardInfo[] = [
     {
-      id: 'OPENAI',
-      name: 'ChatGPT Free Tier',
-      model: aiSettings.OPENAI?.model || 'gpt-4o-mini',
-      role: 'AI Utama: Chat Pelayanan & Penalaran',
-      icon: <Sparkles className="h-5 w-5 text-emerald-400" />,
-      freeTier: 'Ya (Tersebar & Kecepatan Tinggi)',
-      defaultStatus: aiSettings.OPENAI?.isActive === false ? 'offline' : 'healthy',
-      defaultLatency: 420,
-    },
-    {
       id: 'GEMINI',
       name: 'Google Gemini',
-      model: aiSettings.GEMINI?.model || 'gemini-2.5-flash',
-      role: 'Membaca PDF Besar, Vision & RAG',
+      model: aiSettings.GEMINI?.model || 'gemini-3.6-flash',
+      role: 'AI Utama: PDF Besar, Vision & RAG',
       icon: <Cpu className="h-5 w-5 text-blue-400" />,
       freeTier: 'Ya (Konteks Sangat Panjang)',
       defaultStatus: aiSettings.GEMINI?.isActive === false ? 'offline' : 'healthy',
       defaultLatency: 380,
     },
     {
-      id: 'CLAUDE',
-      name: 'Anthropic Claude',
-      model: aiSettings.CLAUDE?.model || 'claude-sonnet-4-20250514',
-      role: 'Analisis Regulasi, Perda & Kepatuhan',
-      icon: <Scale className="h-5 w-5 text-amber-400" />,
-      freeTier: 'Ya (Terbatas / High Precision)',
-      defaultStatus: aiSettings.CLAUDE?.isActive === false ? 'offline' : 'healthy',
-      defaultLatency: 610,
+      id: 'NVIDIA',
+      name: 'NVIDIA NIM AI Cloud',
+      model: aiSettings.NVIDIA?.model || 'meta/llama-3.3-70b-instruct',
+      role: 'Pelayanan Warga, Penalaran & Teknis Cloud',
+      icon: <Sparkles className="h-5 w-5 text-emerald-400" />,
+      freeTier: 'NVIDIA NIM API Cloud (High Throughput)',
+      defaultStatus: aiSettings.NVIDIA?.isActive === false ? 'offline' : 'healthy',
+      defaultLatency: 420,
     },
     {
       id: 'KIMI',
@@ -349,7 +338,7 @@ export default function AIOrchestratorDashboard() {
             </h1>
             <p className="text-sm md:text-base text-slate-300 leading-relaxed">
               Sistem Kendali Kecerdasan Buatan Pelayanan Umum & Informasi PUPR Kabupaten Garut.
-              Menggabungkan <strong>ChatGPT, Gemini, Claude, Kimi, dan Open-Weight Lokal (Qwen/Llama)</strong> melalui
+              Menggabungkan <strong>Google Gemini, NVIDIA NIM AI Cloud, Kimi, dan Open-Weight Lokal (Qwen/Llama)</strong> melalui
               <em> Hierarchical AI Routing Engine 6-Tier</em> dan <em>0-Token Cache</em> untuk pelayanan 24/7 tanpa batas.
             </p>
           </div>
@@ -523,16 +512,15 @@ export default function AIOrchestratorDashboard() {
                   Smart Task Distribution (Pemilihan Model)
                 </CardTitle>
                 <CardDescription className="text-slate-400">
-                  Pembagian beban kerja sesuai kompetensi ke 5 model AI & Cache Engine
+                  Pembagian beban kerja sesuai kompetensi ke 4 engine AI &amp; Cache Engine
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {[
-                  { label: 'Chat Pelayanan & FAQ (ChatGPT / Cache)', percentage: 55, color: 'bg-blue-500' },
-                  { label: 'Analisis Regulasi & Perda (Claude Sonnet)', percentage: 18, color: 'bg-amber-500' },
-                  { label: 'Membaca PDF Besar & Vision (Gemini 3.5)', percentage: 15, color: 'bg-emerald-500' },
-                  { label: 'Coding, IFC/BIM & GIS Spasial (Kimi / DeepSeek)', percentage: 8, color: 'bg-purple-500' },
-                  { label: 'Pengaduan Kritis Darurat (Consensus 3 Model)', percentage: 4, color: 'bg-red-500' },
+                  { label: 'Chat Pelayanan, PDF & Vision (Gemini 3.6 / Cache)', percentage: 55, color: 'bg-blue-500' },
+                  { label: 'Pelayanan & Penalaran Lanjutan (NVIDIA NIM Cloud)', percentage: 25, color: 'bg-emerald-500' },
+                  { label: 'Coding, IFC/BIM & GIS Spasial (Kimi K2.6)', percentage: 12, color: 'bg-purple-500' },
+                  { label: 'Pengaduan Kritis Darurat & Fallback Lokal (Ollama)', percentage: 8, color: 'bg-red-500' },
                 ].map((item, idx) => (
                   <div key={idx} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-medium text-slate-300">
@@ -742,7 +730,7 @@ export default function AIOrchestratorDashboard() {
                 <div>
                   <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
                     <Sparkles className="h-5 w-5 text-blue-400" />
-                    Pengaturan Terpusat Model Semua AI (5 AI Engines PURI 2026)
+                    Pengaturan Terpusat Model Semua AI (PURI 2026)
                   </CardTitle>
                   <CardDescription className="text-slate-400 mt-1">
                     Konfigurasi model AI, status aktif, dan temperatur di bawah ini terintegrasi 100% secara real-time ke dalam PURI Multi-Model Orchestrator dan WhatsApp Bot.
@@ -799,77 +787,78 @@ export default function AIOrchestratorDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300">Model Gemini (Active):</label>
                     <select
-                      value={aiSettings.GEMINI?.model || 'gemini-2.5-flash'}
+                      value={aiSettings.GEMINI?.model || 'gemini-3.6-flash'}
                       onChange={(e) => handleSettingChange('GEMINI', 'model', e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                     >
-                      <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended GA)</option>
-                      <option value="gemini-2.0-flash">gemini-2.0-flash (Stabil & Cepat)</option>
-                      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Hemat Token)</option>
-                      <option value="gemini-2.5-pro">gemini-2.5-pro (Penalaran Mendalam)</option>
+                      <option value="gemini-3.6-flash">gemini-3.6-flash (Recommended Utama)</option>
+                      <option value="gemini-3.5-flash">gemini-3.5-flash (Stabil & Cepat)</option>
+                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Hemat Token)</option>
+                      <option value="gemini-flash-latest">gemini-flash-latest (Auto Latest)</option>
                     </select>
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs text-slate-300">
                       <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-blue-400">{aiSettings.GEMINI?.temperature ?? 0.7}</span>
+                      <span className="font-mono text-blue-400">{aiSettings.GEMINI?.temperature ?? 0.5}</span>
                     </div>
                     <input
                       type="range"
                       min="0"
                       max="1"
                       step="0.1"
-                      value={aiSettings.GEMINI?.temperature ?? 0.7}
+                      value={aiSettings.GEMINI?.temperature ?? 0.5}
                       onChange={(e) => handleSettingChange('GEMINI', 'temperature', parseFloat(e.target.value))}
                       className="w-full accent-blue-500"
                     />
                   </div>
                 </div>
 
-                {/* OPENAI CARD */}
+                {/* NVIDIA NIM CARD */}
                 <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4 hover:border-emerald-500/30 transition-all">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-5 w-5 text-emerald-400" />
-                      <span className="font-bold text-white text-base">OpenAI ChatGPT</span>
+                      <span className="font-bold text-white text-base">NVIDIA NIM AI Cloud</span>
                     </div>
                     <label className="inline-flex items-center cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={aiSettings.OPENAI?.isActive ?? true}
-                        onChange={(e) => handleSettingChange('OPENAI', 'isActive', e.target.checked)}
+                        checked={aiSettings.NVIDIA?.isActive ?? true}
+                        onChange={(e) => handleSettingChange('NVIDIA', 'isActive', e.target.checked)}
                         className="sr-only peer"
                       />
                       <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600 relative"></div>
                     </label>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Spesialis pelayanan warga, percakapan natural, dan klasifikasi domain.
+                    Inference NVIDIA NIM AI Cloud untuk pelayanan warga, penalaran regulasi, &amp; analisis teknis.
                   </p>
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-300">Model OpenAI (Active):</label>
+                    <label className="text-xs font-semibold text-slate-300">Model NVIDIA NIM (Active):</label>
                     <select
-                      value={aiSettings.OPENAI?.model || 'gpt-4o-mini'}
-                      onChange={(e) => handleSettingChange('OPENAI', 'model', e.target.value)}
+                      value={aiSettings.NVIDIA?.model || 'meta/llama-3.3-70b-instruct'}
+                      onChange={(e) => handleSettingChange('NVIDIA', 'model', e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
                     >
-                      <option value="gpt-4o-mini">gpt-4o-mini (Rekomendasi Cepat & Hemat)</option>
-                      <option value="gpt-4o">gpt-4o (Akurasi Tinggi & Multimodal)</option>
-                      <option value="gpt-3.5-turbo">gpt-3.5-turbo (Legacy Fast)</option>
+                      <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct (Rekomendasi Utama)</option>
+                      <option value="qwen/qwen2.5-72b-instruct">qwen/qwen2.5-72b-instruct (Multilingual & Akurat)</option>
+                      <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct (NVIDIA Tuned)</option>
+                      <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1 (Deep Reasoning)</option>
                     </select>
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs text-slate-300">
                       <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-emerald-400">{aiSettings.OPENAI?.temperature ?? 0.7}</span>
+                      <span className="font-mono text-emerald-400">{aiSettings.NVIDIA?.temperature ?? 0.5}</span>
                     </div>
                     <input
                       type="range"
                       min="0"
                       max="1"
                       step="0.1"
-                      value={aiSettings.OPENAI?.temperature ?? 0.7}
-                      onChange={(e) => handleSettingChange('OPENAI', 'temperature', parseFloat(e.target.value))}
+                      value={aiSettings.NVIDIA?.temperature ?? 0.5}
+                      onChange={(e) => handleSettingChange('NVIDIA', 'temperature', parseFloat(e.target.value))}
                       className="w-full accent-emerald-500"
                     />
                   </div>
@@ -920,54 +909,6 @@ export default function AIOrchestratorDashboard() {
                       value={aiSettings.KIMI?.temperature ?? 0.6}
                       onChange={(e) => handleSettingChange('KIMI', 'temperature', parseFloat(e.target.value))}
                       className="w-full accent-purple-500"
-                    />
-                  </div>
-                </div>
-
-                {/* CLAUDE CARD */}
-                <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4 hover:border-amber-500/30 transition-all">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Scale className="h-5 w-5 text-amber-400" />
-                      <span className="font-bold text-white text-base">Anthropic Claude</span>
-                    </div>
-                    <label className="inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={aiSettings.CLAUDE?.isActive ?? true}
-                        onChange={(e) => handleSettingChange('CLAUDE', 'isActive', e.target.checked)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600 relative"></div>
-                    </label>
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    Spesialis telaah hukum Perda Garut, regulasi PBG, dan tata ruang.
-                  </p>
-                  <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-300">Model Claude (Active):</label>
-                    <select
-                      value={aiSettings.CLAUDE?.model || 'claude-sonnet-4-20250514'}
-                      onChange={(e) => handleSettingChange('CLAUDE', 'model', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
-                    >
-                      <option value="claude-sonnet-4-20250514">claude-sonnet-4 (High Reasoning)</option>
-                      <option value="claude-3-haiku-20240307">claude-3-haiku (Kecepatan Tinggi)</option>
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-slate-300">
-                      <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-amber-400">{aiSettings.CLAUDE?.temperature ?? 0.5}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="1"
-                      step="0.1"
-                      value={aiSettings.CLAUDE?.temperature ?? 0.5}
-                      onChange={(e) => handleSettingChange('CLAUDE', 'temperature', parseFloat(e.target.value))}
-                      className="w-full accent-amber-500"
                     />
                   </div>
                 </div>

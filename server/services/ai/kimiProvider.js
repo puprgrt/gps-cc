@@ -34,9 +34,11 @@ class KimiProvider extends AIProviderInterface {
   }
 
   isConfigured() {
+    const k1 = (process.env.MOONSHOT_API_KEY || '').trim();
+    const k2 = (process.env.KIMI_API_KEY || '').trim();
     return Boolean(
-      (process.env.MOONSHOT_API_KEY && process.env.MOONSHOT_API_KEY.trim().length > 0) ||
-      (process.env.KIMI_API_KEY && process.env.KIMI_API_KEY.trim().length > 0)
+      (k1.length > 0 && !k1.startsWith('your_')) ||
+      (k2.length > 0 && !k2.startsWith('your_'))
     );
   }
 

@@ -121,10 +121,9 @@ class AdminAlertService {
     if (!this._shouldSendAlert(alertType)) return;
 
     const billingUrls = {
-      OPENAI: 'https://platform.openai.com/settings/organization/billing/',
-      CLAUDE: 'https://console.anthropic.com/settings/plans',
       GEMINI: 'https://console.cloud.google.com/billing',
-      KIMI: 'https://platform.moonshot.cn/console/account',
+      NVIDIA: 'https://build.nvidia.com',
+      KIMI: 'https://platform.moonshot.ai/console/account',
     };
 
     const message =
