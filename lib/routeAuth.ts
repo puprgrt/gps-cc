@@ -82,3 +82,22 @@ export async function requireSipekaRole(
 
   return access;
 }
+
+export function verifyBearerSecret(request: Request, environmentVariable: 'CRON_SECRET') {
+  const expected = process.env[environmentVariable];
+  if (!expected) {
+    return NextResponse.json(
+      { success: false, error: 'Secret endpoint belum dikonfigurasi.' },
+      { status: 503 }
+    );
+  }
+  const authorization = request.headers.get('authorization') || '';
+  const provided = request.headers.get('x-cron-secret') ||
+    (authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '');
+  const expectedBuffer = Buffer.from(expected, 'utf8');
+  const providedBuffer = Buffer.from(provided, 'utf8');
+  if (expectedBuffer.length !== providedBuffer.length || !timingSafeEqual(expectedBuffer, providedBuffer)) {
+    return NextResponse.json({ success: false, error: 'Token endpoint tidak valid.' }, { status: 401 });
+  }
+  return null;
+}
