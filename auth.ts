@@ -3,8 +3,13 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
 import CredentialsProvider from "next-auth/providers/credentials";
 
-if (process.env.NODE_ENV === "production" && !process.env.AUTH_SECRET) {
-  throw new Error("AUTH_SECRET wajib dikonfigurasi pada production.");
+if (
+  process.env.NODE_ENV === "production" &&
+  (!process.env.AUTH_SECRET ||
+    process.env.AUTH_SECRET.length < 32 ||
+    /replace|example|changeme/i.test(process.env.AUTH_SECRET))
+) {
+  throw new Error("AUTH_SECRET production wajib berupa secret acak minimal 32 karakter, bukan nilai contoh.");
 }
 
 const providers: NextAuthConfig["providers"] = [];
@@ -63,7 +68,7 @@ providers.push(CredentialsProvider({
       ? credentials.email.trim().toLowerCase()
       : "";
     const password = typeof credentials?.password === "string" ? credentials.password : "";
-    if (!email || password.length < 12) return null;
+    if (!email || password.length < 12 || /replace|example|changeme/i.test(password)) return null;
 
     const adminEmail = process.env.GPSCC_ADMIN_EMAIL?.trim().toLowerCase();
     const adminPassword = process.env.GPSCC_ADMIN_PASSWORD;
