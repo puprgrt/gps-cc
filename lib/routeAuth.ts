@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
 
@@ -31,4 +32,33 @@ export async function requireApiRole(allowedRoles: AppRole[]) {
   }
 
   return { user: { ...user, role }, response: null };
+}
+
+export function verifyWebhookToken(
+  request: Request,
+  environmentVariable: 'PSIC_WEBHOOK_TOKEN' | 'CHATWOOT_WEBHOOK_TOKEN'
+) {
+  const expected = process.env[environmentVariable];
+  if (!expected) {
+    return NextResponse.json(
+      { success: false, error: 'Secret webhook belum dikonfigurasi di server.' },
+      { status: 503 }
+    );
+  }
+
+  const authorization = request.headers.get('authorization') || '';
+  const provided = request.headers.get('x-webhook-token') ||
+    (authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '');
+  const expectedBuffer = Buffer.from(expected, 'utf8');
+  const providedBuffer = Buffer.from(provided, 'utf8');
+  const valid = expectedBuffer.length === providedBuffer.length &&
+    timingSafeEqual(expectedBuffer, providedBuffer);
+
+  if (!valid) {
+    return NextResponse.json(
+      { success: false, error: 'Token webhook tidak valid.' },
+      { status: 401 }
+    );
+  }
+  return null;
 }
