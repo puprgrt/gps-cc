@@ -110,7 +110,13 @@ export default function SipekaDashboardPage() {
       </div>
 
       {/* Stepper Workflow 10 Tahap IDDS (Default sample pada tahap 2) */}
-      <WorkflowStepper currentStatus={permohonanList[0]?.status || 'SUBMITTED'} />
+      {permohonanList.length > 0 ? (
+        <WorkflowStepper currentStatus={permohonanList[0].status} />
+      ) : (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-5 text-center text-xs text-slate-500">
+          Alur tahapan akan ditampilkan setelah permohonan tersedia.
+        </div>
+      )}
 
       {/* Grid Metrik Ringkasan (IDDS KPI Cards) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
