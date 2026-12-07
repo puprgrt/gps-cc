@@ -16,7 +16,7 @@ const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
 const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   chatwoot: {
-    isActive: true,
+    isActive: Boolean(process.env.CHATWOOT_API_TOKEN),
     baseUrl: process.env.CHATWOOT_BASE_URL || 'https://app.chatwoot.com',
     apiAccessToken: process.env.CHATWOOT_API_TOKEN || '',
     accountId: process.env.CHATWOOT_ACCOUNT_ID || '1',
@@ -24,8 +24,8 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
     syncLabels: true,
     syncPrivateNotes: true,
     autoAssignOperator: true,
-    status: 'CONFIGURED',
-    lastSyncAt: new Date().toISOString()
+    status: process.env.CHATWOOT_API_TOKEN ? 'CONFIGURED' : 'DISCONNECTED',
+    lastSyncAt: undefined
   },
   webhooks: [
     {
@@ -36,12 +36,10 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       events: ['message_received', 'critical_emergency_complaint', 'ai_routing_decision'],
       maxRetries: 3,
       timeoutSeconds: 10,
-      isActive: true,
-      status: 'CONNECTED',
-      lastTriggeredAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-      lastStatusCode: 200,
-      totalDeliveries: 1420,
-      failedDeliveries: 4
+      isActive: Boolean(process.env.N8N_WEBHOOK_SECRET),
+      status: process.env.N8N_WEBHOOK_SECRET ? 'CONFIGURED' : 'DISCONNECTED',
+      totalDeliveries: 0,
+      failedDeliveries: 0
     },
     {
       id: 'wh-lapor-sp4n',
@@ -51,12 +49,10 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       events: ['critical_emergency_complaint', 'operator_handoff'],
       maxRetries: 5,
       timeoutSeconds: 15,
-      isActive: true,
-      status: 'CONNECTED',
-      lastTriggeredAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-      lastStatusCode: 200,
-      totalDeliveries: 388,
-      failedDeliveries: 1
+      isActive: Boolean(process.env.SP4N_WEBHOOK_SECRET),
+      status: process.env.SP4N_WEBHOOK_SECRET ? 'CONFIGURED' : 'DISCONNECTED',
+      totalDeliveries: 0,
+      failedDeliveries: 0
     }
   ],
   apiKeys: [],
@@ -67,8 +63,8 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
     channelName: 'Tim Reaksi Cepat (TRC) PUPR Garut',
     notifyOnlyCriticalEmergency: true,
     includeMediaPreview: true,
-    status: 'CONNECTED',
-    lastNotificationSentAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString()
+    status: process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID ? 'CONFIGURED' : 'DISCONNECTED',
+    lastNotificationSentAt: undefined
   },
   customAiGateway: {
     isActive: false,
@@ -78,16 +74,16 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
     modelName: 'qwen2.5-72b-garut-custom',
     timeoutMs: 15000,
     fallbackToPuriBuiltin: true,
-    status: 'CONFIGURED'
+    status: process.env.CUSTOM_AI_GATEWAY_API_KEY ? 'CONFIGURED' : 'DISCONNECTED'
   },
   simbgBridge: {
-    isActive: true,
+    isActive: Boolean(process.env.SIMBG_BRIDGE_API_KEY),
     endpointUrl: 'https://simbg.pu.go.id/api/garut-kab/v1/updates',
     apiKey: process.env.SIMBG_BRIDGE_API_KEY || '',
     syncPermohonanPbgSlf: true,
     autoSendWaNotificationOnStatusChange: true,
-    status: 'CONNECTED',
-    lastSyncAt: new Date(Date.now() - 1000 * 60 * 20).toISOString()
+    status: process.env.SIMBG_BRIDGE_API_KEY ? 'CONFIGURED' : 'DISCONNECTED',
+    lastSyncAt: undefined
   },
   updatedAt: new Date().toISOString(),
   updatedBy: 'Admin Komando PUPR'
@@ -214,9 +210,9 @@ export async function GET() {
         settings.simbgBridge?.isActive,
         settings.customAiGateway?.isActive
       ].filter(Boolean).length,
-      totalWebhooksSent24h: 1808,
-      webhookSuccessRatePercent: 99.7,
-      avgDeliveryLatencyMs: 185,
+      totalWebhooksSent24h: 0,
+      webhookSuccessRatePercent: 0,
+      avgDeliveryLatencyMs: 0,
       activeApiKeysCount: settings.apiKeys.filter((k: RestApiKeyItem) => k.isActive).length,
       isChatwootConnected: settings.chatwoot?.isActive && settings.chatwoot?.status === 'CONNECTED',
       isTelegramBridgeActive: settings.telegramBridge?.isActive && settings.telegramBridge?.status === 'CONNECTED'
