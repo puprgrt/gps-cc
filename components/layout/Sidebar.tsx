@@ -56,7 +56,7 @@ export function Sidebar() {
           <div className="absolute inset-x-0 top-0 h-[4px] gov-brand-stripe" />
           <div className={cn("flex items-center gap-3", !isExpanded && "justify-center")}>
             <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white p-1.5 shadow-sm">
-              <img src="/favicon.ico" alt="Identitas GPS-CC" className="h-full w-full object-contain" />
+              <Image src="/favicon.ico" alt="Identitas GPS-CC" width={44} height={44} unoptimized className="h-full w-full object-contain" />
             </div>
             {isExpanded && <div className="min-w-0">
               <p className="text-[9px] font-bold uppercase tracking-[.2em] text-amber-300">PUPR · GARUT</p>
