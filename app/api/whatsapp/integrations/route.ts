@@ -185,6 +185,9 @@ function isAllowedIntegrationUrl(value: string): boolean {
 export async function GET() {
   const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json({ success: false, error: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
+  }
   try {
     // Cek di Supabase jika ada record wa_integrations_settings
     let settings = DEFAULT_SETTINGS;
@@ -233,6 +236,9 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json({ success: false, error: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
+  }
   try {
     const body = await req.json();
     const action = body.action || 'save_settings';
