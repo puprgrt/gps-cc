@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ChatwootService, type ChatwootWebhookPayload } from '@/services/chatwootService';
+import { ChatwootService } from '@/services/chatwootService';
 import { validateApiRequest } from '@/lib/apiSecurity';
 import { verifyWebhookToken } from '@/lib/routeAuth';
 
