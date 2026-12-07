@@ -287,6 +287,11 @@ export async function POST(req: NextRequest) {
     if (action === 'generate_api_key') {
       const { name, role, allowedBidang, rateLimitPerMinute } = body;
       const normalizedRole = role || 'full_access';
+      const allowedDomains = ['SEKRETARIAT', 'PENATAAN_RUANG', 'BANGUNAN_GEDUNG', 'BINA_MARGA', 'SDA', 'AMPL', 'JASA_KONSTRUKSI'];
+      const normalizedBidang = Array.isArray(allowedBidang)
+        ? allowedBidang.filter((item: unknown) => item === 'ALL' || (typeof item === 'string' && allowedDomains.includes(item)))
+        : ['ALL'];
+      const normalizedRateLimit = Math.min(300, Math.max(1, Number(rateLimitPerMinute) || 60));
       if (typeof name !== 'string' || !name.trim() || name.length > 80) {
         return NextResponse.json({ success: false, error: 'Nama aplikasi/kunci wajib diisi dan maksimal 80 karakter.' }, { status: 400 });
       }
@@ -306,8 +311,8 @@ export async function POST(req: NextRequest) {
         maskedKey,
         fullKey, // Return once to client
         role: normalizedRole,
-        allowedBidang: allowedBidang || ['ALL'],
-        rateLimitPerMinute: Number(rateLimitPerMinute) || 60,
+        allowedBidang: normalizedBidang.length ? normalizedBidang : ['ALL'],
+        rateLimitPerMinute: normalizedRateLimit,
         isActive: true,
         createdAt: new Date().toISOString()
       };
