@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiRole } from '@/lib/routeAuth';
 import { delegatedStorageService } from '@/sipeka/storage/googleDriveStorage';
 import { requireSipekaRole } from '@/lib/routeAuth';
 
 export async function POST(req: NextRequest) {
+  const access = await requireSipekaRole('PENGELOLA_BG');
+  if (access.response) return access.response;
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
