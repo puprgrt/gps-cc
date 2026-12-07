@@ -10,6 +10,12 @@ const supabaseAdmin = supabaseUrl && supabaseServiceKey
   ? createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } })
   : null;
 
+function matchesPlaintextApiKey(token: string, stored: string): boolean {
+  const candidate = Buffer.from(token, 'utf8');
+  const expected = Buffer.from(stored, 'utf8');
+  return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+}
+
 function matchesApiKey(token: string, storedHash: string): boolean {
   const candidate = createHash('sha256').update(token, 'utf8').digest();
   const expected = Buffer.from(storedHash, 'hex');
@@ -95,7 +101,7 @@ export async function POST(req: NextRequest) {
           const matchedKey = apiKeys.find((k: any) =>
             k.isActive && (
               (typeof k.keyHash === 'string' && matchesApiKey(token, k.keyHash)) ||
-              (!k.keyHash && typeof k.fullKey === 'string' && k.fullKey === token)
+              (!k.keyHash && typeof k.fullKey === 'string' && matchesPlaintextApiKey(token, k.fullKey))
             )
           );
           if (matchedKey) {
