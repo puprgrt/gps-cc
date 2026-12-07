@@ -62,7 +62,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   apiKeys: [],
   telegramBridge: {
     isActive: true,
-    botToken: '6829104821:AAHkL78w9aBcDeFgHiJkLmNoPqRsTuVwXyZ',
+    botToken: process.env.TELEGRAM_BOT_TOKEN || '',
     chatId: '-1002938475821',
     channelName: 'Tim Reaksi Cepat (TRC) PUPR Garut',
     notifyOnlyCriticalEmergency: true,
@@ -267,7 +267,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         message: 'Pengaturan integrasi WhatsApp Center berhasil disimpan.',
-        settings: settingsPayload
+        settings: redactSettings(settingsPayload)
       });
     }
 
@@ -404,6 +404,11 @@ export async function POST(req: NextRequest) {
     // 4. ACTION: Test Koneksi Chatwoot
     if (action === 'test_chatwoot') {
       const { baseUrl, apiAccessToken, accountId } = body;
+      let effectiveApiAccessToken = apiAccessToken;
+      if (apiAccessToken === '••••••••' || !apiAccessToken) {
+        const { data: stored } = await supabaseAdmin.from('wa_integrations_settings').select('settings_data').eq('id', 'global').maybeSingle();
+        effectiveApiAccessToken = stored?.settings_data?.chatwoot?.apiAccessToken || '';
+      }
       const cleanUrl = (baseUrl || 'https://app.chatwoot.com').replace(/\/+$/, '');
       const accId = accountId || '1';
 
@@ -411,7 +416,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Host Chatwoot harus HTTPS dan terdaftar pada GPSCC_WEBHOOK_ALLOWED_HOSTS.' }, { status: 400 });
       }
 
-      if (!apiAccessToken) {
+      if (!effectiveApiAccessToken) {
         return NextResponse.json({
           success: false,
           error: 'API Access Token Chatwoot wajib diisi untuk menguji koneksi.'
@@ -424,7 +429,7 @@ export async function POST(req: NextRequest) {
           redirect: 'error',
           signal: AbortSignal.timeout(10000),
           headers: {
-            'api_access_token': apiAccessToken,
+            'api_access_token': effectiveApiAccessToken,
             'Content-Type': 'application/json'
           }
         });
