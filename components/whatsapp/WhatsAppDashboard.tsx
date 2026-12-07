@@ -225,25 +225,20 @@ export function WhatsAppDashboard() {
     setInternalNoteText('');
   };
 
-  // Analytics Donut Chart Data
-  const donutData = [
-    { name: 'AI', value: 108, color: '#2E7D32' },
-    { name: 'Operator', value: 34, color: '#0F4C81' },
-    { name: 'Belum Dibalas', value: 14, color: '#F6B100' },
-  ];
-
-  // Real Analytics Data based on `conversations`
+  // Operational metrics are derived from the live conversation collection.
   const totalChatCount = conversations.length;
   const pendingCount = conversations.filter(c => c.status === 'pending').length;
   const aiCount = conversations.filter(c => c.status === 'bot_handling').length;
   const operatorCount = conversations.filter(c => c.status === 'active').length;
-  
-  // Keep sparkline visual mock data for now, but update the big numbers
-  const totalChatSpark = [110, 115, 118, 122, 126, 124, 126.5];
-  const pendingSpark = [90, 88, 85, 82, 80, 79, 78];
-  const aiSpark = [650, 700, 740, 780, 810, 830, 856];
-  const operatorSpark = [290, 295, 305, 312, 320, 328, 331];
-  const responseTimeSpark = [3.5, 3.2, 3.0, 2.8, 2.6, 2.5, 2.34];
+  const resolvedCount = conversations.filter(c => c.status === 'resolved').length;
+  const getSharePercent = (count: number) =>
+    totalChatCount > 0 ? Math.round((count / totalChatCount) * 100) : 0;
+  const donutData = [
+    { name: 'AI', value: aiCount, color: '#2E7D32' },
+    { name: 'Operator', value: operatorCount, color: '#0F4C81' },
+    { name: 'Menunggu', value: pendingCount, color: '#F6B100' },
+    { name: 'Selesai', value: resolvedCount, color: '#64748B' },
+  ];
 
   // Render Front QR Gateway when not logged in / not connected
   if (connectionStatus?.status !== 'connected') {
@@ -1393,7 +1388,7 @@ export function WhatsAppDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* Donut Stats */}
                 <div className="glass-card p-3.5 rounded-xl border border-white/10 shadow-card flex flex-col justify-between">
-                  <h4 className="text-[11px] font-bold text-white uppercase tracking-wider mb-2">STATISTIK HARI INI</h4>
+                  <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white">DISTRIBUSI PERCAKAPAN</h4>
                   <div className="h-28 w-full relative flex items-center justify-center min-w-0 min-h-0">
                     <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                       <PieChart>
@@ -1405,22 +1400,26 @@ export function WhatsAppDashboard() {
                       </PieChart>
                     </ResponsiveContainer>
                     <div className="absolute text-center">
-                      <span className="text-xs font-bold text-white block leading-none">156</span>
+                      <span className="block text-xs font-bold leading-none text-white">{totalChatCount}</span>
                       <span className="text-[8px] text-slate-400">Total Chat</span>
                     </div>
                   </div>
                   <div className="space-y-1 text-[10px] text-slate-300 mt-1">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-600"></span> AI</span>
-                      <span>108 (69%)</span>
+                      <span>{aiCount} ({getSharePercent(aiCount)}%)</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-600"></span> Operator</span>
-                      <span>34 (22%)</span>
+                      <span>{operatorCount} ({getSharePercent(operatorCount)}%)</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500"></span> Belum Dibalas</span>
-                      <span>14 (9%)</span>
+                      <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500"></span> Menunggu Respons</span>
+                      <span>{pendingCount} ({getSharePercent(pendingCount)}%)</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-slate-500"></span> Selesai</span>
+                      <span>{resolvedCount} ({getSharePercent(resolvedCount)}%)</span>
                     </div>
                   </div>
                 </div>
