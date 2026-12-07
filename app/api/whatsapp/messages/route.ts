@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiRole } from '@/lib/routeAuth';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 import { createClient } from '@supabase/supabase-js';
 
 function getBaileysUrl(): string {
@@ -7,7 +7,8 @@ function getBaileysUrl(): string {
 }
 
 function getBaileysApiKey(): string {
-  return String(process.env.BAILEYS_API_KEY || '').replace(/^["']|["']$/g, '').trim();
+  const key = String(process.env.BAILEYS_API_KEY || '').replace(/^["']|["']$/g, '').trim();
+  return isConfiguredSecret(key) ? key : '';
 }
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
