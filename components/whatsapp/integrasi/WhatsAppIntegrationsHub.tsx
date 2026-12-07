@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -72,8 +72,7 @@ export function WhatsAppIntegrationsHub() {
   const [codeLang, setCodeLang] = useState<'curl' | 'nodejs' | 'python' | 'php'>('curl');
 
   // Load Data
-  const loadData = async () => {
-    setIsLoading(true);
+  const loadData = useCallback(async () => {
     try {
       const res = await WhatsAppService.getIntegrationsData();
       if (res && res.success) {
@@ -86,11 +85,11 @@ export function WhatsAppIntegrationsHub() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    void loadData();
+  }, [loadData]);
 
   // Save Settings Handler
   const handleSaveAll = async () => {
