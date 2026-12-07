@@ -14,10 +14,11 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   
   const isLoginPage = pathname === '/login' || pathname.startsWith('/login/');
+  const isAuthCallback = pathname === '/auth/callback';
   const isGuestMeeting = pathname.startsWith('/puri-meet/guest/');
   const isPublicSurvey = pathname === '/spms/survei' || pathname.startsWith('/spms/survei/');
 
-  if (isLoginPage || isGuestMeeting || isPublicSurvey) {
+  if (isLoginPage || isAuthCallback || isGuestMeeting || isPublicSurvey) {
     return (
       <SessionProvider>
         {isLoginPage ? (
@@ -26,6 +27,8 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
               {children}
             </main>
           </AuthGuard>
+        ) : isAuthCallback ? (
+          <main className="w-full min-h-screen">{children}</main>
         ) : isPublicSurvey ? (
           <main className="w-full min-h-screen dashboard-bg flex flex-col py-10 px-4 md:px-8 overflow-y-auto">
             {children}
