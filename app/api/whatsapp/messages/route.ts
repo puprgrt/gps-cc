@@ -3,7 +3,7 @@ import { requireApiRole } from '@/lib/routeAuth';
 import { createClient } from '@supabase/supabase-js';
 
 function getBaileysUrl(): string {
-  return (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+  return (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
 }
 
 function getBaileysApiKey(): string {
