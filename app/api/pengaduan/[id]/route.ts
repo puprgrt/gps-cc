@@ -117,7 +117,7 @@ export async function PATCH(
     // Kirim notifikasi otomatis ke WhatsApp pelapor jika diminta
     if (body.notifyCitizen && item.nomorKontak) {
       try {
-        const baileysUrl = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+        const baileysUrl = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
         const apiKey = process.env.BAILEYS_API_KEY?.trim();
         
         const statusMap: Record<string, string> = {
