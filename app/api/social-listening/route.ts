@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { PSICService } from '@/services/psicService';
 
 /**
