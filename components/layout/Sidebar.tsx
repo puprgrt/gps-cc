@@ -65,7 +65,7 @@ export function Sidebar() {
             </div>}
             <button type="button" aria-label="Tutup menu" onClick={close} className="ml-auto text-blue-100 hover:text-white md:hidden"><X className="h-5 w-5" /></button>
           </div>
-          {!isCollapsed && <div className="mt-4 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2">
+          {isExpanded && <div className="mt-4 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
             <span className="text-[9px] font-semibold uppercase tracking-[.14em] text-blue-100/80">Kabupaten Garut · Jawa Barat</span>
           </div>}
@@ -91,7 +91,7 @@ export function Sidebar() {
           </nav>
         </div>
 
-        {!isCollapsed && <div className="border-t border-white/10 p-3">
+        {isExpanded && <div className="border-t border-white/10 p-3">
           <p className="mb-2 px-2 text-[9px] font-bold uppercase tracking-[.18em] text-blue-200/50">Akses cepat</p>
           <div className="grid grid-cols-2 gap-2">
             <Link href="/pelayanan" className="flex flex-col items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] p-2.5 text-blue-50 transition hover:bg-white/10">
@@ -111,9 +111,9 @@ export function Sidebar() {
 
         <div className={cn("mt-auto border-t border-white/10 bg-black/10 p-3", !isExpanded && "flex justify-center")}>
           <button onClick={() => logout()} title="Keluar sesi" className={cn("flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/[0.06] text-xs font-semibold text-blue-50 transition hover:border-rose-300/30 hover:bg-rose-500/15 hover:text-white", !isExpanded ? "justify-center p-3" : "px-3 py-2.5")}>
-            <LogOut className="h-4 w-4 shrink-0 text-amber-300" />{!isCollapsed && <span>Keluar dari sistem</span>}
+            <LogOut className="h-4 w-4 shrink-0 text-amber-300" />{isExpanded && <span>Keluar dari sistem</span>}
           </button>
-          {!isCollapsed && <p className="mt-3 text-center text-[8px] tracking-wide text-blue-100/40">GPS-CC · PUPR KABUPATEN GARUT</p>}
+          {isExpanded && <p className="mt-3 text-center text-[8px] tracking-wide text-blue-100/40">GPS-CC · PUPR KABUPATEN GARUT</p>}
         </div>
       </aside>
     </>
