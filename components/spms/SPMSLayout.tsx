@@ -45,7 +45,7 @@ export function SPMSLayout() {
         {/* Left Column (Wide) - Core Performance */}
         <div className="lg:col-span-3 flex flex-col gap-4">
           
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[300px]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-[300px]">
             <div className="lg:col-span-1">
               <SmartServiceScoreCard sss={store.sss} />
             </div>
@@ -54,18 +54,18 @@ export function SPMSLayout() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[320px]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[320px]">
             <BidangPerformanceTable data={store.bidangPerformance} />
             <SLAComplianceChart data={store.bidangPerformance} />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[250px]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-[250px]">
             <SentimentGauge metrics={store.metrics} />
             <NPSScoreCard metrics={store.metrics} />
             <SurveyOverview survey={store.surveyResults} />
           </div>
 
-          <div className="h-[400px]">
+          <div className="min-h-[400px]">
             <PerformanceHeatmap data={store.heatmapData} />
           </div>
 
