@@ -1,17 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireApiRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
+import { requireSipekaRole } from '@/lib/routeAuth';
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
-) {
+ ) {
+  const access = await requireSipekaRole('TIM_TEKNIS');
+  if (access.response) return access.response;
   try {
     const { id } = await context.params;
     const body = await req.json();
     const { timTeknisId, butuhSurvey, tanggalSurvey } = body;
 
-    if (!timTeknisId || typeof butuhSurvey !== 'boolean') {
+    if (!timTeknisId || timTeknisId !== access.user?.sipekaUserId || typeof butuhSurvey !== 'boolean') {
       return NextResponse.json(
         {
           success: false,
