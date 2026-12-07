@@ -17,7 +17,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { isOpen, isCollapsed, close, setCollapsed } = useSidebar();
   const { logout } = useAuth();
-  const isExpanded = isExpanded || isOpen;
+  const isExpanded = !isCollapsed || isOpen;
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 1280) setCollapsed(true);
