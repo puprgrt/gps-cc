@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiRole } from '@/lib/routeAuth';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import type {
@@ -18,15 +18,15 @@ const supabaseAdmin = supabaseUrl && supabaseServiceKey
 
 const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   chatwoot: {
-    isActive: Boolean(process.env.CHATWOOT_API_TOKEN),
+    isActive: isConfiguredSecret(process.env.CHATWOOT_API_TOKEN),
     baseUrl: process.env.CHATWOOT_BASE_URL || 'https://app.chatwoot.com',
-    apiAccessToken: process.env.CHATWOOT_API_TOKEN || '',
+    apiAccessToken: isConfiguredSecret(process.env.CHATWOOT_API_TOKEN) ? process.env.CHATWOOT_API_TOKEN! : '',
     accountId: process.env.CHATWOOT_ACCOUNT_ID || '1',
     inboxId: '1',
     syncLabels: true,
     syncPrivateNotes: true,
     autoAssignOperator: true,
-    status: process.env.CHATWOOT_API_TOKEN ? 'CONFIGURED' : 'DISCONNECTED',
+    status: isConfiguredSecret(process.env.CHATWOOT_API_TOKEN) ? 'CONFIGURED' : 'DISCONNECTED',
     lastSyncAt: undefined
   },
   webhooks: [
@@ -34,11 +34,11 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       id: 'wh-n8n-garut',
       name: 'n8n Automation Engine PUPR',
       targetUrl: 'https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr',
-      secretToken: process.env.N8N_WEBHOOK_SECRET || '',
+      secretToken: isConfiguredSecret(process.env.N8N_WEBHOOK_SECRET) ? process.env.N8N_WEBHOOK_SECRET! : '',
       events: ['message_received', 'critical_emergency_complaint', 'ai_routing_decision'],
       maxRetries: 3,
       timeoutSeconds: 10,
-      isActive: Boolean(process.env.N8N_WEBHOOK_SECRET),
+      isActive: isConfiguredSecret(process.env.N8N_WEBHOOK_SECRET),
       status: process.env.N8N_WEBHOOK_SECRET ? 'CONFIGURED' : 'DISCONNECTED',
       totalDeliveries: 0,
       failedDeliveries: 0
@@ -47,11 +47,11 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       id: 'wh-lapor-sp4n',
       name: 'SP4N LAPOR & SIAP Garut Bridge',
       targetUrl: 'https://lapor.garutkab.go.id/api/v2/ingest/pupr-wa',
-      secretToken: process.env.SP4N_WEBHOOK_SECRET || '',
+      secretToken: isConfiguredSecret(process.env.SP4N_WEBHOOK_SECRET) ? process.env.SP4N_WEBHOOK_SECRET! : '',
       events: ['critical_emergency_complaint', 'operator_handoff'],
       maxRetries: 5,
       timeoutSeconds: 15,
-      isActive: Boolean(process.env.SP4N_WEBHOOK_SECRET),
+      isActive: isConfiguredSecret(process.env.SP4N_WEBHOOK_SECRET),
       status: process.env.SP4N_WEBHOOK_SECRET ? 'CONFIGURED' : 'DISCONNECTED',
       totalDeliveries: 0,
       failedDeliveries: 0
@@ -59,32 +59,32 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   ],
   apiKeys: [],
   telegramBridge: {
-    isActive: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
-    botToken: process.env.TELEGRAM_BOT_TOKEN || '',
+    isActive: isConfiguredSecret(process.env.TELEGRAM_BOT_TOKEN) && Boolean(process.env.TELEGRAM_CHAT_ID),
+    botToken: isConfiguredSecret(process.env.TELEGRAM_BOT_TOKEN) ? process.env.TELEGRAM_BOT_TOKEN! : '',
     chatId: process.env.TELEGRAM_CHAT_ID || '',
     channelName: 'Tim Reaksi Cepat (TRC) PUPR Garut',
     notifyOnlyCriticalEmergency: true,
     includeMediaPreview: true,
-    status: process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID ? 'CONFIGURED' : 'DISCONNECTED',
+    status: isConfiguredSecret(process.env.TELEGRAM_BOT_TOKEN) && Boolean(process.env.TELEGRAM_CHAT_ID) ? 'CONFIGURED' : 'DISCONNECTED',
     lastNotificationSentAt: undefined
   },
   customAiGateway: {
     isActive: false,
     providerName: 'Dify.ai / Custom FastAPI',
     endpointUrl: 'https://ai-orchestrator.garutkab.go.id/v1/chat-messages',
-    apiKey: process.env.CUSTOM_AI_GATEWAY_API_KEY || '',
+    apiKey: isConfiguredSecret(process.env.CUSTOM_AI_GATEWAY_API_KEY) ? process.env.CUSTOM_AI_GATEWAY_API_KEY! : '',
     modelName: 'qwen2.5-72b-garut-custom',
     timeoutMs: 15000,
     fallbackToPuriBuiltin: true,
-    status: process.env.CUSTOM_AI_GATEWAY_API_KEY ? 'CONFIGURED' : 'DISCONNECTED'
+    status: isConfiguredSecret(process.env.CUSTOM_AI_GATEWAY_API_KEY) ? 'CONFIGURED' : 'DISCONNECTED'
   },
   simbgBridge: {
-    isActive: Boolean(process.env.SIMBG_BRIDGE_API_KEY),
+    isActive: isConfiguredSecret(process.env.SIMBG_BRIDGE_API_KEY),
     endpointUrl: 'https://simbg.pu.go.id/api/garut-kab/v1/updates',
-    apiKey: process.env.SIMBG_BRIDGE_API_KEY || '',
+    apiKey: isConfiguredSecret(process.env.SIMBG_BRIDGE_API_KEY) ? process.env.SIMBG_BRIDGE_API_KEY! : '',
     syncPermohonanPbgSlf: true,
     autoSendWaNotificationOnStatusChange: true,
-    status: process.env.SIMBG_BRIDGE_API_KEY ? 'CONFIGURED' : 'DISCONNECTED',
+    status: isConfiguredSecret(process.env.SIMBG_BRIDGE_API_KEY) ? 'CONFIGURED' : 'DISCONNECTED',
     lastSyncAt: undefined
   },
   updatedAt: new Date().toISOString(),
@@ -439,7 +439,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Host Chatwoot harus HTTPS dan terdaftar pada GPSCC_WEBHOOK_ALLOWED_HOSTS.' }, { status: 400 });
       }
 
-      if (!effectiveApiAccessToken) {
+      if (!isConfiguredSecret(effectiveApiAccessToken)) {
         return NextResponse.json({
           success: false,
           error: 'API Access Token Chatwoot wajib diisi untuk menguji koneksi.'
