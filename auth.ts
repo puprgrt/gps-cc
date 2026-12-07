@@ -1,9 +1,18 @@
+import { timingSafeEqual } from "node:crypto";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
 import CredentialsProvider from "next-auth/providers/credentials";
 
+if (process.env.NODE_ENV === "production" && !process.env.AUTH_SECRET) {
+  throw new Error("AUTH_SECRET wajib dikonfigurasi pada production.");
+}
+
 const providers: NextAuthConfig["providers"] = [];
-const keycloakConfigured = Boolean(process.env.AUTH_KEYCLOAK_ID && process.env.AUTH_KEYCLOAK_SECRET && process.env.AUTH_KEYCLOAK_ISSUER);
+const keycloakConfigured = Boolean(
+  process.env.AUTH_KEYCLOAK_ID &&
+  process.env.AUTH_KEYCLOAK_SECRET &&
+  process.env.AUTH_KEYCLOAK_ISSUER
+);
 
 if (keycloakConfigured) {
   providers.push(KeycloakProvider({
@@ -13,6 +22,36 @@ if (keycloakConfigured) {
   }));
 }
 
+function safeSecretEqual(candidate: string, expected: string): boolean {
+  const candidateBuffer = Buffer.from(candidate, "utf8");
+  const expectedBuffer = Buffer.from(expected, "utf8");
+  return candidateBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(candidateBuffer, expectedBuffer);
+}
+
+function resolveKeycloakRole(profile: unknown): "super_admin" | "admin" | "operator" | "viewer" {
+  const claims = (profile || {}) as {
+    role?: unknown;
+    roles?: unknown;
+    realm_access?: { roles?: unknown };
+    resource_access?: Record<string, { roles?: unknown }>;
+  };
+
+  const clientRoles = claims.resource_access?.[process.env.AUTH_KEYCLOAK_ID || ""]?.roles;
+  const roleValues = [
+    claims.role,
+    ...(Array.isArray(claims.roles) ? claims.roles : []),
+    ...(Array.isArray(claims.realm_access?.roles) ? claims.realm_access.roles : []),
+    ...(Array.isArray(clientRoles) ? clientRoles : []),
+  ].filter((value): value is string => typeof value === "string")
+    .map((value) => value.trim().toLowerCase());
+
+  if (roleValues.includes("super_admin")) return "super_admin";
+  if (roleValues.includes("admin")) return "admin";
+  if (roleValues.includes("operator")) return "operator";
+  return "viewer";
+}
+
 providers.push(CredentialsProvider({
   name: "Akun PUPR",
   credentials: {
@@ -20,20 +59,40 @@ providers.push(CredentialsProvider({
     password: { label: "Password", type: "password" },
   },
   async authorize(credentials) {
-    const email = typeof credentials?.email === "string" ? credentials.email.trim() : "";
+    const email = typeof credentials?.email === "string"
+      ? credentials.email.trim().toLowerCase()
+      : "";
     const password = typeof credentials?.password === "string" ? credentials.password : "";
-    if (!email || !password) return null;
+    if (!email || password.length < 12) return null;
 
-    const adminEmail = process.env.GPSCC_ADMIN_EMAIL;
+    const adminEmail = process.env.GPSCC_ADMIN_EMAIL?.trim().toLowerCase();
     const adminPassword = process.env.GPSCC_ADMIN_PASSWORD;
-    if (adminEmail && adminPassword && email === adminEmail && password === adminPassword) {
-      return { id: "gpscc-admin", name: "Administrator PUPR Garut", email: adminEmail, role: "super_admin", bidang: "SEKRETARIAT" } as any;
+    if (
+      adminEmail && adminPassword && email === adminEmail &&
+      safeSecretEqual(password, adminPassword)
+    ) {
+      return {
+        id: "gpscc-admin",
+        name: "Administrator PUPR Garut",
+        email: adminEmail,
+        role: "super_admin",
+        bidang: "SEKRETARIAT",
+      } as any;
     }
 
-    const operatorEmail = process.env.GPSCC_OPERATOR_EMAIL;
+    const operatorEmail = process.env.GPSCC_OPERATOR_EMAIL?.trim().toLowerCase();
     const operatorPassword = process.env.GPSCC_OPERATOR_PASSWORD;
-    if (operatorEmail && operatorPassword && email === operatorEmail && password === operatorPassword) {
-      return { id: "gpscc-operator", name: "Operator PUPR Garut", email: operatorEmail, role: "operator", bidang: "BINA_MARGA" } as any;
+    if (
+      operatorEmail && operatorPassword && email === operatorEmail &&
+      safeSecretEqual(password, operatorPassword)
+    ) {
+      return {
+        id: "gpscc-operator",
+        name: "Operator PUPR Garut",
+        email: operatorEmail,
+        role: "operator",
+        bidang: "BINA_MARGA",
+      } as any;
     }
 
     return null;
@@ -43,18 +102,18 @@ providers.push(CredentialsProvider({
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers,
   callbacks: {
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, profile }) {
       if (user) {
-        token.id = user.id;
-        token.role = (user as any).role || "viewer";
-        token.bidang = (user as any).bidang || "SEKRETARIAT";
+        token.id = user.id || token.sub;
+        token.role = (user as any).role || resolveKeycloakRole(profile);
+        token.bidang = (user as any).bidang || (profile as any)?.bidang || "SEKRETARIAT";
       }
       if (account?.access_token) token.accessToken = account.access_token;
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
+        session.user.id = (token.id || token.sub) as string;
         (session.user as any).role = token.role || "viewer";
         (session.user as any).bidang = token.bidang || "SEKRETARIAT";
         if (token.accessToken) (session as any).accessToken = token.accessToken;
@@ -72,7 +131,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return baseUrl;
     },
   },
-  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   pages: { signIn: "/login" },
   ...(process.env.AUTH_SECRET ? { secret: process.env.AUTH_SECRET } : {}),
   trustHost: true,
