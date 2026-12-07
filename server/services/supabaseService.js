@@ -18,16 +18,24 @@ function safePathSegment(value, fallback) {
   return normalized || fallback;
 }
 
-function extensionForMedia(mimetype, type) {
+function extensionForMedia(mimetype, type, fileName = '') {
   const mime = String(mimetype || '').toLowerCase();
   if (mime === 'image/png') return 'png';
   if (mime === 'image/webp') return 'webp';
   if (mime === 'image/jpeg' || mime === 'image/jpg') return 'jpg';
   if (mime === 'application/pdf') return 'pdf';
+  if (mime === 'application/msword') return 'doc';
+  if (mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') return 'docx';
+  if (mime === 'application/vnd.ms-excel') return 'xls';
+  if (mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') return 'xlsx';
+  if (mime === 'text/plain') return 'txt';
+
+  const extMatch = String(fileName || '').match(/\.([a-z0-9]{2,5})$/i);
+  if (extMatch) return extMatch[1].toLowerCase();
   return type === 'image' ? 'jpg' : 'pdf';
 }
 
-async function uploadWhatsAppMedia({ buffer, conversationId, messageId, mimetype, type }) {
+async function uploadWhatsAppMedia({ buffer, conversationId, messageId, mimetype, type, fileName = '' }) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
     throw new Error('Lampiran WhatsApp kosong atau tidak valid.');
   }
@@ -35,8 +43,20 @@ async function uploadWhatsAppMedia({ buffer, conversationId, messageId, mimetype
     throw new Error(`Lampiran WhatsApp melebihi batas ${MAX_WHATSAPP_MEDIA_BYTES / (1024 * 1024)} MB.`);
   }
 
-  const contentType = String(mimetype || '').toLowerCase();
-  const allowedMimeTypes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'application/pdf']);
+  const contentType = String(mimetype || '').split(';')[0].trim().toLowerCase();
+  const allowedMimeTypes = new Set([
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/webp',
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/plain',
+    'application/octet-stream',
+  ]);
   if (!allowedMimeTypes.has(contentType)) {
     throw new Error(`Tipe lampiran WhatsApp tidak diizinkan: ${contentType || 'unknown'}.`);
   }
@@ -46,7 +66,7 @@ async function uploadWhatsAppMedia({ buffer, conversationId, messageId, mimetype
     'inbound',
     now.toISOString().slice(0, 7),
     safePathSegment(conversationId, 'conversation'),
-    `${safePathSegment(messageId, String(now.getTime()))}.${extensionForMedia(contentType, type)}`,
+    `${safePathSegment(messageId, String(now.getTime()))}.${extensionForMedia(contentType, type, fileName)}`,
   ].join('/');
 
   const { error } = await supabase.storage.from(WHATSAPP_MEDIA_BUCKET).upload(storagePath, buffer, {
@@ -57,6 +77,30 @@ async function uploadWhatsAppMedia({ buffer, conversationId, messageId, mimetype
   if (error) throw error;
 
   return { storagePath, bucket: WHATSAPP_MEDIA_BUCKET };
+}
+
+async function downloadWhatsAppMedia(storagePath, bucket = WHATSAPP_MEDIA_BUCKET) {
+  if (!storagePath) return null;
+  try {
+    const cleanPath = String(storagePath).replace(/^\/+/, '');
+    if (/^https?:\/\//i.test(cleanPath)) {
+      const res = await fetch(cleanPath, { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) return null;
+      return Buffer.from(await res.arrayBuffer());
+    }
+
+    const { data, error } = await supabase.storage.from(bucket || WHATSAPP_MEDIA_BUCKET).download(cleanPath);
+    if (error || !data) {
+      return null;
+    }
+    if (typeof data.arrayBuffer === 'function') {
+      return Buffer.from(await data.arrayBuffer());
+    }
+    return Buffer.isBuffer(data) ? data : null;
+  } catch (err) {
+    console.warn('[SupabaseService] Failed to download WhatsApp media:', err.message || err);
+    return null;
+  }
 }
 
 async function saveMessage(conversationId, messageData, contactData = null) {
@@ -572,7 +616,35 @@ async function hasMessageId(messageId) {
   }
 }
 
-async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48 } = {}) {
+function isFallbackBotReply(text = '') {
+  const t = String(text || '');
+  if (!t) return false;
+  return (
+    /sistem AI kami sedang dalam pemulihan/i.test(t) ||
+    /\[SOP \/ Regulasi\s+/i.test(t) ||
+    (/Asisten Virtual Dinas PUPR/i.test(t) && /Ketik \*MENU\*/i.test(t) && /\[SOP\s*\/\s*Regulasi/i.test(t))
+  );
+}
+
+async function getLatestConversationMessage(conversationId) {
+  if (!conversationId) return null;
+  try {
+    const { data, error } = await supabase
+      .from('wa_messages')
+      .select('id, sender_type, text, timestamp')
+      .eq('conversation_id', conversationId)
+      .order('timestamp', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48, includeFallbackRetries = true } = {}) {
   try {
     const safeLimit = Math.min(Math.max(Number(limit) || 25, 1), 100);
     const safeHours = Math.min(Math.max(Number(maxAgeHours) || 48, 1), 720);
@@ -627,11 +699,29 @@ async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48
         }
 
         const latestMsg = latestMsgs[0];
-        if (!latestMsg || latestMsg.sender_type !== 'user') {
+        let targetUserMsg = null;
+        let reason = 'unreplied_user_message';
+        let fallbackMessage = null;
+
+        if (latestMsg && latestMsg.sender_type === 'user') {
+          targetUserMsg = latestMsg;
+        } else if (
+          includeFallbackRetries &&
+          latestMsg &&
+          latestMsg.sender_type === 'bot' &&
+          isFallbackBotReply(latestMsg.text) &&
+          latestMsgs[1] &&
+          latestMsgs[1].sender_type === 'user' &&
+          String(latestMsgs[1].text || '').trim().length >= 5
+        ) {
+          targetUserMsg = latestMsgs[1];
+          reason = 'fallback_bot_reply';
+          fallbackMessage = latestMsg;
+        } else {
           return null;
         }
 
-        const msgTs = latestMsg.timestamp ? new Date(latestMsg.timestamp).getTime() : 0;
+        const msgTs = targetUserMsg.timestamp ? new Date(targetUserMsg.timestamp).getTime() : 0;
         if (!msgTs || msgTs < Date.now() - safeHours * 60 * 60 * 1000) {
           return null;
         }
@@ -648,7 +738,9 @@ async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48
           cleanPhone,
           status: conv.status,
           updatedAt: conv.updated_at,
-          lastMessage: latestMsg,
+          reason,
+          fallbackMessage,
+          lastMessage: targetUserMsg,
           recentUserMessageCount: latestMsgs.filter(m => m.sender_type === 'user').length,
         };
       })
@@ -661,14 +753,96 @@ async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48
   }
 }
 
+async function getConversationReportContext(conversationId, { windowHours = 12, maxMessages = 20 } = {}) {
+  const emptyContext = {
+    conversationId: conversationId || '',
+    userMessages: [],
+    rawReportText: '',
+    attachments: [],
+  };
+  if (!conversationId) return emptyContext;
+
+  try {
+    const cutoffIso = new Date(Date.now() - windowHours * 60 * 60 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from('wa_messages')
+      .select('id, sender_type, text, timestamp, media_url, media_type')
+      .eq('conversation_id', conversationId)
+      .gte('timestamp', cutoffIso)
+      .order('timestamp', { ascending: true })
+      .limit(maxMessages);
+
+    if (error || !Array.isArray(data)) {
+      return emptyContext;
+    }
+
+    const noiseTexts = new Set(['[pesan tipe lain]', '[stiker]', '[kontak]']);
+    const userMessages = [];
+    const attachments = [];
+    const seenTexts = new Set();
+
+    for (const row of data) {
+      if (row.sender_type !== 'user') continue;
+
+      const textVal = String(row.text || '').trim();
+      const lowerText = textVal.toLowerCase();
+      if (textVal && !noiseTexts.has(lowerText) && !seenTexts.has(textVal)) {
+        seenTexts.add(textVal);
+        userMessages.push(textVal);
+      }
+
+      const mime = String(row.media_type || '').toLowerCase();
+      const hasMedia = Boolean(row.media_url) || (mime && !mime.includes('audio'));
+      if (hasMedia) {
+        const isImage = mime.startsWith('image/') || mime === 'image';
+        const isVideo = mime.startsWith('video/') || mime === 'video';
+        const attType = isImage ? 'image' : isVideo ? 'video' : 'document';
+        const extFromPath = row.media_url ? String(row.media_url).split('.').pop()?.split('?')[0] : '';
+        const inferredExt = extFromPath && extFromPath.length <= 5
+          ? extFromPath
+          : extensionForMedia(mime, attType);
+        const looksLikeFilename = /\.[a-z0-9]{2,5}$/i.test(textVal) && !textVal.includes('\n');
+        const defaultName = attType === 'image'
+          ? `Foto_Laporan_${row.id.slice(-6)}.${inferredExt}`
+          : `Dokumen_Pelapor_${row.id.slice(-6)}.${inferredExt}`;
+
+        attachments.push({
+          messageId: row.id,
+          type: attType,
+          fileName: looksLikeFilename ? textVal : defaultName,
+          mimetype: mime.includes('/') ? mime : (isImage ? 'image/jpeg' : 'application/pdf'),
+          storagePath: row.media_url || null,
+          storageBucket: WHATSAPP_MEDIA_BUCKET,
+          caption: textVal,
+          timestamp: row.timestamp,
+        });
+      }
+    }
+
+    return {
+      conversationId,
+      userMessages,
+      rawReportText: userMessages.join('\n\n'),
+      attachments,
+    };
+  } catch (err) {
+    console.warn('[SupabaseService] Error loading conversation report context:', err.message || err);
+    return emptyContext;
+  }
+}
+
 module.exports = {
   supabase,
   WHATSAPP_MEDIA_BUCKET,
   uploadWhatsAppMedia,
+  downloadWhatsAppMedia,
+  getConversationReportContext,
   saveMessage,
   updateConversationStatus,
   getActiveConversations,
   hasMessageId,
+  isFallbackBotReply,
+  getLatestConversationMessage,
   getUnrepliedCandidateConversations,
   upsertContacts,
   getBotSettings,

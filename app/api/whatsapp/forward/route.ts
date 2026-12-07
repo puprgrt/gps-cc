@@ -80,6 +80,31 @@ export async function POST(req: NextRequest) {
       }, { status: 400 });
     }
 
+    // 0. Delegasikan ke Baileys forward-bidang engine agar pesan laporan lengkap + dokumen/foto lampiran ikut diteruskan
+    try {
+      const baileysFwdRes = await fetch(`${BAILEYS_URL}/api/forward-bidang`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-baileys-api-key': BAILEYS_API_KEY
+        },
+        body: JSON.stringify({
+          ...input,
+          dispatchedBy: 'Operator Command Center',
+        }),
+        signal: AbortSignal.timeout(25000),
+      });
+
+      if (baileysFwdRes.status !== 404) {
+        const baileysResult = await baileysFwdRes.json().catch(() => null);
+        if (baileysResult && typeof baileysResult === 'object' && 'success' in baileysResult) {
+          return NextResponse.json(baileysResult, { status: baileysResult.success ? 200 : 400 });
+        }
+      }
+    } catch {
+      // Fallback ke handler lokal bila server Baileys /api/forward-bidang belum aktif
+    }
+
     // 1. Dapatkan Pengaturan dan Kontak Bidang
     const settings = getLocalSettings();
     if (!settings) {

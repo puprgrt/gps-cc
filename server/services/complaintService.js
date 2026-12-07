@@ -198,20 +198,182 @@ class ComplaintService {
     };
   }
 
+  getAttachmentKey(att) {
+    if (!att) return '';
+    return att.messageId || att.storagePath || att.url || att.fileName || '';
+  }
+
+  toTicketAttachmentMeta(att) {
+    if (!att) return null;
+    return {
+      messageId: att.messageId || undefined,
+      type: att.type === 'image' ? 'image' : att.type === 'video' ? 'video' : 'document',
+      fileName: att.fileName || (att.type === 'image' ? 'Foto_Laporan.jpg' : 'Dokumen_Pelapor.pdf'),
+      mimetype: att.mimetype || (att.type === 'image' ? 'image/jpeg' : 'application/pdf'),
+      size: att.size || undefined,
+      url: att.storagePath || att.url || '',
+      storagePath: att.storagePath || undefined,
+      storageBucket: att.storageBucket || undefined,
+      caption: att.caption || undefined,
+      uploadedAt: att.uploadedAt || att.timestamp || new Date().toISOString(),
+    };
+  }
+
+  mergeTicketAttachments(existingList = [], newItems = []) {
+    const merged = Array.isArray(existingList) ? [...existingList] : [];
+    const seen = new Set(merged.map(item => this.getAttachmentKey(item)).filter(Boolean));
+    for (const rawItem of (newItems || [])) {
+      const meta = this.toTicketAttachmentMeta(rawItem);
+      if (!meta) continue;
+      const key = this.getAttachmentKey(meta);
+      if (key && seen.has(key)) continue;
+      if (key) seen.add(key);
+      merged.push(meta);
+    }
+    return merged;
+  }
+
+  async collectReportMessagesAndAttachments(conversationId, userMessageText, senderInfo = {}) {
+    let reportContext = { userMessages: [], rawReportText: '', attachments: [] };
+    if (conversationId && typeof supabaseService.getConversationReportContext === 'function') {
+      try {
+        reportContext = await supabaseService.getConversationReportContext(conversationId, {
+          windowHours: 12,
+          maxMessages: 20,
+        });
+      } catch {
+        // Fallback cleanly to current turn message & attachment
+      }
+    }
+
+    const messageParts = Array.isArray(reportContext.userMessages) ? [...reportContext.userMessages] : [];
+    const currentText = String(userMessageText || '').trim();
+    if (currentText && !messageParts.includes(currentText)) {
+      messageParts.push(currentText);
+    }
+    const fullReportText = messageParts.join('\n\n').trim() || currentText;
+
+    const attachmentMap = new Map();
+    for (const ctxAtt of (reportContext.attachments || [])) {
+      const key = this.getAttachmentKey(ctxAtt);
+      if (key) attachmentMap.set(key, ctxAtt);
+    }
+    if (senderInfo.attachment) {
+      const liveAtt = senderInfo.attachment;
+      const key = this.getAttachmentKey(liveAtt);
+      if (key) {
+        const prev = attachmentMap.get(key) || {};
+        attachmentMap.set(key, {
+          ...prev,
+          ...liveAtt,
+          storagePath: liveAtt.storagePath || prev.storagePath || null,
+          storageBucket: liveAtt.storageBucket || prev.storageBucket || null,
+          fileName: liveAtt.fileName || prev.fileName,
+          caption: liveAtt.caption || prev.caption,
+        });
+      }
+    }
+
+    return {
+      fullReportText,
+      attachments: Array.from(attachmentMap.values()),
+    };
+  }
+
+  findByTicketNumber(ticketNumber) {
+    if (!ticketNumber) return null;
+    const normalized = String(ticketNumber).trim().toUpperCase();
+    return this.readComplaints().find(
+      c => String(c.nomorTiket || '').trim().toUpperCase() === normalized
+    ) || null;
+  }
+
   /**
    * Menangani auto-ingest pengaduan dari pesan bot secara otomatis
    */
   async handleAutoIngest(replyText, userMessageText = '', senderInfo = {}, routingDecision = {}, whatsappClient = null) {
     try {
-      const extracted = this.extractComplaintFromBotReply(replyText, userMessageText, senderInfo, routingDecision);
-      if (!extracted) return null;
-
       const complaints = this.readComplaints();
       const conversationId = senderInfo.conversationId || (senderInfo.senderJid ? `conv-${senderInfo.senderJid}` : undefined);
       const phone = senderInfo.phoneNumber || (senderInfo.senderJid ? senderInfo.senderJid.split('@')[0] : '628xxxxxxxx');
+      const twoHoursAgo = Date.now() - 2 * 3600 * 1000;
+
+      const extracted = this.extractComplaintFromBotReply(replyText, userMessageText, senderInfo, routingDecision);
+      if (!extracted) {
+        // Jika pelapor mengirim lampiran dokumen/foto susulan tepat setelah tiket pengaduan terbuka dibuat
+        if (senderInfo.attachment) {
+          const openTicket = complaints.find(c => {
+            const isRecent = new Date(c.createdAt).getTime() >= twoHoursAgo;
+            const isOpen = c.status !== 'SELESAI';
+            const sameConv = conversationId && c.conversationId === conversationId;
+            const samePhone = c.nomorKontak === phone;
+            return isOpen && isRecent && (sameConv || samePhone);
+          });
+
+          if (openTicket) {
+            const attKey = this.getAttachmentKey(senderInfo.attachment);
+            const forwardedKeys = new Set(Array.isArray(openTicket.forwardedAttachmentKeys) ? openTicket.forwardedAttachmentKeys : []);
+            openTicket.buktiLampiran = this.mergeTicketAttachments(openTicket.buktiLampiran, [senderInfo.attachment]);
+            const followUpText = String(userMessageText || '').trim();
+            if (followUpText && openTicket.pesanLaporan && !openTicket.pesanLaporan.includes(followUpText)) {
+              openTicket.pesanLaporan = `${openTicket.pesanLaporan}\n\n${followUpText}`;
+            } else if (followUpText && !openTicket.pesanLaporan) {
+              openTicket.pesanLaporan = followUpText;
+            }
+            openTicket.updatedAt = new Date().toISOString();
+
+            const alreadyForwarded = attKey && forwardedKeys.has(attKey);
+            if (!alreadyForwarded) {
+              if (attKey) forwardedKeys.add(attKey);
+              openTicket.forwardedAttachmentKeys = Array.from(forwardedKeys);
+              this.writeComplaints(complaints);
+
+              try {
+                const bidangForwardingService = require('./bidangForwardingService');
+                const forwardSettings = await bidangForwardingService.getSettings();
+                const contact = forwardSettings.contacts ? forwardSettings.contacts[openTicket.bidang] : null;
+                if (forwardSettings.isEnabled && contact && contact.isActive && contact.autoForwardPengaduan) {
+                  bidangForwardingService.dispatchForward({
+                    type: openTicket.prioritas === 'KRITIS' ? 'DARURAT' : 'PENGADUAN',
+                    bidang: openTicket.bidang,
+                    ticketNumber: openTicket.nomorTiket,
+                    conversationId,
+                    pelaporName: openTicket.pelapor,
+                    pelaporPhone: openTicket.nomorKontak,
+                    pelaporJid: senderInfo.senderJid,
+                    lokasi: openTicket.lokasi,
+                    kecamatan: openTicket.kecamatan,
+                    judul: `${openTicket.judul} (Lampiran Susulan Pelapor)`,
+                    deskripsi: openTicket.deskripsi,
+                    rawReportText: followUpText || openTicket.pesanLaporan || openTicket.deskripsi,
+                    attachments: [senderInfo.attachment],
+                    onlyProvidedAttachments: true,
+                    prioritas: openTicket.prioritas,
+                    langkahPenanganan: openTicket.langkahPenanganan,
+                    catatanDisposisi: `Lampiran dokumen/foto susulan dari pelapor untuk tiket ${openTicket.nomorTiket}.`,
+                    dispatchedBy: 'AI PURI Auto-Forward Engine',
+                    sendCitizenConfirmation: false,
+                  }, whatsappClient).catch(e => console.error('[ComplaintService] Gagal auto-forward lampiran susulan:', e.message));
+                }
+              } catch (fwdErr) {
+                console.warn('[ComplaintService] Warning auto-forward lampiran susulan:', fwdErr.message);
+              }
+            } else {
+              this.writeComplaints(complaints);
+            }
+            return openTicket;
+          }
+        }
+        return null;
+      }
+
+      const { fullReportText, attachments } = await this.collectReportMessagesAndAttachments(
+        conversationId,
+        userMessageText,
+        senderInfo
+      );
 
       // Cek apakah sudah ada tiket aktif (PENDING/DIPROSES) pada percakapan & bidang yang sama dalam 2 jam terakhir (cegah spam forward berulang)
-      const twoHoursAgo = Date.now() - 2 * 3600 * 1000;
       const existing = complaints.find(c => {
         const isRecent = new Date(c.createdAt).getTime() >= twoHoursAgo;
         const isOpen = c.status !== 'SELESAI';
@@ -223,9 +385,21 @@ class ComplaintService {
       if (existing) {
         const wasNonCritical = existing.prioritas !== 'KRITIS';
         const becameCritical = extracted.prioritas === 'KRITIS';
+        const existingFwdKeys = new Set(Array.isArray(existing.forwardedAttachmentKeys) ? existing.forwardedAttachmentKeys : []);
+        const newAttachmentsToForward = attachments.filter(att => {
+          const key = this.getAttachmentKey(att);
+          return key && !existingFwdKeys.has(key);
+        });
+
         existing.ringkasanBot = replyText;
         if (userMessageText && userMessageText.length > (existing.deskripsi || '').length) {
           existing.deskripsi = userMessageText;
+        }
+        if (fullReportText) {
+          existing.pesanLaporan = fullReportText;
+        }
+        if (attachments.length > 0) {
+          existing.buktiLampiran = this.mergeTicketAttachments(existing.buktiLampiran, attachments);
         }
         if (extracted.lokasi && extracted.lokasi !== 'Kabupaten Garut') {
           existing.lokasi = extracted.lokasi;
@@ -235,28 +409,49 @@ class ComplaintService {
           existing.prioritas = 'KRITIS';
         }
         existing.updatedAt = new Date().toISOString();
+
+        const shouldDispatchUpdate = (wasNonCritical && becameCritical) || newAttachmentsToForward.length > 0;
+        if (shouldDispatchUpdate) {
+          for (const att of newAttachmentsToForward) {
+            const key = this.getAttachmentKey(att);
+            if (key) existingFwdKeys.add(key);
+          }
+          existing.forwardedAttachmentKeys = Array.from(existingFwdKeys);
+        }
+
         this.writeComplaints(complaints);
         console.log(`[ComplaintService] Memperbarui pengaduan tiket existing: ${existing.nomorTiket}`);
 
-        // Jika status naik menjadi KRITIS darurat, teruskan notifikasi eskalasi darurat ke bidang
-        if (wasNonCritical && becameCritical) {
+        // Jika status naik menjadi KRITIS darurat ATAU ada dokumen/foto lampiran baru dari pelapor, teruskan ke bidang
+        if (shouldDispatchUpdate) {
           const bidangForwardingService = require('./bidangForwardingService');
-          bidangForwardingService.dispatchForward({
-            type: 'DARURAT',
-            bidang: existing.bidang,
-            ticketNumber: existing.nomorTiket,
-            pelaporName: existing.pelapor,
-            pelaporPhone: existing.nomorKontak,
-            pelaporJid: senderInfo.senderJid,
-            lokasi: existing.lokasi,
-            kecamatan: existing.kecamatan,
-            judul: existing.judul,
-            deskripsi: existing.deskripsi,
-            prioritas: 'KRITIS',
-            langkahPenanganan: existing.langkahPenanganan,
-            catatanDisposisi: 'Eskalasi prioritas menjadi DARURAT / KRITIS berdasarkan update pelapor.',
-            dispatchedBy: 'AI PURI Auto-Forward Engine'
-          }, whatsappClient).catch(() => {});
+          const forwardSettings = await bidangForwardingService.getSettings();
+          const contact = forwardSettings.contacts ? forwardSettings.contacts[existing.bidang] : null;
+          if (forwardSettings.isEnabled && contact && contact.isActive && contact.autoForwardPengaduan) {
+            bidangForwardingService.dispatchForward({
+              type: existing.prioritas === 'KRITIS' ? 'DARURAT' : 'PENGADUAN',
+              bidang: existing.bidang,
+              ticketNumber: existing.nomorTiket,
+              conversationId,
+              pelaporName: existing.pelapor,
+              pelaporPhone: existing.nomorKontak,
+              pelaporJid: senderInfo.senderJid,
+              lokasi: existing.lokasi,
+              kecamatan: existing.kecamatan,
+              judul: existing.judul,
+              deskripsi: existing.deskripsi,
+              rawReportText: existing.pesanLaporan || fullReportText || existing.deskripsi,
+              attachments: newAttachmentsToForward.length > 0 ? newAttachmentsToForward : [],
+              onlyProvidedAttachments: true,
+              prioritas: existing.prioritas,
+              langkahPenanganan: existing.langkahPenanganan,
+              catatanDisposisi: (wasNonCritical && becameCritical)
+                ? 'Eskalasi prioritas menjadi DARURAT / KRITIS berdasarkan update pelapor.'
+                : `Pembaruan laporan & lampiran dokumen pelapor untuk tiket ${existing.nomorTiket}.`,
+              dispatchedBy: 'AI PURI Auto-Forward Engine',
+              sendCitizenConfirmation: wasNonCritical && becameCritical,
+            }, whatsappClient).catch(() => {});
+          }
         }
         return existing;
       }
@@ -265,6 +460,7 @@ class ComplaintService {
       const seq = complaints.length + 1;
       const nomorTiket = this.generateTicketNumber(seq);
       const ticketId = `tkt-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const attachmentKeys = attachments.map(a => this.getAttachmentKey(a)).filter(Boolean);
 
       const newTicket = {
         id: ticketId,
@@ -276,13 +472,16 @@ class ComplaintService {
         kecamatan: extracted.kecamatan,
         judul: extracted.judul,
         deskripsi: extracted.deskripsi,
+        pesanLaporan: fullReportText || extracted.deskripsi,
+        buktiLampiran: this.mergeTicketAttachments([], attachments),
+        forwardedAttachmentKeys: attachmentKeys,
         bidang: extracted.bidang,
         bidangLabel: extracted.bidangLabel,
         kategori: extracted.kategori,
         prioritas: extracted.prioritas,
         status: 'PENDING',
         langkahPenanganan: extracted.langkahPenanganan,
-        ringkasanBot: extracted.ringkasanBot,
+        ringkasanBot: replyText,
         assignedOperator: routingDecision?.assignedOperatorId || 'OP-SDA-01 (TRC)',
         catatanPetugas: 'Diteruskan otomatis dari Ringkasan Laporan AI PURI ke TRC Bidang.',
         createdAt: new Date().toISOString(),
@@ -325,6 +524,7 @@ class ComplaintService {
               type: isEmergency ? 'DARURAT' : 'PENGADUAN',
               bidang: newTicket.bidang,
               ticketNumber: newTicket.nomorTiket,
+              conversationId,
               pelaporName: newTicket.pelapor,
               pelaporPhone: newTicket.nomorKontak,
               pelaporJid: senderInfo.senderJid,
@@ -332,6 +532,8 @@ class ComplaintService {
               kecamatan: newTicket.kecamatan,
               judul: newTicket.judul,
               deskripsi: newTicket.deskripsi,
+              rawReportText: newTicket.pesanLaporan,
+              attachments,
               prioritas: newTicket.prioritas,
               langkahPenanganan: newTicket.langkahPenanganan,
               catatanDisposisi: 'Disposisi otomatis oleh AI PURI dari chat WhatsApp warga.',

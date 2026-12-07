@@ -108,6 +108,7 @@ class MessageHandler {
                   messageId: msg.key.id,
                   mimetype: mime,
                   type,
+                  fileName: enrichedMetadata.fileName || '',
                 });
                 enrichedMetadata.storagePath = uploaded.storagePath;
                 enrichedMetadata.storageBucket = uploaded.bucket;
@@ -152,6 +153,7 @@ class MessageHandler {
           type,
           pushName,
           cleanPhone,
+          messageId: msg.key.id,
           mediaBase64,
           enrichedMetadata,
           mediaBuffer,
@@ -173,6 +175,7 @@ class MessageHandler {
     type = 'text',
     pushName = 'Warga Garut',
     cleanPhone = '',
+    messageId = null,
     mediaBase64 = null,
     enrichedMetadata = {},
     mediaBuffer = null,
@@ -315,19 +318,42 @@ class MessageHandler {
     const isValidText = text && text.length >= (botSettings.min_text_length || 2);
     const isMediaMessage = (type === 'document' || type === 'image');
     if (isAiEnabled && (isValidText || isMediaMessage)) {
+      const resolvedMime = enrichedMetadata?.mimetype || (type === 'image' ? 'image/jpeg' : 'application/pdf');
+      const resolvedFileName = enrichedMetadata?.fileName || `lampiran.${type === 'image' ? 'jpg' : 'pdf'}`;
       const mediaPayload = (isMediaMessage && mediaBase64) ? {
         base64: mediaBase64,
-        mimetype: enrichedMetadata?.mimetype || (type === 'image' ? 'image/jpeg' : 'application/pdf'),
-        fileName: enrichedMetadata?.fileName || `lampiran.${type === 'image' ? 'jpg' : 'pdf'}`
+        mimetype: resolvedMime,
+        fileName: resolvedFileName,
       } : null;
-      const aiHandled = await this.handleGeminiAiReply(
+      const inboundAttachment = isMediaMessage ? {
+        messageId: messageId || `att-${Date.now()}`,
+        type,
+        fileName: resolvedFileName,
+        mimetype: resolvedMime,
+        size: enrichedMetadata?.size || (mediaBuffer ? mediaBuffer.length : undefined),
+        storagePath: enrichedMetadata?.storagePath || null,
+        storageBucket: enrichedMetadata?.storageBucket || null,
+        buffer: mediaBuffer || null,
+        base64: mediaBase64 || null,
+        caption: text || '',
+        uploadedAt: new Date().toISOString(),
+      } : null;
+      const aiResult = await this.handleGeminiAiReply(
         senderJid,
         text || `[Lampiran ${type}]`,
         pushName,
         botSettings,
-        mediaPayload
+        mediaPayload,
+        inboundAttachment
       );
-      return { handled: Boolean(aiHandled), action: aiHandled ? 'ai_reply' : 'ai_failed' };
+      const aiHandled = Boolean(aiResult && (aiResult === true || aiResult.handled));
+      return {
+        handled: aiHandled,
+        action: aiHandled ? 'ai_reply' : 'ai_failed',
+        providerUsed: aiResult?.providerUsed,
+        modelName: aiResult?.modelName,
+        isFallback: Boolean(aiResult?.isFallback),
+      };
     }
 
     return { handled: false, action: 'no_matching_rule' };
@@ -409,7 +435,7 @@ class MessageHandler {
     return { text: '[Pesan Tipe Lain]', type: 'unknown', metadata: null };
   }
 
-  async handleGeminiAiReply(senderJid, messageText, pushName, botSettings = {}, mediaPayload = null) {
+  async handleGeminiAiReply(senderJid, messageText, pushName, botSettings = {}, mediaPayload = null, inboundAttachment = null) {
     try {
       const cleanPhone = '+' + senderJid.split('@')[0];
       const convId = `conv-${senderJid}`;
@@ -470,7 +496,13 @@ class MessageHandler {
         const complaintTicket = await complaintService.handleAutoIngest(
           replyText,
           messageText,
-          { name: pushName, phoneNumber: cleanPhone, senderJid, conversationId: convId },
+          {
+            name: pushName,
+            phoneNumber: cleanPhone,
+            senderJid,
+            conversationId: convId,
+            attachment: inboundAttachment,
+          },
           orchestratorResult.routingDecision,
           this.client
         );
@@ -564,6 +596,7 @@ class MessageHandler {
                 type: 'PERMOHONAN',
                 bidang: targetBidang,
                 ticketNumber: orchestratorResult.routingDecision.ticketId || `REQ-${Date.now().toString().slice(-6)}`,
+                conversationId: convId,
                 pelaporName: pushName,
                 pelaporPhone: cleanPhone,
                 pelaporJid: senderJid,
@@ -571,6 +604,8 @@ class MessageHandler {
                 layanan: orchestratorResult.routingDecision.layanan || 'Layanan Publik PUPR',
                 judul: `Permohonan ${orchestratorResult.routingDecision.layanan || 'Teknis PUPR'}`,
                 deskripsi: messageText,
+                rawReportText: messageText,
+                attachments: inboundAttachment ? [inboundAttachment] : undefined,
                 prioritas: orchestratorResult.routingDecision.prioritas || 'NORMAL',
                 catatanDisposisi: `Diteruskan otomatis oleh AI PURI (Intent: ${orchestratorResult.routingDecision.intent}).`,
                 dispatchedBy: 'AI PURI Auto-Forward Engine'
@@ -581,12 +616,18 @@ class MessageHandler {
           }
         }
         
-        return true;
+        return {
+          handled: true,
+          providerUsed: orchestratorResult.providerUsed,
+          modelName: orchestratorResult.modelName,
+          isFallback: orchestratorResult.modelName === 'puri-smart-knowledge-fallback',
+        };
       }
+      return { handled: false };
     } catch (error) {
       console.error('[MessageHandler] Gagal mengirim balasan PURI AI Orchestrator:', error.message);
       this.client.addLog('AI_ORCHESTRATOR_ERROR', `Gagal merespons AI: ${error.message}`, 'error');
-      return false;
+      return { handled: false };
     }
   }
 

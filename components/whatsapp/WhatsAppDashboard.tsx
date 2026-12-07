@@ -1665,6 +1665,7 @@ export function WhatsAppDashboard() {
             type: activeConversation.category === 'PENGADUAN' ? 'PENGADUAN' : 'PERMOHONAN',
             bidang: (activeConversation.bidang as BidangPUPR) || 'BINA_MARGA',
             ticketNumber: `WA-${activeConversation.id.slice(-6).toUpperCase()}`,
+            conversationId: activeConversation.id,
             pelaporName: activeConversation.contactName,
             pelaporPhone: activeConversation.contactNumber,
             lokasi: activeConversation.location || 'Kabupaten Garut',

@@ -240,6 +240,21 @@ class WhatsAppClient {
         }
       });
 
+      // 3b. History Sync Listener (catches unread/offline messages synced on connect via messaging-history.set)
+      this.waSocket.ev.on('messaging-history.set', async ({ chats = [], contacts = [], messages = [] }) => {
+        if (Array.isArray(contacts) && contacts.length > 0) {
+          this.syncContacts(contacts);
+        }
+        const missedHistory = await this.filterRecentMissedHistoryMessages({ chats, messages }, 12);
+        if (missedHistory.length > 0) {
+          this.addLog(
+            'MISSED_HISTORY_CATCHUP',
+            `Mendeteksi ${missedHistory.length} pesan offline dari history sync yang belum dibalas`
+          );
+          await this.messageHandler.handleIncoming(missedHistory);
+        }
+      });
+
       // 4. Call Listener
       this.waSocket.ev.on('call', async (calls) => {
         await this.callHandler.handleIncoming(calls);
@@ -247,24 +262,7 @@ class WhatsAppClient {
 
       // 5. Contacts and Presence
       this.waSocket.ev.on('contacts.upsert', async (contacts) => {
-        const validContacts = [];
-        for (const contact of contacts) {
-          const formatted = {
-            id: contact.id,
-            name: contact.name || contact.notify || contact.verifiedName || contact.id.split('@')[0],
-            imgUrl: contact.imgUrl || null,
-          };
-          this.contactsCache.set(contact.id, formatted);
-          if (contact.id.endsWith('@s.whatsapp.net')) {
-            validContacts.push(formatted);
-          }
-        }
-        // Sync to Supabase in background
-        if (validContacts.length > 0) {
-          supabaseService.upsertContacts(validContacts).catch(err => {
-            console.error('[PUPR Baileys] Error syncing contacts to Supabase:', err);
-          });
-        }
+        this.syncContacts(contacts);
       });
 
       this.waSocket.ev.on('presence.update', ({ id, presences }) => {
@@ -451,6 +449,37 @@ class WhatsAppClient {
     return await this.sendMessage(target, { text }, options);
   }
 
+  syncContacts(contacts = []) {
+    const validContacts = [];
+    for (const contact of contacts) {
+      if (!contact?.id) continue;
+      const formatted = {
+        id: contact.id,
+        name: contact.name || contact.notify || contact.verifiedName || contact.id.split('@')[0],
+        imgUrl: contact.imgUrl || null,
+      };
+      this.contactsCache.set(contact.id, formatted);
+      if (contact.id.endsWith('@s.whatsapp.net')) {
+        validContacts.push(formatted);
+      }
+    }
+    if (validContacts.length > 0) {
+      supabaseService.upsertContacts(validContacts).catch(err => {
+        console.error('[PUPR Baileys] Error syncing contacts to Supabase:', err);
+      });
+    }
+  }
+
+  isDirectUserJid(jid) {
+    if (!jid || jid === 'status@broadcast') return false;
+    return !jid.includes('@broadcast') && !jid.includes('@newsletter') && !jid.includes('@g.us');
+  }
+
+  extractMsgTimestampSec(msg) {
+    const rawTs = msg?.messageTimestamp;
+    return Number(typeof rawTs === 'object' && rawTs !== null ? (rawTs.low ?? 0) : (rawTs ?? 0));
+  }
+
   /**
    * Filter Baileys 'append' history/offline sync messages so only recent, unseen 1:1 inbound messages
    * enter the real-time MessageHandler pipeline.
@@ -471,13 +500,9 @@ class WhatsAppClient {
       const msgId = msg?.key?.id;
       const remoteJid = msg?.key?.remoteJid || '';
       if (!msgId || msg?.key?.fromMe || !msg?.message) continue;
-      if (!remoteJid || remoteJid === 'status@broadcast') continue;
-      if (remoteJid.includes('@broadcast') || remoteJid.includes('@newsletter') || remoteJid.includes('@g.us')) {
-        continue;
-      }
+      if (!this.isDirectUserJid(remoteJid)) continue;
 
-      const rawTs = msg.messageTimestamp;
-      const tsSec = Number(typeof rawTs === 'object' && rawTs !== null ? (rawTs.low ?? 0) : (rawTs ?? 0));
+      const tsSec = this.extractMsgTimestampSec(msg);
       if (!tsSec || tsSec < cutoffEpochSec) {
         continue;
       }
@@ -487,6 +512,64 @@ class WhatsAppClient {
         if (alreadySaved) continue;
       } catch {
         // Proceed conservatively if existence check fails transiently
+      }
+
+      missed.push(msg);
+    }
+
+    return missed;
+  }
+
+  /**
+   * Filter Baileys 'messaging-history.set' offline batches, picking only the latest message per 1:1 chat
+   * when that chat ends on a recent inbound user message with no newer bot/operator reply in Supabase.
+   */
+  async filterRecentMissedHistoryMessages(
+    { messages = [] } = {},
+    maxAgeHours = 12,
+    deps = {}
+  ) {
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return [];
+    }
+
+    const hasMessageFn = deps.hasMessageFn || supabaseService.hasMessageId;
+    const getLatestConvMsgFn = deps.getLatestConversationMessageFn || supabaseService.getLatestConversationMessage;
+    const cutoffEpochSec = Math.floor(Date.now() / 1000) - (maxAgeHours * 3600);
+
+    // Track chronologically latest message (fromMe or inbound) per direct chat JID
+    const latestPerChat = new Map();
+    for (const msg of messages) {
+      const msgId = msg?.key?.id;
+      const remoteJid = msg?.key?.remoteJid || '';
+      if (!msgId || !msg?.message || !this.isDirectUserJid(remoteJid)) continue;
+
+      const tsSec = this.extractMsgTimestampSec(msg);
+      if (!tsSec) continue;
+
+      const prev = latestPerChat.get(remoteJid);
+      if (!prev || tsSec > prev.tsSec || (tsSec === prev.tsSec && msg.key?.fromMe)) {
+        latestPerChat.set(remoteJid, { msg, tsSec });
+      }
+    }
+
+    const missed = [];
+    for (const [remoteJid, entry] of latestPerChat.entries()) {
+      const { msg, tsSec } = entry;
+      if (msg.key?.fromMe) continue;
+      if (tsSec < cutoffEpochSec) continue;
+
+      try {
+        const alreadySaved = await hasMessageFn(msg.key.id);
+        if (alreadySaved) continue;
+
+        const dbLatest = await getLatestConvMsgFn(`conv-${remoteJid}`);
+        if (dbLatest && (dbLatest.sender_type === 'bot' || dbLatest.sender_type === 'operator')) {
+          const dbTsMs = dbLatest.timestamp ? new Date(dbLatest.timestamp).getTime() : 0;
+          if (dbTsMs >= tsSec * 1000) continue;
+        }
+      } catch {
+        // Ignore transient lookup failures
       }
 
       missed.push(msg);

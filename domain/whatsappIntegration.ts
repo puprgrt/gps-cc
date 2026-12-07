@@ -208,11 +208,13 @@ export interface ForwardDispatchInput {
   ticketNumber?: string;
   pelaporName: string;
   pelaporPhone?: string;
+  pelaporJid?: string;
   lokasi?: string;
   kecamatan?: string;
   layanan?: string;
   judul: string;
   deskripsi: string;
+  rawReportText?: string;
   prioritas: 'RENDAH' | 'NORMAL' | 'TINGGI' | 'KRITIS' | string;
   langkahPenanganan?: string;
   catatanDisposisi?: string;
@@ -229,6 +231,8 @@ export interface ForwardDispatchResult {
   formattedMessage: string;
   dispatchedAt: string;
   citizenNotified?: boolean;
+  forwardedAttachmentsCount?: number;
+  forwardedAttachments?: Array<{ fileName: string; type: string; messageId?: string }>;
   error?: string;
 }
 

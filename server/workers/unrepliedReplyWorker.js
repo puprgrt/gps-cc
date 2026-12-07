@@ -2,6 +2,7 @@ const supabaseService = require('../services/supabaseService');
 
 const DEFAULT_INTERVAL_MS = 5 * 60 * 1000;
 const DEFAULT_COOLDOWN_MS = 15 * 60 * 1000;
+const FALLBACK_RETRY_COOLDOWN_MS = 60 * 60 * 1000;
 const MAX_COOLDOWN_ENTRIES = 500;
 
 const inFlightMessages = new Set();
@@ -55,10 +56,15 @@ async function findUnrepliedConversations(options = {}, deps = {}) {
     limit = 25,
     maxAgeHours = 48,
     includeCooldown = true,
+    includeFallbackRetries = true,
   } = options;
 
   const sb = getSupabaseService(deps);
-  const candidates = await sb.getUnrepliedCandidateConversations({ limit, maxAgeHours });
+  const candidates = await sb.getUnrepliedCandidateConversations({
+    limit,
+    maxAgeHours,
+    includeFallbackRetries,
+  });
   if (includeCooldown) {
     return candidates;
   }
@@ -71,7 +77,8 @@ async function findUnrepliedConversations(options = {}, deps = {}) {
     if (!msgId) return false;
     if (inFlightMessages.has(msgId)) return false;
     const cooldownEntry = processedCooldownMap.get(msgId);
-    if (cooldownEntry && (now - cooldownEntry.timestamp < DEFAULT_COOLDOWN_MS)) {
+    const activeCooldownMs = cooldownEntry?.cooldownMs || DEFAULT_COOLDOWN_MS;
+    if (cooldownEntry && (now - cooldownEntry.timestamp < activeCooldownMs)) {
       return false;
     }
     return true;
@@ -88,6 +95,7 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
     dryRun = false,
     pacingDelayMs = 500,
     forceRetryCooldown = false,
+    includeFallbackRetries = true,
   } = options;
 
   if (isScanRunning) {
@@ -150,7 +158,11 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
       return summary;
     }
 
-    const allCandidates = await sb.getUnrepliedCandidateConversations({ limit, maxAgeHours });
+    const allCandidates = await sb.getUnrepliedCandidateConversations({
+      limit,
+      maxAgeHours,
+      includeFallbackRetries,
+    });
     const now = Date.now();
     pruneCooldownMap(now);
 
@@ -173,19 +185,22 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
           senderJid: candidate.senderJid,
           pushName: candidate.pushName,
           messageId: msgId,
+          reason: candidate.reason || 'unreplied_user_message',
           status: 'skipped_in_flight',
         });
         continue;
       }
 
       const cooldownEntry = processedCooldownMap.get(msgId);
-      if (!forceRetryCooldown && cooldownEntry && (now - cooldownEntry.timestamp < DEFAULT_COOLDOWN_MS)) {
+      const activeCooldownMs = cooldownEntry?.cooldownMs || DEFAULT_COOLDOWN_MS;
+      if (!forceRetryCooldown && cooldownEntry && (now - cooldownEntry.timestamp < activeCooldownMs)) {
         skippedCount += 1;
         items.push({
           conversationId: candidate.conversationId,
           senderJid: candidate.senderJid,
           pushName: candidate.pushName,
           messageId: msgId,
+          reason: candidate.reason || 'unreplied_user_message',
           status: 'skipped_cooldown',
         });
         continue;
@@ -199,6 +214,7 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
           senderJid: candidate.senderJid,
           pushName: candidate.pushName,
           messageId: msgId,
+          reason: candidate.reason || 'unreplied_user_message',
           status: 'skipped_empty_text',
         });
         continue;
@@ -210,6 +226,7 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
           senderJid: candidate.senderJid,
           pushName: candidate.pushName,
           messageId: msgId,
+          reason: candidate.reason || 'unreplied_user_message',
           preview: messageText.slice(0, 100),
           timestamp: candidate.lastMessage.timestamp,
           status: 'dry_run_candidate',
@@ -227,9 +244,13 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
           cleanPhone: candidate.cleanPhone,
         });
 
+        const returnedFallback = Boolean(result?.isFallback);
         processedCooldownMap.set(msgId, {
           timestamp: Date.now(),
           action: result?.action || (result?.handled ? 'replied' : 'unhandled'),
+          cooldownMs: (candidate.reason === 'fallback_bot_reply' && returnedFallback)
+            ? FALLBACK_RETRY_COOLDOWN_MS
+            : DEFAULT_COOLDOWN_MS,
         });
 
         if (result && result.handled) {
@@ -239,7 +260,10 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
             senderJid: candidate.senderJid,
             pushName: candidate.pushName,
             messageId: msgId,
+            reason: candidate.reason || 'unreplied_user_message',
             action: result.action,
+            providerUsed: result.providerUsed,
+            isFallback: returnedFallback,
             status: 'replied',
           });
           if (pacingDelayMs > 0) {

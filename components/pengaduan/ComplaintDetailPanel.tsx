@@ -517,6 +517,7 @@ export function ComplaintDetailPanel({
             type: ticket.prioritas === 'KRITIS' ? 'DARURAT' : 'PENGADUAN',
             bidang: (ticket.bidang as BidangPUPR) || 'BINA_MARGA',
             ticketNumber: ticket.nomorTiket,
+            conversationId: ticket.conversationId,
             pelaporName: ticket.pelapor,
             pelaporPhone: ticket.nomorKontak,
             lokasi: ticket.lokasi,

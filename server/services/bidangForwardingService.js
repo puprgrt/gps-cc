@@ -249,10 +249,127 @@ class BidangForwardingService {
     return settings.contacts[key] || settings.contacts['SEKRETARIAT'];
   }
 
-  formatForwardMessage(input, contact, settings) {
+  getAttachmentKey(att) {
+    if (!att) return '';
+    return att.messageId || att.storagePath || att.url || att.fileName || '';
+  }
+
+  /**
+   * Collect original citizen report messages & attachments from input, local ticket store, and Supabase.
+   */
+  async resolveReportContext(input = {}) {
+    let ticket = null;
+    if (input.ticketNumber) {
+      try {
+        const complaintService = require('./complaintService');
+        ticket = complaintService.findByTicketNumber(input.ticketNumber);
+      } catch {
+        // Ignore circular/missing lookup error
+      }
+    }
+
+    let conversationId = input.conversationId || ticket?.conversationId || '';
+    if (!conversationId && input.pelaporJid && input.pelaporJid.includes('@')) {
+      conversationId = `conv-${input.pelaporJid.replace(/^\+/, '')}`;
+    } else if (!conversationId && input.pelaporPhone) {
+      if (String(input.pelaporPhone).includes('@')) {
+        conversationId = `conv-${String(input.pelaporPhone).replace(/^\+/, '')}`;
+      } else {
+        let digits = String(input.pelaporPhone).replace(/\D/g, '');
+        if (digits.startsWith('0')) digits = '62' + digits.substring(1);
+        else if (digits.startsWith('8')) digits = '62' + digits;
+        if (digits.length >= 9) {
+          conversationId = `conv-${digits}@s.whatsapp.net`;
+        }
+      }
+    }
+
+    let sbContext = { userMessages: [], rawReportText: '', attachments: [] };
+    if (conversationId && typeof supabaseService.getConversationReportContext === 'function') {
+      sbContext = await supabaseService.getConversationReportContext(conversationId, {
+        windowHours: 24,
+        maxMessages: 20,
+      }).catch(() => sbContext);
+    }
+
+    const rawParts = [];
+    if (input.rawReportText && String(input.rawReportText).trim()) {
+      rawParts.push(String(input.rawReportText).trim());
+    } else if (ticket?.pesanLaporan && String(ticket.pesanLaporan).trim()) {
+      rawParts.push(String(ticket.pesanLaporan).trim());
+    } else if (sbContext.rawReportText && String(sbContext.rawReportText).trim()) {
+      rawParts.push(String(sbContext.rawReportText).trim());
+    }
+    const resolvedRawReportText = rawParts.join('\n\n').trim() || String(input.deskripsi || '').trim();
+
+    // Merge attachments without duplicates, preferring items that carry live Buffer/base64.
+    // When onlyProvidedAttachments is true (follow-up disposition), skip historical ticket/Supabase attachments.
+    const mergedMap = new Map();
+    const sources = input.onlyProvidedAttachments
+      ? [...(Array.isArray(input.attachments) ? input.attachments : [])]
+      : [
+          ...(Array.isArray(sbContext.attachments) ? sbContext.attachments : []),
+          ...(Array.isArray(ticket?.buktiLampiran) ? ticket.buktiLampiran : []),
+          ...(Array.isArray(input.attachments) ? input.attachments : []),
+        ];
+
+    for (const att of sources) {
+      if (!att) continue;
+      const key = this.getAttachmentKey(att);
+      if (!key) continue;
+      const prev = mergedMap.get(key) || {};
+      mergedMap.set(key, {
+        ...prev,
+        ...att,
+        buffer: att.buffer || prev.buffer || null,
+        base64: att.base64 || prev.base64 || null,
+        storagePath: att.storagePath || att.url || prev.storagePath || prev.url || null,
+        storageBucket: att.storageBucket || prev.storageBucket || undefined,
+        fileName: att.fileName || prev.fileName,
+        mimetype: att.mimetype || prev.mimetype,
+        caption: att.caption || prev.caption,
+      });
+    }
+
+    // Prioritize documents first ("terutama dokumen yang diberikan oleh pelapor"), then images/videos
+    const typePriority = { document: 0, image: 1, video: 2 };
+    const resolvedAttachments = Array.from(mergedMap.values()).sort((a, b) => {
+      const pa = typePriority[a.type] ?? 3;
+      const pb = typePriority[b.type] ?? 3;
+      return pa - pb;
+    });
+
+    return {
+      conversationId,
+      rawReportText: resolvedRawReportText,
+      attachments: resolvedAttachments,
+    };
+  }
+
+  async resolveAttachmentBuffer(att) {
+    if (!att) return null;
+    if (Buffer.isBuffer(att.buffer) && att.buffer.length > 0) {
+      return att.buffer;
+    }
+    if (att.base64 && typeof att.base64 === 'string') {
+      const cleanB64 = att.base64.includes(',') ? att.base64.split(',').pop() : att.base64;
+      if (cleanB64) return Buffer.from(cleanB64, 'base64');
+    }
+    const storagePath = att.storagePath || att.url;
+    if (storagePath && typeof supabaseService.downloadWhatsAppMedia === 'function') {
+      return await supabaseService.downloadWhatsAppMedia(storagePath, att.storageBucket);
+    }
+    return null;
+  }
+
+  formatForwardMessage(input, contact, settings, enriched = {}) {
     const isPengaduan = input.type === 'PENGADUAN' || input.type === 'DARURAT';
     let template = contact.customTemplate || 
       (isPengaduan ? settings.defaultTemplatePengaduan : settings.defaultTemplatePermohonan);
+
+    const rawReportText = (enriched.rawReportText || input.rawReportText || '').trim();
+    const attachments = Array.isArray(enriched.attachments) ? enriched.attachments : (input.attachments || []);
+    const hasPesanPlaceholder = template.includes('{{pesanPelapor}}');
 
     const replacements = {
       '{{namaBidang}}': contact.namaBidang || input.bidang,
@@ -265,6 +382,7 @@ class BidangForwardingService {
       '{{kategori}}': input.kategori || input.layanan || 'Infrastruktur Publik',
       '{{layanan}}': input.layanan || 'Layanan PUPR',
       '{{deskripsi}}': input.deskripsi || input.judul || '-',
+      '{{pesanPelapor}}': rawReportText || input.deskripsi || '-',
       '{{langkahPenanganan}}': input.langkahPenanganan || 'Segera lakukan koordinasi lapangan dan verifikasi teknis.',
       '{{catatanDisposisi}}': input.catatanDisposisi || 'Diteruskan langsung dari Command Center Dinas PUPR Garut.'
     };
@@ -272,6 +390,24 @@ class BidangForwardingService {
     let result = template;
     for (const [key, val] of Object.entries(replacements)) {
       result = result.split(key).join(String(val));
+    }
+
+    const extraSections = [];
+    const normalizedDesk = String(input.deskripsi || '').trim();
+    if (!hasPesanPlaceholder && rawReportText && rawReportText !== normalizedDesk) {
+      extraSections.push(`📩 *Pesan Laporan Lengkap Pelapor:*\n"${rawReportText}"`);
+    }
+
+    if (attachments.length > 0) {
+      const fileLines = attachments
+        .slice(0, 10)
+        .map((a, idx) => `${idx + 1}. ${a.fileName || `Lampiran_${idx + 1}`} (${a.type === 'document' ? 'Dokumen' : a.type === 'image' ? 'Foto' : 'Media'})`)
+        .join('\n');
+      extraSections.push(`📎 *Lampiran dari Pelapor (${attachments.length} berkas, dikirim di bawah ini):*\n${fileLines}`);
+    }
+
+    if (extraSections.length > 0) {
+      result = `${result}\n\n${extraSections.join('\n\n')}`;
     }
 
     return result;
@@ -290,8 +426,69 @@ class BidangForwardingService {
     );
   }
 
+  async sendAttachmentToBidang(targetJid, cleanWa, att, input, activeClient) {
+    const buffer = await this.resolveAttachmentBuffer(att);
+    if (!buffer || buffer.length === 0) {
+      return { ok: false, fileName: att.fileName || 'lampiran', error: 'Buffer lampiran tidak tersedia' };
+    }
+
+    const fileName = att.fileName || (att.type === 'image' ? 'Foto_Laporan.jpg' : 'Dokumen_Pelapor.pdf');
+    const mimetype = att.mimetype || (att.type === 'image' ? 'image/jpeg' : 'application/pdf');
+    const cleanCaption = String(att.caption || '').trim();
+    const hasMeaningfulCaption =
+      cleanCaption &&
+      cleanCaption !== '[Dokumen]' &&
+      cleanCaption !== '[Gambar]' &&
+      cleanCaption !== '[Video]' &&
+      cleanCaption !== fileName;
+
+    const captionText =
+      `📎 *LAMPIRAN LAPORAN WARGA — Tiket #${input.ticketNumber || '-'}*\n` +
+      `👤 *Pelapor:* ${input.pelaporName || 'Warga Garut'} (${input.pelaporPhone || '-'})\n` +
+      `📁 *Berkas:* ${fileName}` +
+      (hasMeaningfulCaption ? `\n📝 *Keterangan Pelapor:* "${cleanCaption}"` : '');
+
+    if (activeClient && typeof activeClient.sendMessageReliable === 'function') {
+      let msgPayload;
+      if (att.type === 'image' || mimetype.startsWith('image/')) {
+        msgPayload = { image: buffer, mimetype, caption: captionText };
+      } else if (att.type === 'video' || mimetype.startsWith('video/')) {
+        msgPayload = { video: buffer, mimetype, caption: captionText };
+      } else {
+        msgPayload = { document: buffer, mimetype, fileName, caption: captionText };
+      }
+      const sent = await activeClient.sendMessageReliable(targetJid, msgPayload);
+      return { ok: true, fileName, type: att.type || 'document', messageId: sent?.key?.id };
+    }
+
+    const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+    const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
+    const mediaType = (att.type === 'image' || mimetype.startsWith('image/')) ? 'image' : 'document';
+    const res = await fetch(`${BAILEYS_URL}/api/send-media`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-baileys-api-key': BAILEYS_API_KEY
+      },
+      body: JSON.stringify({
+        to: cleanWa,
+        base64Data: buffer.toString('base64'),
+        caption: captionText,
+        mimetype,
+        fileName,
+        type: mediaType,
+      })
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      return { ok: false, fileName, error: errData.error || `HTTP ${res.status}` };
+    }
+    const resData = await res.json().catch(() => ({}));
+    return { ok: true, fileName, type: mediaType, messageId: resData?.data?.key?.id };
+  }
+
   /**
-   * Dispatch Forwarding WhatsApp Message
+   * Dispatch Forwarding WhatsApp Message + Citizen Report Text + Attached Documents
    */
   async dispatchForward(input, whatsappClient = null) {
     const settings = await this.getSettings();
@@ -322,10 +519,12 @@ class BidangForwardingService {
       };
     }
 
-    const formattedMessage = this.formatForwardMessage(input, contact, settings);
+    const reportContext = await this.resolveReportContext(input);
+    const formattedMessage = this.formatForwardMessage(input, contact, settings, reportContext);
     let messageId = `fwd-${Date.now()}`;
     let isSuccess = false;
     let errorMessage = null;
+    const forwardedAttachments = [];
 
     // Format nomor WhatsApp tujuan
     let cleanWa = targetWa;
@@ -334,7 +533,7 @@ class BidangForwardingService {
     }
     const targetJid = cleanWa + '@s.whatsapp.net';
 
-    // 1. Eksekusi pengiriman melalui Baileys Client (gunakan instance yang di-pass atau yang ter-inject)
+    // 1. Eksekusi pengiriman pesan disposisi utama melalui Baileys Client
     const activeClient = whatsappClient || this.whatsappClient;
     try {
       if (activeClient && typeof activeClient.sendMessageReliable === 'function') {
@@ -377,10 +576,43 @@ class BidangForwardingService {
       errorMessage = sendErr.message;
     }
 
+    // 1b. Teruskan seluruh dokumen / foto lampiran pelapor ke nomor WA Bidang
+    if (isSuccess && reportContext.attachments.length > 0) {
+      for (const att of reportContext.attachments.slice(0, 10)) {
+        try {
+          const attResult = await this.sendAttachmentToBidang(targetJid, cleanWa, att, input, activeClient);
+          if (attResult.ok) {
+            forwardedAttachments.push({
+              fileName: attResult.fileName,
+              type: attResult.type,
+              messageId: attResult.messageId,
+            });
+          } else {
+            console.warn(`[BidangForwardingService] Lampiran "${attResult.fileName}" tidak dapat diteruskan: ${attResult.error}`);
+            if (activeClient?.addLog) {
+              activeClient.addLog('FORWARD_ATTACHMENT_WARNING', `Gagal teruskan lampiran ${attResult.fileName}: ${attResult.error}`, 'warn');
+            }
+          }
+        } catch (attErr) {
+          console.warn(`[BidangForwardingService] Error meneruskan lampiran:`, attErr.message);
+        }
+      }
+
+      if (forwardedAttachments.length > 0 && activeClient?.addLog) {
+        activeClient.addLog(
+          'FORWARD_ATTACHMENT_SENT',
+          `${forwardedAttachments.length} dokumen/foto lampiran tiket [${input.ticketNumber || 'TKT'}] diteruskan ke ${contact.namaBidang}`
+        );
+      }
+    }
+
     // 2. Opsional: Notifikasi konfirmasi ke warga (pertahankan @lid JID bila tersedia)
     let citizenNotified = false;
     const rawCitizenTarget = input.pelaporJid || input.pelaporPhone || '';
-    if (isSuccess && (input.sendCitizenConfirmation || settings.notifyCitizenOnForward) && rawCitizenTarget) {
+    const shouldNotifyCitizen = input.sendCitizenConfirmation !== undefined
+      ? Boolean(input.sendCitizenConfirmation)
+      : Boolean(settings.notifyCitizenOnForward);
+    if (isSuccess && shouldNotifyCitizen && rawCitizenTarget) {
       let citizenJid = null;
       if (rawCitizenTarget.includes('@lid') || rawCitizenTarget.includes('@s.whatsapp.net')) {
         citizenJid = rawCitizenTarget.replace(/^\+/, '');
@@ -418,6 +650,7 @@ class BidangForwardingService {
       prioritas: input.prioritas || 'NORMAL',
       dispatchedBy: input.dispatchedBy || 'PURI AI Automated Router',
       status: isSuccess ? 'SUCCESS' : 'FAILED',
+      forwardedAttachmentsCount: forwardedAttachments.length,
       errorMessage: errorMessage || undefined,
       createdAt: new Date().toISOString()
     };
@@ -457,6 +690,8 @@ class BidangForwardingService {
       formattedMessage,
       dispatchedAt: new Date().toISOString(),
       citizenNotified,
+      forwardedAttachmentsCount: forwardedAttachments.length,
+      forwardedAttachments,
       error: errorMessage || undefined
     };
   }

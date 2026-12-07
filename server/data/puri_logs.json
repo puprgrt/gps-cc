@@ -1,5 +1,26 @@
 [
   {
+    "id": "log-1796614212849",
+    "timestamp": "2026-12-07T03:30:12.849Z",
+    "event": "USER_INFO",
+    "details": "Masuk sebagai: puri117",
+    "level": "info"
+  },
+  {
+    "id": "log-1796614212847",
+    "timestamp": "2026-12-07T03:30:12.847Z",
+    "event": "CONNECTED",
+    "details": "Terhubung ke jaringan Meta WhatsApp",
+    "level": "success"
+  },
+  {
+    "id": "log-1796614211153",
+    "timestamp": "2026-12-07T03:30:11.153Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1057620564 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
     "id": "log-1796612753376",
     "timestamp": "2026-12-07T03:05:53.376Z",
     "event": "USER_INFO",
@@ -3474,27 +3495,6 @@
   {
     "id": "log-1796121262320",
     "timestamp": "2026-12-01T10:34:22.320Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796121242250",
-    "timestamp": "2026-12-01T10:34:02.250Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796121242249",
-    "timestamp": "2026-12-01T10:34:02.249Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796121239369",
-    "timestamp": "2026-12-01T10:33:59.369Z",
     "event": "SOCKET_INITIALIZING",
     "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
     "level": "info"
