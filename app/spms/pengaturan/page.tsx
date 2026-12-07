@@ -14,7 +14,6 @@ export default function SPMSSettingsPage() {
   const [copied, setCopied] = useState(false);
 
   const loadSettings = useCallback(async () => {
-    setIsLoading(true);
     try {
       const data = await SPMSSurveyService.getSettings();
       setSettings(data);
@@ -27,7 +26,7 @@ export default function SPMSSettingsPage() {
   }, []);
 
   useEffect(() => {
-    void loadSettings();
+    void Promise.resolve().then(loadSettings);
   }, [loadSettings]);
 
   const handleSave = async () => {
