@@ -182,7 +182,7 @@ export default function AICustomerServicePage() {
               <Sparkles className="h-3.5 w-3.5" />
               Front Office Digital 24/7 • PURI AI Orchestrator
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
               AI Customer Service & Konsultasi Publik
             </h1>
             <p className="text-sm text-slate-500">
@@ -192,7 +192,7 @@ export default function AICustomerServicePage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 flex items-center gap-1.5">
+          <Badge className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4" />
             100% Free-Tier & Local Fallback
           </Badge>
@@ -206,10 +206,10 @@ export default function AICustomerServicePage() {
           <Card className="bg-white border-slate-200">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 text-amber-400" />
+                <HelpCircle className="h-4 w-4 text-amber-600" />
                 Pertanyaan Cepat (0-Token Cache)
               </CardTitle>
-              <CardDescription className="text-xs text-slate-400">
+              <CardDescription className="text-xs text-slate-600">
                 Klik untuk menguji kecepatan respons &lt; 5ms
               </CardDescription>
             </CardHeader>
