@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import ragService from '@/server/services/ragService';
 import cacheService from '@/server/services/cacheService';
 
