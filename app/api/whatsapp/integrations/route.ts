@@ -39,7 +39,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       maxRetries: 3,
       timeoutSeconds: 10,
       isActive: isConfiguredSecret(process.env.N8N_WEBHOOK_SECRET),
-      status: process.env.N8N_WEBHOOK_SECRET ? 'CONFIGURED' : 'DISCONNECTED',
+      status: isConfiguredSecret(process.env.N8N_WEBHOOK_SECRET) ? 'CONFIGURED' : 'DISCONNECTED',
       totalDeliveries: 0,
       failedDeliveries: 0
     },
@@ -52,7 +52,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       maxRetries: 5,
       timeoutSeconds: 15,
       isActive: isConfiguredSecret(process.env.SP4N_WEBHOOK_SECRET),
-      status: process.env.SP4N_WEBHOOK_SECRET ? 'CONFIGURED' : 'DISCONNECTED',
+      status: isConfiguredSecret(process.env.SP4N_WEBHOOK_SECRET) ? 'CONFIGURED' : 'DISCONNECTED',
       totalDeliveries: 0,
       failedDeliveries: 0
     }
@@ -362,6 +362,9 @@ export async function POST(req: NextRequest) {
         'X-PUPR-Delivery': `dlv_${Date.now()}`
       };
 
+      if (secretToken && !isConfiguredSecret(secretToken)) {
+        return NextResponse.json({ success: false, error: 'Secret webhook harus acak dan minimal 24 karakter.' }, { status: 400 });
+      }
       if (secretToken) {
         const hmac = crypto.createHmac('sha256', secretToken);
         const signature = hmac.update(payloadString).digest('hex');
