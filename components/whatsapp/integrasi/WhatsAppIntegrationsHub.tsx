@@ -111,8 +111,8 @@ export function WhatsAppIntegrationsHub() {
   // Generate and persist the API key before showing its one-time secret.
   const handleGenerateKey = async () => {
     if (!newKeyName.trim() || isGeneratingKey) return;
-    // Capture a non-null settings snapshot before the async operation.
-    // This also prevents generating a key that cannot be persisted.
+
+    // Keep a non-null snapshot for the entire async operation.
     const currentSettings = settings;
     if (!currentSettings) {
       setErrorMessage('Pengaturan integrasi belum dimuat. Muat ulang halaman sebelum membuat API key.');
@@ -135,7 +135,7 @@ export function WhatsAppIntegrationsHub() {
         throw new Error(res?.error || 'Gagal membuat Kunci API.');
       }
 
-      const nextSettings = {
+      const nextSettings: WhatsAppIntegrationSettings = {
         ...currentSettings,
         apiKeys: [res.apiKey, ...(currentSettings.apiKeys || [])]
       };
@@ -205,7 +205,8 @@ export function WhatsAppIntegrationsHub() {
       }
     } catch (e: any) {
       setChatwootTestMessage({ success: false, text: e.message || 'Koneksi ke Chatwoot gagal.' });
-    } finally {      setIsTestingChatwoot(false);
+    } finally {
+      setIsTestingChatwoot(false);
     }
   };
 
@@ -404,7 +405,8 @@ export function WhatsAppIntegrationsHub() {
             }`}
           >
             <span>{tab.label}</span>
-            {tab.badge && (              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+            {tab.badge && (
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
                 activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-blue-500/20 text-blue-300'
               }`}>
                 {tab.badge}
@@ -603,7 +605,8 @@ export function WhatsAppIntegrationsHub() {
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <span>💬</span> Konfigurasi Chatwoot Omnichannel Inbox
-              </h2>              <p className="text-xs text-slate-400 mt-1">
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
                 Hubungkan nomor WhatsApp Baileys PUPR Garut ke Chatwoot agar operator dapat membalas pesan warga melalui antarmuka web helpdesk Chatwoot.
               </p>
             </div>
@@ -803,3 +806,793 @@ export function WhatsAppIntegrationsHub() {
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <label className="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-white/10 cursor-pointer">
+                      <span>Aktif:</span>
+                      <input
+                        type="checkbox"
+                        checked={wh.isActive}
+                        onChange={(e) => {
+                          const updated = [...settings.webhooks];
+                          updated[idx].isActive = e.target.checked;
+                          setSettings({ ...settings, webhooks: updated });
+                        }}
+                        className="w-4 h-4 accent-blue-600 rounded"
+                      />
+                    </label>
+                    <Button
+                      onClick={() => {
+                        const updated = settings.webhooks.filter((_: any, i: number) => i !== idx);
+                        setSettings({ ...settings, webhooks: updated });
+                      }}
+                      variant="ghost"
+                      size="sm"
+                      className="text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 h-8 px-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-300">Target Webhook URL (POST)</label>
+                    <Input
+                      value={wh.targetUrl}
+                      onChange={(e) => {
+                        const updated = [...settings.webhooks];
+                        updated[idx].targetUrl = e.target.value;
+                        setSettings({ ...settings, webhooks: updated });
+                      }}
+                      placeholder="https://n8n.example.com/webhook/..."
+                      className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-300">Secret Token (Header X-PUPR-Signature HMAC)</label>
+                    <Input
+                      value={wh.secretToken || ''}
+                      onChange={(e) => {
+                        const updated = [...settings.webhooks];
+                        updated[idx].secretToken = e.target.value;
+                        setSettings({ ...settings, webhooks: updated });
+                      }}
+                      placeholder="whsec_..."
+                      className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                {/* Event Trigger Selection */}
+                <div className="space-y-2 pt-2 border-t border-white/10">
+                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Peristiwa yang Memicu Webhook (Events)</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {EVENT_OPTIONS.map((ev) => {
+                      const isChecked = wh.events.includes(ev.id);
+                      return (
+                        <label
+                          key={ev.id}
+                          className={`p-2.5 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-all ${
+                            isChecked
+                              ? 'bg-blue-600/20 border-blue-500/40 text-white font-medium'
+                              : 'bg-slate-900/40 border-white/5 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              const updated = [...settings.webhooks];
+                              if (e.target.checked) {
+                                updated[idx].events = [...updated[idx].events, ev.id];
+                              } else {
+                                updated[idx].events = updated[idx].events.filter((x: WebhookEventTrigger) => x !== ev.id);
+                              }
+                              setSettings({ ...settings, webhooks: updated });
+                            }}
+                            className="w-4 h-4 accent-blue-600 rounded mt-0.5"
+                          />
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-1.5 text-xs font-semibold">
+                              <span>{ev.icon}</span>
+                              <span>{ev.label}</span>
+                            </div>
+                            <p className="text-[10px] text-slate-400 leading-tight">{ev.desc}</p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: REST API KEYS */}
+      {activeTab === 'apikeys' && (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <span>🔑</span> Kunci REST API untuk Aplikasi Eksternal
+              </h2>
+              <p className="text-xs text-slate-400">
+                Gunakan Kunci API ini pada aplikasi luar (misal SIMBG, Portal Perizinan, Sistem Kepegawaian) untuk mengirim pesan WhatsApp secara terautentikasi.
+              </p>
+            </div>
+
+            <Button
+              onClick={() => {
+                setCreatedKeyResult(null);
+                setNewKeyName('');
+                setShowNewKeyModal(true);
+              }}
+              className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs h-9 gap-2"
+            >
+              <Plus className="w-4 h-4" /> Buat Kunci API Baru
+            </Button>
+          </div>
+
+          {/* Modal Buat Key Baru */}
+          <AnimatePresence>
+            {showNewKeyModal && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="glass-card p-6 rounded-2xl border border-amber-500/40 bg-slate-900/95 space-y-4 shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Key className="w-4 h-4 text-amber-400" />
+                    Buat Kunci REST API Baru
+                  </h3>
+                  <button onClick={() => setShowNewKeyModal(false)} className="text-slate-400 hover:text-white">✕</button>
+                </div>
+
+                {!createdKeyResult ? (
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-slate-300">Nama Aplikasi / Klien</label>
+                      <Input
+                        value={newKeyName}
+                        onChange={(e) => setNewKeyName(e.target.value)}
+                        placeholder="Contoh: Portal SIMBG Garut Notifier"
+                        className="bg-slate-950/80 border-white/10 text-xs"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-slate-300">Hak Akses (Role Permissions)</label>
+                        <select
+                          value={newKeyRole}
+                          onChange={(e) => setNewKeyRole(e.target.value as any)}
+                          className="w-full bg-slate-950/80 border border-white/10 rounded-lg p-2 text-xs text-white"
+                        >
+                          <option value="full_access">Kirim & Baca Percakapan (Full Access)</option>
+                          <option value="send_only">Hanya Kirim Pesan (Send Only / Notifier)</option>
+                          <option value="read_only">Hanya Baca Inbox (Read Only)</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-slate-300">Batas Request (Rate Limit per Menit)</label>
+                        <Input
+                          type="number"
+                          value={newKeyRateLimit}
+                          onChange={(e) => setNewKeyRateLimit(e.target.value)}
+                          placeholder="60"
+                          className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end gap-3 pt-2">
+                      <Button onClick={() => setShowNewKeyModal(false)} variant="outline" size="sm" className="text-xs border-white/10">Batal</Button>
+                      <Button onClick={handleGenerateKey} disabled={isGeneratingKey || !newKeyName.trim()} size="sm" className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs">
+                        {isGeneratingKey ? 'Menyimpan Token...' : 'Generate & Simpan Token'}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4" /> Kunci API Berhasil Dibuat!
+                      </p>
+                      <p className="text-[11px] text-slate-300">
+                        Salin Kunci API ini sekarang. Demi alasan keamanan, token lengkap ini <strong>tidak akan ditampilkan lagi</strong>.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 bg-black/60 p-3 rounded-lg border border-amber-500/40">
+                      <code className="text-xs font-mono text-amber-200 flex-1 break-all">
+                        {createdKeyResult.fullKey}
+                      </code>
+                      <Button
+                        onClick={() => copyToClipboard(createdKeyResult.fullKey || '', 'new-key')}
+                        size="sm"
+                        className="bg-amber-600 hover:bg-amber-500 text-white text-xs shrink-0 gap-1.5"
+                      >
+                        {copiedKeyId === 'new-key' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedKeyId === 'new-key' ? 'Tersalin!' : 'Salin Token'}
+                      </Button>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <Button onClick={() => setShowNewKeyModal(false)} size="sm" className="bg-white/10 text-white text-xs">Tutup Dialog</Button>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* List API Keys */}
+          <div className="glass-card rounded-2xl border border-white/10 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-900/80 border-b border-white/10 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <tr>
+                    <th className="p-4">Nama Aplikasi</th>
+                    <th className="p-4">Kunci Token (Masked)</th>
+                    <th className="p-4">Hak Akses</th>
+                    <th className="p-4">Rate Limit</th>
+                    <th className="p-4">Terakhir Digunakan</th>
+                    <th className="p-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-slate-300 font-mono">
+                  {settings.apiKeys.map((k: RestApiKeyItem, idx: number) => (
+                    <tr key={k.id} className="hover:bg-white/5 transition-colors">
+                      <td className="p-4 font-sans font-semibold text-white">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                          <span>{k.name}</span>
+                        </div>
+                      </td>
+                      <td className="p-4 text-amber-300 font-mono text-[11px]">
+                        {k.maskedKey}
+                      </td>
+                      <td className="p-4 font-sans">
+                        <Badge className={
+                          k.role === 'full_access' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30 text-[10px]' :
+                          k.role === 'send_only' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30 text-[10px]' :
+                          'bg-slate-500/20 text-slate-300 border-slate-500/30 text-[10px]'
+                        }>
+                          {k.role === 'full_access' ? 'Full Access' : k.role === 'send_only' ? 'Send Message Only' : 'Read Only'}
+                        </Badge>
+                      </td>
+                      <td className="p-4 font-mono text-[11px]">
+                        {k.rateLimitPerMinute} req/min
+                      </td>
+                      <td className="p-4 font-sans text-slate-400 text-[11px]">
+                        {k.lastUsedAt ? new Date(k.lastUsedAt).toLocaleString('id-ID') : 'Belum digunakan'}
+                      </td>
+                      <td className="p-4 text-right font-sans">
+                        <Button
+                          onClick={() => {
+                            const updated = settings.apiKeys.filter((_: any, i: number) => i !== idx);
+                            setSettings({ ...settings, apiKeys: updated });
+                          }}
+                          variant="ghost"
+                          size="sm"
+                          className="text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 h-7 px-2 text-xs"
+                        >
+                          Revoke
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: TELEGRAM TRC BRIDGE */}
+      {activeTab === 'telegram' && (
+        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-white/10">
+            <div>
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <span>✈️</span> Telegram TRC Emergency Alert Bridge
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Kirim notifikasi otomatis ke Grup Telegram Tim Reaksi Cepat (TRC) PUPR Garut saat warga melaporkan keadaan darurat kritis di WhatsApp.
+              </p>
+            </div>
+            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-white/10">
+              <span className="text-xs text-slate-300 font-semibold">Aktifkan Telegram Bridge:</span>
+              <input
+                type="checkbox"
+                checked={settings.telegramBridge.isActive}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  telegramBridge: { ...settings.telegramBridge, isActive: e.target.checked }
+                })}
+                className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300">Telegram Bot Token (dari @BotFather)</label>
+              <Input
+                type="password"
+                value={settings.telegramBridge.botToken}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  telegramBridge: { ...settings.telegramBridge, botToken: e.target.value }
+                })}
+                placeholder="6829104821:AAHkL78w9..."
+                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300">Telegram Group / Channel Chat ID</label>
+              <Input
+                value={settings.telegramBridge.chatId}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  telegramBridge: { ...settings.telegramBridge, chatId: e.target.value }
+                })}
+                placeholder="-1002938475821"
+                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+              />
+            </div>
+
+            <div className="space-y-1.5 md:col-span-2">
+              <label className="text-xs font-semibold text-slate-300">Nama Saluran TRC</label>
+              <Input
+                value={settings.telegramBridge.channelName}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  telegramBridge: { ...settings.telegramBridge, channelName: e.target.value }
+                })}
+                placeholder="Grup TRC Tim Tanggap Bencana PUPR Garut"
+                className="bg-slate-950/80 border-white/10 text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-2">
+            <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.telegramBridge.notifyOnlyCriticalEmergency}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  telegramBridge: { ...settings.telegramBridge, notifyOnlyCriticalEmergency: e.target.checked }
+                })}
+                className="w-4 h-4 accent-blue-600 rounded"
+              />
+              <span className="font-semibold">Hanya kirim laporan berprioritas KRITIS (Jalan putus, Jembatan ambruk, Banjir parah)</span>
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: SIMBG */}
+      {activeTab === 'simbg' && (
+        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-white/10">
+            <div>
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <span>🏛️</span> Integrasi SIMBG & Portal Perizinan PUPR Garut
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Kirim pemberitahuan otomatis ke WhatsApp pemohon setiap kali terdapat pembaruan status pendaftaran PBG atau SLF pada SIMBG.
+              </p>
+            </div>
+            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-white/10">
+              <span className="text-xs text-slate-300 font-semibold">Aktifkan Notifikasi SIMBG:</span>
+              <input
+                type="checkbox"
+                checked={settings.simbgBridge.isActive}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  simbgBridge: { ...settings.simbgBridge, isActive: e.target.checked }
+                })}
+                className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300">Endpoint Webhook SIMBG Garut Ingestion</label>
+              <Input
+                value={settings.simbgBridge.endpointUrl}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  simbgBridge: { ...settings.simbgBridge, endpointUrl: e.target.value }
+                })}
+                placeholder="https://simbg.pu.go.id/api/..."
+                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300">API Secret Key SIMBG Bridge</label>
+              <Input
+                type="password"
+                value={settings.simbgBridge.apiKey || ''}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  simbgBridge: { ...settings.simbgBridge, apiKey: e.target.value }
+                })}
+                placeholder="simbg_sec_..."
+                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 7: CUSTOM AI */}
+      {activeTab === 'custom_ai' && (
+        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-white/10">
+            <div>
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <span>🤖</span> Custom AI & External LLM Pipeline Gateway
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Arahkan pemrosesan pertanyaan warga ke endpoint model kustom (Dify.ai, Flowise, microservice Python) alih-alih Gemini internal.
+              </p>
+            </div>
+            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-white/10">
+              <span className="text-xs text-slate-300 font-semibold">Aktifkan Custom AI Gateway:</span>
+              <input
+                type="checkbox"
+                checked={settings.customAiGateway.isActive}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  customAiGateway: { ...settings.customAiGateway, isActive: e.target.checked }
+                })}
+                className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300">Nama Provider / Platform</label>
+              <Input
+                value={settings.customAiGateway.providerName}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  customAiGateway: { ...settings.customAiGateway, providerName: e.target.value }
+                })}
+                placeholder="Dify.ai / FastAPI LangChain"
+                className="bg-slate-950/80 border-white/10 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300">Model Name ID</label>
+              <Input
+                value={settings.customAiGateway.modelName || ''}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  customAiGateway: { ...settings.customAiGateway, modelName: e.target.value }
+                })}
+                placeholder="qwen2.5-72b-garut-instruct"
+                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+              />
+            </div>
+
+            <div className="space-y-1.5 md:col-span-2">
+              <label className="text-xs font-semibold text-slate-300">API Endpoint URL</label>
+              <Input
+                value={settings.customAiGateway.endpointUrl}
+                onChange={(e) => setSettings({
+                  ...settings,
+                  customAiGateway: { ...settings.customAiGateway, endpointUrl: e.target.value }
+                })}
+                placeholder="https://ai.garutkab.go.id/v1/chat/completions"
+                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 8: SIMULATOR & LIVE TESTING */}
+      {activeTab === 'simulator' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-white/10 space-y-4">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3">
+              <Play className="w-4 h-4 text-emerald-400" />
+              Live Webhook Dispatcher Simulator
+            </h3>
+
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-300">Target Webhook URL</label>
+                <Input
+                  value={simulatorUrl}
+                  onChange={(e) => setSimulatorUrl(e.target.value)}
+                  className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                  placeholder="https://your-webhook-endpoint.com/..."
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-300">Tipe Peristiwa (Event Trigger)</label>
+                <select
+                  value={simulatorEvent}
+                  onChange={(e) => setSimulatorEvent(e.target.value as any)}
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-lg p-2 text-xs text-white"
+                >
+                  {EVENT_OPTIONS.map((ev) => (
+                    <option key={ev.id} value={ev.id}>{ev.icon} {ev.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-300">Secret Token (HMAC Signature)</label>
+                <Input
+                  value={simulatorSecret}
+                  onChange={(e) => setSimulatorSecret(e.target.value)}
+                  className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-300">Isi Pesan Contoh (Payload Text)</label>
+                <textarea
+                  value={simulatorMessage}
+                  onChange={(e) => setSimulatorMessage(e.target.value)}
+                  rows={3}
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-lg p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <Button
+                onClick={handleRunWebhookTest}
+                disabled={isTestingWebhook}
+                className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs h-10 gap-2 shadow-lg cursor-pointer"
+              >
+                {isTestingWebhook ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                <span>Kirim Uji Coba Webhook Sekarang</span>
+              </Button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-white/10 space-y-4">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3">
+              <Terminal className="w-4 h-4 text-purple-400" />
+              Hasil Respons Server Target
+            </h3>
+
+            {webhookTestResult ? (
+              <div className="space-y-3 font-mono text-xs">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-white/10">
+                  <div className="flex items-center gap-2">
+                    <span className="text-slate-400">HTTP Status:</span>
+                    <Badge className={
+                      webhookTestResult.success
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs'
+                        : 'bg-rose-500/20 text-rose-300 border-rose-500/40 text-xs'
+                    }>
+                      {webhookTestResult.httpStatus || 'ERROR'} {webhookTestResult.success ? 'OK' : 'FAILED'}
+                    </Badge>
+                  </div>
+                  <div className="text-slate-400">
+                    Latensi: <strong className="text-purple-300">{webhookTestResult.latencyMs} ms</strong>
+                  </div>
+                </div>
+
+                {webhookTestResult.errorMessage && (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                    {webhookTestResult.errorMessage}
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  <label className="text-slate-400 text-[11px]">Response Body Content:</label>
+                  <pre className="p-3 rounded-xl bg-slate-950/90 border border-white/10 text-emerald-300 text-[11px] overflow-x-auto max-h-[220px]">
+                    {webhookTestResult.responseBody || '(Body respons kosong)'}
+                  </pre>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-[260px] text-center text-slate-500 space-y-2">
+                <Radio className="w-8 h-8 opacity-40 animate-pulse" />
+                <p className="text-xs">Klik tombol &ldquo;Kirim Uji Coba Webhook&rdquo; di samping untuk menjalankan tes.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 9: DELIVERY LOGS */}
+      {activeTab === 'logs' && (
+        <div className="glass-card rounded-2xl border border-white/10 overflow-hidden space-y-4 p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-purple-400" />
+              Riwayat Pengiriman Webhook Terkini
+            </h3>
+            <span className="text-xs text-slate-400 font-mono">{deliveryLogs.length} Events Tercatat</span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-900/80 border-b border-white/10 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <tr>
+                  <th className="p-3.5">Waktu</th>
+                  <th className="p-3.5">Nama Webhook</th>
+                  <th className="p-3.5">Peristiwa (Event)</th>
+                  <th className="p-3.5">Status HTTP</th>
+                  <th className="p-3.5">Latensi</th>
+                  <th className="p-3.5">Endpoint URL</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-slate-300 font-mono">
+                {deliveryLogs.map((log) => (
+                  <tr key={log.id} className="hover:bg-white/5 transition-colors">
+                    <td className="p-3.5 font-sans text-slate-400 text-[11px]">
+                      {new Date(log.createdAt).toLocaleTimeString('id-ID')}
+                    </td>
+                    <td className="p-3.5 font-sans font-semibold text-white">
+                      {log.webhookName}
+                    </td>
+                    <td className="p-3.5">
+                      <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30 text-[10px]">
+                        {log.event}
+                      </Badge>
+                    </td>
+                    <td className="p-3.5">
+                      <Badge className={
+                        log.isSuccess
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-[10px]'
+                          : 'bg-rose-500/20 text-rose-300 border-rose-500/30 text-[10px]'
+                      }>
+                        {log.httpStatus} {log.isSuccess ? 'OK' : 'ERR'}
+                      </Badge>
+                    </td>
+                    <td className="p-3.5 text-purple-300 text-[11px]">
+                      {log.latencyMs} ms
+                    </td>
+                    <td className="p-3.5 text-slate-400 text-[11px] truncate max-w-xs">
+                      {log.endpointUrl}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 10: DOCS & CODE GENERATOR */}
+      {activeTab === 'docs' && (
+        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
+          <div className="space-y-2 border-b border-white/10 pb-4">
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <Code2 className="w-5 h-5 text-emerald-400" />
+              Panduan Integrasi REST API & Contoh Kode Pengiriman WhatsApp
+            </h2>
+            <p className="text-xs text-slate-400">
+              Kirim pesan WhatsApp langsung dari aplikasi Anda (SIAP Garut, SIMBG, Presensi, dll) menggunakan endpoint resmi di bawah.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Badge className="bg-emerald-500 text-black font-mono font-bold text-xs">POST</Badge>
+              <code className="text-xs font-mono text-white bg-slate-950 px-3 py-1.5 rounded-lg border border-white/10">
+                https://domain-pupr-garut.com/api/whatsapp/messages
+              </code>
+            </div>
+
+            <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+              {[
+                { id: 'curl', label: 'cURL Terminal' },
+                { id: 'nodejs', label: 'Node.js (Fetch)' },
+                { id: 'python', label: 'Python (Requests)' },
+                { id: 'php', label: 'PHP (cURL)' }
+              ].map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => setCodeLang(l.id as any)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    codeLang === l.id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative">
+              <pre className="p-4 rounded-xl bg-slate-950/90 border border-white/10 text-emerald-300 font-mono text-xs overflow-x-auto leading-relaxed">
+                {codeLang === 'curl' && `curl -X POST https://domain-pupr-garut.com/api/whatsapp/messages \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer pupr_live_simbg_YOUR_API_KEY" \\
+  -d '{
+    "phone": "6281234567890",
+    "message": "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut."
+  }'`}
+
+                {codeLang === 'nodejs' && `const response = await fetch('https://domain-pupr-garut.com/api/whatsapp/messages', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer pupr_live_simbg_YOUR_API_KEY'
+  },
+  body: JSON.stringify({
+    phone: '6281234567890',
+    message: 'Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut.'
+  })
+});
+const data = await response.json();
+console.log('WhatsApp Sent:', data);`}
+
+                {codeLang === 'python' && `import requests
+
+url = "https://domain-pupr-garut.com/api/whatsapp/messages"
+headers = {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer pupr_live_simbg_YOUR_API_KEY"
+}
+payload = {
+    "phone": "6281234567890",
+    "message": "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut."
+}
+
+res = requests.post(url, json=payload, headers=headers)
+print(res.json())`}
+
+                {codeLang === 'php' && `<?php
+$curl = curl_init();
+curl_setopt_array($curl, [
+  CURLOPT_URL => "https://domain-pupr-garut.com/api/whatsapp/messages",
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_POST => true,
+  CURLOPT_HTTPHEADER => [
+    "Content-Type: application/json",
+    "Authorization: Bearer pupr_live_simbg_YOUR_API_KEY"
+  ],
+  CURLOPT_POSTFIELDS => json_encode([
+    "phone" => "6281234567890",
+    "message" => "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut."
+  ])
+]);
+$response = curl_exec($curl);
+curl_close($curl);
+echo $response;`}
+              </pre>
+
+              <Button
+                onClick={() => {
+                  let text = '';
+                  if (codeLang === 'curl') text = `curl -X POST https://domain-pupr-garut.com/api/whatsapp/messages -H "Content-Type: application/json" -H "Authorization: Bearer YOUR_API_KEY" -d '{"phone":"6281234567890","message":"Halo!"}'`;
+                  if (codeLang === 'nodejs') text = `fetch('https://domain-pupr-garut.com/api/whatsapp/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer YOUR_KEY' }, body: JSON.stringify({ phone: '6281234567890', message: 'Halo!' }) });`;
+                  if (codeLang === 'python') text = `import requests\nrequests.post('https://domain-pupr-garut.com/api/whatsapp/messages', json={'phone': '6281234567890', 'message': 'Halo!'}, headers={'Authorization': 'Bearer YOUR_KEY'})`;
+                  if (codeLang === 'php') text = `// PHP snippet`;
+                  copyToClipboard(text, 'snippet');
+                }}
+                size="sm"
+                className="absolute right-3 top-3 bg-white/10 hover:bg-white/20 text-white text-xs h-7 gap-1"
+              >
+                {copiedKeyId === 'snippet' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedKeyId === 'snippet' ? 'Tersalin' : 'Salin'}</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
