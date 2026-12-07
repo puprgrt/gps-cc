@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
 import { TipeFormAlt, KomponenPenilaianInput } from '@/sipeka/types';
 import { requireSipekaRole } from '@/lib/routeAuth';
