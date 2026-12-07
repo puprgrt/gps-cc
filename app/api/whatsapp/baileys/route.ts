@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
-        'x-baileys-api-key': process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026'
+        'x-baileys-api-key': process.env.BAILEYS_API_KEY
       },
       body: JSON.stringify({ mode, phoneNumber }),
     });
