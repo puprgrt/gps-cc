@@ -58,7 +58,7 @@ export function WhatsAppIntegrationsHub() {
   // Webhook Test Simulator State
   const [simulatorUrl, setSimulatorUrl] = useState('https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr');
   const [simulatorEvent, setSimulatorEvent] = useState<WebhookEventTrigger>('critical_emergency_complaint');
-  const [simulatorSecret, setSimulatorSecret] = useState('whsec_pupr_garut_smart_2026');
+  const [simulatorSecret, setSimulatorSecret] = useState('');
   const [simulatorMessage, setSimulatorMessage] = useState('Laporan jalan amblas di Samarang Garut membutuhkan alat berat segera!');
   const [isTestingWebhook, setIsTestingWebhook] = useState(false);
   const [webhookTestResult, setWebhookTestResult] = useState<TestWebhookResult | null>(null);
