@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import aiOrchestrator from '@/server/core/AIOrchestrator';
 import { validateApiRequest } from '@/lib/apiSecurity';
 
