@@ -40,6 +40,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
+  if (!supabaseAdmin) return NextResponse.json({ success: false, error: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
   try {
     const body = await req.json();
     const { action, item } = body;
