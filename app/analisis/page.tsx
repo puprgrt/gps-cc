@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChartNoAxesCombined, Construction, ArrowLeft } from 'lucide-react';
+import { ChartBar, Construction, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PlaceholderPage() {
