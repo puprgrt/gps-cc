@@ -7,6 +7,7 @@ const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim() || '';
 export async function GET(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin', 'operator']);
   if (access.response) return access.response;
+  if (!BAILEYS_API_KEY || !BAILEYS_URL) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
   try {
     const searchParams = req.nextUrl.searchParams;
     const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 25, 1), 100);
