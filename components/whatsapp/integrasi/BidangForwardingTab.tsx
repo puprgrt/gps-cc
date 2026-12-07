@@ -114,7 +114,6 @@ export function BidangForwardingTab() {
   const [simResult, setSimResult] = useState<ForwardDispatchResult | null>(null);
 
   const loadSettings = useCallback(async () => {
-    setIsLoading(true);
     try {
       const res = await WhatsAppService.getBidangContacts();
       if (res && res.data) {
@@ -131,7 +130,7 @@ export function BidangForwardingTab() {
   }, []);
 
   useEffect(() => {
-    void loadSettings();
+    void Promise.resolve().then(loadSettings);
   }, [loadSettings]);
 
   const handleSave = async () => {
