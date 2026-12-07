@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { validateApiRequest } from '@/lib/apiSecurity';
 
 const BAILEYS_URL = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -119,8 +120,10 @@ export async function POST(req: NextRequest) {
     }
     if (!BAILEYS_URL) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
-    // 2. Validate Request Body
-    const body = await req.json();
+    // 2. Validate request size and rate before processing the outbound message.
+    const { errorResponse, payload } = await validateApiRequest(req, { rateLimitMaxRequests: 20, payloadLimitBytes: 32 * 1024 });
+    if (errorResponse) return errorResponse;
+    const body = payload || {};
     const { phone, message, gatewayType } = body;
 
     if (typeof phone !== 'string' || typeof message !== 'string' || !phone.trim() || !message.trim() || message.length > 4096) {
