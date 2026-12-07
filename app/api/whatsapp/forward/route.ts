@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin', 'operator']);
   if (access.response) return access.response;
   try {
-    if (!BAILEYS_API_KEY) {
+    if (!BAILEYS_API_KEY || !BAILEYS_URL) {
       return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
     }
     const input: ForwardDispatchInput = await req.json();
