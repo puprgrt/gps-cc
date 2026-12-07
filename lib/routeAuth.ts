@@ -7,7 +7,7 @@ export type AppRole = 'super_admin' | 'admin' | 'operator' | 'viewer';
 export async function requireApiRole(allowedRoles: AppRole[]) {
   const session = await auth();
   const user = session?.user as
-    | ({ id?: string; role?: string; bidang?: string; email?: string | null; nip?: string; sipekaRole?: string })
+    | ({ id?: string; role?: string; bidang?: string; email?: string | null; nip?: string; sipekaRole?: string; sipekaUserId?: string })
     | undefined;
 
   if (!user?.id) {
