@@ -34,12 +34,16 @@ export async function requireApiRole(allowedRoles: AppRole[]) {
   return { user: { ...user, role }, response: null };
 }
 
+export function isConfiguredSecret(value: string | undefined, minimumLength = 24): value is string {
+  return Boolean(value && value.length >= minimumLength && !/(replace|example|changeme|your_)/i.test(value));
+}
+
 export function verifyWebhookToken(
   request: Request,
   environmentVariable: 'PSIC_WEBHOOK_TOKEN' | 'CHATWOOT_WEBHOOK_TOKEN'
 ) {
   const expected = process.env[environmentVariable];
-  if (!expected) {
+  if (!isConfiguredSecret(expected)) {
     return NextResponse.json(
       { success: false, error: 'Secret webhook belum dikonfigurasi di server.' },
       { status: 503 }
