@@ -185,7 +185,7 @@ function isAllowedIntegrationUrl(value: string): boolean {
 export async function GET() {
   const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!supabaseAdmin) {
     return NextResponse.json({ success: false, error: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
   }
   try {
