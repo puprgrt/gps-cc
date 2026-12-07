@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireApiRole } from '@/lib/routeAuth';
 
 function getTargetUrl(): string {
-  let targetUrl = process.env.BAILEYS_API_URL || 'http://localhost:3001';
+  let targetUrl = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
   
   // Jika Vercel tidak sengaja diarahkan ke dirinya sendiri (circular), paksa ke Railway
   if (targetUrl.includes('vercel.app')) {
@@ -17,11 +17,12 @@ export async function GET(req: NextRequest) {
   if (access.response) return access.response;
   try {
     const targetUrl = getTargetUrl();
+    if (!targetUrl || !process.env.BAILEYS_API_KEY) return NextResponse.json({ error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
     const res = await fetch(`${targetUrl}/api/status`, { 
       cache: 'no-store',
       headers: {
-        'x-baileys-api-key': process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026'
+        'x-baileys-api-key': process.env.BAILEYS_API_KEY
       }
     });
     if (res.ok) {
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
     const { action, mode, phoneNumber } = body;
 
     const targetUrl = getTargetUrl();
+    if (!targetUrl || !process.env.BAILEYS_API_KEY) return NextResponse.json({ error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
     let targetEndpoint = '/api/connect';
     if (action === 'disconnect') targetEndpoint = '/api/disconnect';
