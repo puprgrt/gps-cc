@@ -294,6 +294,9 @@ export async function POST(req: NextRequest) {
         ? allowedBidang.filter((item: unknown) => item === 'ALL' || (typeof item === 'string' && allowedDomains.includes(item)))
         : ['ALL'];
       const normalizedRateLimit = Math.min(300, Math.max(1, Number(rateLimitPerMinute) || 60));
+      if (Array.isArray(allowedBidang) && allowedBidang.length > 0 && normalizedBidang.length === 0) {
+        return NextResponse.json({ success: false, error: 'Daftar bidang API key tidak valid.' }, { status: 400 });
+      }
       if (typeof name !== 'string' || !name.trim() || name.length > 80) {
         return NextResponse.json({ success: false, error: 'Nama aplikasi/kunci wajib diisi dan maksimal 80 karakter.' }, { status: 400 });
       }
@@ -313,7 +316,7 @@ export async function POST(req: NextRequest) {
         maskedKey,
         fullKey, // Return once to client
         role: normalizedRole,
-        allowedBidang: normalizedBidang.length ? normalizedBidang : ['ALL'],
+        allowedBidang: Array.isArray(allowedBidang) && allowedBidang.length === 0 ? ['ALL'] : normalizedBidang,
         rateLimitPerMinute: normalizedRateLimit,
         isActive: true,
         createdAt: new Date().toISOString()
