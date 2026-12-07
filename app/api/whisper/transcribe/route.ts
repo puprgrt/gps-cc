@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { requireApiRole } from '@/lib/routeAuth';
 
 export async function POST(req: Request) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const formData = await req.formData();
     const file = formData.get('file') as Blob;
