@@ -19,7 +19,7 @@ import {
   Search,
   Filter
 } from 'lucide-react';
-import { PermohonanPenilaian, StatusPermohonan } from '@/sipeka/types';
+import { PermohonanPenilaian } from '@/sipeka/types';
 import { WorkflowStepper } from '@/components/sipeka/WorkflowStepper';
 import { cn } from '@/lib/utils';
 
