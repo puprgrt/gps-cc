@@ -520,7 +520,7 @@ export class SipekaService {
       throw new Error('Pengisian SKM hanya dapat dilakukan oleh pengelola yang terdaftar pada permohonan ini.');
     }
 
-    if (permohonan.status !== 'MENUNGGU_SKM' && permohonan.status !== 'SELESAI') {
+    if (permohonan.status !== 'MENUNGGU_SKM') {
       throw new Error(
         `Surat hasil belum diterbitkan atau ditandatangani oleh Kadis PUPR (Status: ${permohonan.status}).`
       );
@@ -547,25 +547,13 @@ export class SipekaService {
       created_at: new Date().toISOString(),
     };
 
-    // Buka Kunci: Ubah status ke SELESAI
-    permohonan.status = 'SELESAI';
-
+    // SKM is recorded for service evaluation only; it does not complete the legal workflow.
     if (isSupabaseConfigured) {
       try {
-        await supabase
-          .from('permohonan_penilaian')
-          .update({ status: 'SELESAI' })
-          .eq('id', permohonanId);
-
         await supabase.from('skm_respon').upsert([skmRecord]);
       } catch (err) {
         console.warn('Gagal simpan SKM ke DB:', err);
       }
-    }
-
-    const memIndex = MEMORY_PERMOHONAN.findIndex((p) => p.id === permohonanId);
-    if (memIndex !== -1) {
-      MEMORY_PERMOHONAN[memIndex].status = 'SELESAI';
     }
 
     const skmIndex = MEMORY_SKM.findIndex((s) => s.permohonan_id === permohonanId);
@@ -575,12 +563,10 @@ export class SipekaService {
       MEMORY_SKM.unshift(skmRecord);
     }
 
-    const downloadUrl = `/api/v1/sipeka/permohonan/${permohonanId}/download-surat-hasil`;
-
     return {
       skm: skmRecord,
-      downloadUnlocked: true,
-      downloadUrl,
+      downloadUnlocked: false,
+      downloadUrl: '',
     };
   }
 
