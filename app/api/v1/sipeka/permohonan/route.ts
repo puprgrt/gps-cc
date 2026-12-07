@@ -3,7 +3,7 @@ import { requireApiRole, requireSipekaRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
 
 export async function GET() {
-  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
   try {
     const list = await SipekaService.getPermohonanList();
