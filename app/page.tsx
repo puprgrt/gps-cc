@@ -18,13 +18,14 @@ const layananIcons: Record<string, React.ReactNode> = {
 };
 
 export default function Dashboard() {
-  const { metrics, layanan, recentComplaints, isLiveSyncing, lastUpdated, refetch } = useDashboard();
+  const { metrics, layanan, recentComplaints, loading, error, isLiveSyncing, lastUpdated, refetch } = useDashboard();
 
   const total = metrics?.totalPermohonan ?? 0;
   const selesai = Math.round(total * ((metrics?.persentasePenyelesaian ?? 0) / 100));
   const proses = Math.max(0, total - selesai);
   const pengaduan = metrics?.totalPengaduan ?? 0;
   const completion = metrics?.persentasePenyelesaian ?? 0;
+  const maxLayanan = Math.max(1, ...layanan.map((item) => item.total ?? 0));
 
   const cards = [
     { label: 'Total permohonan', value: total, detail: 'Seluruh layanan', icon: <ClipboardList className="h-5 w-5" />, tone: 'blue' },
@@ -92,7 +93,15 @@ export default function Dashboard() {
               </div>
               <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">Operasional</span>
             </div>
-            {layanan.length ? (
+            {loading && layanan.length === 0 ? (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500" role="status">Memuat ringkasan layanan…</div>
+            ) : error && layanan.length === 0 ? (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-6 text-center">
+                <p className="text-sm font-semibold text-rose-800">Data layanan gagal dimuat</p>
+                <p className="mt-1 text-xs text-rose-700">Periksa koneksi layanan, lalu segarkan data.</p>
+                <button type="button" onClick={() => refetch()} className="mt-3 rounded-lg bg-[#123B63] px-3 py-2 text-xs font-semibold text-white">Coba lagi</button>
+              </div>
+            ) : layanan.length ? (
               <div className="divide-y divide-slate-100">
                 {layanan.map((item) => (
                   <div key={item.nama} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
@@ -100,6 +109,7 @@ export default function Dashboard() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-800">{item.nama}</p>
                       <p className="mt-0.5 text-xs text-slate-500">SLA {item.sla ?? 0}%</p>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`Volume ${item.nama}: ${item.total ?? 0} permohonan`}><div className="h-full rounded-full bg-[#176B45]" style={{ width: `${Math.max(0, Math.min(100, ((item.total ?? 0) / maxLayanan) * 100))}%` }} /></div>
                     </div>
                     <p className="text-lg font-bold tabular-nums text-slate-900">{(item.total ?? 0).toLocaleString('id-ID')}</p>
                     <span className="text-xs text-slate-400">permohonan</span>
