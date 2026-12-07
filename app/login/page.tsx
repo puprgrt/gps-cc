@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 export default function LoginPage() {
   const { loginWithSSO, isLoading } = useAuth();
   const [error, setError] = useState('');
+  const ssoEnabled = process.env.NEXT_PUBLIC_AUTH_KEYCLOAK_ENABLED === 'true';
 
   const handleSSOLogin = async () => {
     setError('');
@@ -40,10 +41,11 @@ export default function LoginPage() {
           </div>
           {error && <div role="alert" className="mt-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800"><AlertCircle className="mt-0.5 h-5 w-5 shrink-0" /><p>{error}</p></div>}
           <div className="mt-8 space-y-3">
-            <Button type="button" onClick={handleSSOLogin} disabled={isLoading}
+            <Button type="button" onClick={handleSSOLogin} disabled={isLoading || !ssoEnabled}
               className="h-12 w-full rounded-lg bg-[#123B63] text-sm font-bold text-white shadow-sm transition hover:bg-[#0B2945]">
               <LogIn className="mr-2 h-4 w-4" /> {isLoading ? 'Menghubungkan…' : 'Masuk dengan PUPR-ID'}
             </Button>
+            {!ssoEnabled && <p role="status" className="text-center text-xs text-amber-700">Akses PUPR-ID belum dikonfigurasi pada lingkungan ini. Hubungi administrator sistem.</p>}
           </div>
           <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#D8E5DC] bg-[#F4F8F5] p-4">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#176B45]" />
