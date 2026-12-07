@@ -16,6 +16,8 @@ function matchesPlaintextApiKey(token: string, stored: string): boolean {
   return candidate.length === expected.length && timingSafeEqual(candidate, expected);
 }
 
+const apiKeyRateLimits = new Map<string, { count: number; resetAt: number }>();
+
 function matchesApiKey(token: string, storedHash: string): boolean {
   const candidate = createHash('sha256').update(token, 'utf8').digest();
   const expected = Buffer.from(storedHash, 'hex');
@@ -81,7 +83,7 @@ export async function POST(req: NextRequest) {
     }
 
     let isValid = false;
-    let tokenMeta: { id: string; name: string; role: string } | null = null;
+    let tokenMeta: { id: string; name: string; role: string; allowedBidang: string[]; rateLimitPerMinute: number } | null = null;
 
     // Validate against hashed integration keys stored in Supabase.
     if (!supabaseAdmin) {
@@ -106,7 +108,13 @@ export async function POST(req: NextRequest) {
           );
           if (matchedKey) {
             isValid = true;
-            tokenMeta = { id: matchedKey.id, name: matchedKey.name, role: matchedKey.role };
+            tokenMeta = {
+              id: matchedKey.id,
+              name: matchedKey.name,
+              role: matchedKey.role,
+              allowedBidang: Array.isArray(matchedKey.allowedBidang) ? matchedKey.allowedBidang : ['ALL'],
+              rateLimitPerMinute: Math.min(300, Math.max(1, Number(matchedKey.rateLimitPerMinute) || 60)),
+            };
           }
         }
       } catch (dbErr) {
@@ -126,11 +134,24 @@ export async function POST(req: NextRequest) {
     }
     if (!BAILEYS_URL) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
+    const now = Date.now();
+    const rate = apiKeyRateLimits.get(tokenMeta.id);
+    const nextRate = !rate || now > rate.resetAt
+      ? { count: 1, resetAt: now + 60_000 }
+      : { count: rate.count + 1, resetAt: rate.resetAt };
+    apiKeyRateLimits.set(tokenMeta.id, nextRate);
+    if (nextRate.count > tokenMeta.rateLimitPerMinute) {
+      return NextResponse.json({ success: false, error: 'Batas request API key per menit terlampaui.' }, { status: 429 });
+    }
+
     // 2. Validate request size and rate before processing the outbound message.
     const { errorResponse, payload } = await validateApiRequest(req, { rateLimitMaxRequests: 20, payloadLimitBytes: 32 * 1024 });
     if (errorResponse) return errorResponse;
     const body = payload || {};
-    const { phone, message, gatewayType } = body;
+    const { phone, message, gatewayType, bidang } = body;
+    if (!tokenMeta.allowedBidang.includes('ALL') && (!bidang || !tokenMeta.allowedBidang.includes(bidang))) {
+      return NextResponse.json({ success: false, error: 'API key tidak memiliki akses ke bidang tersebut.' }, { status: 403 });
+    }
 
     if (typeof phone !== 'string' || typeof message !== 'string' || !phone.trim() || !message.trim() || message.length > 4096) {
       return NextResponse.json(
