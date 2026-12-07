@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { validateApiRequest } from '@/lib/apiSecurity';
+import { isConfiguredSecret } from '@/lib/routeAuth';
 
 const BAILEYS_URL = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -176,7 +177,7 @@ export async function POST(req: NextRequest) {
     // 3. Forward Message to Baileys Server
     try {
       const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim();
-      if (!BAILEYS_API_KEY) {
+      if (!isConfiguredSecret(BAILEYS_API_KEY)) {
         return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
       }
       const response = await fetch(`${BAILEYS_URL}/api/send-message`, {
