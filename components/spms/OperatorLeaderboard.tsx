@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { OperatorPerformance } from '@/domain/spms';
 import { Trophy, Medal, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -36,7 +37,7 @@ export function OperatorLeaderboard({ operators }: { operators: OperatorPerforma
             
             <div className="w-10 h-10 rounded-full bg-slate-800 border-2 border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
               {op.avatarUrl ? (
-                <img src={op.avatarUrl} alt={op.name} className="w-full h-full object-cover" />
+                <Image src={op.avatarUrl} alt={op.name} width={40} height={40} unoptimized className="w-full h-full object-cover" />
               ) : (
                 <span className="text-xs font-bold text-slate-400">
                   {op.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
