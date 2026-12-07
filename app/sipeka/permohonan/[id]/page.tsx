@@ -338,9 +338,8 @@ export default function PermohonanDetailPage() {
                 </p>
                 <button
                   onClick={handleDisposisiKabid}
-                  disabled
-                  title="Integrasi TTE resmi BSrE belum tersedia"
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 cursor-not-allowed opacity-70 flex items-center gap-2"
+                  disabled={actionLoading}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   <span>{actionLoading ? 'Memproses...' : 'Eksekusi Disposisi ke Subkoordinator'}</span>
@@ -431,8 +430,9 @@ export default function PermohonanDetailPage() {
                 </p>
                 <button
                   onClick={() => handleSignTTE('subkoord')}
-                  disabled={actionLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
+                  disabled
+                  title="Integrasi TTE resmi BSrE belum tersedia"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 cursor-not-allowed opacity-70 flex items-center gap-2"
                 >
                   <PenTool className="w-4 h-4" />
                   <span>TTE resmi belum aktif</span>
@@ -452,8 +452,9 @@ export default function PermohonanDetailPage() {
                 </p>
                 <button
                   onClick={() => handleSignTTE('kabid')}
-                  disabled={actionLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
+                  disabled
+                  title="Integrasi TTE resmi BSrE belum tersedia"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 cursor-not-allowed opacity-70 flex items-center gap-2"
                 >
                   <Award className="w-4 h-4" />
                   <span>TTE resmi belum aktif</span>
@@ -473,8 +474,9 @@ export default function PermohonanDetailPage() {
                 </p>
                 <button
                   onClick={() => handleSignTTE('kadis')}
-                  disabled={actionLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
+                  disabled
+                  title="Integrasi TTE resmi BSrE belum tersedia"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 cursor-not-allowed opacity-70 flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>TTE resmi belum aktif</span>
