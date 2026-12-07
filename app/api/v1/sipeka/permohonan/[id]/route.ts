@@ -6,7 +6,9 @@ import { SipekaWorkflowEngine } from '@/sipeka/workflow/stateMachine';
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
-) {
+ ) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const { id } = await context.params;
     const permohonan = await SipekaService.getPermohonanById(id);
