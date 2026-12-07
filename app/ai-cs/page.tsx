@@ -81,7 +81,6 @@ export default function AICustomerServicePage() {
   ]);
   const [input, setInput] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [activeBidangFilter, setActiveBidangFilter] = useState<string>('SEMUA');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
