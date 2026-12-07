@@ -267,15 +267,27 @@ export async function POST(req: NextRequest) {
       };
 
       try {
-        await supabaseAdmin
+        const { error: saveError } = await supabaseAdmin
           .from('wa_integrations_settings')
           .upsert({
             id: 'global',
             settings_data: settingsPayload,
             updated_at: new Date().toISOString()
           }, { onConflict: 'id' });
-      } catch (e) {
-        console.warn('[WA Integrations API] Table wa_integrations_settings might not exist yet, keeping in memory/response:', e);
+
+        if (saveError) {
+          console.error('[WA Integrations API] Failed to persist settings:', saveError);
+          return NextResponse.json(
+            { success: false, error: 'Pengaturan gagal disimpan ke database.' },
+            { status: 500 }
+          );
+        }
+      } catch (error) {
+        console.error('[WA Integrations API] Unexpected persistence error:', error);
+        return NextResponse.json(
+          { success: false, error: 'Terjadi kesalahan saat menyimpan pengaturan.' },
+          { status: 500 }
+        );
       }
 
       return NextResponse.json({
