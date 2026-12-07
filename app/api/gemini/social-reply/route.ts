@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import aiOrchestrator from '@/server/core/AIOrchestrator';
+import { requireApiRole } from '@/lib/routeAuth';
 
 /**
  * POST /api/gemini/social-reply
@@ -7,6 +8,8 @@ import aiOrchestrator from '@/server/core/AIOrchestrator';
  * Generates concise official social media replies for citizen comments/mentions.
  */
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const { category, senderName, content, platform } = await req.json();
 
