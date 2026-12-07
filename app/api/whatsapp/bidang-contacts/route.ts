@@ -5,7 +5,7 @@ import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import type { BidangForwardingSettings } from '@/domain/whatsappIntegration';
 
-const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+const BAILEYS_URL = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
 const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim() || '';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
