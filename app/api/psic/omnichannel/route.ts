@@ -10,7 +10,12 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const channelType = (searchParams.get('channel') || 'ALL') as any;
-    const bidang = (searchParams.get('bidang') || 'ALL') as any;
+    const requestedBidang = (searchParams.get('bidang') || 'ALL') as any;
+    const allowedBidang = ['SEKRETARIAT', 'PENATAAN_RUANG', 'BANGUNAN_GEDUNG', 'BINA_MARGA', 'SDA', 'AMPL', 'JASA_KONSTRUKSI'];
+    if (access.user?.role === 'operator' && !allowedBidang.includes(access.user.bidang || '')) {
+      return NextResponse.json({ success: false, error: 'Bidang operator belum dipetakan.' }, { status: 403 });
+    }
+    const bidang = access.user?.role === 'operator' ? access.user.bidang : requestedBidang;
 
     const [conversations, issues, reputation] = await Promise.all([
       PSICService.fetchConversations({ channelType, bidang }),
