@@ -32,7 +32,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       id: 'wh-n8n-garut',
       name: 'n8n Automation Engine PUPR',
       targetUrl: 'https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr',
-      secretToken: 'whsec_pupr_garut_smart_2026',
+      secretToken: process.env.N8N_WEBHOOK_SECRET || '',
       events: ['message_received', 'critical_emergency_complaint', 'ai_routing_decision'],
       maxRetries: 3,
       timeoutSeconds: 10,
@@ -47,7 +47,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       id: 'wh-lapor-sp4n',
       name: 'SP4N LAPOR & SIAP Garut Bridge',
       targetUrl: 'https://lapor.garutkab.go.id/api/v2/ingest/pupr-wa',
-      secretToken: 'whsec_sp4n_lapor_secure',
+      secretToken: process.env.SP4N_WEBHOOK_SECRET || '',
       events: ['critical_emergency_complaint', 'operator_handoff'],
       maxRetries: 5,
       timeoutSeconds: 15,
@@ -59,32 +59,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
       failedDeliveries: 1
     }
   ],
-  apiKeys: [
-    {
-      id: 'key-simbg-sync',
-      name: 'SIMBG Perizinan PUPR Garut Sync',
-      keyPrefix: 'pupr_live_simbg',
-      maskedKey: 'pupr_live_simbg_••••••••••••94f2',
-      role: 'full_access',
-      allowedBidang: ['BANGUNAN_GEDUNG', 'PENATAAN_RUANG'],
-      rateLimitPerMinute: 120,
-      isActive: true,
-      createdAt: '2026-01-15T08:30:00.000Z',
-      lastUsedAt: new Date(Date.now() - 1000 * 60 * 5).toISOString()
-    },
-    {
-      id: 'key-gis-notif',
-      name: 'Web GIS & Peta Sebaran Notifier',
-      keyPrefix: 'pupr_live_gis',
-      maskedKey: 'pupr_live_gis_••••••••••••e81b',
-      role: 'send_only',
-      allowedBidang: ['BINA_MARGA', 'SDA'],
-      rateLimitPerMinute: 60,
-      isActive: true,
-      createdAt: '2026-02-01T10:00:00.000Z',
-      lastUsedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString()
-    }
-  ],
+  apiKeys: [],
   telegramBridge: {
     isActive: true,
     botToken: '6829104821:AAHkL78w9aBcDeFgHiJkLmNoPqRsTuVwXyZ',
@@ -99,7 +74,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
     isActive: false,
     providerName: 'Dify.ai / Custom FastAPI',
     endpointUrl: 'https://ai-orchestrator.garutkab.go.id/v1/chat-messages',
-    apiKey: 'app-dify-pupr-garut-2026',
+    apiKey: process.env.CUSTOM_AI_GATEWAY_API_KEY || '',
     modelName: 'qwen2.5-72b-garut-custom',
     timeoutMs: 15000,
     fallbackToPuriBuiltin: true,
@@ -108,7 +83,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   simbgBridge: {
     isActive: true,
     endpointUrl: 'https://simbg.pu.go.id/api/garut-kab/v1/updates',
-    apiKey: 'simbg_sec_garut_live_8910',
+    apiKey: process.env.SIMBG_BRIDGE_API_KEY || '',
     syncPermohonanPbgSlf: true,
     autoSendWaNotificationOnStatusChange: true,
     status: 'CONNECTED',
@@ -118,64 +93,93 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   updatedBy: 'Admin Komando PUPR'
 };
 
-const SAMPLE_DELIVERY_LOGS: WebhookDeliveryLog[] = [
-  {
-    id: 'log-1',
-    webhookId: 'wh-n8n-garut',
-    webhookName: 'n8n Automation Engine PUPR',
-    event: 'critical_emergency_complaint',
-    endpointUrl: 'https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr',
-    httpStatus: 200,
-    requestPayload: JSON.stringify({
-      event: 'critical_emergency_complaint',
-      ticketId: 'ADU-2026-0831-01',
-      bidang: 'BINA_MARGA',
-      priority: 'KRITIS',
-      senderPhone: '+6281234567890',
-      message: 'Jalan longsor di Samarang Garut putus total!'
-    }, null, 2),
-    responseBody: JSON.stringify({ success: true, workflowId: 'wf_trc_escalation_01', status: 'dispatched' }),
-    latencyMs: 184,
-    isSuccess: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString()
-  },
-  {
-    id: 'log-2',
-    webhookId: 'wh-lapor-sp4n',
-    webhookName: 'SP4N LAPOR & SIAP Garut Bridge',
-    event: 'critical_emergency_complaint',
-    endpointUrl: 'https://lapor.garutkab.go.id/api/v2/ingest/pupr-wa',
-    httpStatus: 200,
-    requestPayload: JSON.stringify({
-      event: 'critical_emergency_complaint',
-      ticketId: 'ADU-2026-0831-01',
-      source: 'WHATSAPP_PURI_GARUT',
-      severity: 'CRITICAL'
-    }, null, 2),
-    responseBody: JSON.stringify({ ticketCreated: true, laporId: 'LPR-GARUT-9941' }),
-    latencyMs: 242,
-    isSuccess: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString()
-  },
-  {
-    id: 'log-3',
-    webhookId: 'wh-n8n-garut',
-    webhookName: 'n8n Automation Engine PUPR',
-    event: 'ai_routing_decision',
-    endpointUrl: 'https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr',
-    httpStatus: 200,
-    requestPayload: JSON.stringify({
-      event: 'ai_routing_decision',
-      bidang: 'BANGUNAN_GEDUNG',
-      layanan: 'PBG',
-      confidence: 98
-    }, null, 2),
-    responseBody: JSON.stringify({ status: 'received' }),
-    latencyMs: 145,
-    isSuccess: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 90).toISOString()
+const SAMPLE_DELIVERY_LOGS: WebhookDeliveryLog[] = [];
+
+function maskSecret(value: unknown): string {
+  return typeof value === 'string' && value.length > 0 ? '••••••••' : '';
+}
+
+function redactSettings(settings: WhatsAppIntegrationSettings): WhatsAppIntegrationSettings {
+  return {
+    ...settings,
+    chatwoot: { ...settings.chatwoot, apiAccessToken: maskSecret(settings.chatwoot?.apiAccessToken) },
+    webhooks: (settings.webhooks || []).map((webhook) => ({
+      ...webhook,
+      secretToken: maskSecret(webhook.secretToken),
+      customHeaders: webhook.customHeaders
+        ? Object.fromEntries(Object.keys(webhook.customHeaders).map((key) => [key, maskSecret(webhook.customHeaders?.[key])]))
+        : undefined,
+    })),
+    apiKeys: (settings.apiKeys || []).map(({ fullKey: _fullKey, ...key }) => key),
+    telegramBridge: { ...settings.telegramBridge, botToken: maskSecret(settings.telegramBridge?.botToken) },
+    customAiGateway: { ...settings.customAiGateway, apiKey: maskSecret(settings.customAiGateway?.apiKey) },
+    simbgBridge: { ...settings.simbgBridge, apiKey: maskSecret(settings.simbgBridge?.apiKey) },
+  };
+}
+
+function preserveSecret(incoming: unknown, existing: unknown): string {
+  if (typeof incoming === 'string' && incoming.trim() && incoming !== '••••••••') return incoming;
+  return typeof existing === 'string' ? existing : '';
+}
+
+function preserveStoredSecrets(
+  incoming: WhatsAppIntegrationSettings,
+  existing: WhatsAppIntegrationSettings | null
+): WhatsAppIntegrationSettings {
+  if (!existing) return incoming;
+  const existingWebhooks = new Map((existing.webhooks || []).map((item) => [item.id, item]));
+  const existingKeys = new Map((existing.apiKeys || []).map((item) => [item.id, item]));
+  return {
+    ...incoming,
+    chatwoot: {
+      ...incoming.chatwoot,
+      apiAccessToken: preserveSecret(incoming.chatwoot?.apiAccessToken, existing.chatwoot?.apiAccessToken),
+    },
+    webhooks: (incoming.webhooks || []).map((item) => {
+      const previous = existingWebhooks.get(item.id);
+      return {
+        ...item,
+        secretToken: preserveSecret(item.secretToken, previous?.secretToken),
+        customHeaders: item.customHeaders || previous?.customHeaders,
+      };
+    }),
+    apiKeys: (incoming.apiKeys || []).map((item) => ({
+      ...item,
+      fullKey: preserveSecret(item.fullKey, existingKeys.get(item.id)?.fullKey) || undefined,
+    })),
+    telegramBridge: {
+      ...incoming.telegramBridge,
+      botToken: preserveSecret(incoming.telegramBridge?.botToken, existing.telegramBridge?.botToken),
+    },
+    customAiGateway: {
+      ...incoming.customAiGateway,
+      apiKey: preserveSecret(incoming.customAiGateway?.apiKey, existing.customAiGateway?.apiKey),
+    },
+    simbgBridge: {
+      ...incoming.simbgBridge,
+      apiKey: preserveSecret(incoming.simbgBridge?.apiKey, existing.simbgBridge?.apiKey),
+    },
+  };
+}
+
+function isAllowedIntegrationUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const allowedHosts = (process.env.GPSCC_WEBHOOK_ALLOWED_HOSTS || '')
+      .split(',')
+      .map((host) => host.trim().toLowerCase())
+      .filter(Boolean);
+    return (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      (!url.port || url.port === '443') &&
+      allowedHosts.includes(url.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
   }
-];
+}
 
 export async function GET() {
   const access = await requireApiRole(['super_admin', 'admin']);
@@ -215,7 +219,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      settings,
+      settings: redactSettings(settings),
       summary,
       logs: SAMPLE_DELIVERY_LOGS
     });
@@ -234,11 +238,19 @@ export async function POST(req: NextRequest) {
 
     // 1. ACTION: Simpan Pengaturan
     if (action === 'save_settings') {
-      const settingsPayload: WhatsAppIntegrationSettings = {
+      const incomingSettings = {
         ...DEFAULT_SETTINGS,
         ...body.settings,
         updatedAt: new Date().toISOString()
-      };
+      } as WhatsAppIntegrationSettings;
+      let existingSettings: WhatsAppIntegrationSettings | null = null;
+      const { data: existingRow } = await supabaseAdmin
+        .from('wa_integrations_settings')
+        .select('settings_data')
+        .eq('id', 'global')
+        .maybeSingle();
+      if (existingRow?.settings_data) existingSettings = existingRow.settings_data as WhatsAppIntegrationSettings;
+      const settingsPayload = preserveStoredSecrets(incomingSettings, existingSettings);
 
       try {
         await supabaseAdmin
@@ -295,10 +307,10 @@ export async function POST(req: NextRequest) {
     if (action === 'test_webhook') {
       const { targetUrl, event, secretToken, sampleMessageText } = body;
 
-      if (!targetUrl || typeof targetUrl !== 'string' || !targetUrl.startsWith('http')) {
+      if (!targetUrl || typeof targetUrl !== 'string' || !isAllowedIntegrationUrl(targetUrl)) {
         return NextResponse.json({
           success: false,
-          error: 'URL Webhook tujuan tidak valid (harus diawali http:// atau https://).'
+          error: 'URL harus HTTPS dan host-nya harus terdaftar pada GPSCC_WEBHOOK_ALLOWED_HOSTS.'
         }, { status: 400 });
       }
 
@@ -341,7 +353,8 @@ export async function POST(req: NextRequest) {
           method: 'POST',
           headers,
           body: payloadString,
-          signal: controller.signal
+          signal: controller.signal,
+          redirect: 'error'
         });
         clearTimeout(timeoutId);
 
@@ -394,6 +407,10 @@ export async function POST(req: NextRequest) {
       const cleanUrl = (baseUrl || 'https://app.chatwoot.com').replace(/\/+$/, '');
       const accId = accountId || '1';
 
+      if (!isAllowedIntegrationUrl(cleanUrl)) {
+        return NextResponse.json({ success: false, error: 'Host Chatwoot harus HTTPS dan terdaftar pada GPSCC_WEBHOOK_ALLOWED_HOSTS.' }, { status: 400 });
+      }
+
       if (!apiAccessToken) {
         return NextResponse.json({
           success: false,
@@ -404,6 +421,8 @@ export async function POST(req: NextRequest) {
       try {
         const res = await fetch(`${cleanUrl}/api/v1/accounts/${accId}/inboxes`, {
           method: 'GET',
+          redirect: 'error',
+          signal: AbortSignal.timeout(10000),
           headers: {
             'api_access_token': apiAccessToken,
             'Content-Type': 'application/json'
