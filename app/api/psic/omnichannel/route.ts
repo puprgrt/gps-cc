@@ -5,7 +5,7 @@ import type { BidangPUPR } from '@/domain/aiRouting';
 import { requireApiRole, verifyWebhookToken } from '@/lib/routeAuth';
 
 export async function GET(request: Request) {
-  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
   try {
     const { searchParams } = new URL(request.url);
