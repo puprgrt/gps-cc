@@ -107,6 +107,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id || token.sub;
         token.role = (user as any).role || resolveKeycloakRole(profile);
         token.bidang = (user as any).bidang || (profile as any)?.bidang || "SEKRETARIAT";
+        token.nip = (user as any).nip || (profile as any)?.nip || undefined;
+        token.sipekaRole = (user as any).sipekaRole || (profile as any)?.sipeka_role || (profile as any)?.sipekaRole || undefined;
       }
       if (account?.access_token) token.accessToken = account.access_token;
       return token;
@@ -116,6 +118,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.id = (token.id || token.sub) as string;
         (session.user as any).role = token.role || "viewer";
         (session.user as any).bidang = token.bidang || "SEKRETARIAT";
+        (session.user as any).nip = token.nip || undefined;
+        (session.user as any).sipekaRole = token.sipekaRole || undefined;
         if (token.accessToken) (session as any).accessToken = token.accessToken;
       }
       return session;
