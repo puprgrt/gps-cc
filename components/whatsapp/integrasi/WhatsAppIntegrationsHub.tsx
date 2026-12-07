@@ -88,7 +88,7 @@ export function WhatsAppIntegrationsHub() {
   }, []);
 
   useEffect(() => {
-    void loadData();
+    void Promise.resolve().then(loadData);
   }, [loadData]);
 
   // Save Settings Handler
