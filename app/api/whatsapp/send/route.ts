@@ -7,7 +7,7 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder
 
 const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
-const DEV_KEY = 'simbg-garut-dev-api-key-2026-x9f8';
+
 
 async function updateApiKeyLastUsed(token: string) {
   try {
@@ -59,10 +59,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let isValid = token === DEV_KEY;
-    let tokenMeta = isValid
-      ? { name: 'SIMBG Garut Development API Sandbox Key', role: 'full_access' }
-      : null;
+    let isValid = false;
+    let tokenMeta: { name: string; role: string } | null = null;
 
     // Search dynamic key in database if not dev key
     if (!isValid) {
@@ -120,7 +118,10 @@ export async function POST(req: NextRequest) {
 
     // 3. Forward Message to Baileys Server
     try {
-      const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
+      const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim();
+      if (!BAILEYS_API_KEY) {
+        return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
+      }
       const response = await fetch(`${BAILEYS_URL}/api/send-message`, {
         method: 'POST',
         headers: {
@@ -138,11 +139,9 @@ export async function POST(req: NextRequest) {
 
       if (response.ok) {
         // Update lastUsedAt timestamp in background
-        if (token !== DEV_KEY) {
-          updateApiKeyLastUsed(token).catch(e =>
-            console.error('[API Send] Error updating API Key last used timestamp:', e)
-          );
-        }
+        updateApiKeyLastUsed(token).catch(e =>
+          console.error('[API Send] Error updating API Key last used timestamp:', e)
+        );
 
         return NextResponse.json({
           success: true,
