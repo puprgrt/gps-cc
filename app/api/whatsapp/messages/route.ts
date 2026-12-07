@@ -10,10 +10,11 @@ function getBaileysApiKey(): string {
   return String(process.env.BAILEYS_API_KEY || '').replace(/^["']|["']$/g, '').trim();
 }
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder_key';
-
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAdmin = supabaseUrl && supabaseServiceKey
+  ? createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  : null;
 
 export async function GET() {
   const access = await requireApiRole(['super_admin', 'admin', 'operator']);
@@ -40,6 +41,7 @@ export async function GET() {
     }
 
     // 2. Fallback: Fetch directly from Supabase DB using Service Role Key
+    if (!supabaseAdmin) return NextResponse.json({ conversations: [], logs: [], warning: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
     const { data: conversations, error } = await supabaseAdmin
       .from('wa_conversations')
       .select('*, wa_contacts(name, phone_number)')
