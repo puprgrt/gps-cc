@@ -95,6 +95,10 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
 
 const SAMPLE_DELIVERY_LOGS: WebhookDeliveryLog[] = [];
 
+function hashApiKey(value: string): string {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
 function maskSecret(value: unknown): string {
   return typeof value === 'string' && value.length > 0 ? '••••••••' : '';
 }
@@ -110,7 +114,7 @@ function redactSettings(settings: WhatsAppIntegrationSettings): WhatsAppIntegrat
         ? Object.fromEntries(Object.keys(webhook.customHeaders).map((key) => [key, maskSecret(webhook.customHeaders?.[key])]))
         : undefined,
     })),
-    apiKeys: (settings.apiKeys || []).map(({ fullKey: _fullKey, ...key }) => key),
+    apiKeys: (settings.apiKeys || []).map(({ fullKey: _fullKey, keyHash: _keyHash, ...key }) => key),
     telegramBridge: { ...settings.telegramBridge, botToken: maskSecret(settings.telegramBridge?.botToken) },
     customAiGateway: { ...settings.customAiGateway, apiKey: maskSecret(settings.customAiGateway?.apiKey) },
     simbgBridge: { ...settings.simbgBridge, apiKey: maskSecret(settings.simbgBridge?.apiKey) },
@@ -146,6 +150,7 @@ function preserveStoredSecrets(
     apiKeys: (incoming.apiKeys || []).map((item) => ({
       ...item,
       fullKey: preserveSecret(item.fullKey, existingKeys.get(item.id)?.fullKey) || undefined,
+      keyHash: item.keyHash || existingKeys.get(item.id)?.keyHash,
     })),
     telegramBridge: {
       ...incoming.telegramBridge,
@@ -250,7 +255,14 @@ export async function POST(req: NextRequest) {
         .eq('id', 'global')
         .maybeSingle();
       if (existingRow?.settings_data) existingSettings = existingRow.settings_data as WhatsAppIntegrationSettings;
-      const settingsPayload = preserveStoredSecrets(incomingSettings, existingSettings);
+      const settingsWithSecrets = preserveStoredSecrets(incomingSettings, existingSettings);
+      const settingsPayload: WhatsAppIntegrationSettings = {
+        ...settingsWithSecrets,
+        apiKeys: (settingsWithSecrets.apiKeys || []).map((item) => {
+          const { fullKey, ...safeItem } = item;
+          return { ...safeItem, keyHash: item.keyHash || (fullKey ? hashApiKey(fullKey) : undefined) };
+        }),
+      };
 
       try {
         await supabaseAdmin
