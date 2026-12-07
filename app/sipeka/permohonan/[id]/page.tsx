@@ -16,7 +16,6 @@ import {
   CheckCircle2, 
   AlertTriangle, 
   Calculator, 
-  Download, 
   PenTool, 
   UserCheck, 
   ShieldCheck,
