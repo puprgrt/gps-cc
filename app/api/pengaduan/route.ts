@@ -46,6 +46,9 @@ export async function GET(req: NextRequest) {
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : undefined;
 
     let complaints = getComplaintsFromFile();
+    if (access.user?.role === 'operator') {
+      complaints = complaints.filter((complaint) => complaint.bidang === access.user?.bidang);
+    }
 
     // Hitung statistik lengkap
     const stats: ComplaintStats = {
@@ -147,7 +150,9 @@ export async function POST(req: NextRequest) {
     };
 
     complaints.unshift(newTicket);
-    writeComplaintsToFile(complaints);
+    if (!writeComplaintsToFile(complaints)) {
+      return NextResponse.json({ success: false, error: 'Gagal menyimpan pengaduan. Silakan coba kembali.' }, { status: 500 });
+    }
 
     return NextResponse.json({
       success: true,
