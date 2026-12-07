@@ -10,6 +10,8 @@ export const dynamic = 'force-dynamic';
  * and fallback frequency across all Free Tier & Open Weight models.
  */
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const costMetrics = aiOrchestrator.getCostMetrics();
     return NextResponse.json({
