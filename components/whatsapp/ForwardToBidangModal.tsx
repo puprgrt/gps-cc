@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Send, X, Building2, Phone, ShieldAlert, CheckCircle2, 
@@ -63,18 +63,7 @@ export function ForwardToBidangModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      setSelectedBidang(initialData.bidang || 'BINA_MARGA');
-      setCatatanDisposisi(initialData.catatanDisposisi || '');
-      setSendResult(null);
-      setErrorMessage(null);
-      loadBidangSettings();
-    }
-  }, [isOpen, initialData]);
-
-  const loadBidangSettings = async () => {
-    setIsLoadingSettings(true);
+  const loadBidangSettings = useCallback(async () => {
     try {
       const res = await WhatsAppService.getBidangContacts();
       if (res && res.data) {
@@ -85,7 +74,29 @@ export function ForwardToBidangModal({
     } finally {
       setIsLoadingSettings(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let isActive = true;
+    const initializeModal = async () => {
+      // Defer the reset to avoid a synchronous state update inside the effect.
+      await Promise.resolve();
+      if (!isActive) return;
+
+      setSelectedBidang(initialData.bidang || 'BINA_MARGA');
+      setCatatanDisposisi(initialData.catatanDisposisi || '');
+      setSendResult(null);
+      setErrorMessage(null);
+      await loadBidangSettings();
+    };
+
+    void initializeModal();
+    return () => {
+      isActive = false;
+    };
+  }, [isOpen, initialData, loadBidangSettings]);
 
   const currentContact: BidangWhatsAppContact | undefined = settings?.contacts?.[selectedBidang];
 
