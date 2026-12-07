@@ -63,7 +63,7 @@ const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   telegramBridge: {
     isActive: true,
     botToken: process.env.TELEGRAM_BOT_TOKEN || '',
-    chatId: '-1002938475821',
+    chatId: process.env.TELEGRAM_CHAT_ID || '',
     channelName: 'Tim Reaksi Cepat (TRC) PUPR Garut',
     notifyOnlyCriticalEmergency: true,
     includeMediaPreview: true,
