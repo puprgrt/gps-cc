@@ -6,6 +6,7 @@ function isPublicApiRequest(req: NextRequest): boolean {
   const { pathname } = req.nextUrl;
   if (pathname.startsWith('/api/auth/')) return true;
   if (pathname === '/api/psic/webhook' || pathname === '/api/psic/chatwoot') return true;
+  if (pathname === '/api/whatsapp/send' && req.headers.get('authorization')?.startsWith('Bearer ')) return true;
   return pathname === '/api/pengaduan' && req.method === 'POST';
 }
 
