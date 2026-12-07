@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
   Home, Files, MessageCircle, BookOpen, Share2, PieChart, Map,
-  AlertTriangle, Activity, Users, Settings, Plus, Bot, QrCode, X,
+  AlertTriangle, Activity, Users, Settings, Plus, Bot, X,
   Headphones, Target, Video, ClipboardCheck, Building2, Calculator, LogOut
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
