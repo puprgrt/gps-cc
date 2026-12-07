@@ -171,7 +171,7 @@ export class SipekaService {
     const secret = process.env.BSRE_TTE_SECRET;
     if (!secret) throw new Error('BSRE_TTE_SECRET belum dikonfigurasi.');
     const payload = `${permohonanId}:${signerNip}:${role}:${new Date().toISOString()}:${secret}`;
-    return `BSrE-${crypto.createHash('sha256').update(payload).digest('hex').toUpperCase()}`;
+    return `INTERNAL-AUDIT-${crypto.createHash('sha256').update(payload).digest('hex').toUpperCase()}`;
   }
 
   /**
