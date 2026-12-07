@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
 import { LogIn, AlertCircle, ShieldCheck, Landmark } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -30,8 +31,8 @@ export default function LoginPage() {
         <div className="h-1.5 bg-[#123B63]" />
         <div className="px-7 py-8 sm:px-10 sm:py-10">
           <div className="mb-7 flex items-center justify-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white p-2"><img src="/favicon.ico" alt="Identitas Kabupaten Garut" className="h-full w-full object-contain" /></div>
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white p-2"><img src="/puri.png" alt="PURI PUPR Garut" className="h-full w-full object-contain" /></div>
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white p-2"><Image src="/favicon.ico" alt="Identitas Kabupaten Garut" width={64} height={64} unoptimized className="h-full w-full object-contain" /></div>
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white p-2"><Image src="/puri.png" alt="PURI PUPR Garut" width={64} height={64} className="h-full w-full object-contain" /></div>
           </div>
           <div className="text-center">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#EAF2ED] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#176B45]"><Landmark className="h-3.5 w-3.5" /> Pemerintah Kabupaten Garut</div>
