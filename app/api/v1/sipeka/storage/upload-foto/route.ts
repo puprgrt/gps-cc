@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { delegatedStorageService } from '@/sipeka/storage/googleDriveStorage';
+import { SipekaService } from '@/sipeka/services/sipekaService';
 import { requireSipekaRole } from '@/lib/routeAuth';
 
 export async function POST(req: NextRequest) {
@@ -17,6 +18,17 @@ export async function POST(req: NextRequest) {
     if (!file) {
       return NextResponse.json({ success: false, error: 'Berkas foto tidak ditemukan.' }, { status: 400 });
     }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      return NextResponse.json({ success: false, error: 'Foto harus JPG, PNG, atau WebP dan maksimal 10 MB.' }, { status: 400 });
+    }
+
+    const permohonan = await SipekaService.getPermohonanById(permohonanId);
+    if (!permohonan || permohonan.pengelola_id !== access.user?.sipekaUserId) {
+      return NextResponse.json({ success: false, error: 'Permohonan tidak ditemukan atau bukan milik akun Anda.' }, { status: 403 });
+    }
+
+    const trustedBangunanNup = permohonan.bangunan?.nup_bmd || bangunanNup;
+    const trustedBangunanNama = permohonan.bangunan?.nama_bangunan || bangunanNama;
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
@@ -24,8 +36,8 @@ export async function POST(req: NextRequest) {
     const metadata = await delegatedStorageService.uploadToApplicantDrive({
       userOAuthToken,
       instansiNpsn,
-      bangunanNup,
-      bangunanNama,
+      bangunanNup: trustedBangunanNup,
+      bangunanNama: trustedBangunanNama,
       permohonanId,
       fileName: file.name,
       mimeType: file.type || 'image/jpeg',
