@@ -11,6 +11,8 @@ export const dynamic = 'force-dynamic';
  * Returns the generated AI reply, model selected, latency, and 6-Tier Hierarchical Routing decision.
  */
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const { errorResponse, payload } = await validateApiRequest(req, {
       requireSignature: false, // Internal simulate API doesn't use webhooks
