@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiRole } from '@/lib/routeAuth';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 
 const BAILEYS_URL = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
-const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim() || '';
+const BAILEYS_API_KEY = isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim()) ? process.env.BAILEYS_API_KEY!.trim() : '';
 
 export async function GET(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin']);
