@@ -13,10 +13,13 @@ if (
 }
 
 const providers: NextAuthConfig["providers"] = [];
-const keycloakConfigured = Boolean(
-  process.env.AUTH_KEYCLOAK_ID &&
-  process.env.AUTH_KEYCLOAK_SECRET &&
-  process.env.AUTH_KEYCLOAK_ISSUER
+const keycloakValues = [
+  process.env.AUTH_KEYCLOAK_ID,
+  process.env.AUTH_KEYCLOAK_SECRET,
+  process.env.AUTH_KEYCLOAK_ISSUER,
+];
+const keycloakConfigured = keycloakValues.every(
+  (value) => Boolean(value) && !/(your_|replace|example|changeme)/i.test(value || '')
 );
 
 if (keycloakConfigured) {
