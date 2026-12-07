@@ -5,6 +5,7 @@
 // ============================================================
 // a. React / Next.js core
 import React, { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
 
 // b. Third-party libraries
 import {
@@ -175,7 +176,7 @@ export default function AICustomerServicePage() {
       {/* TOP HEADER */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
         <div className="flex items-center gap-4">
-          <img src="/puri.png" alt="Logo PURI PUPR Garut" className="h-14 w-auto object-contain drop-shadow-lg shrink-0" />
+          <Image src="/puri.png" alt="Logo PURI PUPR Garut" width={56} height={56} className="h-14 w-auto object-contain drop-shadow-lg shrink-0" />
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#176B45] border border-[#D8E5DC] mb-2">
               <Sparkles className="h-3.5 w-3.5" />
@@ -281,7 +282,7 @@ export default function AICustomerServicePage() {
                       : 'bg-[#EAF2ED] text-[#176B45] border-[#D8E5DC]'
                   )}
                 >
-                  {msg.sender === 'user' ? <UserIcon className="h-4 w-4" /> : <img src="/puri.png" alt="PURI" className="h-7 w-7 object-contain" />}
+                  {msg.sender === 'user' ? <UserIcon className="h-4 w-4" /> : <Image src="/puri.png" alt="PURI" width={28} height={28} className="h-7 w-7 object-contain" />}
                 </div>
 
                 {/* BUBBLE CONTENT */}
@@ -340,7 +341,7 @@ export default function AICustomerServicePage() {
             {isLoading && (
               <div className="flex items-center gap-3 mr-auto max-w-[75%]">
                 <div className="h-9 w-9 rounded-full bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center p-1.5 overflow-hidden">
-                  <img src="/favicon.ico" alt="PURI" className="h-full w-full object-contain animate-pulse" />
+                  <Image src="/favicon.ico" alt="PURI" width={36} height={36} unoptimized className="h-full w-full object-contain animate-pulse" />
                 </div>
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 text-sm text-slate-500 flex items-center gap-2">
                   <RefreshCw className="h-4 w-4 animate-spin text-blue-400" />
