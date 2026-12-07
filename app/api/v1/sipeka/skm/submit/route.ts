@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireApiRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
+import { requireSipekaRole } from '@/lib/routeAuth';
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
       saran_masukan,
     } = body;
 
-    if (!permohonanId || !pengelolaId) {
+    if (!permohonanId || !pengelolaId || pengelolaId !== access.user?.sipekaUserId) {
       return NextResponse.json(
         { success: false, error: 'permohonanId dan pengelolaId wajib diisi.' },
         { status: 400 }
