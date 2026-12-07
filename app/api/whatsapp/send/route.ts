@@ -31,7 +31,12 @@ async function updateApiKeyLastUsed(keyId: string) {
       const apiKeys = settings.apiKeys || [];
       const updatedKeys = apiKeys.map((k: any) => {
         if (k.id === keyId) {
-          return { ...k, lastUsedAt: new Date().toISOString() };
+          const { fullKey, ...safeKey } = k;
+          return {
+            ...safeKey,
+            keyHash: k.keyHash || (typeof fullKey === 'string' ? createHash('sha256').update(fullKey, 'utf8').digest('hex') : undefined),
+            lastUsedAt: new Date().toISOString(),
+          };
         }
         return k;
       });
@@ -109,7 +114,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (tokenMeta.role === 'read_only') {
+    if (!['full_access', 'send_only'].includes(tokenMeta.role)) {
       return NextResponse.json({ success: false, error: 'Kunci API hanya memiliki izin baca.' }, { status: 403 });
     }
     if (!BAILEYS_URL) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
@@ -118,7 +123,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { phone, message, gatewayType } = body;
 
-    if (!phone || !message) {
+    if (typeof phone !== 'string' || typeof message !== 'string' || !phone.trim() || !message.trim() || message.length > 4096) {
       return NextResponse.json(
         { success: false, error: "Parameter 'phone' dan 'message' wajib diisi." },
         { status: 400 }
