@@ -92,6 +92,7 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
 export async function POST(req: NextRequest) {
   const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
+  if (!supabaseAdmin) return NextResponse.json({ success: false, error: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
   try {
     const body = await req.json();
     const payload = {
