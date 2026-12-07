@@ -45,7 +45,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
         <Sidebar />
         <div className={cn("flex flex-col min-h-screen transition-all duration-300 ease-in-out", isCollapsed ? "md:pl-[80px]" : "md:pl-[260px]")}>
           <Topbar />
-          <main className="flex-1 p-6 pt-2">
+          <main className="flex-1 p-3 pt-2 sm:p-4 lg:p-6 lg:pt-2">
             {children}
           </main>
         </div>
