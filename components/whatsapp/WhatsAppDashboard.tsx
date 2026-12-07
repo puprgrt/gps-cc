@@ -159,7 +159,7 @@ export function WhatsAppDashboard() {
   const [messageText, setMessageText] = useState('');
   const [internalNoteText, setInternalNoteText] = useState('');
   const [dateFilter, setDateFilter] = useState('Hari Ini');
-  const [mobileTab, setMobileTab] = useState<'list' | 'chat' | 'info'>('chat');
+  const [mobileTab, setMobileTab] = useState<'list' | 'chat' | 'info'>('list');
   const [rightPanelTab, setRightPanelTab] = useState<'info' | 'qr' | 'logs'>('info');
   const [dashboardView, setDashboardView] = useState<'chats' | 'bidang_forwarding' | 'bot_settings' | 'logs'>('chats');
   const [showQuickTemplates, setShowQuickTemplates] = useState(false);
@@ -521,12 +521,12 @@ export function WhatsAppDashboard() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-12 2xl:gap-4">
 
         {/* =========================================================== */}
         {/* COLUMN 1: CONVERSATION LIST (3 Cols)                       */}
         {/* =========================================================== */}
-        <div className={`xl:col-span-3 glass-card rounded-2xl border border-white/10 overflow-hidden shadow-card flex-col h-[720px] ${mobileTab === 'list' ? 'flex' : 'hidden xl:flex'}`}>
+        <section aria-label="Daftar percakapan" className={`xl:col-span-3 glass-card flex min-h-[520px] h-[min(720px,calc(100dvh-360px))] flex-col overflow-hidden rounded-2xl border border-white/10 shadow-card ${mobileTab === 'list' ? 'flex' : 'hidden xl:flex'}`}>
           {/* List Header */}
           <div className="p-3.5 border-b border-white/10 bg-slate-900/60 space-y-3">
             <div className="flex items-center justify-between">
@@ -563,7 +563,7 @@ export function WhatsAppDashboard() {
             </div>
 
             {/* Status Filter Tabs */}
-            <div className="grid grid-cols-4 gap-1 bg-black/30 p-1 rounded-lg border border-white/5 text-[10px]">
+            <div className="grid grid-cols-5 gap-1 rounded-xl border border-white/5 bg-black/30 p-1 text-[11px]">
               <button
                 onClick={() => setFilterCategory('all')}
                 className={`py-1 rounded font-medium transition-colors ${filterCategory === 'all' ? 'bg-blue-600 text-white font-bold' : 'text-slate-400 hover:text-white'}`}
@@ -729,7 +729,7 @@ export function WhatsAppDashboard() {
         {/* =========================================================== */}
         {/* COLUMN 2: EXECUTIVE SMART CHAT CONSOLE (5 Cols)             */}
         {/* =========================================================== */}
-        <div className={`xl:col-span-5 glass-card rounded-2xl border border-white/10 overflow-hidden shadow-card flex-col h-[720px] bg-[#090D16]/80 ${mobileTab === 'chat' ? 'flex' : 'hidden xl:flex'}`}>
+        <section aria-label="Ruang percakapan aktif" className={`xl:col-span-6 glass-card flex min-h-[520px] h-[min(720px,calc(100dvh-360px))] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#090D16]/80 shadow-card ${mobileTab === 'chat' ? 'flex' : 'hidden xl:flex'}`}>
           {activeConversation ? (
             <>
               {/* --------------------------------------------------------- */}
@@ -1273,7 +1273,7 @@ export function WhatsAppDashboard() {
         {/* =========================================================== */}
         {/* COLUMN 3: SIDE PANELS & AI CENTER (4 Cols)                 */}
         {/* =========================================================== */}
-        <div className={`xl:col-span-4 space-y-4 ${mobileTab === 'info' ? 'block' : 'hidden xl:block'}`}>
+        <aside aria-label="Informasi dan bantuan operator" className={`xl:col-span-3 min-w-0 space-y-3 ${mobileTab === 'info' ? 'block' : 'hidden xl:block'}`}>
 
           {/* Right Panel Header Sub-Tabs */}
           <div className="flex items-center p-1 bg-slate-900/90 border border-white/10 rounded-xl text-xs shadow-md">
