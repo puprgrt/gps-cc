@@ -18,8 +18,9 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
+      // Pixel 7 uses Chromium; iPhone presets default to WebKit.
       name: 'mobile-chromium',
-      use: { ...devices['iPhone 13'] },
+      use: { ...devices['Pixel 7'] },
     },
   ],
   // Jalankan npm run dev secara terpisah sebelum menjalankan tes.
