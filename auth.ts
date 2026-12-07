@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -12,6 +12,64 @@ if (
   throw new Error("AUTH_SECRET production wajib berupa secret acak minimal 32 karakter, bukan nilai contoh.");
 }
 
+type AppRole = "super_admin" | "admin" | "operator" | "viewer";
+
+function mapSupabaseRole(value: unknown): AppRole {
+  const role = typeof value === "string" ? value.trim().toLowerCase().replace(/[_-]+/g, " ") : "";
+  if (role === "super admin" || role === "superadmin" || role === "super admin pupr") return "super_admin";
+  if (role === "kepala dinas" || role === "admin") return "admin";
+  if (role === "kabid" || role === "kasi" || role === "operator") return "operator";
+  return "viewer";
+}
+
+function createSupabaseAuthClient(accessToken?: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key || !/^https:\/\/[^/]+\.supabase\.co\/?$/.test(url)) {
+    throw new Error("Konfigurasi URL atau public key Supabase tidak valid.");
+  }
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    ...(accessToken ? { global: { headers: { Authorization: `Bearer ${accessToken}` } } } : {}),
+  });
+}
+
+async function resolveSupabaseUser(input: { email?: string; password?: string; accessToken?: string }) {
+  const supabase = createSupabaseAuthClient(input.accessToken);
+  let authUser;
+
+  if (input.accessToken) {
+    const { data, error } = await supabase.auth.getUser(input.accessToken);
+    if (error || !data.user) return null;
+    authUser = data.user;
+  } else {
+    const email = input.email?.trim().toLowerCase();
+    const password = input.password || "";
+    if (!email || !password) return null;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error || !data.user) return null;
+    authUser = data.user;
+  }
+
+  // Role selalu dibaca dari profiles milik pengguna yang sudah terautentikasi.
+  // Tidak menggunakan user_roles karena nilainya tidak konsisten pada project ini.
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("id,email,full_name,role,department")
+    .eq("id", authUser.id)
+    .maybeSingle();
+
+  if (profileError || !profile) return null;
+
+  return {
+    id: authUser.id,
+    email: authUser.email || profile.email || "",
+    name: profile.full_name || authUser.user_metadata?.full_name || authUser.email || "Pengguna PUPR",
+    role: mapSupabaseRole(profile.role),
+    bidang: profile.department || undefined,
+  };
+}
+
 const providers: NextAuthConfig["providers"] = [];
 const keycloakValues = [
   process.env.AUTH_KEYCLOAK_ID,
@@ -19,7 +77,7 @@ const keycloakValues = [
   process.env.AUTH_KEYCLOAK_ISSUER,
 ];
 const keycloakConfigured = keycloakValues.every(
-  (value) => Boolean(value) && !/(your_|replace|example|changeme)/i.test(value || '')
+  (value) => Boolean(value) && !/(your_|replace|example|changeme)/i.test(value || "")
 );
 
 if (keycloakConfigured) {
@@ -30,21 +88,49 @@ if (keycloakConfigured) {
   }));
 }
 
-function safeSecretEqual(candidate: string, expected: string): boolean {
-  const candidateBuffer = Buffer.from(candidate, "utf8");
-  const expectedBuffer = Buffer.from(expected, "utf8");
-  return candidateBuffer.length === expectedBuffer.length &&
-    timingSafeEqual(candidateBuffer, expectedBuffer);
-}
+providers.push(
+  CredentialsProvider({
+    id: "credentials",
+    name: "Supabase Email",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      try {
+        if (typeof credentials?.email !== "string" || typeof credentials?.password !== "string") return null;
+        return await resolveSupabaseUser({ email: credentials.email, password: credentials.password });
+      } catch (error) {
+        console.error("Supabase email authentication failed:", error);
+        return null;
+      }
+    },
+  }),
+  CredentialsProvider({
+    id: "supabase-token",
+    name: "Supabase OAuth",
+    credentials: {
+      accessToken: { label: "Supabase access token", type: "text" },
+    },
+    async authorize(credentials) {
+      try {
+        if (typeof credentials?.accessToken !== "string" || !credentials.accessToken) return null;
+        return await resolveSupabaseUser({ accessToken: credentials.accessToken });
+      } catch (error) {
+        console.error("Supabase OAuth token verification failed:", error);
+        return null;
+      }
+    },
+  })
+);
 
-function resolveKeycloakRole(profile: unknown): "super_admin" | "admin" | "operator" | "viewer" {
+function resolveKeycloakRole(profile: unknown): AppRole {
   const claims = (profile || {}) as {
     role?: unknown;
     roles?: unknown;
     realm_access?: { roles?: unknown };
     resource_access?: Record<string, { roles?: unknown }>;
   };
-
   const clientRoles = claims.resource_access?.[process.env.AUTH_KEYCLOAK_ID || ""]?.roles;
   const roleValues = [
     claims.role,
@@ -60,57 +146,10 @@ function resolveKeycloakRole(profile: unknown): "super_admin" | "admin" | "opera
   return "viewer";
 }
 
-providers.push(CredentialsProvider({
-  name: "Akun PUPR",
-  credentials: {
-    email: { label: "Email", type: "email" },
-    password: { label: "Password", type: "password" },
-  },
-  async authorize(credentials) {
-    const email = typeof credentials?.email === "string"
-      ? credentials.email.trim().toLowerCase()
-      : "";
-    const password = typeof credentials?.password === "string" ? credentials.password : "";
-    if (!email || password.length < 12 || /replace|example|changeme/i.test(password)) return null;
-
-    const adminEmail = process.env.GPSCC_ADMIN_EMAIL?.trim().toLowerCase();
-    const adminPassword = process.env.GPSCC_ADMIN_PASSWORD;
-    if (
-      adminEmail && adminPassword && email === adminEmail &&
-      safeSecretEqual(password, adminPassword)
-    ) {
-      return {
-        id: "gpscc-admin",
-        name: "Administrator PUPR Garut",
-        email: adminEmail,
-        role: "super_admin",
-        bidang: "SEKRETARIAT",
-      } as any;
-    }
-
-    const operatorEmail = process.env.GPSCC_OPERATOR_EMAIL?.trim().toLowerCase();
-    const operatorPassword = process.env.GPSCC_OPERATOR_PASSWORD;
-    if (
-      operatorEmail && operatorPassword && email === operatorEmail &&
-      safeSecretEqual(password, operatorPassword)
-    ) {
-      return {
-        id: "gpscc-operator",
-        name: "Operator PUPR Garut",
-        email: operatorEmail,
-        role: "operator",
-        bidang: "BINA_MARGA",
-      } as any;
-    }
-
-    return null;
-  },
-}));
-
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers,
   callbacks: {
-    async jwt({ token, user, account, profile }) {
+    async jwt({ token, user, profile }) {
       if (user) {
         token.id = user.id || token.sub;
         token.role = (user as any).role || resolveKeycloakRole(profile);
@@ -120,7 +159,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.sipekaUserId = (user as any).sipekaUserId || (profile as any)?.sipeka_user_id || (profile as any)?.sipekaUserId || undefined;
         token.sipekaInstansiNpsn = (user as any).sipekaInstansiNpsn || (profile as any)?.sipeka_instansi_npsn || (profile as any)?.sipekaInstansiNpsn || undefined;
       }
-      if (account?.access_token) token.accessToken = account.access_token;
       return token;
     },
     async session({ session, token }) {
@@ -132,7 +170,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         (session.user as any).sipekaRole = token.sipekaRole || undefined;
         (session.user as any).sipekaUserId = token.sipekaUserId || undefined;
         (session.user as any).sipekaInstansiNpsn = token.sipekaInstansiNpsn || undefined;
-        if (token.accessToken) (session as any).accessToken = token.accessToken;
       }
       return session;
     },
