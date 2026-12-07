@@ -7,6 +7,7 @@ function isPublicApiRequest(req: NextRequest): boolean {
   if (pathname.startsWith('/api/auth/')) return true;
   if (pathname === '/api/psic/webhook' || pathname === '/api/psic/chatwoot') return true;
   if (pathname === '/api/whatsapp/send' && req.headers.get('authorization')?.startsWith('Bearer ')) return true;
+  if (pathname === '/api/supabase/keepalive' && (req.headers.get('authorization')?.startsWith('Bearer ') || req.headers.has('x-cron-secret'))) return true;
   return pathname === '/api/pengaduan' && req.method === 'POST';
 }
 
