@@ -66,7 +66,6 @@ export function SKMTable() {
   });
 
   const fetchSKMData = useCallback(async () => {
-    setSummary(prev => ({ ...prev, isLoading: true }));
     try {
       const { data, error } = await supabase
         .from('spms_survey_responses')
