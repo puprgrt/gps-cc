@@ -1,100 +1,79 @@
-import NextAuth from "next-auth"
-import KeycloakProvider from "next-auth/providers/keycloak"
-import CredentialsProvider from "next-auth/providers/credentials"
+import NextAuth, { type NextAuthConfig } from "next-auth";
+import KeycloakProvider from "next-auth/providers/keycloak";
+import CredentialsProvider from "next-auth/providers/credentials";
+
+const providers: NextAuthConfig["providers"] = [];
+const keycloakConfigured = Boolean(process.env.AUTH_KEYCLOAK_ID && process.env.AUTH_KEYCLOAK_SECRET && process.env.AUTH_KEYCLOAK_ISSUER);
+
+if (keycloakConfigured) {
+  providers.push(KeycloakProvider({
+    clientId: process.env.AUTH_KEYCLOAK_ID!,
+    clientSecret: process.env.AUTH_KEYCLOAK_SECRET!,
+    issuer: process.env.AUTH_KEYCLOAK_ISSUER!,
+  }));
+}
+
+providers.push(CredentialsProvider({
+  name: "Akun PUPR",
+  credentials: {
+    email: { label: "Email", type: "email" },
+    password: { label: "Password", type: "password" },
+  },
+  async authorize(credentials) {
+    const email = typeof credentials?.email === "string" ? credentials.email.trim() : "";
+    const password = typeof credentials?.password === "string" ? credentials.password : "";
+    if (!email || !password) return null;
+
+    const adminEmail = process.env.GPSCC_ADMIN_EMAIL;
+    const adminPassword = process.env.GPSCC_ADMIN_PASSWORD;
+    if (adminEmail && adminPassword && email === adminEmail && password === adminPassword) {
+      return { id: "gpscc-admin", name: "Administrator PUPR Garut", email: adminEmail, role: "super_admin", bidang: "SEKRETARIAT" } as any;
+    }
+
+    const operatorEmail = process.env.GPSCC_OPERATOR_EMAIL;
+    const operatorPassword = process.env.GPSCC_OPERATOR_PASSWORD;
+    if (operatorEmail && operatorPassword && email === operatorEmail && password === operatorPassword) {
+      return { id: "gpscc-operator", name: "Operator PUPR Garut", email: operatorEmail, role: "operator", bidang: "BINA_MARGA" } as any;
+    }
+
+    return null;
+  },
+}));
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  providers: [
-    KeycloakProvider({
-      clientId: process.env.AUTH_KEYCLOAK_ID || "gps-cc-client",
-      clientSecret: process.env.AUTH_KEYCLOAK_SECRET || "placeholder-secret",
-      issuer: process.env.AUTH_KEYCLOAK_ISSUER || "https://placeholder-keycloak.local",
-    }),
-    CredentialsProvider({
-      name: "Akun PUPR",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null
-        }
-        // Super Admin default untuk pengujian & operasional lokal/cloud
-        if (
-          (credentials.email === "admin@garutkab.go.id" || credentials.email === "admin@pupr.garutkab.go.id") &&
-          (credentials.password === "PUPRAdmin2024!" || credentials.password === "puprgarut2026")
-        ) {
-          return {
-            id: "usr-admin-01",
-            name: "Super Admin PUPR Garut",
-            email: "admin@garutkab.go.id",
-            role: "super_admin",
-            bidang: "SEKRETARIAT",
-            jabatan: "Kepala Bidang TIK PUPR"
-          } as any
-        }
-        // Operator TIK PUPR
-        if (
-          credentials.email === "operator@pupr.garutkab.go.id" &&
-          credentials.password === "Operator2026!"
-        ) {
-          return {
-            id: "usr-operator-01",
-            name: "Operator TIK PUPR Garut",
-            email: "operator@pupr.garutkab.go.id",
-            role: "operator",
-            bidang: "BINA_MARGA",
-            jabatan: "Operator Laporan Warga"
-          } as any
-        }
-        return null
-      }
-    })
-  ],
+  providers,
   callbacks: {
     async jwt({ token, user, account }) {
       if (user) {
-        token.id = user.id
-        token.role = (user as any).role || "super_admin"
-        token.bidang = (user as any).bidang || "SEKRETARIAT"
+        token.id = user.id;
+        token.role = (user as any).role || "viewer";
+        token.bidang = (user as any).bidang || "SEKRETARIAT";
       }
-      if (account) {
-        token.accessToken = account.access_token || "cred-access-token"
-      }
-      return token
+      if (account?.access_token) token.accessToken = account.access_token;
+      return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string
-        ;(session.user as any).role = token.role || "super_admin"
-        ;(session.user as any).bidang = token.bidang || "SEKRETARIAT"
-        ;(session as any).accessToken = token.accessToken
+        session.user.id = token.id as string;
+        (session.user as any).role = token.role || "viewer";
+        (session.user as any).bidang = token.bidang || "SEKRETARIAT";
+        if (token.accessToken) (session as any).accessToken = token.accessToken;
       }
-      return session
+      return session;
     },
     async redirect({ url, baseUrl }) {
-      // Izinkan relative URL (contoh: "/" atau "/whatsapp") agar tetap berada di Host / IP yang sedang diakses di LAN
-      if (url.startsWith("/")) return url
-
-      // Jika URL memiliki origin atau hostname yang sama dengan baseUrl
+      if (url.startsWith("/")) return url;
       try {
-        const urlObj = new URL(url)
-        const baseUrlObj = new URL(baseUrl)
-        if (urlObj.origin === baseUrlObj.origin || urlObj.host === baseUrlObj.host) {
-          return url
-        }
-      } catch {}
-
-      return baseUrl
-    }
+        const urlObj = new URL(url);
+        if (urlObj.origin === new URL(baseUrl).origin) return url;
+      } catch {
+        // URL tidak valid akan diarahkan ke origin aplikasi.
+      }
+      return baseUrl;
+    },
   },
-  session: {
-    strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
-  pages: {
-    signIn: '/login'
-  },
-  secret: process.env.AUTH_SECRET || "pupr-garut-default-secret-key-2026",
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  pages: { signIn: "/login" },
+  secret: process.env.AUTH_SECRET,
   trustHost: true,
-})
+});
