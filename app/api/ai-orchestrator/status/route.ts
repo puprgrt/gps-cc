@@ -10,6 +10,8 @@ export const dynamic = 'force-dynamic';
  * for all PURI AI Orchestrator models (Gemini, NVIDIA NIM, Kimi, Local AI).
  */
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const healthDashboard = await aiOrchestrator.getHealthDashboard();
     return NextResponse.json({
