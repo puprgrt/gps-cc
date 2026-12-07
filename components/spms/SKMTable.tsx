@@ -66,7 +66,6 @@ export function SKMTable() {
   });
 
   const fetchSKMData = useCallback(async () => {
-    setSummary(prev => ({ ...prev, isLoading: true }));
     try {
       const { data, error } = await supabase
         .from('spms_survey_responses')
@@ -146,7 +145,7 @@ export function SKMTable() {
   }, []);
 
   useEffect(() => {
-    fetchSKMData();
+    void Promise.resolve().then(fetchSKMData);
 
     // Real-time subscription
     const subscription = supabase

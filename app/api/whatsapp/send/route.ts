@@ -1,15 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { validateApiRequest } from '@/lib/apiSecurity';
+import { isConfiguredSecret } from '@/lib/routeAuth';
 
-const BAILEYS_URL = process.env.BAILEYS_API_URL || 'http://localhost:3001';
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder_key';
+const BAILEYS_URL = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAdmin = supabaseUrl && supabaseServiceKey
+  ? createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  : null;
 
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+function matchesPlaintextApiKey(token: string, stored: string): boolean {
+  const candidate = Buffer.from(token, 'utf8');
+  const expected = Buffer.from(stored, 'utf8');
+  return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+}
 
-const DEV_KEY = 'simbg-garut-dev-api-key-2026-x9f8';
+const apiKeyRateLimits = new Map<string, { count: number; resetAt: number }>();
 
-async function updateApiKeyLastUsed(token: string) {
+function matchesApiKey(token: string, storedHash: string): boolean {
+  const candidate = createHash('sha256').update(token, 'utf8').digest();
+  const expected = Buffer.from(storedHash, 'hex');
+  return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+}
+
+
+
+async function updateApiKeyLastUsed(keyId: string) {
+  if (!supabaseAdmin) return;
   try {
     const { data, error } = await supabaseAdmin
       .from('wa_integrations_settings')
@@ -21,8 +40,13 @@ async function updateApiKeyLastUsed(token: string) {
       const settings = data.settings_data;
       const apiKeys = settings.apiKeys || [];
       const updatedKeys = apiKeys.map((k: any) => {
-        if (k.fullKey === token) {
-          return { ...k, lastUsedAt: new Date().toISOString() };
+        if (k.id === keyId) {
+          const { fullKey, ...safeKey } = k;
+          return {
+            ...safeKey,
+            keyHash: k.keyHash || (typeof fullKey === 'string' ? createHash('sha256').update(fullKey, 'utf8').digest('hex') : undefined),
+            lastUsedAt: new Date().toISOString(),
+          };
         }
         return k;
       });
@@ -59,12 +83,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let isValid = token === DEV_KEY;
-    let tokenMeta = isValid
-      ? { name: 'SIMBG Garut Development API Sandbox Key', role: 'full_access' }
-      : null;
+    let isValid = false;
+    let tokenMeta: { id: string; name: string; role: string; allowedBidang: string[]; rateLimitPerMinute: number } | null = null;
 
-    // Search dynamic key in database if not dev key
+    // Validate against hashed integration keys stored in Supabase.
+    if (!supabaseAdmin) {
+      return NextResponse.json({ success: false, error: 'Penyimpanan API key belum dikonfigurasi.' }, { status: 503 });
+    }
     if (!isValid) {
       try {
         const { data, error } = await supabaseAdmin
@@ -76,10 +101,21 @@ export async function POST(req: NextRequest) {
         if (!error && data?.settings_data) {
           const settings = data.settings_data;
           const apiKeys = settings.apiKeys || [];
-          const matchedKey = apiKeys.find((k: any) => k.fullKey === token && k.isActive);
+          const matchedKey = apiKeys.find((k: any) =>
+            k.isActive && (
+              (typeof k.keyHash === 'string' && matchesApiKey(token, k.keyHash)) ||
+              (!k.keyHash && typeof k.fullKey === 'string' && matchesPlaintextApiKey(token, k.fullKey))
+            )
+          );
           if (matchedKey) {
             isValid = true;
-            tokenMeta = { name: matchedKey.name, role: matchedKey.role };
+            tokenMeta = {
+              id: matchedKey.id,
+              name: matchedKey.name,
+              role: matchedKey.role,
+              allowedBidang: Array.isArray(matchedKey.allowedBidang) ? matchedKey.allowedBidang : ['ALL'],
+              rateLimitPerMinute: Math.min(300, Math.max(1, Number(matchedKey.rateLimitPerMinute) || 60)),
+            };
           }
         }
       } catch (dbErr) {
@@ -94,11 +130,31 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Validate Request Body
-    const body = await req.json();
-    const { phone, message, gatewayType } = body;
+    if (!['full_access', 'send_only'].includes(tokenMeta.role)) {
+      return NextResponse.json({ success: false, error: 'Kunci API hanya memiliki izin baca.' }, { status: 403 });
+    }
+    if (!BAILEYS_URL) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
-    if (!phone || !message) {
+    const now = Date.now();
+    const rate = apiKeyRateLimits.get(tokenMeta.id);
+    const nextRate = !rate || now > rate.resetAt
+      ? { count: 1, resetAt: now + 60_000 }
+      : { count: rate.count + 1, resetAt: rate.resetAt };
+    apiKeyRateLimits.set(tokenMeta.id, nextRate);
+    if (nextRate.count > tokenMeta.rateLimitPerMinute) {
+      return NextResponse.json({ success: false, error: 'Batas request API key per menit terlampaui.' }, { status: 429 });
+    }
+
+    // 2. Validate request size and rate before processing the outbound message.
+    const { errorResponse, payload } = await validateApiRequest(req, { rateLimitMaxRequests: 20, payloadLimitBytes: 32 * 1024 });
+    if (errorResponse) return errorResponse;
+    const body = payload || {};
+    const { phone, message, gatewayType, bidang } = body;
+    if (!tokenMeta.allowedBidang.includes('ALL') && (!bidang || !tokenMeta.allowedBidang.includes(bidang))) {
+      return NextResponse.json({ success: false, error: 'API key tidak memiliki akses ke bidang tersebut.' }, { status: 403 });
+    }
+
+    if (typeof phone !== 'string' || typeof message !== 'string' || !phone.trim() || !message.trim() || message.length > 4096) {
       return NextResponse.json(
         { success: false, error: "Parameter 'phone' dan 'message' wajib diisi." },
         { status: 400 }
@@ -120,7 +176,10 @@ export async function POST(req: NextRequest) {
 
     // 3. Forward Message to Baileys Server
     try {
-      const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
+      const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim();
+      if (!isConfiguredSecret(BAILEYS_API_KEY)) {
+        return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
+      }
       const response = await fetch(`${BAILEYS_URL}/api/send-message`, {
         method: 'POST',
         headers: {
@@ -138,11 +197,9 @@ export async function POST(req: NextRequest) {
 
       if (response.ok) {
         // Update lastUsedAt timestamp in background
-        if (token !== DEV_KEY) {
-          updateApiKeyLastUsed(token).catch(e =>
-            console.error('[API Send] Error updating API Key last used timestamp:', e)
-          );
-        }
+        updateApiKeyLastUsed(tokenMeta.id).catch(e =>
+          console.error('[API Send] Error updating API Key last used timestamp:', e)
+        );
 
         return NextResponse.json({
           success: true,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import ragService from '@/server/services/ragService';
 import cacheService from '@/server/services/cacheService';
 
@@ -8,9 +9,16 @@ import cacheService from '@/server/services/cacheService';
  * and 0-Token semantic FAQ cache entries.
  */
 export async function GET(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const { searchParams } = new URL(req.url);
-    const bidang = searchParams.get('bidang') || null;
+    const requestedBidang = searchParams.get('bidang') || null;
+    const allowedBidang = ['SEKRETARIAT', 'PENATAAN_RUANG', 'BANGUNAN_GEDUNG', 'BINA_MARGA', 'SDA', 'AMPL', 'JASA_KONSTRUKSI'];
+    if (access.user?.role === 'operator' && !allowedBidang.includes(access.user.bidang || '')) {
+      return NextResponse.json({ success: false, error: 'Bidang operator belum dipetakan.' }, { status: 403 });
+    }
+    const bidang = access.user?.role === 'operator' ? access.user.bidang : requestedBidang;
 
     const documents = ragService.getAllDocuments(bidang);
     const cachedFaqs = cacheService.getAllEntries ? cacheService.getAllEntries() : [];
@@ -45,6 +53,8 @@ export async function GET(req: NextRequest) {
  * Adds a new SOP / Regulation document to the RAG Knowledge Base.
  */
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { bidang, title, keywords, content } = body;

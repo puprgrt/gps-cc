@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const gisData = await SipekaService.getPetaKerusakanGIS();
     return NextResponse.json({

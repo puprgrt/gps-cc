@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { verifyBearerSecret } from '@/lib/routeAuth';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder_key';
 
 export async function GET(req: NextRequest) {
+  const tokenError = verifyBearerSecret(req, 'CRON_SECRET');
+  if (tokenError) return tokenError;
   if (!supabaseUrl || supabaseUrl.includes('placeholder.supabase.co')) {
     return NextResponse.json({
       status: 'skipped',

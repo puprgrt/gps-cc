@@ -1,42 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { SipekaService } from '@/sipeka/services/sipekaService';
+import { NextResponse } from 'next/server';
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const { username, password } = body;
-
-    const users = SipekaService.getMasterUsers();
-    const user = users.find((u) => u.username === username || u.email === username);
-
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Kredensial atau akun ASN/Pengelola tidak ditemukan.' },
-        { status: 401 }
-      );
-    }
-
-    // Mock session token (SPBE Single Sign-On Garut)
-    const token = `sipeka_jwt_${user.id}_${Date.now()}`;
-
-    return NextResponse.json({
-      success: true,
-      message: 'Autentikasi SIPEKA berhasil.',
-      data: {
-        token,
-        user: {
-          id: user.id,
-          username: user.username,
-          nama: user.nama_lengkap,
-          nip: user.nip,
-          role: user.role,
-          instansiId: user.instansi_id,
-        },
-      },
-    });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Terjadi kesalahan sistem.';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
-  }
+// SIPEKA currently has no credential verifier or password-hash store.
+// Do not issue a session token from a username lookup alone.
+export async function POST() {
+  return NextResponse.json(
+    {
+      success: false,
+      error: 'Login SIPEKA mandiri belum dikonfigurasi. Gunakan autentikasi GPS-CC yang terverifikasi atau hubungi administrator.',
+    },
+    { status: 503 }
+  );
 }
-

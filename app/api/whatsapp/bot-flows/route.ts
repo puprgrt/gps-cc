@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder_key';
-
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAdmin = supabaseUrl && supabaseServiceKey
+  ? createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  : null;
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
+  if (!supabaseAdmin) return NextResponse.json({ success: false, error: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
   try {
     const { data, error } = await supabaseAdmin
       .from('wa_bot_menu_flows')
@@ -34,6 +39,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
+  if (!supabaseAdmin) return NextResponse.json({ success: false, error: 'Supabase service role belum dikonfigurasi.' }, { status: 503 });
   try {
     const body = await req.json();
     const { action, item, items } = body;

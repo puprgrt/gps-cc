@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   const analyticsData = {
     overview: {
       totalChatsToday: 142,

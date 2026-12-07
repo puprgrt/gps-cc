@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole, requireSipekaRole } from '@/lib/routeAuth';
 import { SipekaService } from '@/sipeka/services/sipekaService';
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const list = await SipekaService.getPermohonanList();
     return NextResponse.json({
@@ -16,11 +19,13 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireSipekaRole('PENGELOLA_BG');
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { pengelolaId, bangunanId, altForm, suratPermohonanGdriveId } = body;
 
-    if (!pengelolaId || !bangunanId || !altForm) {
+    if (!pengelolaId || pengelolaId !== access.user?.sipekaUserId || !bangunanId || !altForm) {
       return NextResponse.json(
         {
           success: false,

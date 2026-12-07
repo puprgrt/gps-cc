@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import aiOrchestrator from '@/server/core/AIOrchestrator';
+import { requireApiRole } from '@/lib/routeAuth';
 
 /**
  * POST /api/gemini/assistant
@@ -8,6 +9,8 @@ import aiOrchestrator from '@/server/core/AIOrchestrator';
  * RAG First 7 Bidang PUPR, and Cloud -> Local Resilience.
  */
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const { prompt, history, preferredModel } = await req.json();
 

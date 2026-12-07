@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Building2, Phone, Save, RefreshCw, Send, CheckCircle2, 
@@ -113,12 +113,7 @@ export function BidangForwardingTab() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [simResult, setSimResult] = useState<ForwardDispatchResult | null>(null);
 
-  useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
-    setIsLoading(true);
+  const loadSettings = useCallback(async () => {
     try {
       const res = await WhatsAppService.getBidangContacts();
       if (res && res.data) {
@@ -132,7 +127,11 @@ export function BidangForwardingTab() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    void Promise.resolve().then(loadSettings);
+  }, [loadSettings]);
 
   const handleSave = async () => {
     if (!settings) return;

@@ -1,13 +1,22 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { PSICService } from '@/services/psicService';
 import { RAGService } from '@/services/ragService';
 import type { BidangPUPR } from '@/domain/aiRouting';
+import { requireApiRole, verifyWebhookToken } from '@/lib/routeAuth';
+import { validateApiRequest } from '@/lib/apiSecurity';
 
 export async function GET(request: Request) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const { searchParams } = new URL(request.url);
     const channelType = (searchParams.get('channel') || 'ALL') as any;
-    const bidang = (searchParams.get('bidang') || 'ALL') as any;
+    const requestedBidang = (searchParams.get('bidang') || 'ALL') as any;
+    const allowedBidang = ['SEKRETARIAT', 'PENATAAN_RUANG', 'BANGUNAN_GEDUNG', 'BINA_MARGA', 'SDA', 'AMPL', 'JASA_KONSTRUKSI'];
+    if (access.user?.role === 'operator' && !allowedBidang.includes(access.user.bidang || '')) {
+      return NextResponse.json({ success: false, error: 'Bidang operator belum dipetakan.' }, { status: 403 });
+    }
+    const bidang = access.user?.role === 'operator' ? access.user.bidang : requestedBidang;
 
     const [conversations, issues, reputation] = await Promise.all([
       PSICService.fetchConversations({ channelType, bidang }),
@@ -43,9 +52,13 @@ export async function GET(request: Request) {
  * Menerima pesan dari WhatsApp Baileys, Telegram Bot API, atau Website Widget
  * ============================================================================
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const tokenError = verifyWebhookToken(request, 'PSIC_WEBHOOK_TOKEN');
+  if (tokenError) return tokenError;
+  const { errorResponse, payload } = await validateApiRequest(request, { rateLimitMaxRequests: 60, payloadLimitBytes: 128 * 1024 });
+  if (errorResponse) return errorResponse;
   try {
-    const body = await request.json();
+    const body = payload || {};
     const {
       channelType = 'whatsapp',
       externalId = `wa_${Date.now()}`,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 
 let quickTemplates = [
   {
@@ -46,6 +47,8 @@ Situs Web Resmi: https://pupr.garutkab.go.id`,
 ];
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   return NextResponse.json({
     success: true,
     templates: quickTemplates,
@@ -53,6 +56,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { title, category, shortcut, text } = body;

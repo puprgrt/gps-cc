@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import type { ComplaintTicket, ComplaintStatus } from '@/domain/models';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server/data');
 const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
@@ -29,6 +30,9 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
+
   try {
     const { id } = await params;
     const complaints = getComplaintsFromFile();
@@ -39,6 +43,10 @@ export async function GET(
         { success: false, error: 'Tiket pengaduan tidak ditemukan.' },
         { status: 404 }
       );
+    }
+
+    if (access.user?.role === 'operator' && access.user.bidang !== item.bidang) {
+      return NextResponse.json({ success: false, error: 'Tiket ini bukan kewenangan bidang Anda.' }, { status: 403 });
     }
 
     return NextResponse.json({ success: true, data: item });
@@ -52,6 +60,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
+
   try {
     const { id } = await params;
     const body = await req.json();
@@ -66,8 +77,19 @@ export async function PATCH(
     }
 
     const item = complaints[index];
+    if (access.user?.role === 'operator' && access.user.bidang !== item.bidang) {
+      return NextResponse.json({ success: false, error: 'Tiket ini bukan kewenangan bidang Anda.' }, { status: 403 });
+    }
+    if (access.user?.role === 'operator' && body.assignedOperator !== undefined) {
+      return NextResponse.json({ success: false, error: 'Operator tidak dapat mengubah penugasan.' }, { status: 403 });
+    }
     if (body.status) {
-      item.status = body.status.toUpperCase() as ComplaintStatus;
+      const allowedStatuses: ComplaintStatus[] = ['PENDING', 'DIPROSES', 'SELESAI', 'DITOLAK'];
+      const nextStatus = String(body.status).toUpperCase();
+      if (!allowedStatuses.includes(nextStatus as ComplaintStatus)) {
+        return NextResponse.json({ success: false, error: 'Status pengaduan tidak valid.' }, { status: 400 });
+      }
+      item.status = nextStatus as ComplaintStatus;
     }
     if (body.catatanPetugas !== undefined) {
       item.catatanPetugas = body.catatanPetugas;
@@ -93,13 +115,15 @@ export async function PATCH(
     item.updatedAt = new Date().toISOString();
 
     complaints[index] = item;
-    writeComplaintsToFile(complaints);
+    if (!writeComplaintsToFile(complaints)) {
+      return NextResponse.json({ success: false, error: 'Gagal menyimpan perubahan tiket.' }, { status: 500 });
+    }
 
     // Kirim notifikasi otomatis ke WhatsApp pelapor jika diminta
     if (body.notifyCitizen && item.nomorKontak) {
       try {
-        const baileysUrl = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
-        const apiKey = String(process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026').replace(/^["']|["']$/g, '').trim();
+        const baileysUrl = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
+        const apiKey = isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim()) ? process.env.BAILEYS_API_KEY!.trim() : '';
         
         const statusMap: Record<string, string> = {
           SELESAI: '✅ SELESAI',
@@ -116,6 +140,7 @@ export async function PATCH(
         if (targetPhone.startsWith('0')) targetPhone = '62' + targetPhone.substring(1);
         else if (targetPhone.startsWith('8')) targetPhone = '62' + targetPhone;
 
+        if (!apiKey || !baileysUrl) throw new Error('Gateway WhatsApp belum dikonfigurasi.');
         await fetch(`${baileysUrl}/api/send-message`, {
           method: 'POST',
           headers: {

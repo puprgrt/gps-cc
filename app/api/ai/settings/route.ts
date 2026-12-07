@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,8 @@ const getAISettingsService = () => {
 };
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const aiSettingsService = getAISettingsService();
     if (!aiSettingsService) {
@@ -35,6 +38,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const aiSettingsService = getAISettingsService();
     if (!aiSettingsService) {

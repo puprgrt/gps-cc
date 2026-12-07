@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SipekaService } from '@/sipeka/services/sipekaService';
+import { requireSipekaRole } from '@/lib/routeAuth';
 
 export async function POST(req: NextRequest) {
+  const access = await requireSipekaRole('PENGELOLA_BG');
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const {
@@ -19,7 +22,7 @@ export async function POST(req: NextRequest) {
       saran_masukan,
     } = body;
 
-    if (!permohonanId || !pengelolaId) {
+    if (!permohonanId || !pengelolaId || pengelolaId !== access.user?.sipekaUserId) {
       return NextResponse.json(
         { success: false, error: 'permohonanId dan pengelolaId wajib diisi.' },
         { status: 400 }

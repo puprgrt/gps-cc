@@ -7,9 +7,6 @@ const nextConfig: NextConfig = {
     workerThreads: false,
     cpus: 1,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   serverExternalPackages: [
     '@whiskeysockets/baileys',
     'firebase-admin',
@@ -34,9 +31,6 @@ const nextConfig: NextConfig = {
       };
     }
     return config;
-  },
-  typescript: {
-    ignoreBuildErrors: true,
   },
   images: {
     remotePatterns: [

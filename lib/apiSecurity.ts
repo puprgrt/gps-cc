@@ -100,8 +100,15 @@ export async function validateApiRequest(
     const signature = req.headers.get('x-hub-signature') || req.headers.get('x-webhook-signature');
     const secret = process.env.WEBHOOK_SECRET;
 
-    if (!secret) {
-      console.warn('WEBHOOK_SECRET tidak dikonfigurasi di environment variables.');
+    // Fail closed: signature validation must never be skipped when required.
+    if (!secret || secret.length < 24) {
+      console.error('WEBHOOK_SECRET tidak tersedia atau terlalu pendek untuk verifikasi HMAC.');
+      return {
+        errorResponse: NextResponse.json(
+          { success: false, error: 'Webhook signature verification is not configured' },
+          { status: 503 }
+        ),
+      };
     }
 
     if (!signature) {
@@ -113,31 +120,33 @@ export async function validateApiRequest(
       };
     }
 
-    if (secret) {
-      // Misal signature berupa "sha256=123456" atau langsung hash
-      let signatureValue = signature;
-      if (signature.startsWith('sha256=')) {
-        signatureValue = signature.slice(7);
-      }
+    const signatureValue = signature.startsWith('sha256=')
+      ? signature.slice(7)
+      : signature;
 
-      const hmac = crypto.createHmac('sha256', secret);
-      const digest = hmac.update(rawText).digest('hex');
-      
-      try {
-        const sigBuffer = Buffer.from(signatureValue, 'hex');
-        const digestBuffer = Buffer.from(digest, 'hex');
-        
-        if (sigBuffer.length !== digestBuffer.length || !crypto.timingSafeEqual(sigBuffer, digestBuffer)) {
-          throw new Error('Signature mismatch');
-        }
-      } catch (err) {
-        return {
-          errorResponse: NextResponse.json(
-            { success: false, error: 'Invalid webhook signature' },
-            { status: 401 }
-          ),
-        };
-      }
+    // Require exactly 32 bytes encoded as hexadecimal before comparing.
+    if (!/^[a-f0-9]{64}$/i.test(signatureValue)) {
+      return {
+        errorResponse: NextResponse.json(
+          { success: false, error: 'Invalid webhook signature' },
+          { status: 401 }
+        ),
+      };
+    }
+
+    const digest = crypto.createHmac('sha256', secret).update(rawText).digest();
+    const providedDigest = Buffer.from(signatureValue, 'hex');
+
+    if (
+      providedDigest.length !== digest.length ||
+      !crypto.timingSafeEqual(providedDigest, digest)
+    ) {
+      return {
+        errorResponse: NextResponse.json(
+          { success: false, error: 'Invalid webhook signature' },
+          { status: 401 }
+        ),
+      };
     }
   }
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { auth } from '@/auth';
+import { requireApiRole } from '@/lib/routeAuth';
 
 const MEDIA_BUCKET = 'whatsapp-media';
 const SIGNED_URL_TTL_SECONDS = 60;
@@ -15,10 +15,8 @@ function isSafeStoragePath(value: string): boolean {
 }
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Autentikasi diperlukan.' }, { status: 401 });
-  }
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
 
   const storagePath = request.nextUrl.searchParams.get('path') || '';
   if (!isSafeStoragePath(storagePath)) {

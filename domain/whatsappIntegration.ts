@@ -69,7 +69,8 @@ export interface RestApiKeyItem {
   name: string;
   keyPrefix: string;
   maskedKey: string;
-  fullKey?: string; // Hanya terlihat sesaat saat dibuat
+  fullKey?: string; // Hanya dikirim sekali saat dibuat; tidak disimpan dalam bentuk plaintext
+  keyHash?: string; // SHA-256 hash untuk verifikasi server-side
   role: 'full_access' | 'send_only' | 'read_only';
   allowedBidang: string[]; // e.g. ['ALL'] or ['BINA_MARGA', 'BANGUNAN_GEDUNG']
   rateLimitPerMinute: number;

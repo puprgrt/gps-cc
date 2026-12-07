@@ -19,32 +19,37 @@ import {
   Search,
   Filter
 } from 'lucide-react';
-import { PermohonanPenilaian, StatusPermohonan } from '@/sipeka/types';
+import { PermohonanPenilaian } from '@/sipeka/types';
 import { WorkflowStepper } from '@/components/sipeka/WorkflowStepper';
 import { cn } from '@/lib/utils';
 
 export default function SipekaDashboardPage() {
   const [permohonanList, setPermohonanList] = useState<PermohonanPenilaian[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
+    let isActive = true;
     async function loadData() {
       try {
         const res = await fetch('/api/v1/sipeka/permohonan');
+        if (!res.ok) throw new Error('Layanan SIPEKA tidak dapat dihubungi.');
         const json = await res.json();
-        if (json.success && json.data) {
-          setPermohonanList(json.data);
-        }
+        if (!json.success || !Array.isArray(json.data)) throw new Error(json.error || 'Format data permohonan tidak sesuai.');
+        if (isActive) setPermohonanList(json.data);
       } catch (err) {
         console.error('Gagal mengambil data permohonan SIPEKA:', err);
+        if (isActive) setLoadError('Data permohonan belum dapat dimuat. Periksa koneksi dan coba kembali.');
       } finally {
-        setIsLoading(false);
+        if (isActive) setIsLoading(false);
       }
     }
-    loadData();
-  }, []);
+    void loadData();
+    return () => { isActive = false; };
+  }, [reloadKey]);
 
   // Filtered List
   const filteredList = permohonanList.filter((p) => {
@@ -65,10 +70,10 @@ export default function SipekaDashboardPage() {
   return (
     <div className="min-h-screen p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Top Banner Kedinasan PUPR Garut */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0A2540] via-[#0D1B2A] to-[#0A111F] border border-[#F2A900]/30 p-6 md:p-8 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#123B63] via-[#123B63] to-[#176B45] border border-[#E6A817]/40 p-6 md:p-8 shadow-2xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#F2A900]/20 text-[#F2A900] border border-[#F2A900]/40">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-amber-200 border border-white/20">
               <Building2 className="w-4 h-4" />
               <span>Bidang Bangunan Gedung • Dinas PUPR Kabupaten Garut</span>
             </div>
@@ -76,7 +81,7 @@ export default function SipekaDashboardPage() {
               SIPEKA (Sistem Penilaian Kerusakan Bangunan Gedung)
             </h1>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Platform SPBE terpadu dengan standar IDDS untuk penilaian kuantitatif 2-tahap KemenPUPR, delegated cloud storage 0 MB Dinas, validasi berjenjang, dan Tanda Tangan Elektronik (TTE) legal BSrE.
+              Platform alur penilaian kerusakan bangunan gedung, validasi berjenjang, dan dokumentasi teknis. Integrasi TTE resmi BSrE serta penerbitan PDF legal belum aktif.
             </p>
           </div>
 
@@ -84,7 +89,7 @@ export default function SipekaDashboardPage() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/sipeka/kalkulator"
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0A2540] text-[#F2A900] border border-[#F2A900]/40 hover:bg-[#0A2540]/80 transition-all flex items-center gap-2 shadow-md"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 text-white border border-white/25 hover:bg-[#0A2540]/80 transition-all flex items-center gap-2 shadow-md"
             >
               <Calculator className="w-4 h-4" />
               <span>Kalkulator PUPR</span>
@@ -92,7 +97,7 @@ export default function SipekaDashboardPage() {
 
             <Link
               href="/sipeka/permohonan/baru"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2 shadow-lg shadow-[#F2A900]/20"
+              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#E6A817] text-[#123B63] hover:bg-amber-400 transition-all flex items-center gap-2 shadow-lg shadow-[#F2A900]/20"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Ajukan Permohonan</span>
@@ -105,17 +110,23 @@ export default function SipekaDashboardPage() {
       </div>
 
       {/* Stepper Workflow 10 Tahap IDDS (Default sample pada tahap 2) */}
-      <WorkflowStepper currentStatus={permohonanList[0]?.status || 'SUBMITTED'} />
+      {permohonanList.length > 0 ? (
+        <WorkflowStepper currentStatus={permohonanList[0].status} />
+      ) : (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-5 text-center text-xs text-slate-500">
+          Alur tahapan akan ditampilkan setelah permohonan tersedia.
+        </div>
+      )}
 
       {/* Grid Metrik Ringkasan (IDDS KPI Cards) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-[#111B2E] border border-white/10 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 mb-1">
             <span className="text-xs font-semibold">Total Permohonan</span>
             <FileText className="w-4 h-4 text-[#F2A900]" />
           </div>
-          <div className="text-2xl font-black text-white">{totalPermohonan}</div>
-          <span className="text-[10px] text-slate-400 mt-1 block">Tercatat di Database</span>
+          <div className="text-2xl font-black text-slate-900">{totalPermohonan}</div>
+          <span className="text-[10px] text-slate-500 mt-1 block">Tercatat di Database</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111B2E] border border-white/10 shadow-lg">
@@ -138,11 +149,11 @@ export default function SipekaDashboardPage() {
 
         <div className="p-4 rounded-2xl bg-[#111B2E] border border-emerald-500/20 shadow-lg">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Selesai & Ter-TTE</span>
+            <span className="text-xs font-semibold">Selesai (administratif)</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-black text-emerald-400">{selesaiArsip}</div>
-          <span className="text-[10px] text-emerald-300 mt-1 block">Legalitas BSrE Terbit</span>
+          <span className="text-[10px] text-emerald-300 mt-1 block">TTE resmi belum aktif</span>
         </div>
       </div>
 
@@ -152,7 +163,7 @@ export default function SipekaDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-white">Daftar Berkas Permohonan Penilaian Kerusakan</h3>
-            <p className="text-xs text-slate-400">Pantau proses permohonan mandiri, disposisi, dan legalitas TTE</p>
+            <p className="text-xs text-slate-400">Pantau proses permohonan, disposisi, dan status verifikasi</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -190,8 +201,13 @@ export default function SipekaDashboardPage() {
 
         {/* Tabel / Kartu Permohonan */}
         {isLoading ? (
-          <div className="py-12 text-center text-xs text-slate-400 animate-pulse">
+          <div className="py-12 text-center text-xs text-slate-400 animate-pulse" role="status">
             Memuat data permohonan penilaian bangunan gedung...
+          </div>
+        ) : loadError ? (
+          <div className="py-10 text-center">
+            <p className="text-sm font-semibold text-rose-300">{loadError}</p>
+            <button type="button" onClick={() => { setIsLoading(true); setLoadError(null); setReloadKey((key) => key + 1); }} className="mt-4 rounded-lg bg-[#E6A817] px-4 py-2 text-xs font-bold text-[#123B63]">Coba muat kembali</button>
           </div>
         ) : filteredList.length === 0 ? (
           <div className="py-12 text-center text-slate-400 text-xs">
@@ -253,7 +269,7 @@ export default function SipekaDashboardPage() {
                         ) : (
                           <>
                             <Unlock className="w-3 h-3 text-emerald-400" />
-                            <span>Surat Legal Terbuka</span>
+                            <span>Status dokumen</span>
                           </>
                         )}
                       </div>
@@ -262,7 +278,7 @@ export default function SipekaDashboardPage() {
                     {/* Tombol Aksi Detail */}
                     <Link
                       href={`/sipeka/permohonan/${item.id}`}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A2540] text-[#F2A900] border border-[#F2A900]/30 hover:bg-[#0A2540]/80 transition-all flex items-center gap-1.5 shadow-sm"
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#123B63] text-white border border-[#123B63]/20 hover:bg-[#0A2540]/80 transition-all flex items-center gap-1.5 shadow-sm"
                     >
                       <span>Kelola & Detail</span>
                       <ChevronRight className="w-4 h-4" />

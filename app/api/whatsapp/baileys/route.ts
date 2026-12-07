@@ -1,24 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 
 function getTargetUrl(): string {
-  let targetUrl = process.env.BAILEYS_API_URL || 'http://localhost:3001';
+  let targetUrl = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
   
-  // Jika Vercel tidak sengaja diarahkan ke dirinya sendiri (circular), paksa ke Railway
-  if (targetUrl.includes('vercel.app')) {
-    targetUrl = 'https://gps-cc-whatsapp-bot-production.up.railway.app';
-  }
+  // Hindari proxy berputar ke deployment GPS-CC itu sendiri.
+  if (targetUrl.includes('vercel.app')) return '';
 
   return targetUrl.replace(/\/$/, '');
 }
 
 export async function GET(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const targetUrl = getTargetUrl();
+    if (!targetUrl || !isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim())) return NextResponse.json({ error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
     const res = await fetch(`${targetUrl}/api/status`, { 
       cache: 'no-store',
       headers: {
-        'x-baileys-api-key': process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026'
+        'x-baileys-api-key': process.env.BAILEYS_API_KEY
       }
     });
     if (res.ok) {
@@ -40,11 +42,14 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { action, mode, phoneNumber } = body;
 
     const targetUrl = getTargetUrl();
+    if (!targetUrl || !process.env.BAILEYS_API_KEY) return NextResponse.json({ error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
     let targetEndpoint = '/api/connect';
     if (action === 'disconnect') targetEndpoint = '/api/disconnect';
@@ -54,7 +59,7 @@ export async function POST(req: NextRequest) {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
-        'x-baileys-api-key': process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026'
+        'x-baileys-api-key': process.env.BAILEYS_API_KEY
       },
       body: JSON.stringify({ mode, phoneNumber }),
     });

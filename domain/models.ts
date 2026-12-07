@@ -1,13 +1,13 @@
 export interface DashboardMetrics {
-  totalPermohonan: number;
-  slaKepatuhan: number;
-  hariIni: number;
-  bulanIni: number;
-  tahunIni: number;
-  persentasePenyelesaian: number;
-  ikm: number;
-  totalPengaduan: number;
-  aiActivity: number;
+  totalPermohonan: number | null;
+  slaKepatuhan: number | null;
+  hariIni: number | null;
+  bulanIni: number | null;
+  tahunIni: number | null;
+  persentasePenyelesaian: number | null;
+  ikm: number | null;
+  totalPengaduan: number | null;
+  aiActivity: number | null;
 }
 
 export interface LayananKinerja {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { ChatwootService } from '@/services/chatwootService';
 import { validateApiRequest } from '@/lib/apiSecurity';
+import { verifyWebhookToken } from '@/lib/routeAuth';
 
 /**
  * ============================================================================
@@ -13,6 +14,8 @@ import { validateApiRequest } from '@/lib/apiSecurity';
  */
 
 export async function POST(request: NextRequest) {
+  const tokenError = verifyWebhookToken(request, 'PSIC_WEBHOOK_TOKEN');
+  if (tokenError) return tokenError;
   try {
     const { errorResponse, payload } = await validateApiRequest(request);
     if (errorResponse) return errorResponse;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ChatwootService, type ChatwootWebhookPayload } from '@/services/chatwootService';
+import { ChatwootService } from '@/services/chatwootService';
 import { validateApiRequest } from '@/lib/apiSecurity';
+import { verifyWebhookToken } from '@/lib/routeAuth';
 
 /**
  * ============================================================================
@@ -19,6 +20,8 @@ import { validateApiRequest } from '@/lib/apiSecurity';
  */
 
 export async function POST(req: NextRequest) {
+  const tokenError = verifyWebhookToken(req, 'CHATWOOT_WEBHOOK_TOKEN');
+  if (tokenError) return tokenError;
   try {
     const { errorResponse, payload } = await validateApiRequest(req);
     if (errorResponse) return errorResponse;

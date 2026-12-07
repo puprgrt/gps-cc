@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { ChatwootService } from '@/services/chatwootService';
 import { supabase } from '@/lib/supabase';
 
@@ -14,6 +15,8 @@ import { supabase } from '@/lib/supabase';
  */
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const { conversationId, chatwootConversationId, content, isPrivateNote = false, senderName } =
       await req.json();

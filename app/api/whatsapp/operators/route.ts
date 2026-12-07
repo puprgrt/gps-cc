@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 
 let operatorsStore = [
   { id: 'op-1', name: 'Admin PUPR (Super Admin)', status: 'online', activeTask: 'Super Admin Operator', email: 'admin.pupr@garutkab.go.id', assignedCount: 4 },
@@ -9,6 +10,8 @@ let operatorsStore = [
 ];
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   return NextResponse.json({
     success: true,
     operators: operatorsStore,
@@ -17,6 +20,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { action, operatorId, status, activeTask } = body;

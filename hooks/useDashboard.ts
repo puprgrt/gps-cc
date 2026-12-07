@@ -10,7 +10,7 @@ export function useDashboard() {
   const [recentComplaints, setRecentComplaints] = useState<ComplaintTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isLiveSyncing, setIsLiveSyncing] = useState(true);
+  const [isLiveSyncing, setIsLiveSyncing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   useEffect(() => {
@@ -29,6 +29,7 @@ export function useDashboard() {
           setLayanan(layananData);
           setComplaints(complaintsData);
           setRecentComplaints(recentComplaintsData);
+          setError(null);
           setLastUpdated(new Date());
           setLoading(false);
         }
@@ -42,10 +43,10 @@ export function useDashboard() {
 
     void loadData();
 
-    // Polling interval 5 detik untuk pembaruan real-time di background
+    // Polling fallback 30 detik; perubahan realtime tetap ditangani Supabase.
     const pollingInterval = setInterval(() => {
       void loadData();
-    }, 5000);
+    }, 30_000);
 
     // Supabase Realtime subscription untuk mendengarkan perubahan tabel secara instan (jika terkonfigurasi)
     let channel: ReturnType<typeof supabase.channel> | null = null;
@@ -59,7 +60,7 @@ export function useDashboard() {
           }
         )
         .subscribe((status) => {
-          setIsLiveSyncing(status === 'SUBSCRIBED' || status === 'CLOSED');
+          setIsLiveSyncing(status === 'SUBSCRIBED');
         });
     }
 

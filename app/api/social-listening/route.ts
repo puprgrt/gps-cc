@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { PSICService } from '@/services/psicService';
 
 /**
@@ -11,6 +12,8 @@ import { PSICService } from '@/services/psicService';
  */
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const [conversations, issues] = await Promise.all([
       PSICService.fetchConversations({ channelType: 'ALL' }),

@@ -14,10 +14,11 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   
   const isLoginPage = pathname === '/login' || pathname.startsWith('/login/');
+  const isAuthCallback = pathname === '/auth/callback';
   const isGuestMeeting = pathname.startsWith('/puri-meet/guest/');
   const isPublicSurvey = pathname === '/spms/survei' || pathname.startsWith('/spms/survei/');
 
-  if (isLoginPage || isGuestMeeting || isPublicSurvey) {
+  if (isLoginPage || isAuthCallback || isGuestMeeting || isPublicSurvey) {
     return (
       <SessionProvider>
         {isLoginPage ? (
@@ -26,6 +27,8 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
               {children}
             </main>
           </AuthGuard>
+        ) : isAuthCallback ? (
+          <main className="w-full min-h-screen">{children}</main>
         ) : isPublicSurvey ? (
           <main className="w-full min-h-screen dashboard-bg flex flex-col py-10 px-4 md:px-8 overflow-y-auto">
             {children}
@@ -45,7 +48,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
         <Sidebar />
         <div className={cn("flex flex-col min-h-screen transition-all duration-300 ease-in-out", isCollapsed ? "md:pl-[80px]" : "md:pl-[260px]")}>
           <Topbar />
-          <main className="flex-1 p-6 pt-2">
+          <main className="flex-1 p-3 pt-2 sm:p-4 lg:p-6 lg:pt-2">
             {children}
           </main>
         </div>

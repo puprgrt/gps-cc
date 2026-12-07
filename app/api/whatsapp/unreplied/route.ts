@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 
-const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
-const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
+const BAILEYS_URL = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
+const BAILEYS_API_KEY = isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim()) ? process.env.BAILEYS_API_KEY!.trim() : '';
 
 export async function GET(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
+  if (!BAILEYS_API_KEY || !BAILEYS_URL) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
   try {
     const searchParams = req.nextUrl.searchParams;
     const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 25, 1), 100);
@@ -26,6 +30,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const rawBody = await req.json().catch(() => ({})) as Record<string, unknown>;
     const payload = {

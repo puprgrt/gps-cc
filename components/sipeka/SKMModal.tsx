@@ -120,7 +120,7 @@ export function SKMModal({ isOpen, onClose, permohonanId, pengelolaId, onSuccess
         {/* Banner Alert Mandatori */}
         <div className="px-5 py-3 bg-[#F2A900]/10 border-b border-[#F2A900]/20 flex items-center gap-2 text-xs text-[#F2A900]">
           <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>Pengisian 9 indikator survei ini wajib dilakukan untuk <strong>membuka kunci unduh</strong> Surat Hasil Analisis bertanda tangan elektronik (TTE BSrE).</span>
+          <span>Survei ini merekam pengalaman layanan. Pengisian SKM tidak menerbitkan atau membuka unduh dokumen legal; integrasi TTE resmi BSrE masih belum aktif.</span>
         </div>
 
         {/* Content Form Pertanyaan */}
@@ -224,11 +224,11 @@ export function SKMModal({ isOpen, onClose, permohonanId, pengelolaId, onSuccess
               className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2 shadow-lg shadow-[#F2A900]/20"
             >
               {isSubmitting ? (
-                <span>Menyimpan & Membuka Kunci...</span>
+                <span>Menyimpan survei...</span>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Kirim SKM & Buka Kunci Unduh</span>
+                  <span>Kirim Survei SKM</span>
                 </>
               )}
             </button>

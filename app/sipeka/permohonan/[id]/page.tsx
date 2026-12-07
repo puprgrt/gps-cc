@@ -16,7 +16,6 @@ import {
   CheckCircle2, 
   AlertTriangle, 
   Calculator, 
-  Download, 
   PenTool, 
   UserCheck, 
   ShieldCheck,
@@ -272,7 +271,7 @@ export default function PermohonanDetailPage() {
           </div>
         </div>
 
-        {/* Status Badge & Download Action */}
+        {/* Status Badge & Document Availability */}
         <div className="flex items-center gap-3">
           <span className={cn(
             "px-3 py-1 rounded-full text-xs font-bold border",
@@ -284,15 +283,7 @@ export default function PermohonanDetailPage() {
           </span>
 
           {permohonan.status === 'SELESAI' ? (
-            <a
-              href={`/api/v1/sipeka/permohonan/${permohonan.id}/download-surat-hasil`}
-              target="_blank"
-              rel="noreferrer"
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition-all"
-            >
-              <Download className="w-4 h-4" />
-              <span>Unduh Surat Hasil TTE</span>
-            </a>
+            <span className="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-200 border border-amber-500/30">TTE dan PDF resmi belum tersedia</span>
           ) : (
             <button
               onClick={() => setIsSKMModalOpen(true)}
@@ -434,15 +425,16 @@ export default function PermohonanDetailPage() {
                   <span>Tahap 6: Validasi & Tanda Tangan Elektronik Subkoordinator</span>
                 </div>
                 <p className="text-xs text-slate-300">
-                  Subkoordinator memeriksa kalkulasi komponen dan membubuhkan TTE tersertifikasi BSrE.
+                  Pemeriksaan administratif tersedia. Pembubuhan TTE resmi menunggu integrasi BSrE.
                 </p>
                 <button
                   onClick={() => handleSignTTE('subkoord')}
-                  disabled={actionLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
+                  disabled
+                  title="Integrasi TTE resmi BSrE belum tersedia"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 cursor-not-allowed opacity-70 flex items-center gap-2"
                 >
                   <PenTool className="w-4 h-4" />
-                  <span>{actionLoading ? 'Menandatangani...' : 'Validasi & Bubuhkan TTE Subkoordinator'}</span>
+                  <span>TTE resmi belum aktif</span>
                 </button>
               </div>
             )}
@@ -455,15 +447,16 @@ export default function PermohonanDetailPage() {
                   <span>Tahap 7: Persetujuan & TTE Kabid Bangunan Gedung</span>
                 </div>
                 <p className="text-xs text-slate-300">
-                  Kepala Bidang meninjau lembar penilaian dan membubuhkan persetujuan TTE berjenjang.
+                  Kepala Bidang dapat meninjau lembar penilaian. Persetujuan TTE resmi belum dapat diproses.
                 </p>
                 <button
                   onClick={() => handleSignTTE('kabid')}
-                  disabled={actionLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
+                  disabled
+                  title="Integrasi TTE resmi BSrE belum tersedia"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 cursor-not-allowed opacity-70 flex items-center gap-2"
                 >
                   <Award className="w-4 h-4" />
-                  <span>{actionLoading ? 'Menyetujui...' : 'Setujui & Bubuhkan TTE Kabid BG'}</span>
+                  <span>TTE resmi belum aktif</span>
                 </button>
               </div>
             )}
@@ -473,18 +466,19 @@ export default function PermohonanDetailPage() {
               <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Tahap 8: Auto-Generate Surat Hasil Analisis & TTE Kadis PUPR</span>
+                  <span>Tahap 8: Penerbitan Dokumen & TTE Resmi (Belum Aktif)</span>
                 </div>
                 <p className="text-xs text-slate-300">
-                  Kepala Dinas PUPR Garut menerbitkan dan menandatangani secara elektronik dokumen legal Surat Hasil Analisis Kerusakan Bangunan Gedung.
+                  Tahap penerbitan dokumen dan penandatanganan elektronik dinonaktifkan sampai integrasi resmi BSrE tersedia.
                 </p>
                 <button
                   onClick={() => handleSignTTE('kadis')}
-                  disabled={actionLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
+                  disabled
+                  title="Integrasi TTE resmi BSrE belum tersedia"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 cursor-not-allowed opacity-70 flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{actionLoading ? 'Menerbitkan...' : 'Terbitkan & Bubuhkan TTE Kadis PUPR'}</span>
+                  <span>TTE resmi belum aktif</span>
                 </button>
               </div>
             )}
@@ -497,14 +491,14 @@ export default function PermohonanDetailPage() {
                   <span>Tahap 9: Dokumen Terkunci — Wajib Mengisi Survei Kepuasan (SKM)</span>
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed">
-                  Surat Hasil Analisis telah ditandatangani oleh Kepala Dinas PUPR. Sesuai PermenPAN-RB No. 14 Tahun 2017, Pengelola Gedung/Sekolah wajib menyelesaikan 9 indikator survei kepuasan masyarakat untuk membuka akses unduh berkas resmi.
+                  Pengisian SKM dapat direkam sebagai bagian evaluasi layanan. SKM tidak membuka unduh dokumen legal karena TTE dan PDF resmi belum terintegrasi.
                 </p>
                 <button
                   onClick={() => setIsSKMModalOpen(true)}
                   className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2 shadow-lg shadow-[#F2A900]/20"
                 >
                   <Star className="w-4 h-4 fill-[#0A2540]" />
-                  <span>Isi 9 Indikator SKM & Buka Kunci Unduh</span>
+                  <span>Isi 9 Indikator SKM</span>
                 </button>
               </div>
             )}
@@ -514,20 +508,12 @@ export default function PermohonanDetailPage() {
               <div className="p-5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Tahap 10: Selesai & Terarsip Digital</span>
+                  <span>Tahap 10: Selesai Administratif</span>
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed">
-                  Seluruh tahapan telah tuntas. Surat Hasil Analisis bertanda tangan digital BSrE siap diunduh dan tersimpan permanen pada riwayat aset gedung.
+                  Tahap administratif selesai. Penerbitan Surat Hasil Analisis resmi masih menunggu integrasi BSrE dan generator PDF.
                 </p>
-                <a
-                  href={`/api/v1/sipeka/permohonan/${permohonan.id}/download-surat-hasil`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-2 shadow-lg shadow-emerald-600/20"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Unduh Dokumen Surat Hasil Resmi (PDF)</span>
-                </a>
+                <div className="px-4 py-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200">Dokumen resmi belum dapat diunduh sampai integrasi BSrE tersedia.</div>
               </div>
             )}
           </div>
@@ -569,9 +555,9 @@ export default function PermohonanDetailPage() {
                 </p>
               </div>
 
-              {/* Hash Legalitas TTE BSrE */}
+              {/* Hash Audit Internal (Bukan TTE BSrE) */}
               <div className="pt-2 border-t border-white/5 space-y-2 text-[11px]">
-                <span className="font-bold text-slate-300 block">Jejak Keabsahan Tanda Tangan Elektronik (TTE):</span>
+                <span className="font-bold text-slate-300 block">Jejak hash internal untuk audit; bukan tanda tangan elektronik tersertifikasi:</span>
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-slate-400">
                     <span>TTE Subkoordinator:</span>
@@ -703,7 +689,7 @@ export default function PermohonanDetailPage() {
         onSuccessUnlock={(url) => {
           setMessageNotice({
             type: 'success',
-            text: 'Survei Kepuasan Masyarakat (SKM) berhasil disimpan. Dokumen Surat Hasil TTE telah terbuka!',
+            text: 'Survei Kepuasan Masyarakat (SKM) berhasil disimpan. Dokumen resmi belum tersedia karena integrasi BSrE belum aktif.',
           });
           fetchDetail();
         }}

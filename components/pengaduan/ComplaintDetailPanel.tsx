@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   MapPin, Phone, User, Clock, AlertTriangle, FileText,
@@ -217,10 +218,13 @@ export function ComplaintDetailPanel({
                       >
                         {imgSrc ? (
                           <div className="relative h-28 w-full bg-slate-900 flex items-center justify-center overflow-hidden">
-                            <img 
-                              src={imgSrc} 
-                              alt={att.fileName || 'Bukti Pekerjaan'} 
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform" 
+                            <Image
+                              src={imgSrc}
+                              alt={att.fileName || 'Bukti Pekerjaan'}
+                              fill
+                              unoptimized
+                              sizes="(max-width: 768px) 100vw, 640px"
+                              className="object-cover group-hover:scale-105 transition-transform"
                             />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-[10px] font-bold">
                               <Eye className="w-3.5 h-3.5" /> Lihat Ukuran Penuh
@@ -435,7 +439,7 @@ export function ComplaintDetailPanel({
 
                 {photoPreview && (
                   <div className="mt-2 relative rounded-xl overflow-hidden border border-emerald-500/40 w-full h-36 bg-black/40">
-                    <img src={photoPreview} alt="Preview Bukti" className="w-full h-full object-cover" />
+                    <Image src={photoPreview} alt="Preview Bukti" fill unoptimized sizes="100vw" className="object-cover" />
                     <button
                       type="button"
                       onClick={() => {
@@ -490,10 +494,13 @@ export function ComplaintDetailPanel({
       {previewImageUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md" onClick={() => setPreviewImageUrl(null)}>
           <div className="relative max-w-3xl max-h-[85vh] p-2 flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-            <img 
-              src={previewImageUrl} 
-              alt="Foto Bukti Lapangan" 
-              className="max-h-[80vh] w-auto rounded-xl object-contain shadow-2xl border border-white/20" 
+            <Image
+              src={previewImageUrl}
+              alt="Foto Bukti Lapangan"
+              width={1200}
+              height={900}
+              unoptimized
+              className="max-h-[80vh] w-auto rounded-xl object-contain shadow-2xl border border-white/20"
             />
             <button
               onClick={() => setPreviewImageUrl(null)}

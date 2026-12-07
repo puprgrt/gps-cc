@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 import fs from 'fs';
 import path from 'path';
 import type { 
@@ -8,8 +9,8 @@ import type {
   ForwardHistoryItem
 } from '@/domain/whatsappIntegration';
 
-const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
-const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
+const BAILEYS_URL = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
+const BAILEYS_API_KEY = isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim()) ? process.env.BAILEYS_API_KEY!.trim() : '';
 
 const LOCAL_FILE_PATH = path.join(process.cwd(), 'server/data/bidang_forwarding_settings.json');
 
@@ -70,7 +71,12 @@ function formatForwardText(input: ForwardDispatchInput, contactName: string, tem
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
+    if (!BAILEYS_API_KEY || !BAILEYS_URL) {
+      return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
+    }
     const input: ForwardDispatchInput = await req.json();
 
     if (!input.bidang) {
@@ -114,15 +120,20 @@ export async function POST(req: NextRequest) {
       }, { status: 500 });
     }
 
+    if (access.user?.role === 'operator' && input.bidang !== access.user.bidang) {
+      return NextResponse.json({ success: false, error: 'Operator hanya dapat meneruskan pesan untuk bidangnya sendiri.' }, { status: 403 });
+    }
+
     const contact = settings.contacts[input.bidang];
-    if (!contact) {
+    if (!contact || !contact.isActive) {
       return NextResponse.json({
         success: false,
         error: `Bidang ${input.bidang} tidak ditemukan.`
       }, { status: 404 });
     }
 
-    const targetWa = (input.targetNomorWa || contact.nomorWa || '').replace(/\D/g, '');
+    const requestedTarget = access.user?.role === 'operator' ? contact.nomorWa : (input.targetNomorWa || contact.nomorWa);
+    const targetWa = requestedTarget.replace(/\D/g, '');
     let cleanWa = targetWa;
     if (cleanWa.startsWith('0')) {
       cleanWa = '62' + cleanWa.substring(1);
