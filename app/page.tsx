@@ -49,7 +49,7 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
               <span className={`h-2 w-2 rounded-full ${isLiveSyncing ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-              {isLiveSyncing ? 'Sinkronisasi aktif' : 'Menunggu sinkronisasi'}
+              {isLiveSyncing ? 'Realtime aktif' : 'Sinkronisasi berkala'}
               <span className="hidden text-slate-400 sm:inline">· {lastUpdated.toLocaleTimeString('id-ID')}</span>
             </div>
             <button onClick={() => refetch()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B63] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d2f50]">
@@ -72,7 +72,7 @@ export default function Dashboard() {
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-xs font-medium text-slate-500">{card.label}</p>
-                    <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{card.value.toLocaleString('id-ID')}</p>
+                    <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{loading ? '—' : card.value.toLocaleString('id-ID')}</p>
                   </div>
                   <div className={`rounded-lg p-2.5 ${card.tone === 'blue' ? 'bg-blue-50 text-blue-800' : card.tone === 'green' ? 'bg-emerald-50 text-emerald-700' : card.tone === 'amber' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>
                     {card.icon}
@@ -133,7 +133,11 @@ export default function Dashboard() {
               </div>
               <Link href="/pengaduan" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-800 hover:text-blue-950">Lihat semua <ArrowUpRight className="h-3.5 w-3.5" /></Link>
             </div>
-            {recentComplaints.length ? (
+            {loading && recentComplaints.length === 0 ? (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500" role="status">Memuat pengaduan terbaru…</div>
+            ) : error && recentComplaints.length === 0 ? (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-6 text-center text-xs text-rose-800">Data pengaduan belum dapat dimuat. <button type="button" onClick={() => refetch()} className="font-semibold underline">Coba lagi</button></div>
+            ) : recentComplaints.length ? (
               <div className="space-y-3">
                 {recentComplaints.slice(0, 5).map((item, index) => {
                   const critical = item.prioritas === 'KRITIS';
