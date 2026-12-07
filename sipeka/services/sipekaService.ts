@@ -516,6 +516,9 @@ export class SipekaService {
     const { permohonanId, pengelolaId } = input;
     const permohonan = await this.getPermohonanById(permohonanId);
     if (!permohonan) throw new Error('Permohonan tidak ditemukan.');
+    if (permohonan.pengelola_id !== pengelolaId) {
+      throw new Error('Pengisian SKM hanya dapat dilakukan oleh pengelola yang terdaftar pada permohonan ini.');
+    }
 
     if (permohonan.status !== 'MENUNGGU_SKM' && permohonan.status !== 'SELESAI') {
       throw new Error(
