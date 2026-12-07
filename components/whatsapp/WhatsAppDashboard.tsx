@@ -646,13 +646,15 @@ export function WhatsAppDashboard() {
             ) : filteredConversations.map((conv) => {
               const isSelected = conv.id === activeConversationId;
               return (
-                <div
+                <button
+                  type="button"
                   key={conv.id}
                   onClick={() => {
                     setActiveConversationId(conv.id);
                     setMobileTab('chat');
                   }}
-                  className={`p-3 transition-colors cursor-pointer flex items-start gap-3 relative ${
+                  aria-pressed={isSelected}
+                  className={`w-full p-3 text-left transition-colors cursor-pointer flex items-start gap-3 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400 ${
                     isSelected ? 'bg-blue-600/15 border-l-4 border-l-blue-500' : 'hover:bg-white/5'
                   }`}
                 >
@@ -736,7 +738,7 @@ export function WhatsAppDashboard() {
                       )}
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
