@@ -771,7 +771,7 @@ export function WhatsAppDashboard() {
                     {/* Avatar with Live Status Ring */}
                     <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-garut-blue to-blue-700 border border-blue-400/40 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm">
                       <User className="w-4 h-4 text-blue-200" />
-                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#0F172A]" title="Online 24/7" />
+                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-slate-500 rounded-full border-2 border-[#0F172A]" title="Status kehadiran tidak tersedia" />
                     </div>
 
                     {/* Name + Ticket Tag + Location (Inline Horizontal) */}
@@ -782,7 +782,7 @@ export function WhatsAppDashboard() {
                       
                       {/* Official PURI Ticket Tag */}
                       <span className="text-[10px] px-2 py-0.5 rounded-md font-mono font-bold bg-blue-500/15 text-blue-300 border border-blue-400/30 shrink-0">
-                        #PURI-2024-0514
+                        ID: {activeConversation.id.slice(-8).toUpperCase()}
                       </span>
 
                       {/* Location Badge */}
@@ -1352,13 +1352,13 @@ export function WhatsAppDashboard() {
                   <div>
                     <h4 className="text-sm font-bold text-white">{activeConversation?.contactName || '-'}</h4>
                     <p className="text-xs text-slate-400">{activeConversation?.location || 'Garut, Jawa Barat'}</p>
-                    <p className="text-[10px] text-slate-500">Bergabung: {activeConversation?.joinedDate || '14/05/2024 10:10'}</p>
+                    <p className="text-[10px] text-slate-500">Bergabung: {activeConversation?.joinedDate || 'Belum tersedia'}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs border-t border-white/5 pt-2 text-slate-300">
                   <div><span className="text-slate-500">Sumber:</span> WhatsApp</div>
-                  <div><span className="text-slate-500">Total Chat:</span> {activeConversation?.totalChatCount || 3}</div>
+                  <div><span className="text-slate-500">Total Chat:</span> {activeConversation?.totalChatCount ?? 'Belum tersedia'}</div>
                 </div>
 
                 <button className="w-full py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-semibold text-slate-200 transition-colors">
@@ -1391,7 +1391,7 @@ export function WhatsAppDashboard() {
                 </div>
 
                 <p className="text-xs text-slate-200 leading-relaxed bg-black/30 p-2.5 rounded-lg border border-white/5 font-mono whitespace-pre-line max-h-36 overflow-y-auto">
-                  {activeConversation?.aiSuggestedReply?.text || 'Waalaikumsalam, terima kasih telah menghubungi Dinas PUPR Kabupaten Garut.'}
+                  {activeConversation?.aiSuggestedReply?.text || 'Belum ada saran balasan untuk percakapan ini.'}
                 </p>
 
                 <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1">
@@ -1469,7 +1469,7 @@ export function WhatsAppDashboard() {
                     <ShieldCheck className="w-4 h-4 text-emerald-400" /> AI ROUTING ENGINE (PURI 6-TIER)
                   </div>
                   <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">
-                    Aktif • 99% Akurat
+                    Informasi klasifikasi
                   </span>
                 </div>
 
@@ -1518,7 +1518,7 @@ export function WhatsAppDashboard() {
                     <div className="flex items-center justify-between border-t border-white/5 pt-1.5">
                       <span className="text-slate-400 text-[10px] font-bold uppercase">6. AI Confidence</span>
                       <span className="text-emerald-400 font-bold text-[11px] flex items-center gap-1">
-                        ✓ {activeConversation.confidenceScore || 98}% (Lolos Validasi)
+                        {activeConversation.confidenceScore != null ? `${activeConversation.confidenceScore}%` : 'Belum tersedia'}
                       </span>
                     </div>
                   </div>
