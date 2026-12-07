@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import type {
@@ -177,6 +178,8 @@ const SAMPLE_DELIVERY_LOGS: WebhookDeliveryLog[] = [
 ];
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     // Cek di Supabase jika ada record wa_integrations_settings
     let settings = DEFAULT_SETTINGS;
@@ -223,6 +226,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const action = body.action || 'save_settings';
