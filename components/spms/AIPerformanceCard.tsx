@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { AIPerformance } from '@/domain/spms';
 import { Bot, Zap, BrainCircuit, ShieldCheck } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -12,7 +13,7 @@ export function AIPerformanceCard({ ai }: { ai: AIPerformance | null }) {
     <div className="glass-card p-5 h-full flex flex-col border-t-2 border-t-purple-500">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xs font-bold text-slate-300 tracking-wider uppercase flex items-center gap-2">
-          <img src="/favicon.ico" alt="PURI" className="w-4 h-4 object-contain" />
+          <Image src="/favicon.ico" alt="PURI" width={16} height={16} unoptimized className="w-4 h-4 object-contain" />
           PURI AI Quality Index
         </h2>
         <span className="text-[10px] font-mono text-purple-400 bg-purple-500/10 px-2 py-1 rounded">v2.4</span>
