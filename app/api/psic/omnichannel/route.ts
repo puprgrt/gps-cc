@@ -2,8 +2,11 @@ import { NextResponse } from 'next/server';
 import { PSICService } from '@/services/psicService';
 import { RAGService } from '@/services/ragService';
 import type { BidangPUPR } from '@/domain/aiRouting';
+import { requireApiRole, verifyWebhookToken } from '@/lib/routeAuth';
 
 export async function GET(request: Request) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const { searchParams } = new URL(request.url);
     const channelType = (searchParams.get('channel') || 'ALL') as any;
@@ -44,6 +47,8 @@ export async function GET(request: Request) {
  * ============================================================================
  */
 export async function POST(request: Request) {
+  const tokenError = verifyWebhookToken(request, 'PSIC_WEBHOOK_TOKEN');
+  if (tokenError) return tokenError;
   try {
     const body = await request.json();
     const {
