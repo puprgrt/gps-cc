@@ -11,7 +11,12 @@ import cacheService from '@/server/services/cacheService';
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const bidang = searchParams.get('bidang') || null;
+    const requestedBidang = searchParams.get('bidang') || null;
+    const allowedBidang = ['SEKRETARIAT', 'PENATAAN_RUANG', 'BANGUNAN_GEDUNG', 'BINA_MARGA', 'SDA', 'AMPL', 'JASA_KONSTRUKSI'];
+    if (access.user?.role === 'operator' && !allowedBidang.includes(access.user.bidang || '')) {
+      return NextResponse.json({ success: false, error: 'Bidang operator belum dipetakan.' }, { status: 403 });
+    }
+    const bidang = access.user?.role === 'operator' ? access.user.bidang : requestedBidang;
 
     const documents = ragService.getAllDocuments(bidang);
     const cachedFaqs = cacheService.getAllEntries ? cacheService.getAllEntries() : [];
