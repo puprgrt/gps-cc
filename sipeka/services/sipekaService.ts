@@ -165,7 +165,7 @@ export class SipekaService {
   }
 
   /**
-   * Menghasilkan Hash Tanda Tangan Elektronik (TTE BSrE Standard)
+   * Menghasilkan hash audit internal (bukan TTE legal dan tidak dipakai untuk penandatanganan)
    */
   public static generateTTEHash(permohonanId: string, signerNip: string, role: string): string {
     const secret = process.env.BSRE_TTE_SECRET;
