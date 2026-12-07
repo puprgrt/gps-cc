@@ -81,7 +81,7 @@ export default function AIOrchestratorDashboard() {
   // Comprehensive AI Settings state
   const [aiSettings, setAiSettings] = useState<Record<string, any>>({
     GEMINI: { provider: 'GEMINI', name: 'Google Gemini AI', model: 'gemini-3.6-flash', isActive: true, temperature: 0.5 },
-    NVIDIA: { provider: 'NVIDIA', name: 'NVIDIA NIM AI Cloud', model: 'meta/llama-3.3-70b-instruct', isActive: true, temperature: 0.5 },
+    NVIDIA: { provider: 'NVIDIA', name: 'NVIDIA NIM AI Cloud', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', isActive: true, temperature: 0.5 },
     KIMI: { provider: 'KIMI', name: 'Kimi AI Global (Moonshot)', model: 'kimi-k2.6', isActive: true, temperature: 0.6 },
     LOCAL: { provider: 'LOCAL', name: 'Local AI (Ollama / On-Premise)', model: 'qwen2.5:7b', isActive: true, temperature: 0.5 },
   });
@@ -109,8 +109,8 @@ export default function AIOrchestratorDashboard() {
     {
       id: 'NVIDIA',
       name: 'NVIDIA NIM AI Cloud',
-      model: aiSettings.NVIDIA?.model || 'meta/llama-3.3-70b-instruct',
-      role: 'Pelayanan Warga, Penalaran & Teknis Cloud',
+      model: aiSettings.NVIDIA?.model || 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+      role: 'Pelayanan Warga, Penalaran & Vision Cloud',
       icon: <Sparkles className="h-5 w-5 text-emerald-400" />,
       freeTier: 'NVIDIA NIM API Cloud (High Throughput)',
       defaultStatus: aiSettings.NVIDIA?.isActive === false ? 'offline' : 'healthy',
@@ -837,14 +837,14 @@ export default function AIOrchestratorDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300">Model NVIDIA NIM (Active):</label>
                     <select
-                      value={aiSettings.NVIDIA?.model || 'meta/llama-3.3-70b-instruct'}
+                      value={aiSettings.NVIDIA?.model || 'nvidia/nemotron-3.5-super-vl-120b-a12b'}
                       onChange={(e) => handleSettingChange('NVIDIA', 'model', e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
                     >
-                      <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct (Rekomendasi Utama)</option>
-                      <option value="qwen/qwen2.5-72b-instruct">qwen/qwen2.5-72b-instruct (Multilingual & Akurat)</option>
-                      <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct (NVIDIA Tuned)</option>
-                      <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1 (Deep Reasoning)</option>
+                      <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">nvidia/nemotron-3.5-super-vl-120b-a12b (Rekomendasi Utama)</option>
+                      <option value="nvidia/nemotron-3.5-lightning-30b-a3b">nvidia/nemotron-3.5-lightning-30b-a3b (Cepat & Ringan)</option>
+                      <option value="nvidia/nemotron-3.5-bolt-e4b">nvidia/nemotron-3.5-bolt-e4b (Ultra Fast)</option>
+                      <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning">nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (Reasoning)</option>
                     </select>
                   </div>
                   <div className="space-y-2">

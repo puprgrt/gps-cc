@@ -11,11 +11,11 @@
   "NVIDIA": {
     "provider": "NVIDIA",
     "name": "NVIDIA NIM AI Cloud",
-    "model": "meta/llama-3.3-70b-instruct",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
     "isActive": true,
     "temperature": 0.5,
     "maxTokens": 2048,
-    "description": "AI Cloud Kecepatan Tinggi untuk Pelayanan Warga, Penalaran, & Teknis"
+    "description": "AI Cloud Kecepatan Tinggi untuk Pelayanan Warga, Penalaran, & Vision"
   },
   "KIMI": {
     "provider": "KIMI",

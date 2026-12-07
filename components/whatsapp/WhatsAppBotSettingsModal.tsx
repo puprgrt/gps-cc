@@ -550,7 +550,8 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
                 <option value="gemini-3.6-flash">🔥 Google Gemini 3.6 Flash (Vision &amp; Context Panjang - Unggulan PURI)</option>
                 <option value="gemini-3.5-flash">⚡ Google Gemini 3.5 Flash (Stabil &amp; Cepat)</option>
                 <option value="gemini-3.5-flash-lite">⚡ Google Gemini 3.5 Flash-Lite (Hemat Quota &amp; Cepat)</option>
-                <option value="meta/llama-3.3-70b-instruct">🟢 NVIDIA NIM AI Cloud (Llama 3.3 70B Instruct)</option>
+                <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">🟢 NVIDIA NIM AI Cloud (Nemotron 3.5 Super 120B)</option>
+                <option value="nvidia/nemotron-3.5-lightning-30b-a3b">🟢 NVIDIA NIM AI Cloud (Nemotron 3.5 Lightning 30B)</option>
                 <option value="kimi-k2.6">🌙 Kimi AI Global Moonshot (BIM / IFC / GIS Spasial)</option>
                 <option value="qwen2.5:7b">🖥️ Local AI Ollama Qwen 2.5 (Offline On-Premise Tanpa Kuota)</option>
               </select>

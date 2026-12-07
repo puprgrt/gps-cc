@@ -33,11 +33,11 @@ const DEFAULT_AI_SETTINGS = {
   NVIDIA: {
     provider: 'NVIDIA',
     name: 'NVIDIA NIM AI Cloud',
-    model: 'meta/llama-3.3-70b-instruct',
+    model: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
     isActive: true,
     temperature: 0.5,
     maxTokens: 2048,
-    description: 'AI Cloud Kecepatan Tinggi untuk Pelayanan Warga, Penalaran, & Teknis',
+    description: 'AI Cloud Kecepatan Tinggi untuk Pelayanan Warga, Penalaran, & Vision',
   },
   KIMI: {
     provider: 'KIMI',
@@ -67,6 +67,14 @@ function normalizeModelId(provider, model) {
     }
     if (['gemini-2.5-flash-lite', 'gemini-2.0-flash-lite-preview-02-05'].includes(model)) {
       return 'gemini-3.5-flash-lite';
+    }
+  }
+  if (provider === 'NVIDIA') {
+    if (['meta/llama-3.3-70b-instruct', 'qwen/qwen2.5-72b-instruct', 'nvidia/llama-3.1-nemotron-70b-instruct'].includes(model)) {
+      return 'nvidia/nemotron-3.5-super-vl-120b-a12b';
+    }
+    if (model === 'deepseek-ai/deepseek-r1') {
+      return 'nvidia/nemotron-3.5-lightning-30b-a3b';
     }
   }
   if (provider === 'KIMI') {
