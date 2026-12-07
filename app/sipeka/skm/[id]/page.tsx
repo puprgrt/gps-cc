@@ -75,17 +75,12 @@ export default function DedicatedSKMPage() {
           </div>
           <h2 className="text-xl font-bold text-white">Survei Kepuasan Berhasil Disimpan</h2>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Terima kasih atas partisipasi Anda dalam survei SKM PermenPAN-RB No. 14 Tahun 2017. Akses unduh berkas legal Surat Hasil Analisis telah dibuka secara otomatis.
+            Terima kasih. Jawaban SKM telah diterima. Penerbitan PDF dan TTE resmi BSrE belum tersedia, sehingga survei ini tidak membuka akses unduh dokumen legal.
           </p>
           <div className="pt-2 flex flex-col gap-2">
-            <a
-              href={`/api/v1/sipeka/permohonan/${id}/download-surat-hasil`}
-              target="_blank"
-              rel="noreferrer"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg transition-all"
-            >
-              Unduh Surat Hasil TTE (PDF)
-            </a>
+            <div className="px-4 py-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200">
+              Dokumen hasil belum dapat diterbitkan sampai integrasi resmi BSrE dan generator PDF diaktifkan.
+            </div>
             <Link
               href={`/sipeka/permohonan/${id}`}
               className="px-4 py-2 text-xs text-slate-400 hover:text-white"
@@ -120,7 +115,7 @@ export default function DedicatedSKMPage() {
 
       <div className="p-4 rounded-xl bg-[#F2A900]/10 border border-[#F2A900]/20 flex items-center gap-3 text-xs text-[#F2A900]">
         <AlertCircle className="w-5 h-5 shrink-0" />
-        <span>Survei ini bersifat wajib untuk membuka kunci unduh Surat Hasil Analisis bertanda tangan digital BSrE.</span>
+        <span>Survei SKM dapat direkam setelah alur permohonan tersedia. Penerbitan dokumen dan TTE resmi BSrE masih menunggu integrasi.</span>
       </div>
 
       {errorMessage && (
@@ -188,7 +183,7 @@ export default function DedicatedSKMPage() {
           className="w-full py-3 rounded-xl text-sm font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center justify-center gap-2 shadow-xl shadow-[#F2A900]/20"
         >
           <Star className="w-5 h-5 fill-[#0A2540]" />
-          <span>{isSubmitting ? 'Mengirim Survei...' : 'Kirim Survei & Buka Kunci Unduh Surat Hasil'}</span>
+          <span>{isSubmitting ? 'Mengirim Survei...' : 'Kirim Survei SKM'}</span>
         </button>
       </form>
     </div>
