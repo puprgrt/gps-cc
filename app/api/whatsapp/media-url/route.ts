@@ -15,7 +15,7 @@ function isSafeStoragePath(value: string): boolean {
 }
 
 export async function GET(request: NextRequest) {
-  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
 
   const storagePath = request.nextUrl.searchParams.get('path') || '';
