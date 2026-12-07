@@ -236,7 +236,7 @@ export function WhatsAppDashboard() {
   const totalChatCount = conversations.length;
   const pendingCount = conversations.filter(c => c.status === 'pending').length;
   const aiCount = conversations.filter(c => c.status === 'bot_handling').length;
-  const operatorCount = conversations.filter(c => c.status === 'active' || c.status === 'resolved').length;
+  const operatorCount = conversations.filter(c => c.status === 'active').length;
   
   // Keep sparkline visual mock data for now, but update the big numbers
   const totalChatSpark = [110, 115, 118, 122, 126, 124, 126.5];
@@ -264,29 +264,26 @@ export function WhatsAppDashboard() {
   }
 
   return (
-    <div className="space-y-4 pb-8">
+    <div className="mx-auto min-w-0 max-w-[1600px] space-y-5 pb-8">
       {/* ------------------------------------------------------------- */}
       {/* 1. SLEEK SMART FRONT OFFICE HEADER BAR                         */}
       {/* ------------------------------------------------------------- */}
-      <div className="glass-card rounded-2xl border border-white/10 p-4 shadow-xl bg-gradient-to-r from-[#0F4C81]/40 via-[#161B22] to-[#0D1117] flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3.5">
+      <header className="glass-card min-w-0 rounded-2xl border border-white/10 bg-gradient-to-br from-[#0F4C81]/35 via-[#161B22] to-[#0D1117] p-4 shadow-xl sm:p-5 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-blue-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-inner p-1.5 overflow-hidden">
             <img src="/favicon.ico" alt="PURI" className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base font-extrabold text-white tracking-tight">
+              <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                 Smart Front Office — WhatsApp Center PUPR Garut
               </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                24/7 ONLINE
-              </span>
+              <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${connectionStatus?.status === 'connected' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-500/30 bg-amber-500/10 text-amber-300'}`}><span className={`h-1.5 w-1.5 rounded-full ${connectionStatus?.status === 'connected' ? 'bg-emerald-400' : 'bg-amber-400'}`} />{connectionStatus?.status === 'connected' ? 'TERHUBUNG' : 'TIDAK TERHUBUNG'}</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">
                 ⚡ 6-Tier AI Routing
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400">
               Pusat pelayanan obrolan publik & aduan infrastruktur terintegrasi PURI Multi-Model AI Orchestrator.
             </p>
           </div>
@@ -295,9 +292,9 @@ export function WhatsAppDashboard() {
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           {/* Server Connection Pill */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10 text-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <span className={`h-2 w-2 rounded-full ${connectionStatus?.status === 'connected' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             <span className="text-slate-300 font-mono text-[11px]">
-              {connectionStatus?.phoneNumber || '+62 812-3456-7890'}
+              {connectionStatus?.phoneNumber || 'Nomor belum tersedia'}
             </span>
             <button
               onClick={() => {
@@ -308,7 +305,7 @@ export function WhatsAppDashboard() {
               }}
               className="text-[10px] text-emerald-400 font-bold hover:underline ml-1"
             >
-              [QR]
+              Tautkan
             </button>
           </div>
 
@@ -357,15 +354,15 @@ export function WhatsAppDashboard() {
             <ExternalLink className="w-3.5 h-3.5 text-blue-200" />
           </button>
         </div>
-      </div>
+      </header>
 
       {/* ------------------------------------------------------------- */}
-      {/* 2. CLEAN MINIMAL 4-CARD STATUS BAR (BERSIH & ELEGAN)           */}
+      {/* 2. RINGKASAN OPERASIONAL WHATSAPP                               */}
       {/* ------------------------------------------------------------- */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-sm">
+      <section aria-label="Ringkasan operasional WhatsApp" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="glass-card flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 p-4 shadow-sm transition-colors hover:bg-white/[0.03]">
           <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL ANTREAN CHAT</div>
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL PERCAKAPAN</div>
             <div className="text-xl font-extrabold text-white font-mono mt-0.5">{totalChatCount}</div>
           </div>
           <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center">
@@ -373,9 +370,9 @@ export function WhatsAppDashboard() {
           </div>
         </div>
 
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-sm">
+        <div className="glass-card flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 p-4 shadow-sm transition-colors hover:bg-white/[0.03]">
           <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">DIJAWAB OTOMATIS AI PURI</div>
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">DITANGANI AI PURI</div>
             <div className="text-xl font-extrabold text-emerald-400 font-mono mt-0.5">{aiCount}</div>
           </div>
           <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
@@ -383,7 +380,7 @@ export function WhatsAppDashboard() {
           </div>
         </div>
 
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-sm">
+        <div className="glass-card flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 p-4 shadow-sm transition-colors hover:bg-white/[0.03]">
           <div>
             <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">DITANGANI OPERATOR</div>
             <div className="text-xl font-extrabold text-sky-400 font-mono mt-0.5">{operatorCount}</div>
@@ -393,21 +390,21 @@ export function WhatsAppDashboard() {
           </div>
         </div>
 
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-sm">
+        <div className="glass-card flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 p-4 shadow-sm transition-colors hover:bg-white/[0.03]">
           <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">RATA-RATA RESPON SLA</div>
-            <div className="text-xl font-extrabold text-purple-400 font-mono mt-0.5">2m 34s</div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">MENUNGGU RESPONS</div>
+            <div className="mt-0.5 font-mono text-xl font-extrabold text-amber-300">{pendingCount}</div>
           </div>
           <div className="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center">
             <Clock className="w-4 h-4" />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* 3. SLEEK SEGMENTED VIEW SWITCHER                               */}
+      {/* 3. NAVIGASI RUANG KERJA                                        */}
       {/* ------------------------------------------------------------- */}
-      <div className="flex items-center justify-between bg-slate-900/90 border border-white/10 p-1 rounded-xl text-xs shadow-sm overflow-x-auto">
+      <nav aria-label="Navigasi WhatsApp Center" className="flex min-w-0 items-center justify-between overflow-x-auto rounded-xl border border-white/10 bg-slate-900/90 p-1 text-xs shadow-sm">
         <div className="flex items-center gap-1">
           <button
             onClick={() => setDashboardView('chats')}
@@ -469,7 +466,7 @@ export function WhatsAppDashboard() {
           <Activity className="w-3.5 h-3.5 text-emerald-400" />
           <span>Baileys MD: <strong>v6.7.8</strong></span>
         </div>
-      </div>
+      </nav>
 
       {dashboardView === 'bidang_forwarding' ? (
         /* Tab Nomor WA 7 Bidang */
