@@ -74,6 +74,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/login" },
-  secret: process.env.AUTH_SECRET,
+  ...(process.env.AUTH_SECRET ? { secret: process.env.AUTH_SECRET } : {}),
   trustHost: true,
 });
