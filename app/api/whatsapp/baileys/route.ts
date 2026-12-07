@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 
 function getTargetUrl(): string {
   let targetUrl = process.env.BAILEYS_API_URL || 'http://localhost:3001';
@@ -12,6 +13,8 @@ function getTargetUrl(): string {
 }
 
 export async function GET(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const targetUrl = getTargetUrl();
 
@@ -40,6 +43,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { action, mode, phoneNumber } = body;
