@@ -53,6 +53,7 @@ export function WhatsAppIntegrationsHub() {
   const [newKeyRole, setNewKeyRole] = useState<'full_access' | 'send_only' | 'read_only'>('full_access');
   const [newKeyRateLimit, setNewKeyRateLimit] = useState('60');
   const [createdKeyResult, setCreatedKeyResult] = useState<RestApiKeyItem | null>(null);
+  const [isGeneratingKey, setIsGeneratingKey] = useState(false);
   const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
 
   // Webhook Test Simulator State
@@ -107,9 +108,13 @@ export function WhatsAppIntegrationsHub() {
     }
   };
 
-  // Generate Key Handler
+  // Generate and persist the API key before showing its one-time secret.
   const handleGenerateKey = async () => {
-    if (!newKeyName.trim()) return;
+    if (!newKeyName.trim() || isGeneratingKey) return;
+    setIsGeneratingKey(true);
+    setErrorMessage(null);
+    setSaveSuccess(false);
+
     try {
       const res = await WhatsAppService.generateApiKey({
         name: newKeyName.trim(),
@@ -117,17 +122,26 @@ export function WhatsAppIntegrationsHub() {
         allowedBidang: ['ALL'],
         rateLimitPerMinute: Number(newKeyRateLimit) || 60
       });
-      if (res && res.success && res.apiKey) {
-        setCreatedKeyResult(res.apiKey);
-        if (settings) {
-          setSettings({
-            ...settings,
-            apiKeys: [res.apiKey, ...settings.apiKeys]
-          });
-        }
+
+      if (!res?.success || !res.apiKey) {
+        throw new Error(res?.error || 'Gagal membuat Kunci API.');
       }
-    } catch (e: any) {
-      alert(e.message || 'Gagal membuat Kunci API');
+
+      const nextSettings = {
+        ...settings,
+        apiKeys: [res.apiKey, ...settings.apiKeys]
+      };
+
+      // The API removes fullKey and stores only its SHA-256 hash.
+      // Do not reveal the one-time token until persistence succeeds.
+      await WhatsAppService.saveIntegrationsSettings(nextSettings);
+      setSettings(nextSettings);
+      setCreatedKeyResult(res.apiKey);
+      setSaveSuccess(true);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Gagal membuat atau menyimpan Kunci API.');
+    } finally {
+      setIsGeneratingKey(false);
     }
   };
 
@@ -970,8 +984,8 @@ export function WhatsAppIntegrationsHub() {
 
                     <div className="flex justify-end gap-3 pt-2">
                       <Button onClick={() => setShowNewKeyModal(false)} variant="outline" size="sm" className="text-xs border-white/10">Batal</Button>
-                      <Button onClick={handleGenerateKey} size="sm" className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs">
-                        Generate Token Sekarang
+                      <Button onClick={handleGenerateKey} disabled={isGeneratingKey || !newKeyName.trim()} size="sm" className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs">
+                        {isGeneratingKey ? 'Menyimpan Token...' : 'Generate & Simpan Token'}
                       </Button>
                     </div>
                   </div>
