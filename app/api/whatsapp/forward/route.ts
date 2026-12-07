@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import fs from 'fs';
 import path from 'path';
 import type { 
@@ -70,6 +71,8 @@ function formatForwardText(input: ForwardDispatchInput, contactName: string, tem
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const input: ForwardDispatchInput = await req.json();
 
