@@ -82,20 +82,24 @@ class ComplaintService {
   }
 
   /**
-   * Ekstraksi cerdas entitas pengaduan dari teks jawaban WA BOT
+   * Ekstraksi cerdas entitas pengaduan dari teks jawaban WA BOT & AI Routing
    */
   extractComplaintFromBotReply(replyText, userMessageText = '', senderInfo = {}, routingDecision = {}) {
     if (!replyText) return null;
 
-    // HANYA ekstrak jika jawaban bot AI secara eksplisit memuat rekapitulasi/ringkasan laporan resmi
-    // Chat biasa atau tanya-jawab klarifikasi TIDAK boleh masuk ke dashboard pengaduan
-    const hasRecapTitle = 
+    const hasRecapTitle =
       /Ringkasan Laporan Pengaduan/i.test(replyText) ||
       /Rekapitulasi (?:Laporan )?Pengaduan/i.test(replyText) ||
       /Laporan Pengaduan Resmi/i.test(replyText) ||
       /Ringkasan Laporan/i.test(replyText);
 
-    if (!hasRecapTitle) {
+    const isEmergencyRouting = routingDecision?.isEmergency === true || routingDecision?.prioritas === 'KRITIS';
+    const isComplaintIntent = routingDecision?.intent === 'PENGADUAN';
+    const hasLocationHint = /\b(jl\.?|jalan|desa|kelurahan|kec\.?|kecamatan|kp\.?|kampung|rt|rw|jembatan|saluran|irigasi|sungai|tebing|garut)\b/i.test(userMessageText || '');
+    const botAskingMissingInfo = /(?:mohon|silakan)\s+(?:sertakan|lengkapi|kirimkan|informasikan)\s+.*(?:lokasi|alamat|detail)/i.test(replyText);
+
+    // Tangkap jika ada ringkasan resmi, ATAU jika kondisi darurat/KRITIS, ATAU pengaduan lengkap dengan lokasi
+    if (!hasRecapTitle && !isEmergencyRouting && !(isComplaintIntent && hasLocationHint && !botAskingMissingInfo && (userMessageText || '').length >= 25)) {
       return null;
     }
 
@@ -124,27 +128,39 @@ class ComplaintService {
     let rawPrioritas = cleanVal(prioritasMatch?.[1]) || routingDecision?.prioritas || 'NORMAL';
     let langkah = cleanVal(langkahMatch?.[1]) || 'Laporan diprioritaskan dan diteruskan kepada Tim Teknis terkait untuk peninjauan lokasi.';
 
-    // Normalisasi Bidang PUPR
+    // Normalisasi Bidang PUPR (urutan spesifik agar Drainase tidak salah masuk ke AMPL)
     let bidang = 'SEKRETARIAT';
     let bidangLabel = 'Sekretariat';
-    if (/SDA|Sumber Daya Air|Sungai|Banjir|Irigasi|Ciwalen/i.test(rawBidang)) {
-      bidang = 'SDA';
-      bidangLabel = 'Sumber Daya Air (SDA)';
-    } else if (/Bina Marga|Jalan|Jembatan|TRC/i.test(rawBidang)) {
+    const combinedBidangSource = `${rawBidang} ${rawJudul}`;
+    if (/Bina Marga|Jalan|Jembatan|Aspal|TRC/i.test(rawBidang) || (/Bina Marga/i.test(combinedBidangSource) && routingDecision?.primaryBidang === 'BINA_MARGA')) {
       bidang = 'BINA_MARGA';
       bidangLabel = 'Bina Marga (Jalan & Jembatan)';
+    } else if (/SDA|Sumber Daya Air|Sungai|Banjir|Irigasi|Drainase|Gorong|Tebing|Kirmir|Ciwalen/i.test(rawBidang)) {
+      bidang = 'SDA';
+      bidangLabel = 'Sumber Daya Air (SDA)';
     } else if (/Bangunan|Gedung|PBG|SLF|BGN/i.test(rawBidang)) {
       bidang = 'BANGUNAN_GEDUNG';
       bidangLabel = 'Bangunan Gedung';
-    } else if (/AMPL|Air Minum|Sanitasi|Drainase|Limbah/i.test(rawBidang)) {
+    } else if (/AMPL|Air Minum|Sanitasi|SPAM|Limbah|Septik|MCK/i.test(rawBidang)) {
       bidang = 'AMPL';
       bidangLabel = 'Air Minum & Penyehatan Lingkungan (AMPL)';
-    } else if (/Penataan Ruang|KRK|PKKPR|Tata Ruang/i.test(rawBidang)) {
+    } else if (/Penataan Ruang|KRK|PKKPR|Tata Ruang|Siteplan/i.test(rawBidang)) {
       bidang = 'PENATAAN_RUANG';
       bidangLabel = 'Penataan Ruang';
-    } else if (/Jasa Konstruksi/i.test(rawBidang)) {
+    } else if (/Jasa Konstruksi|BUJK|Jakon/i.test(rawBidang)) {
       bidang = 'JASA_KONSTRUKSI';
       bidangLabel = 'Jasa Konstruksi';
+    } else if (routingDecision?.primaryBidang && ['BINA_MARGA', 'SDA', 'BANGUNAN_GEDUNG', 'PENATAAN_RUANG', 'AMPL', 'JASA_KONSTRUKSI'].includes(routingDecision.primaryBidang)) {
+      bidang = routingDecision.primaryBidang;
+      const labelMap = {
+        BINA_MARGA: 'Bina Marga (Jalan & Jembatan)',
+        SDA: 'Sumber Daya Air (SDA)',
+        BANGUNAN_GEDUNG: 'Bangunan Gedung',
+        PENATAAN_RUANG: 'Penataan Ruang',
+        AMPL: 'Air Minum & Penyehatan Lingkungan (AMPL)',
+        JASA_KONSTRUKSI: 'Jasa Konstruksi',
+      };
+      bidangLabel = labelMap[bidang] || 'Sekretariat';
     }
 
     // Normalisasi Prioritas
@@ -185,7 +201,7 @@ class ComplaintService {
   /**
    * Menangani auto-ingest pengaduan dari pesan bot secara otomatis
    */
-  async handleAutoIngest(replyText, userMessageText = '', senderInfo = {}, routingDecision = {}) {
+  async handleAutoIngest(replyText, userMessageText = '', senderInfo = {}, routingDecision = {}, whatsappClient = null) {
     try {
       const extracted = this.extractComplaintFromBotReply(replyText, userMessageText, senderInfo, routingDecision);
       if (!extracted) return null;
@@ -194,19 +210,54 @@ class ComplaintService {
       const conversationId = senderInfo.conversationId || (senderInfo.senderJid ? `conv-${senderInfo.senderJid}` : undefined);
       const phone = senderInfo.phoneNumber || (senderInfo.senderJid ? senderInfo.senderJid.split('@')[0] : '628xxxxxxxx');
 
-      // Cek apakah pengaduan dengan judul & percakapan serupa sudah ada dalam 2 jam terakhir (cegah duplikat)
-      const existing = complaints.find(c => 
-        (conversationId && c.conversationId === conversationId && c.judul === extracted.judul) ||
-        (c.nomorKontak === phone && c.judul === extracted.judul && (Date.now() - new Date(c.createdAt).getTime() < 2 * 3600 * 1000))
-      );
+      // Cek apakah sudah ada tiket aktif (PENDING/DIPROSES) pada percakapan & bidang yang sama dalam 2 jam terakhir (cegah spam forward berulang)
+      const twoHoursAgo = Date.now() - 2 * 3600 * 1000;
+      const existing = complaints.find(c => {
+        const isRecent = new Date(c.createdAt).getTime() >= twoHoursAgo;
+        const isOpen = c.status !== 'SELESAI';
+        const sameConvAndBidang = conversationId && c.conversationId === conversationId && c.bidang === extracted.bidang && isOpen && isRecent;
+        const samePhoneAndTitle = c.nomorKontak === phone && c.judul === extracted.judul && isRecent;
+        return sameConvAndBidang || samePhoneAndTitle;
+      });
 
       if (existing) {
-        // Perbarui data jika perlu
+        const wasNonCritical = existing.prioritas !== 'KRITIS';
+        const becameCritical = extracted.prioritas === 'KRITIS';
         existing.ringkasanBot = replyText;
-        existing.prioritas = extracted.prioritas;
+        if (userMessageText && userMessageText.length > (existing.deskripsi || '').length) {
+          existing.deskripsi = userMessageText;
+        }
+        if (extracted.lokasi && extracted.lokasi !== 'Kabupaten Garut') {
+          existing.lokasi = extracted.lokasi;
+          existing.kecamatan = extracted.kecamatan;
+        }
+        if (becameCritical) {
+          existing.prioritas = 'KRITIS';
+        }
         existing.updatedAt = new Date().toISOString();
         this.writeComplaints(complaints);
         console.log(`[ComplaintService] Memperbarui pengaduan tiket existing: ${existing.nomorTiket}`);
+
+        // Jika status naik menjadi KRITIS darurat, teruskan notifikasi eskalasi darurat ke bidang
+        if (wasNonCritical && becameCritical) {
+          const bidangForwardingService = require('./bidangForwardingService');
+          bidangForwardingService.dispatchForward({
+            type: 'DARURAT',
+            bidang: existing.bidang,
+            ticketNumber: existing.nomorTiket,
+            pelaporName: existing.pelapor,
+            pelaporPhone: existing.nomorKontak,
+            pelaporJid: senderInfo.senderJid,
+            lokasi: existing.lokasi,
+            kecamatan: existing.kecamatan,
+            judul: existing.judul,
+            deskripsi: existing.deskripsi,
+            prioritas: 'KRITIS',
+            langkahPenanganan: existing.langkahPenanganan,
+            catatanDisposisi: 'Eskalasi prioritas menjadi DARURAT / KRITIS berdasarkan update pelapor.',
+            dispatchedBy: 'AI PURI Auto-Forward Engine'
+          }, whatsappClient).catch(() => {});
+        }
         return existing;
       }
 
@@ -276,6 +327,7 @@ class ComplaintService {
               ticketNumber: newTicket.nomorTiket,
               pelaporName: newTicket.pelapor,
               pelaporPhone: newTicket.nomorKontak,
+              pelaporJid: senderInfo.senderJid,
               lokasi: newTicket.lokasi,
               kecamatan: newTicket.kecamatan,
               judul: newTicket.judul,
@@ -284,7 +336,7 @@ class ComplaintService {
               langkahPenanganan: newTicket.langkahPenanganan,
               catatanDisposisi: 'Disposisi otomatis oleh AI PURI dari chat WhatsApp warga.',
               dispatchedBy: 'AI PURI Auto-Forward Engine'
-            }).catch(e => console.error('[ComplaintService] Gagal auto-forward ke bidang:', e.message));
+            }, whatsappClient).catch(e => console.error('[ComplaintService] Gagal auto-forward ke bidang:', e.message));
           }
         }
       } catch (fwdErr) {

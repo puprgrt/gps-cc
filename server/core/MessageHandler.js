@@ -146,153 +146,191 @@ class MessageHandler {
           console.warn('[MessageHandler] Non-blocking save inbound error:', err.message);
         });
         
-        // Fetch dynamic Bot Settings, Menu Flows, & Keyword Rules with fallback
-        let botSettings = { is_active: true, is_menu_active: true, is_keyword_active: true, model: 'auto', min_text_length: 2 };
-        let menuFlows = [];
-        let keywordRules = [];
-
-        try {
-          const [sRes, mRes, kRes] = await Promise.allSettled([
-            supabaseService.getBotSettings(),
-            supabaseService.getBotMenuFlows(),
-            supabaseService.getBotKeywords()
-          ]);
-          if (sRes.status === 'fulfilled' && sRes.value) botSettings = sRes.value;
-          if (mRes.status === 'fulfilled' && mRes.value) menuFlows = mRes.value;
-          if (kRes.status === 'fulfilled' && kRes.value) keywordRules = kRes.value;
-        } catch (settingsFetchErr) {
-          console.warn('[MessageHandler] Error loading dynamic settings, using resilient defaults:', settingsFetchErr.message);
-        }
-
-        let handledByBot = false;
-        const cleanInput = text.trim().toLowerCase();
-
-        // Priority -1: Jawaban & Bukti Penanganan Pengaduan oleh Staf PUPR (via Chat / Foto WhatsApp)
-        if (!handledByBot) {
-          const isStaffResolutionHandled = await this.tryHandleStaffComplaintResolution(
-            senderJid,
-            text,
-            pushName,
-            cleanPhone,
-            type,
-            mediaBase64,
-            enrichedMetadata,
-            mediaBuffer
-          );
-          if (isStaffResolutionHandled) {
-            handledByBot = true;
-          }
-        }
-
-        // Priority 0: Cek Status Permohonan / Tiket
-        if (!handledByBot && type === 'text') {
-          const isStatusHandled = await this.tryHandleStatusCheck(senderJid, text, pushName, cleanPhone);
-          if (isStatusHandled) {
-            handledByBot = true;
-          }
-        }
-
-        // Priority 0.5: Human Operator Escalation Request
-        if (!handledByBot && type === 'text') {
-          const isEscalateHandled = await this.tryHandleHumanEscalation(senderJid, text, pushName, cleanPhone);
-          if (isEscalateHandled) {
-            handledByBot = true;
-          }
-        }
-
-        // Priority 1: Interactive Menu Key (Check if is_menu_active is enabled)
-        const isMenuEnabled = botSettings.is_menu_active ?? true;
-        if (isMenuEnabled && type === 'text' && menuFlows.length > 0) {
-          const matchedFlow = menuFlows.find(f => 
-            f.menu_key.toLowerCase() === cleanInput || 
-            (cleanInput === '0' && f.menu_key.toLowerCase() === 'menu') ||
-            (cleanInput === 'bantuan' && f.menu_key.toLowerCase() === 'menu') ||
-            (cleanInput === 'help' && f.menu_key.toLowerCase() === 'menu')
-          );
-
-          if (matchedFlow) {
-            handledByBot = true;
-            const replyText = this.formatPuriReply(matchedFlow.reply_text);
-            const botMsgObj = {
-              id: `msg-menu-${Date.now()}`,
-              sender: 'bot',
-              senderName: 'PURI',
-              text: replyText,
-              timestamp: new Date().toISOString(),
-              status: 'sent',
-              type: 'text'
-            };
-
-            await this.sendPuriReply(senderJid, replyText, matchedFlow.menu_key.toLowerCase() === 'menu');
-            supabaseService.saveMessage(`conv-${senderJid}`, botMsgObj, { name: pushName, phoneNumber: cleanPhone }).catch(() => {});
-            this.client.addLog('MENU_REPLY', `Respon Menu Interaktif [${matchedFlow.menu_key}] dikirim ke ${pushName}`);
-          }
-        }
-
-        // Priority 2: Keyword Reply Rules (Check if is_keyword_active is enabled)
-        const isKeywordEnabled = botSettings.is_keyword_active ?? true;
-        const isAiEnabled = botSettings.is_active ?? true;
-        if (!handledByBot && isKeywordEnabled && type === 'text' && keywordRules.length > 0) {
-          const greetingKeywords = new Set(['halo', 'hai', 'hi', 'assalamualaikum', 'pagi', 'siang', 'sore', 'malam', 'punten', 'sampurasun', 'halo, puri.']);
-          const isDetailedMessage =
-            cleanInput.length > 35 ||
-            cleanInput.includes('?') ||
-            /\b(jl\.?|jalan|desa|kecamatan|kp\.?|kampung|rt|rw|syarat|cara|bagaimana|kenapa|kapan|berapa|rusak|ambruk|banjir|longsor|pbg|slf|krk|pkkpr)\b/i.test(cleanInput);
-
-          const matchedKeyword = keywordRules.find(k => {
-            const kw = (k.keyword || '').toLowerCase().trim();
-            if (!kw) return false;
-            if (k.match_type === 'EXACT') return cleanInput === kw;
-
-            // Prevent greeting keywords from swallowing full questions/complaints meant for AI
-            if (greetingKeywords.has(kw) && isAiEnabled && (cleanInput.length > 25 || isDetailedMessage)) {
-              return false;
-            }
-
-            if (k.match_type === 'STARTS_WITH') return cleanInput.startsWith(kw);
-
-            // For CONTAINS rules when AI is active, let AI handle detailed questions/complaints
-            if (isAiEnabled && isDetailedMessage && cleanInput !== kw) {
-              return false;
-            }
-            return cleanInput.includes(kw); // CONTAINS (default)
-          });
-
-          if (matchedKeyword) {
-            handledByBot = true;
-            const replyText = this.formatPuriReply(matchedKeyword.reply_text);
-            const botMsgObj = {
-              id: `msg-kw-${Date.now()}`,
-              sender: 'bot',
-              senderName: 'PURI',
-              text: replyText,
-              timestamp: new Date().toISOString(),
-              status: 'sent',
-              type: 'text'
-            };
-
-            await this.sendPuriReply(senderJid, replyText, false);
-            supabaseService.saveMessage(`conv-${senderJid}`, botMsgObj, { name: pushName, phoneNumber: cleanPhone }).catch(() => {});
-            this.client.addLog('KEYWORD_REPLY', `Respon Kata Kunci [${matchedKeyword.keyword}] dikirim ke ${pushName}`);
-          }
-        }
-
-        // Priority 3: AI Orchestrator Reply (Check if is_active is enabled)
-        const isValidText = text && text.length >= (botSettings.min_text_length || 2);
-        const isMediaMessage = (type === 'document' || type === 'image');
-        if (!handledByBot && isAiEnabled && (isValidText || isMediaMessage)) {
-          const mediaPayload = (isMediaMessage && mediaBase64) ? {
-            base64: mediaBase64,
-            mimetype: enrichedMetadata?.mimetype || (type === 'image' ? 'image/jpeg' : 'application/pdf'),
-            fileName: enrichedMetadata?.fileName || `lampiran.${type === 'image' ? 'jpg' : 'pdf'}`
-          } : null;
-          await this.handleGeminiAiReply(senderJid, text || `[Lampiran ${type}]`, pushName, botSettings, mediaPayload);
-        }
+        await this.processBotReply({
+          senderJid,
+          text,
+          type,
+          pushName,
+          cleanPhone,
+          mediaBase64,
+          enrichedMetadata,
+          mediaBuffer,
+        });
       } catch (msgError) {
         console.error('[MessageHandler] Uncaught error processing inbound message:', msgError);
         this.client.addLog('INBOUND_PROCESSING_ERROR', `Error memproses pesan: ${msgError.message}`, 'error');
       }
     }
+  }
+
+  /**
+   * Shared bot reply pipeline used by both real-time handleIncoming and unreplied catch-up worker.
+   * Preserves priority order: staff resolution -> status -> escalation -> menu -> keyword -> AI.
+   */
+  async processBotReply({
+    senderJid,
+    text = '',
+    type = 'text',
+    pushName = 'Warga Garut',
+    cleanPhone = '',
+    mediaBase64 = null,
+    enrichedMetadata = {},
+    mediaBuffer = null,
+  }) {
+    if (!senderJid) {
+      return { handled: false, action: 'invalid_jid' };
+    }
+
+    const resolvedPhone = cleanPhone || `+${senderJid.split('@')[0]}`;
+
+    // Fetch dynamic Bot Settings, Menu Flows, & Keyword Rules with fallback
+    let botSettings = { is_active: true, is_menu_active: true, is_keyword_active: true, model: 'auto', min_text_length: 2 };
+    let menuFlows = [];
+    let keywordRules = [];
+
+    try {
+      const [sRes, mRes, kRes] = await Promise.allSettled([
+        supabaseService.getBotSettings(),
+        supabaseService.getBotMenuFlows(),
+        supabaseService.getBotKeywords()
+      ]);
+      if (sRes.status === 'fulfilled' && sRes.value) botSettings = sRes.value;
+      if (mRes.status === 'fulfilled' && mRes.value) menuFlows = mRes.value;
+      if (kRes.status === 'fulfilled' && kRes.value) keywordRules = kRes.value;
+    } catch (settingsFetchErr) {
+      console.warn('[MessageHandler] Error loading dynamic settings, using resilient defaults:', settingsFetchErr.message);
+    }
+
+    const cleanInput = (text || '').trim().toLowerCase();
+
+    // Priority -1: Jawaban & Bukti Penanganan Pengaduan oleh Staf PUPR (via Chat / Foto WhatsApp)
+    const isStaffResolutionHandled = await this.tryHandleStaffComplaintResolution(
+      senderJid,
+      text,
+      pushName,
+      resolvedPhone,
+      type,
+      mediaBase64,
+      enrichedMetadata,
+      mediaBuffer
+    );
+    if (isStaffResolutionHandled) {
+      return { handled: true, action: 'staff_resolution' };
+    }
+
+    // Priority 0: Cek Status Permohonan / Tiket
+    if (type === 'text') {
+      const isStatusHandled = await this.tryHandleStatusCheck(senderJid, text, pushName, resolvedPhone);
+      if (isStatusHandled) {
+        return { handled: true, action: 'status_check' };
+      }
+    }
+
+    // Priority 0.5: Human Operator Escalation Request
+    if (type === 'text') {
+      const isEscalateHandled = await this.tryHandleHumanEscalation(senderJid, text, pushName, resolvedPhone);
+      if (isEscalateHandled) {
+        return { handled: true, action: 'human_escalation' };
+      }
+    }
+
+    // Priority 1: Interactive Menu Key (Check if is_menu_active is enabled)
+    const isMenuEnabled = botSettings.is_menu_active ?? true;
+    if (isMenuEnabled && type === 'text' && menuFlows.length > 0) {
+      const matchedFlow = menuFlows.find(f =>
+        f.menu_key.toLowerCase() === cleanInput ||
+        (cleanInput === '0' && f.menu_key.toLowerCase() === 'menu') ||
+        (cleanInput === 'bantuan' && f.menu_key.toLowerCase() === 'menu') ||
+        (cleanInput === 'help' && f.menu_key.toLowerCase() === 'menu')
+      );
+
+      if (matchedFlow) {
+        const replyText = this.formatPuriReply(matchedFlow.reply_text);
+        const botMsgObj = {
+          id: `msg-menu-${Date.now()}`,
+          sender: 'bot',
+          senderName: 'PURI',
+          text: replyText,
+          timestamp: new Date().toISOString(),
+          status: 'sent',
+          type: 'text'
+        };
+
+        await this.sendPuriReply(senderJid, replyText, matchedFlow.menu_key.toLowerCase() === 'menu');
+        await supabaseService.saveMessage(`conv-${senderJid}`, botMsgObj, { name: pushName, phoneNumber: resolvedPhone }).catch(() => {});
+        this.client.addLog('MENU_REPLY', `Respon Menu Interaktif [${matchedFlow.menu_key}] dikirim ke ${pushName}`);
+        return { handled: true, action: 'menu_reply' };
+      }
+    }
+
+    // Priority 2: Keyword Reply Rules (Check if is_keyword_active is enabled)
+    const isKeywordEnabled = botSettings.is_keyword_active ?? true;
+    const isAiEnabled = botSettings.is_active ?? true;
+    if (isKeywordEnabled && type === 'text' && keywordRules.length > 0) {
+      const greetingKeywords = new Set(['halo', 'hai', 'hi', 'assalamualaikum', 'pagi', 'siang', 'sore', 'malam', 'punten', 'sampurasun', 'halo, puri.']);
+      const isDetailedMessage =
+        cleanInput.length > 35 ||
+        cleanInput.includes('?') ||
+        /\b(jl\.?|jalan|desa|kecamatan|kp\.?|kampung|rt|rw|syarat|cara|bagaimana|kenapa|kapan|berapa|rusak|ambruk|banjir|longsor|pbg|slf|krk|pkkpr)\b/i.test(cleanInput);
+
+      const matchedKeyword = keywordRules.find(k => {
+        const kw = (k.keyword || '').toLowerCase().trim();
+        if (!kw) return false;
+        if (k.match_type === 'EXACT') return cleanInput === kw;
+
+        // Prevent greeting keywords from swallowing full questions/complaints meant for AI
+        if (greetingKeywords.has(kw) && isAiEnabled && (cleanInput.length > 25 || isDetailedMessage)) {
+          return false;
+        }
+
+        if (k.match_type === 'STARTS_WITH') return cleanInput.startsWith(kw);
+
+        // For CONTAINS rules when AI is active, let AI handle detailed questions/complaints
+        if (isAiEnabled && isDetailedMessage && cleanInput !== kw) {
+          return false;
+        }
+        return cleanInput.includes(kw); // CONTAINS (default)
+      });
+
+      if (matchedKeyword) {
+        const replyText = this.formatPuriReply(matchedKeyword.reply_text);
+        const botMsgObj = {
+          id: `msg-kw-${Date.now()}`,
+          sender: 'bot',
+          senderName: 'PURI',
+          text: replyText,
+          timestamp: new Date().toISOString(),
+          status: 'sent',
+          type: 'text'
+        };
+
+        await this.sendPuriReply(senderJid, replyText, false);
+        await supabaseService.saveMessage(`conv-${senderJid}`, botMsgObj, { name: pushName, phoneNumber: resolvedPhone }).catch(() => {});
+        this.client.addLog('KEYWORD_REPLY', `Respon Kata Kunci [${matchedKeyword.keyword}] dikirim ke ${pushName}`);
+        return { handled: true, action: 'keyword_reply' };
+      }
+    }
+
+    // Priority 3: AI Orchestrator Reply (Check if is_active is enabled)
+    const isValidText = text && text.length >= (botSettings.min_text_length || 2);
+    const isMediaMessage = (type === 'document' || type === 'image');
+    if (isAiEnabled && (isValidText || isMediaMessage)) {
+      const mediaPayload = (isMediaMessage && mediaBase64) ? {
+        base64: mediaBase64,
+        mimetype: enrichedMetadata?.mimetype || (type === 'image' ? 'image/jpeg' : 'application/pdf'),
+        fileName: enrichedMetadata?.fileName || `lampiran.${type === 'image' ? 'jpg' : 'pdf'}`
+      } : null;
+      const aiHandled = await this.handleGeminiAiReply(
+        senderJid,
+        text || `[Lampiran ${type}]`,
+        pushName,
+        botSettings,
+        mediaPayload
+      );
+      return { handled: Boolean(aiHandled), action: aiHandled ? 'ai_reply' : 'ai_failed' };
+    }
+
+    return { handled: false, action: 'no_matching_rule' };
   }
 
   extractMessageContent(msg) {
@@ -433,7 +471,8 @@ class MessageHandler {
           replyText,
           messageText,
           { name: pushName, phoneNumber: cleanPhone, senderJid, conversationId: convId },
-          orchestratorResult.routingDecision
+          orchestratorResult.routingDecision,
+          this.client
         );
 
         if (complaintTicket) {
@@ -512,7 +551,7 @@ class MessageHandler {
         }
 
         // --- Auto-Forward Permohonan Baru / Konsultasi ke WhatsApp Bidang Terkait ---
-        if (!complaintTicket && (orchestratorResult.routingDecision?.intent === 'PERMOHONAN_BARU' || orchestratorResult.routingDecision?.intent === 'KONSULTASI')) {
+        if (!complaintTicket && (orchestratorResult.routingDecision?.intent === 'PERMOHONAN_BARU' || orchestratorResult.routingDecision?.intent === 'PERMOHONAN' || orchestratorResult.routingDecision?.intent === 'KONSULTASI')) {
           try {
             const bidangForwardingService = require('../services/bidangForwardingService');
             const targetBidang = orchestratorResult.routingDecision.primaryBidang || 'SEKRETARIAT';
@@ -527,6 +566,7 @@ class MessageHandler {
                 ticketNumber: orchestratorResult.routingDecision.ticketId || `REQ-${Date.now().toString().slice(-6)}`,
                 pelaporName: pushName,
                 pelaporPhone: cleanPhone,
+                pelaporJid: senderJid,
                 lokasi: 'Kabupaten Garut',
                 layanan: orchestratorResult.routingDecision.layanan || 'Layanan Publik PUPR',
                 judul: `Permohonan ${orchestratorResult.routingDecision.layanan || 'Teknis PUPR'}`,
@@ -675,11 +715,27 @@ class MessageHandler {
       });
 
       // 2. Kirim Notifikasi Resmi & Bukti ke WhatsApp Warga Pelapor
-      if (ticket.nomorKontak) {
-        let cleanCitizenPhone = ticket.nomorKontak.replace(/\D/g, '');
-        if (cleanCitizenPhone.startsWith('0')) cleanCitizenPhone = '62' + cleanCitizenPhone.substring(1);
-        else if (cleanCitizenPhone.startsWith('8')) cleanCitizenPhone = '62' + cleanCitizenPhone;
-        const citizenJid = cleanCitizenPhone + '@s.whatsapp.net';
+      let citizenJid = '';
+      if (ticket.conversationId && ticket.conversationId.startsWith('conv-')) {
+        const candidate = ticket.conversationId.replace(/^conv-/, '');
+        if (candidate.includes('@')) {
+          citizenJid = candidate;
+        }
+      }
+      if (!citizenJid && ticket.nomorKontak) {
+        if (ticket.nomorKontak.includes('@')) {
+          citizenJid = ticket.nomorKontak;
+        } else {
+          let cleanCitizenPhone = ticket.nomorKontak.replace(/\D/g, '');
+          if (cleanCitizenPhone.startsWith('0')) cleanCitizenPhone = '62' + cleanCitizenPhone.substring(1);
+          else if (cleanCitizenPhone.startsWith('8')) cleanCitizenPhone = '62' + cleanCitizenPhone;
+          if (cleanCitizenPhone.length >= 9) {
+            citizenJid = cleanCitizenPhone + '@s.whatsapp.net';
+          }
+        }
+      }
+
+      if (citizenJid) {
 
         const citizenMsg = 
           `🏛️ *DINAS PEKERJAAN UMUM & PENATAAN RUANG KAB. GARUT*\n` +

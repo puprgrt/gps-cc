@@ -556,6 +556,111 @@ async function deleteSpreadsheetConfig(id) {
   }
 }
 
+async function hasMessageId(messageId) {
+  if (!messageId) return false;
+  try {
+    const { data, error } = await supabase
+      .from('wa_messages')
+      .select('id')
+      .eq('id', messageId)
+      .maybeSingle();
+
+    if (error) return false;
+    return Boolean(data && data.id);
+  } catch {
+    return false;
+  }
+}
+
+async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48 } = {}) {
+  try {
+    const safeLimit = Math.min(Math.max(Number(limit) || 25, 1), 100);
+    const safeHours = Math.min(Math.max(Number(maxAgeHours) || 48, 1), 720);
+    const cutoffIso = new Date(Date.now() - safeHours * 60 * 60 * 1000).toISOString();
+
+    const { data: conversations, error: convErr } = await supabase
+      .from('wa_conversations')
+      .select(`
+        id,
+        contact_id,
+        last_message,
+        status,
+        unread_count,
+        updated_at,
+        category,
+        bidang,
+        prioritas,
+        contact:contact_id(id, phone_number, name)
+      `)
+      .neq('status', 'resolved')
+      .gte('updated_at', cutoffIso)
+      .order('updated_at', { ascending: false })
+      .limit(safeLimit * 2);
+
+    if (convErr) {
+      console.error('[SupabaseService] Error querying unreplied candidate conversations:', convErr.message || convErr);
+      return [];
+    }
+
+    const candidates = (conversations || []).filter(conv => {
+      const convId = conv?.id || '';
+      if (!convId.startsWith('conv-')) return false;
+      const jid = convId.replace(/^conv-/, '');
+      if (!jid || jid === 'status@broadcast') return false;
+      if (jid.includes('@broadcast') || jid.includes('@newsletter') || jid.includes('@g.us')) return false;
+      return true;
+    }).slice(0, safeLimit);
+
+    if (candidates.length === 0) return [];
+
+    const hydrated = await Promise.all(
+      candidates.map(async (conv) => {
+        const { data: latestMsgs, error: msgErr } = await supabase
+          .from('wa_messages')
+          .select('id, conversation_id, sender_type, text, timestamp, media_type')
+          .eq('conversation_id', conv.id)
+          .order('timestamp', { ascending: false })
+          .limit(3);
+
+        if (msgErr || !latestMsgs || latestMsgs.length === 0) {
+          return null;
+        }
+
+        const latestMsg = latestMsgs[0];
+        if (!latestMsg || latestMsg.sender_type !== 'user') {
+          return null;
+        }
+
+        const msgTs = latestMsg.timestamp ? new Date(latestMsg.timestamp).getTime() : 0;
+        if (!msgTs || msgTs < Date.now() - safeHours * 60 * 60 * 1000) {
+          return null;
+        }
+
+        const senderJid = conv.id.replace(/^conv-/, '');
+        const cleanPhone = conv.contact?.phone_number
+          ? `+${String(conv.contact.phone_number).replace(/\D/g, '')}`
+          : `+${senderJid.split('@')[0]}`;
+
+        return {
+          conversationId: conv.id,
+          senderJid,
+          pushName: conv.contact?.name || senderJid.split('@')[0] || 'Warga Garut',
+          cleanPhone,
+          status: conv.status,
+          updatedAt: conv.updated_at,
+          lastMessage: latestMsg,
+          recentUserMessageCount: latestMsgs.filter(m => m.sender_type === 'user').length,
+        };
+      })
+    );
+
+    return hydrated.filter(Boolean);
+  } catch (err) {
+    console.error('[SupabaseService] Exception in getUnrepliedCandidateConversations:', err.message || err);
+    return [];
+  }
+}
+
 module.exports = {
   supabase,
   WHATSAPP_MEDIA_BUCKET,
@@ -563,6 +668,8 @@ module.exports = {
   saveMessage,
   updateConversationStatus,
   getActiveConversations,
+  hasMessageId,
+  getUnrepliedCandidateConversations,
   upsertContacts,
   getBotSettings,
   updateBotSettings,

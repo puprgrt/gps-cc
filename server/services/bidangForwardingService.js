@@ -23,7 +23,12 @@ const LOCAL_FILE_PATH = path.join(__dirname, '../data/bidang_forwarding_settings
 class BidangForwardingService {
   constructor() {
     this.memoryCache = null;
+    this.whatsappClient = null;
     this.ensureFileExists();
+  }
+
+  setWhatsAppClient(client) {
+    this.whatsappClient = client;
   }
 
   ensureFileExists() {
@@ -329,19 +334,20 @@ class BidangForwardingService {
     }
     const targetJid = cleanWa + '@s.whatsapp.net';
 
-    // 1. Eksekusi pengiriman melalui Baileys Client
+    // 1. Eksekusi pengiriman melalui Baileys Client (gunakan instance yang di-pass atau yang ter-inject)
+    const activeClient = whatsappClient || this.whatsappClient;
     try {
-      if (whatsappClient && typeof whatsappClient.sendMessageReliable === 'function') {
-        const sent = await whatsappClient.sendMessageReliable(targetJid, { text: formattedMessage });
+      if (activeClient && typeof activeClient.sendMessageReliable === 'function') {
+        const sent = await activeClient.sendMessageReliable(targetJid, { text: formattedMessage });
         messageId = sent?.key?.id || messageId;
         isSuccess = true;
-        whatsappClient.addLog(
+        activeClient.addLog(
           'FORWARD_DISPATCH',
           `Disposisi ${input.type} [${input.ticketNumber || 'TKT'}] sukses terkirim ke ${contact.namaBidang} (${cleanWa})`
         );
       } else {
         // Coba panggil internal HTTP API jika whatsappClient tidak di-pass langsung
-        const BAILEYS_URL = process.env.BAILEYS_API_URL || 'http://localhost:3001';
+        const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
         const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026';
         
         const res = await fetch(`${BAILEYS_URL}/api/send-message`, {
@@ -371,17 +377,26 @@ class BidangForwardingService {
       errorMessage = sendErr.message;
     }
 
-    // 2. Opsional: Notifikasi konfirmasi ke warga
+    // 2. Opsional: Notifikasi konfirmasi ke warga (pertahankan @lid JID bila tersedia)
     let citizenNotified = false;
-    if (isSuccess && (input.sendCitizenConfirmation || settings.notifyCitizenOnForward) && input.pelaporPhone) {
-      let citizenWa = input.pelaporPhone.replace(/\D/g, '');
-      if (citizenWa.startsWith('0')) citizenWa = '62' + citizenWa.substring(1);
-      if (citizenWa.length >= 9) {
+    const rawCitizenTarget = input.pelaporJid || input.pelaporPhone || '';
+    if (isSuccess && (input.sendCitizenConfirmation || settings.notifyCitizenOnForward) && rawCitizenTarget) {
+      let citizenJid = null;
+      if (rawCitizenTarget.includes('@lid') || rawCitizenTarget.includes('@s.whatsapp.net')) {
+        citizenJid = rawCitizenTarget.replace(/^\+/, '');
+      } else {
+        let citizenWa = rawCitizenTarget.replace(/\D/g, '');
+        if (citizenWa.startsWith('0')) citizenWa = '62' + citizenWa.substring(1);
+        else if (citizenWa.startsWith('8')) citizenWa = '62' + citizenWa;
+        if (citizenWa.length >= 9) {
+          citizenJid = citizenWa + '@s.whatsapp.net';
+        }
+      }
+      if (citizenJid) {
         try {
           const citizenMsg = this.formatCitizenConfirmationMessage(input, contact);
-          const citizenJid = citizenWa + '@s.whatsapp.net';
-          if (whatsappClient && typeof whatsappClient.sendMessageReliable === 'function') {
-            await whatsappClient.sendMessageReliable(citizenJid, { text: citizenMsg });
+          if (activeClient && typeof activeClient.sendMessageReliable === 'function') {
+            await activeClient.sendMessageReliable(citizenJid, { text: citizenMsg });
             citizenNotified = true;
           }
         } catch (e) {
@@ -419,6 +434,19 @@ class BidangForwardingService {
     if (settings.history.length > 100) settings.history = settings.history.slice(0, 100);
 
     this.writeLocalSettings(settings);
+
+    // Sinkronkan riwayat & counter ke Supabase secara non-blocking
+    if (supabaseService && supabaseService.supabase) {
+      supabaseService.supabase
+        .from('wa_bidang_forwarding_settings')
+        .upsert({
+          id: 'global',
+          settings_data: settings,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' })
+        .then(() => {})
+        .catch(() => {});
+    }
 
     return {
       success: isSuccess,

@@ -288,4 +288,56 @@ exports.handleForwardBidang = async (req, res) => {
   }
 };
 
+// ============================================================================
+// UNREPLIED MESSAGE CATCH-UP CONTROLLER
+// ============================================================================
+const unrepliedReplyWorker = require('../workers/unrepliedReplyWorker');
+
+exports.handleGetUnreplied = async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 25, 1), 100);
+    const maxAgeHours = Math.min(Math.max(Number(req.query.maxAgeHours) || 48, 1), 720);
+    const items = await unrepliedReplyWorker.findUnrepliedConversations({
+      limit,
+      maxAgeHours,
+      includeCooldown: true,
+    });
+    res.json({
+      success: true,
+      count: items.length,
+      workerStatus: unrepliedReplyWorker.getStatus(),
+      data: items,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.handleProcessUnreplied = async (req, res) => {
+  try {
+    const body = req.body || {};
+    const limit = Math.min(Math.max(Number(body.limit) || 10, 1), 50);
+    const maxAgeHours = Math.min(Math.max(Number(body.maxAgeHours) || 48, 1), 720);
+    const dryRun = Boolean(body.dryRun);
+    const forceRetryCooldown = Boolean(body.forceRetryCooldown);
+
+    const result = await unrepliedReplyWorker.processUnrepliedMessages({
+      limit,
+      maxAgeHours,
+      dryRun,
+      forceRetryCooldown,
+    });
+
+    const statusCode = result.success
+      ? 200
+      : result.skippedReason === 'whatsapp_socket_not_open'
+        ? 503
+        : 409;
+
+    res.status(statusCode).json(result);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
 

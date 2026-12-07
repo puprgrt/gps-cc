@@ -147,14 +147,27 @@ export async function POST(req: NextRequest) {
       errorMessage = sendErr instanceof Error ? sendErr.message : 'Koneksi ke server Baileys terputus';
     }
 
-    // 4. Opsional: Notifikasi Warga
+    // 4. Opsional: Notifikasi Warga (pertahankan @lid JID jika tersedia)
     let citizenNotified = false;
-    if (isSuccess && (input.sendCitizenConfirmation || settings.notifyCitizenOnForward) && input.pelaporPhone) {
-      let citizenWa = input.pelaporPhone.replace(/\D/g, '');
-      if (citizenWa.startsWith('0')) citizenWa = '62' + citizenWa.substring(1);
-      if (citizenWa.length >= 9) {
+    const rawPelaporJid = (input as ForwardDispatchInput & { pelaporJid?: string }).pelaporJid;
+    if (isSuccess && (input.sendCitizenConfirmation || settings.notifyCitizenOnForward) && (rawPelaporJid || input.pelaporPhone)) {
+      let citizenTarget = '';
+      if (rawPelaporJid && rawPelaporJid.includes('@')) {
+        citizenTarget = rawPelaporJid;
+      } else if (input.pelaporPhone && input.pelaporPhone.includes('@')) {
+        citizenTarget = input.pelaporPhone;
+      } else if (input.pelaporPhone) {
+        let citizenWa = input.pelaporPhone.replace(/\D/g, '');
+        if (citizenWa.startsWith('0')) citizenWa = '62' + citizenWa.substring(1);
+        else if (citizenWa.startsWith('8')) citizenWa = '62' + citizenWa;
+        if (citizenWa.length >= 9) {
+          citizenTarget = citizenWa;
+        }
+      }
+
+      if (citizenTarget) {
         try {
-          const citizenConfirmationText = 
+          const citizenConfirmationText =
             `🏛️ *DINAS PEKERJAAN UMUM & PENATAAN RUANG KAB. GARUT*\n` +
             `────────────────────────\n` +
             `Halo Bapak/Ibu *${input.pelaporName || 'Warga Garut'}*,\n\n` +
@@ -164,19 +177,19 @@ export async function POST(req: NextRequest) {
             `🚨 *Status:* Diteruskan ke WhatsApp Unit Reaksi Cepat / Pelayanan Bidang\n\n` +
             `Tim kami akan menindaklanjuti laporan Anda sesuai SOP Pelayanan PUPR Garut. Terima kasih atas partisipasi aktif Anda. 🙏`;
 
-          await fetch(`${BAILEYS_URL}/api/send-message`, {
+          const notifyRes = await fetch(`${BAILEYS_URL}/api/send-message`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'x-baileys-api-key': BAILEYS_API_KEY
             },
             body: JSON.stringify({
-              to: citizenWa,
+              to: citizenTarget,
               text: citizenConfirmationText,
               sender: 'command_center_notifier'
             })
           }).catch(() => null);
-          citizenNotified = true;
+          citizenNotified = Boolean(notifyRes?.ok);
         } catch {
           // ignore citizen confirmation fail
         }

@@ -10,13 +10,16 @@ const complaintService = require('./services/complaintService');
 const puriMeetReminder = require('./workers/puriMeetReminder');
 
 const autoResolveWorker = require('./workers/autoResolveWorker');
+const unrepliedReplyWorker = require('./workers/unrepliedReplyWorker');
 const supabaseKeepAliveWorker = require('./workers/supabaseKeepAliveWorker');
 const adminAlertService = require('./services/adminAlertService');
+const bidangForwardingService = require('./services/bidangForwardingService');
 
-// Inject WhatsApp sender into adminAlertService
+// Inject WhatsApp sender & client into backend services
 adminAlertService.setWhatsAppSender(async (jid, content) => {
   return whatsappClient.sendMessage(jid, content);
 });
+bidangForwardingService.setWhatsAppClient(whatsappClient);
 
 const app = express();
 
@@ -89,5 +92,6 @@ app.listen(PORT, HOST, async () => {
   // Start workers
   puriMeetReminder.start();
   autoResolveWorker.start();
+  unrepliedReplyWorker.start();
   supabaseKeepAliveWorker.start();
 });

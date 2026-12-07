@@ -211,6 +211,13 @@ class WhatsAppClient {
             };
             this.addLog('USER_INFO', `Masuk sebagai: ${me.name || me.id}`);
           }
+
+          try {
+            const unrepliedReplyWorker = require('../workers/unrepliedReplyWorker');
+            unrepliedReplyWorker.triggerInitialCatchup(6000);
+          } catch (workerErr) {
+            console.warn('[PUPR Baileys] Failed to schedule initial unreplied catch-up:', workerErr.message);
+          }
         }
       });
 
@@ -218,6 +225,18 @@ class WhatsAppClient {
       this.waSocket.ev.on('messages.upsert', async ({ messages, type }) => {
         if (type === 'notify') {
           await this.messageHandler.handleIncoming(messages);
+          return;
+        }
+
+        if (type === 'append') {
+          const missedMessages = await this.filterRecentMissedAppendMessages(messages, 12);
+          if (missedMessages.length > 0) {
+            this.addLog(
+              'MISSED_APPEND_CATCHUP',
+              `Mendeteksi ${missedMessages.length} pesan offline baru (append) yang belum diproses`
+            );
+            await this.messageHandler.handleIncoming(missedMessages);
+          }
         }
       });
 
@@ -430,6 +449,50 @@ class WhatsAppClient {
    */
   async sendTextMessage(target, text, options = {}) {
     return await this.sendMessage(target, { text }, options);
+  }
+
+  /**
+   * Filter Baileys 'append' history/offline sync messages so only recent, unseen 1:1 inbound messages
+   * enter the real-time MessageHandler pipeline.
+   */
+  async filterRecentMissedAppendMessages(
+    messages = [],
+    maxAgeHours = 12,
+    hasMessageFn = supabaseService.hasMessageId
+  ) {
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return [];
+    }
+
+    const cutoffEpochSec = Math.floor(Date.now() / 1000) - (maxAgeHours * 3600);
+    const missed = [];
+
+    for (const msg of messages) {
+      const msgId = msg?.key?.id;
+      const remoteJid = msg?.key?.remoteJid || '';
+      if (!msgId || msg?.key?.fromMe || !msg?.message) continue;
+      if (!remoteJid || remoteJid === 'status@broadcast') continue;
+      if (remoteJid.includes('@broadcast') || remoteJid.includes('@newsletter') || remoteJid.includes('@g.us')) {
+        continue;
+      }
+
+      const rawTs = msg.messageTimestamp;
+      const tsSec = Number(typeof rawTs === 'object' && rawTs !== null ? (rawTs.low ?? 0) : (rawTs ?? 0));
+      if (!tsSec || tsSec < cutoffEpochSec) {
+        continue;
+      }
+
+      try {
+        const alreadySaved = await hasMessageFn(msgId);
+        if (alreadySaved) continue;
+      } catch {
+        // Proceed conservatively if existence check fails transiently
+      }
+
+      missed.push(msg);
+    }
+
+    return missed;
   }
 
   getSocketStatus() {

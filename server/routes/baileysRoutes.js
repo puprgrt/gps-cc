@@ -29,5 +29,9 @@ router.get('/bidang-contacts', baileysController.handleGetBidangContacts);
 router.post('/bidang-contacts', baileysController.handleUpdateBidangContacts);
 router.post('/forward-bidang', baileysController.handleForwardBidang);
 
+// Scan & Balas Otomatis Pesan Warga yang Belum Dibalas
+router.get('/unreplied', baileysController.handleGetUnreplied);
+router.post('/unreplied/process', baileysController.handleProcessUnreplied);
+
 module.exports = router;
 
