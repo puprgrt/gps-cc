@@ -81,7 +81,7 @@ export default function SipekaDashboardPage() {
               SIPEKA (Sistem Penilaian Kerusakan Bangunan Gedung)
             </h1>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Platform SPBE terpadu dengan standar IDDS untuk penilaian kuantitatif 2-tahap KemenPUPR, delegated cloud storage 0 MB Dinas, validasi berjenjang, dan Tanda Tangan Elektronik (TTE) legal BSrE.
+              Platform alur penilaian kerusakan bangunan gedung, validasi berjenjang, dan dokumentasi teknis. Integrasi TTE resmi BSrE serta penerbitan PDF legal belum aktif.
             </p>
           </div>
 
@@ -149,11 +149,11 @@ export default function SipekaDashboardPage() {
 
         <div className="p-4 rounded-2xl bg-[#111B2E] border border-emerald-500/20 shadow-lg">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Selesai & Ter-TTE</span>
+            <span className="text-xs font-semibold">Selesai (administratif)</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-black text-emerald-400">{selesaiArsip}</div>
-          <span className="text-[10px] text-emerald-300 mt-1 block">Legalitas BSrE Terbit</span>
+          <span className="text-[10px] text-emerald-300 mt-1 block">TTE resmi belum aktif</span>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ export default function SipekaDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-white">Daftar Berkas Permohonan Penilaian Kerusakan</h3>
-            <p className="text-xs text-slate-400">Pantau proses permohonan mandiri, disposisi, dan legalitas TTE</p>
+            <p className="text-xs text-slate-400">Pantau proses permohonan, disposisi, dan status verifikasi</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -269,7 +269,7 @@ export default function SipekaDashboardPage() {
                         ) : (
                           <>
                             <Unlock className="w-3 h-3 text-emerald-400" />
-                            <span>Surat Legal Terbuka</span>
+                            <span>Status dokumen</span>
                           </>
                         )}
                       </div>
