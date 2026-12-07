@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { delegatedStorageService } from '@/sipeka/storage/googleDriveStorage';
 
 export async function POST(req: NextRequest) {
