@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiRole } from '@/lib/routeAuth';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 
 function getTargetUrl(): string {
   let targetUrl = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   if (access.response) return access.response;
   try {
     const targetUrl = getTargetUrl();
-    if (!targetUrl || !process.env.BAILEYS_API_KEY) return NextResponse.json({ error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
+    if (!targetUrl || !isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim())) return NextResponse.json({ error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
     const res = await fetch(`${targetUrl}/api/status`, { 
       cache: 'no-store',
