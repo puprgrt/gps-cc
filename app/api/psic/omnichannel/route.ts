@@ -3,6 +3,7 @@ import { PSICService } from '@/services/psicService';
 import { RAGService } from '@/services/ragService';
 import type { BidangPUPR } from '@/domain/aiRouting';
 import { requireApiRole, verifyWebhookToken } from '@/lib/routeAuth';
+import { validateApiRequest } from '@/lib/apiSecurity';
 
 export async function GET(request: Request) {
   const access = await requireApiRole(['super_admin', 'admin']);
@@ -54,8 +55,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const tokenError = verifyWebhookToken(request, 'PSIC_WEBHOOK_TOKEN');
   if (tokenError) return tokenError;
+  const { errorResponse, payload } = await validateApiRequest(request, { rateLimitMaxRequests: 60, payloadLimitBytes: 128 * 1024 });
+  if (errorResponse) return errorResponse;
   try {
-    const body = await request.json();
+    const body = payload || {};
     const {
       channelType = 'whatsapp',
       externalId = `wa_${Date.now()}`,
