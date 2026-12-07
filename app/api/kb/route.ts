@@ -9,7 +9,7 @@ import cacheService from '@/server/services/cacheService';
  * and 0-Token semantic FAQ cache entries.
  */
 export async function GET(req: NextRequest) {
-  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
   try {
     const { searchParams } = new URL(req.url);
