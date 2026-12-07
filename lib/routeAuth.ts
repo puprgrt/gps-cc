@@ -89,7 +89,7 @@ export async function requireSipekaRole(
 
 export function verifyBearerSecret(request: Request, environmentVariable: 'CRON_SECRET') {
   const expected = process.env[environmentVariable];
-  if (!expected) {
+  if (!isConfiguredSecret(expected)) {
     return NextResponse.json(
       { success: false, error: 'Secret endpoint belum dikonfigurasi.' },
       { status: 503 }
