@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiRole } from '@/lib/routeAuth';
+import { requireApiRole, isConfiguredSecret } from '@/lib/routeAuth';
 import fs from 'fs';
 import path from 'path';
 import type { 
@@ -10,7 +10,7 @@ import type {
 } from '@/domain/whatsappIntegration';
 
 const BAILEYS_URL = (process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001')).replace(/\/$/, '');
-const BAILEYS_API_KEY = process.env.BAILEYS_API_KEY?.trim();
+const BAILEYS_API_KEY = isConfiguredSecret(process.env.BAILEYS_API_KEY?.trim()) ? process.env.BAILEYS_API_KEY!.trim() : '';
 
 const LOCAL_FILE_PATH = path.join(process.cwd(), 'server/data/bidang_forwarding_settings.json');
 
