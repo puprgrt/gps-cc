@@ -588,6 +588,9 @@ export function WhatsAppDashboard() {
               >
                 Operator
               </button>
+              <button onClick={() => setFilterCategory('resolved')} className={`rounded-lg py-2 font-medium transition-colors ${filterCategory === 'resolved' ? 'bg-slate-600 text-white font-bold' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}>
+                Selesai
+              </button>
             </div>
 
             {/* Filter 7 Bidang PUPR */}
@@ -607,8 +610,13 @@ export function WhatsAppDashboard() {
               ))}
             </div>
 
-            {/* Filter Smart Labels PURI */}
-            <div className="flex items-center gap-1 overflow-x-auto scrollbar-none pb-0.5">
+            {/* Filter label layanan — opsi lanjutan agar area pencarian tetap ringkas */}
+            <details className="group rounded-lg border border-white/5 bg-black/20 px-2.5 py-2">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[11px] font-medium text-slate-300">
+                <span>Filter label layanan</span>
+                <span className="text-[10px] text-slate-500">{selectedTag ? `#${selectedTag}` : 'Opsional'} ⌄</span>
+              </summary>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {PURI_SMART_LABELS.map((tag) => (
                 <button
                   key={tag.name}
@@ -622,12 +630,20 @@ export function WhatsAppDashboard() {
                   #{tag.name}
                 </button>
               ))}
-            </div>
+              </div>
+            </details>
           </div>
 
           {/* Conversation Cards Scroll Area */}
-          <div className="flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin">
-            {filteredConversations.map((conv) => {
+          <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin">
+            {filteredConversations.length === 0 ? (
+              <div className="flex h-full min-h-48 flex-col items-center justify-center px-6 py-10 text-center">
+                <Search className="mb-3 h-8 w-8 text-slate-500" />
+                <p className="text-sm font-semibold text-slate-200">Tidak ada percakapan ditemukan</p>
+                <p className="mt-1 max-w-[220px] text-xs leading-relaxed text-slate-400">Ubah kata kunci atau filter untuk melihat percakapan lainnya.</p>
+                <button type="button" onClick={() => { setSearchQuery(''); setFilterCategory('all'); setFilterBidang('ALL'); setSelectedTag(null); }} className="mt-4 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-blue-300 transition-colors hover:bg-white/5">Hapus semua filter</button>
+              </div>
+            ) : filteredConversations.map((conv) => {
               const isSelected = conv.id === activeConversationId;
               return (
                 <div
@@ -724,10 +740,10 @@ export function WhatsAppDashboard() {
               );
             })}
           </div>
-        </div>
+        </section>
 
         {/* =========================================================== */}
-        {/* COLUMN 2: EXECUTIVE SMART CHAT CONSOLE (5 Cols)             */}
+        {/* COLUMN 2: RUANG PERCAKAPAN (6 COLS)             */}
         {/* =========================================================== */}
         <section aria-label="Ruang percakapan aktif" className={`xl:col-span-6 glass-card flex min-h-[520px] h-[min(720px,calc(100dvh-360px))] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#090D16]/80 shadow-card ${mobileTab === 'chat' ? 'flex' : 'hidden xl:flex'}`}>
           {activeConversation ? (
@@ -1268,10 +1284,10 @@ export function WhatsAppDashboard() {
               </span>
             </div>
           )}
-        </div>
+        </section>
 
         {/* =========================================================== */}
-        {/* COLUMN 3: SIDE PANELS & AI CENTER (4 Cols)                 */}
+        {/* COLUMN 3: INFO OPERATOR & AI (3 COLS)                 */}
         {/* =========================================================== */}
         <aside aria-label="Informasi dan bantuan operator" className={`xl:col-span-3 min-w-0 space-y-3 ${mobileTab === 'info' ? 'block' : 'hidden xl:block'}`}>
 
@@ -1567,7 +1583,7 @@ export function WhatsAppDashboard() {
             </>
           )}
 
-        </div>
+        </aside>
       </div>
       </div>
       )}
