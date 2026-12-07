@@ -127,6 +127,7 @@ export async function POST(req: NextRequest) {
     const { action, conversationId, text, sender, note, tag } = body;
     const baileysUrl = getBaileysUrl();
     const apiKey = getBaileysApiKey();
+    if (!baileysUrl || !apiKey) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
     if (action === 'send_message') {
       const jid = conversationId.replace(/^conv-/, '');
