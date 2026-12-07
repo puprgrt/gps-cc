@@ -17,7 +17,7 @@ const supabaseAdmin = supabaseUrl && supabaseServiceKey
   : null;
 
 export async function GET() {
-  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  const access = await requireApiRole(['super_admin', 'admin']);
   if (access.response) return access.response;
   try {
     const baileysUrl = getBaileysUrl();
