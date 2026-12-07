@@ -145,7 +145,7 @@ export function SKMTable() {
   }, []);
 
   useEffect(() => {
-    fetchSKMData();
+    void Promise.resolve().then(fetchSKMData);
 
     // Real-time subscription
     const subscription = supabase
