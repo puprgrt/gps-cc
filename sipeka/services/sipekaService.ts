@@ -522,7 +522,7 @@ export class SipekaService {
 
     if (permohonan.status !== 'MENUNGGU_SKM') {
       throw new Error(
-        `Surat hasil belum diterbitkan atau ditandatangani oleh Kadis PUPR (Status: ${permohonan.status}).`
+        `Permohonan belum memasuki tahap pengisian SKM (Status: ${permohonan.status}).`
       );
     }
 
