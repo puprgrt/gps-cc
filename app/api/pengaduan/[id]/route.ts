@@ -84,7 +84,12 @@ export async function PATCH(
       return NextResponse.json({ success: false, error: 'Operator tidak dapat mengubah penugasan.' }, { status: 403 });
     }
     if (body.status) {
-      item.status = body.status.toUpperCase() as ComplaintStatus;
+      const allowedStatuses: ComplaintStatus[] = ['PENDING', 'DIPROSES', 'SELESAI', 'DITOLAK'];
+      const nextStatus = String(body.status).toUpperCase();
+      if (!allowedStatuses.includes(nextStatus as ComplaintStatus)) {
+        return NextResponse.json({ success: false, error: 'Status pengaduan tidak valid.' }, { status: 400 });
+      }
+      item.status = nextStatus as ComplaintStatus;
     }
     if (body.catatanPetugas !== undefined) {
       item.catatanPetugas = body.catatanPetugas;
