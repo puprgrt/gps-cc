@@ -286,10 +286,11 @@ export async function POST(req: NextRequest) {
     // 2. ACTION: Generate REST API Key Baru
     if (action === 'generate_api_key') {
       const { name, role, allowedBidang, rateLimitPerMinute } = body;
+      const normalizedRole = role || 'full_access';
       if (typeof name !== 'string' || !name.trim() || name.length > 80) {
         return NextResponse.json({ success: false, error: 'Nama aplikasi/kunci wajib diisi dan maksimal 80 karakter.' }, { status: 400 });
       }
-      if (!['full_access', 'send_only', 'read_only'].includes(role)) {
+      if (!['full_access', 'send_only', 'read_only'].includes(normalizedRole)) {
         return NextResponse.json({ success: false, error: 'Role API key tidak valid.' }, { status: 400 });
       }
 
@@ -304,7 +305,7 @@ export async function POST(req: NextRequest) {
         keyPrefix: prefix,
         maskedKey,
         fullKey, // Return once to client
-        role: role || 'full_access',
+        role: normalizedRole,
         allowedBidang: allowedBidang || ['ALL'],
         rateLimitPerMinute: Number(rateLimitPerMinute) || 60,
         isActive: true,
