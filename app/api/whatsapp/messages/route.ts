@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiRole } from '@/lib/routeAuth';
 import { createClient } from '@supabase/supabase-js';
 
 function getBaileysUrl(): string {
@@ -15,6 +16,8 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder
 const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
 export async function GET() {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const baileysUrl = getBaileysUrl();
     const apiKey = getBaileysApiKey();
@@ -113,6 +116,8 @@ async function postToBaileysWithRetry(endpoint: string, payload: any, maxRetries
 }
 
 export async function POST(req: NextRequest) {
+  const access = await requireApiRole(['super_admin', 'admin', 'operator']);
+  if (access.response) return access.response;
   try {
     const body = await req.json();
     const { action, conversationId, text, sender, note, tag } = body;
