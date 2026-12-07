@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Save, Plus, Trash2, GripVertical, AlertCircle, CheckCircle2, Loader2, Link as LinkIcon, Copy } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SPMSSurveyService } from '@/services/spmsSurveyService';
@@ -13,11 +13,7 @@ export default function SPMSSettingsPage() {
   const [alert, setAlert] = useState<{ type: 'success' | 'error', message: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
+  const loadSettings = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await SPMSSurveyService.getSettings();
@@ -28,7 +24,11 @@ export default function SPMSSettingsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
 
   const handleSave = async () => {
     if (!settings) return;
@@ -353,7 +353,7 @@ export default function SPMSSettingsPage() {
                 <Plus className="w-4 h-4" /> Tambah Field
               </button>
             </div>
-            <p className="text-xs text-slate-500 mb-5">Atur field data pribadi yang muncul di form survei warga. Centang "Aktif" agar tampil, "Wajib" agar tidak bisa dilewati.</p>
+            <p className="text-xs text-slate-500 mb-5">Atur field data pribadi yang muncul di form survei warga. Centang &quot;Aktif&quot; agar tampil, &quot;Wajib&quot; agar tidak bisa dilewati.</p>
 
             <div className="space-y-4">
               {(settings.personalDataFields || []).map((f, idx) => (
