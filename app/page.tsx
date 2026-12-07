@@ -20,18 +20,18 @@ const layananIcons: Record<string, React.ReactNode> = {
 export default function Dashboard() {
   const { metrics, layanan, recentComplaints, loading, error, isLiveSyncing, lastUpdated, refetch } = useDashboard();
 
-  const total = metrics?.totalPermohonan ?? 0;
-  const selesai = Math.round(total * ((metrics?.persentasePenyelesaian ?? 0) / 100));
-  const proses = Math.max(0, total - selesai);
-  const pengaduan = metrics?.totalPengaduan ?? 0;
-  const completion = metrics?.persentasePenyelesaian ?? 0;
+  const total = metrics?.totalPermohonan ?? null;
+  const completion = metrics?.persentasePenyelesaian ?? null;
+  const selesai = total === null || completion === null ? null : Math.round(total * (completion / 100));
+  const proses = total === null || selesai === null ? null : Math.max(0, total - selesai);
+  const pengaduan = metrics?.totalPengaduan ?? null;
   const maxLayanan = Math.max(1, ...layanan.map((item) => item.total ?? 0));
 
   const cards = [
-    { label: 'Total permohonan', value: total, detail: 'Seluruh layanan', icon: <ClipboardList className="h-5 w-5" />, tone: 'blue' },
-    { label: 'Permohonan selesai', value: selesai, detail: `${completion}% dari total permohonan`, icon: <CheckCircle2 className="h-5 w-5" />, tone: 'green' },
-    { label: 'Dalam proses', value: proses, detail: 'Memerlukan tindak lanjut', icon: <Clock3 className="h-5 w-5" />, tone: 'amber' },
-    { label: 'Pengaduan masuk', value: pengaduan, detail: 'Laporan masyarakat', icon: <AlertCircle className="h-5 w-5" />, tone: 'rose' },
+    { label: 'Total permohonan', value: total, detail: 'Sumber data permohonan belum terhubung', icon: <ClipboardList className="h-5 w-5" />, tone: 'blue' },
+    { label: 'Permohonan selesai', value: selesai, detail: completion === null ? 'Indikator belum tersedia' : `${completion}% dari total permohonan`, icon: <CheckCircle2 className="h-5 w-5" />, tone: 'green' },
+    { label: 'Dalam proses', value: proses, detail: 'Indikator belum tersedia', icon: <Clock3 className="h-5 w-5" />, tone: 'amber' },
+    { label: 'Pengaduan masuk', value: pengaduan, detail: 'Berdasarkan data tiket pengaduan', icon: <AlertCircle className="h-5 w-5" />, tone: 'rose' },
   ];
 
   return (
@@ -72,7 +72,7 @@ export default function Dashboard() {
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-xs font-medium text-slate-500">{card.label}</p>
-                    <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{loading ? '—' : card.value.toLocaleString('id-ID')}</p>
+                    <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{loading || card.value === null ? 'Belum tersedia' : card.value.toLocaleString('id-ID')}</p>
                   </div>
                   <div className={`rounded-lg p-2.5 ${card.tone === 'blue' ? 'bg-blue-50 text-blue-800' : card.tone === 'green' ? 'bg-emerald-50 text-emerald-700' : card.tone === 'amber' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>
                     {card.icon}
