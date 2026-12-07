@@ -29,6 +29,7 @@ export function useDashboard() {
           setLayanan(layananData);
           setComplaints(complaintsData);
           setRecentComplaints(recentComplaintsData);
+          setError(null);
           setLastUpdated(new Date());
           setLoading(false);
         }
