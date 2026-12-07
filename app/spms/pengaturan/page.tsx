@@ -158,7 +158,16 @@ export default function SPMSSettingsPage() {
     );
   }
 
-  if (!settings) return null;
+  if (!settings) return (
+    <div className="mx-auto flex min-h-[55vh] w-full max-w-3xl items-center justify-center p-4">
+      <div className="w-full rounded-2xl border border-white/10 bg-[#132A3B] p-6 text-center shadow-xl">
+        <AlertCircle className="mx-auto h-8 w-8 text-rose-400" />
+        <h1 className="mt-3 text-lg font-bold text-white">Pengaturan survei belum tersedia</h1>
+        <p className="mt-2 text-sm text-slate-300">{alert?.message || 'Tidak berhasil mengambil konfigurasi survei.'}</p>
+        <button type="button" onClick={() => { setIsLoading(true); void loadSettings(); }} className="mt-5 rounded-lg bg-[#E6A817] px-4 py-2.5 text-sm font-semibold text-[#123B63]">Coba lagi</button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex-1 p-6 md:p-8 overflow-y-auto custom-scrollbar">
