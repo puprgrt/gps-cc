@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
       catatanPetugas: 'Menunggu verifikasi petugas.',
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
-      source: 'PUBLIC_WEB',
+      source: 'PORTAL',
     };
 
     complaints.unshift(newTicket);
