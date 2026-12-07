@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
-const BAILEYS_URL = process.env.BAILEYS_API_URL || 'http://localhost:3001';
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder_key';
+const BAILEYS_URL = process.env.BAILEYS_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAdmin = supabaseUrl && supabaseServiceKey
+  ? createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  : null;
 
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+function matchesApiKey(token: string, storedHash: string): boolean {
+  const candidate = createHash('sha256').update(token, 'utf8').digest();
+  const expected = Buffer.from(storedHash, 'hex');
+  return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+}
 
 
 
-async function updateApiKeyLastUsed(token: string) {
+async function updateApiKeyLastUsed(keyId: string) {
+  if (!supabaseAdmin) return;
   try {
     const { data, error } = await supabaseAdmin
       .from('wa_integrations_settings')
@@ -21,7 +30,7 @@ async function updateApiKeyLastUsed(token: string) {
       const settings = data.settings_data;
       const apiKeys = settings.apiKeys || [];
       const updatedKeys = apiKeys.map((k: any) => {
-        if (k.fullKey === token) {
+        if (k.id === keyId) {
           return { ...k, lastUsedAt: new Date().toISOString() };
         }
         return k;
@@ -60,9 +69,12 @@ export async function POST(req: NextRequest) {
     }
 
     let isValid = false;
-    let tokenMeta: { name: string; role: string } | null = null;
+    let tokenMeta: { id: string; name: string; role: string } | null = null;
 
-    // Search dynamic key in database if not dev key
+    // Validate against hashed integration keys stored in Supabase.
+    if (!supabaseAdmin) {
+      return NextResponse.json({ success: false, error: 'Penyimpanan API key belum dikonfigurasi.' }, { status: 503 });
+    }
     if (!isValid) {
       try {
         const { data, error } = await supabaseAdmin
@@ -74,10 +86,15 @@ export async function POST(req: NextRequest) {
         if (!error && data?.settings_data) {
           const settings = data.settings_data;
           const apiKeys = settings.apiKeys || [];
-          const matchedKey = apiKeys.find((k: any) => k.fullKey === token && k.isActive);
+          const matchedKey = apiKeys.find((k: any) =>
+            k.isActive && (
+              (typeof k.keyHash === 'string' && matchesApiKey(token, k.keyHash)) ||
+              (!k.keyHash && typeof k.fullKey === 'string' && k.fullKey === token)
+            )
+          );
           if (matchedKey) {
             isValid = true;
-            tokenMeta = { name: matchedKey.name, role: matchedKey.role };
+            tokenMeta = { id: matchedKey.id, name: matchedKey.name, role: matchedKey.role };
           }
         }
       } catch (dbErr) {
@@ -91,6 +108,11 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    if (tokenMeta.role === 'read_only') {
+      return NextResponse.json({ success: false, error: 'Kunci API hanya memiliki izin baca.' }, { status: 403 });
+    }
+    if (!BAILEYS_URL) return NextResponse.json({ success: false, error: 'Gateway WhatsApp belum dikonfigurasi.' }, { status: 503 });
 
     // 2. Validate Request Body
     const body = await req.json();
@@ -139,7 +161,7 @@ export async function POST(req: NextRequest) {
 
       if (response.ok) {
         // Update lastUsedAt timestamp in background
-        updateApiKeyLastUsed(token).catch(e =>
+        updateApiKeyLastUsed(tokenMeta.id).catch(e =>
           console.error('[API Send] Error updating API Key last used timestamp:', e)
         );
 
