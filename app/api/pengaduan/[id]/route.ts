@@ -140,7 +140,7 @@ export async function PATCH(
         if (targetPhone.startsWith('0')) targetPhone = '62' + targetPhone.substring(1);
         else if (targetPhone.startsWith('8')) targetPhone = '62' + targetPhone;
 
-        if (!apiKey) throw new Error('BAILEYS_API_KEY belum dikonfigurasi.');
+        if (!apiKey || !baileysUrl) throw new Error('Gateway WhatsApp belum dikonfigurasi.');
         await fetch(`${baileysUrl}/api/send-message`, {
           method: 'POST',
           headers: {
