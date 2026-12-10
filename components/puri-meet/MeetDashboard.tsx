@@ -57,26 +57,26 @@ export function MeetDashboard() {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Video className="w-6 h-6 text-blue-400" />
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <Video className="w-6 h-6 text-[#0F4C81]" />
             PURI Meet
           </h1>
-          <p className="text-sm text-slate-400 mt-1">Smart Video Conference & Collaboration</p>
+          <p className="text-sm text-slate-500 mt-1">Smart Video Conference & Collaboration</p>
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
           <form onSubmit={handleSearch} className="relative flex-1 md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             <input
               type="text"
               placeholder="Cari meeting..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors placeholder:text-slate-500"
+              className="w-full pl-9 pr-4 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-blue-500 transition-colors placeholder:text-slate-500"
             />
           </form>
           <button 
-            className="p-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors"
             title="Filter"
           >
             <Filter className="w-4 h-4" />
@@ -115,7 +115,7 @@ export function MeetDashboard() {
           />
 
           <div className="glass-card p-4 flex-1">
-            <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               Jadwal Hari Ini
             </h3>
@@ -142,12 +142,12 @@ export function MeetDashboard() {
         {/* Right Column: Meeting List */}
         <div className="lg:col-span-8 glass-card p-4 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-white">
+            <h3 className="text-sm font-bold text-slate-900">
               {selectedDate 
                 ? `Meeting pada ${new Date(selectedDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`
                 : 'Semua Meeting'}
             </h3>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-500">
               {isLoading ? 'Memuat...' : `${meetings.length} meeting ditemukan`}
             </span>
           </div>

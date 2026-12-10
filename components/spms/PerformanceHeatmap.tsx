@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 // Leaflet MUST be dynamically imported with ssr: false because it uses window object
 const MapContainer = dynamic(
   () => import('react-leaflet').then((mod) => mod.MapContainer),
-  { ssr: false, loading: () => <div className="w-full h-full bg-slate-900/50 flex items-center justify-center text-slate-500 text-xs">Memuat Peta...</div> }
+  { ssr: false, loading: () => <div className="w-full h-full bg-slate-50 flex items-center justify-center text-slate-500 text-xs">Memuat Peta...</div> }
 );
 const TileLayer = dynamic(
   () => import('react-leaflet').then((mod) => mod.TileLayer),
@@ -30,7 +30,7 @@ export function PerformanceHeatmap({ data }: { data: HeatmapKecamatan[] }) {
   }, []);
 
   if (!data || data.length === 0) {
-    return <div className="glass-card p-6 h-full min-h-[300px] animate-pulse bg-white/5" />;
+    return <div className="glass-card p-6 h-full min-h-[300px] animate-pulse bg-slate-50" />;
   }
 
   // Garut Regency Center Coordinates
@@ -47,9 +47,9 @@ export function PerformanceHeatmap({ data }: { data: HeatmapKecamatan[] }) {
 
   return (
     <div className="glass-card p-0 h-full flex flex-col overflow-hidden relative">
-      <div className="absolute top-4 left-4 z-[400] bg-slate-900/80 backdrop-blur-md px-3 py-2 rounded-lg border border-white/10 shadow-xl pointer-events-none">
-        <h2 className="text-xs font-bold text-slate-300 tracking-wider uppercase flex items-center gap-2">
-          <Map className="w-4 h-4 text-emerald-400" />
+      <div className="absolute top-4 left-4 z-[400] bg-slate-50 backdrop-blur-md px-3 py-2 rounded-lg border border-slate-200 shadow-xl pointer-events-none">
+        <h2 className="text-xs font-bold text-slate-700 tracking-wider uppercase flex items-center gap-2">
+          <Map className="w-4 h-4 text-[#2E7D32]" />
           Peta Titik Rawan
         </h2>
         <div className="flex items-center gap-2 text-[9px] mt-2">

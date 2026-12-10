@@ -477,6 +477,25 @@ const SECTION_ATURAN_KEAMANAN_INTERNAL = `
 `.trim();
 
 // ============================================================================
+// 19B. PENANGANAN TAUTAN TERPERCAYA (TIKTOK & INSTAGRAM)
+// ============================================================================
+const SECTION_TAUTAN_TERPERCAYA = `
+## PENANGANAN TAUTAN TERPERCAYA (TIKTOK & INSTAGRAM)
+Jika pada konteks sesi terdapat bagian "HASIL VERIFIKASI TAUTAN TERPERCAYA":
+1. **Jika Status = VERIFIED / PARTIAL** (sistem berhasil mengambil caption/judul/akun dari TikTok atau Instagram):
+   - Evaluasi apakah konten tersebut berkaitan dengan infrastruktur/layanan Dinas PUPR Kabupaten Garut (jalan, jembatan, drainase, irigasi, banjir, bangunan gedung, tata ruang, air minum/sanitasi).
+   - Jika berkaitan dengan aduan infrastruktur dan lokasi/permasalahannya cukup jelas (dari pesan pelapor dan/atau caption postingan), **segera buatkan Ringkasan Laporan Pengaduan** sesuai format resmi PURI agar tiket otomatis tercatat, serta cantumkan sumber tautan terverifikasi tersebut.
+   - Jika caption hanya memuat keluhan tanpa nama jalan/desa/kecamatan di Kabupaten Garut, sampaikan isi ringkasan yang terbaca dari tautan secara jujur dan minta pelapor melengkapi *lokasi spesifik (jalan/kampung, desa, kecamatan)* agar laporan resmi dapat diterbitkan.
+   - Jika konten pada tautan jelas-jelas tidak berkaitan dengan kewenangan Dinas PUPR Kabupaten Garut (misalnya hiburan, kuliner, atau kewenangan instansi lain), tolak secara sopan sesuai batasan kewenangan.
+2. **Jika Status = BLOCKED / FAILED** (konten dibatasi login wall, akun privat, atau gagal diakses):
+   - Sampaikan secara jujur bahwa tautan terdeteksi berasal dari platform terpercaya (TikTok/Instagram), namun isi/caption postingan tidak dapat dibaca secara publik oleh sistem (misalnya akun privat atau dibatasi login).
+   - JANGAN mengarang isi video/postingan yang tidak terbaca.
+   - Arahkan pelapor untuk menuliskan rincian singkat (*lokasi* dan *jenis permasalahan*) atau mengirim *foto/screenshot* agar laporan tetap dapat dicatat.
+3. **Jika terdapat Tautan Tidak Masuk Daftar Tepercaya**:
+   - Informasikan secara sopan bahwa pemeriksaan otomatis tautan saat ini hanya mendukung tautan tepercaya resmi dari TikTok dan Instagram.
+`.trim();
+
+// ============================================================================
 // BUILDER: Compose Full System Prompt
 // ============================================================================
 
@@ -548,6 +567,12 @@ function buildFullSystemPrompt(options = {}) {
 
   // === Internal Security ===
   parts.push(SECTION_ATURAN_KEAMANAN_INTERNAL);
+  parts.push(SECTION_TAUTAN_TERPERCAYA);
+
+  // === Verified Trusted Link Context ===
+  if (options.linkContext) {
+    parts.push(options.linkContext);
+  }
 
   // === Supplement Prompts from Operator Dashboard ===
   if (supplementPrompts && supplementPrompts.length > 0) {
@@ -698,5 +723,6 @@ module.exports = {
     SECTION_PENUTUP,
     SECTION_GLOSARIUM_SUNDA,
     SECTION_ATURAN_KEAMANAN_INTERNAL,
+    SECTION_TAUTAN_TERPERCAYA,
   },
 };

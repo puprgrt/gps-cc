@@ -18,7 +18,7 @@ const STAT_CARDS = [
     icon: Video,
     color: 'from-blue-600 to-blue-800',
     iconBg: 'bg-blue-500/20',
-    iconColor: 'text-blue-400',
+    iconColor: 'text-[#0F4C81]',
   },
   {
     key: 'meetingMingguIni' as const,
@@ -26,7 +26,7 @@ const STAT_CARDS = [
     icon: Calendar,
     color: 'from-emerald-600 to-emerald-800',
     iconBg: 'bg-emerald-500/20',
-    iconColor: 'text-emerald-400',
+    iconColor: 'text-[#2E7D32]',
   },
   {
     key: 'durasiRataRata' as const,
@@ -34,7 +34,7 @@ const STAT_CARDS = [
     icon: Clock,
     color: 'from-amber-600 to-amber-800',
     iconBg: 'bg-amber-500/20',
-    iconColor: 'text-amber-400',
+    iconColor: 'text-amber-700',
     suffix: ' min',
   },
   {
@@ -43,7 +43,7 @@ const STAT_CARDS = [
     icon: Users,
     color: 'from-purple-600 to-purple-800',
     iconBg: 'bg-purple-500/20',
-    iconColor: 'text-purple-400',
+    iconColor: 'text-purple-700',
   },
 ];
 
@@ -61,7 +61,7 @@ export function MeetingStats({ stats, className }: MeetingStatsProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.1, duration: 0.4 }}
-            className="glass-card p-5 relative overflow-hidden group hover:border-white/20 transition-all duration-300"
+            className="glass-card p-5 relative overflow-hidden group hover:border-slate-200 transition-all duration-300"
           >
             {/* Gradient accent */}
             <div className={cn(
@@ -71,8 +71,8 @@ export function MeetingStats({ stats, className }: MeetingStatsProps) {
 
             <div className="relative z-10 flex items-start justify-between">
               <div>
-                <p className="text-xs text-slate-400 font-medium mb-2">{card.label}</p>
-                <p className="text-3xl font-bold text-white tracking-tight">
+                <p className="text-xs text-slate-500 font-medium mb-2">{card.label}</p>
+                <p className="text-3xl font-bold text-slate-900 tracking-tight">
                   {value}{suffix}
                 </p>
               </div>
@@ -88,7 +88,7 @@ export function MeetingStats({ stats, className }: MeetingStatsProps) {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
                 </span>
-                <span className="text-xs text-red-400 font-medium">
+                <span className="text-xs text-rose-700 font-medium">
                   {stats.meetingAktif} meeting aktif
                 </span>
               </div>

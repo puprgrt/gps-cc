@@ -99,6 +99,42 @@ export interface AIOrchestratorRequest {
 }
 
 /**
+ * Trusted social media / public report link platforms supported by PURI
+ */
+export type TrustedLinkPlatform = 'TIKTOK' | 'INSTAGRAM';
+
+/**
+ * Verification & extraction result for a single trusted URL
+ */
+export interface TrustedLinkInspectionResult {
+  url: string;
+  resolvedUrl: string;
+  platform: TrustedLinkPlatform;
+  hostname: string;
+  status: 'VERIFIED' | 'PARTIAL' | 'BLOCKED' | 'FAILED';
+  method: 'OEMBED' | 'OPENGRAPH' | 'META_OEMBED' | 'NONE';
+  trustLevel: 'TRUSTED_DOMAIN';
+  authorName?: string;
+  authorHandle?: string;
+  title?: string;
+  caption?: string;
+  thumbnailUrl?: string;
+  publishedAt?: string;
+  reason?: string;
+}
+
+/**
+ * Summary of all trusted links inspected for an AI Orchestrator turn
+ */
+export interface TrustedLinkSummary {
+  hasLinks: boolean;
+  checkedCount: number;
+  verifiedCount: number;
+  untrustedLinks: string[];
+  links: TrustedLinkInspectionResult[];
+}
+
+/**
  * Standardized execution result returned by PURI AI Orchestrator
  */
 export interface AIOrchestratorResponse {
@@ -109,6 +145,7 @@ export interface AIOrchestratorResponse {
   confidenceScore: number;
   fallbackHistory: string[];
   routingDecision: HierarchicalRoutingDecision;
+  linkVerification?: TrustedLinkSummary;
   executionTimeMs: number;
   timestamp: string;
 }

@@ -83,10 +83,10 @@ export function AIAssistant({ message }: { message: any | null }) {
 
   if (!message) {
     return (
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl h-[700px] flex flex-col items-center justify-center p-6 text-center shadow-xl">
+      <div className="bg-slate-50 border border-slate-200 rounded-xl h-[700px] flex flex-col items-center justify-center p-6 text-center shadow-xl">
         <Image src="/puri.png" alt="PURI" width={40} height={40} className="w-10 h-10 rounded-full object-contain mb-3" />
-        <h3 className="text-sm font-bold text-white mb-1">PURI Smart Assistant</h3>
-        <p className="text-xs text-slate-400">
+        <h3 className="text-sm font-bold text-slate-900 mb-1">PURI Smart Assistant</h3>
+        <p className="text-xs text-slate-500">
           Asisten AI PURI akan otomatis menganalisis intensi warga dan menyusun draf balasan resmi Dinas PUPR.
         </p>
       </div>
@@ -109,16 +109,16 @@ export function AIAssistant({ message }: { message: any | null }) {
   const topSop = matchedSOPs[0];
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-xl h-[700px] flex flex-col overflow-y-auto p-4 space-y-4 shadow-xl">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl h-[700px] flex flex-col overflow-y-auto p-4 space-y-4 shadow-xl">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-200">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-purple-950/80 border border-purple-800/60 text-purple-400">
+          <div className="p-1.5 rounded-lg bg-purple-50 border border-purple-800/60 text-purple-700">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white">PURI AI Intelligence</h3>
-            <p className="text-[10px] text-slate-400 font-mono">
+            <h3 className="text-sm font-bold text-slate-900">PURI AI Intelligence</h3>
+            <p className="text-[10px] text-slate-500 font-mono">
               6-Tier Hierarchical Routing & Draft Engine
             </p>
           </div>
@@ -127,7 +127,7 @@ export function AIAssistant({ message }: { message: any | null }) {
         <button
           onClick={generateDraft}
           disabled={isGenerating}
-          className="p-1.5 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+          className="p-1.5 text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
           title="Regenerate draft"
         >
           <RefreshCcw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
@@ -135,56 +135,56 @@ export function AIAssistant({ message }: { message: any | null }) {
       </div>
 
       {/* 6-Tier PURI Routing Summary */}
-      <div className="bg-slate-800/50 border border-slate-700/60 rounded-xl p-3.5 space-y-2.5">
+      <div className="bg-slate-100 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-            <Building2 className="w-3.5 h-3.5 text-blue-400" />
+          <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-[#0F4C81]" />
             <span>Bidang Penanggung Jawab</span>
           </span>
-          <Badge variant="secondary" className="bg-blue-950 text-blue-300 border-blue-800 text-[10px]">
+          <Badge variant="secondary" className="bg-blue-50 text-[#0F4C81] border-blue-800 text-[10px]">
             {bidangLabel}
           </Badge>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-700/40">
+        <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-200">
           <div>
-            <span className="text-[10px] text-slate-400 block">Intensi Warga</span>
-            <span className="font-semibold text-slate-200">
+            <span className="text-[10px] text-slate-500 block">Intensi Warga</span>
+            <span className="font-semibold text-slate-800">
               {message.intent || 'PENGADUAN'}
             </span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 block">Prioritas Tiket</span>
+            <span className="text-[10px] text-slate-500 block">Prioritas Tiket</span>
             <span
               className={`font-semibold ${
                 message.priority === 'TINGGI' || message.priority === 'KRITIS'
-                  ? 'text-red-400'
-                  : 'text-emerald-400'
+                  ? 'text-rose-700'
+                  : 'text-[#2E7D32]'
               }`}
             >
               {message.priority || 'NORMAL'}
             </span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 block">Sentimen</span>
-            <span className="font-semibold text-slate-200 capitalize">
+            <span className="text-[10px] text-slate-500 block">Sentimen</span>
+            <span className="font-semibold text-slate-800 capitalize">
               {message.sentiment?.toLowerCase() || 'Netral'}
             </span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 block">Emosi Warga</span>
-            <span className="font-semibold text-slate-200">
+            <span className="text-[10px] text-slate-500 block">Emosi Warga</span>
+            <span className="font-semibold text-slate-800">
               {message.emotion || 'Netral'}
             </span>
           </div>
         </div>
 
-        <div className="pt-2 border-t border-slate-700/40 flex items-center justify-between text-[11px]">
-          <span className="text-slate-400 flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px]">
+          <span className="text-slate-500 flex items-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2E7D32]" />
             <span>Akurasi Klasifikasi AI</span>
           </span>
-          <span className="font-bold text-emerald-400 font-mono">
+          <span className="font-bold text-[#2E7D32] font-mono">
             {confidenceScore.toFixed(1)}%
           </span>
         </div>
@@ -192,41 +192,41 @@ export function AIAssistant({ message }: { message: any | null }) {
 
       {/* 📚 RAG SOP Knowledge Match */}
       {topSop && (
-        <div className="bg-gradient-to-r from-blue-950/50 via-slate-900 to-slate-800/80 border border-blue-500/30 rounded-xl p-3.5 space-y-2">
+        <div className="bg-white border-t-4 border-t-[#0F4C81] border border-blue-500/30 rounded-xl p-3.5 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-blue-300 flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+            <span className="text-xs font-bold text-[#0F4C81] flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5 text-[#0F4C81]" />
               <span>SOP RAG Terkait (AI Match: {topSop.relevanceScore}%)</span>
             </span>
-            <Badge className="bg-blue-950 text-blue-300 border-blue-800 text-[10px] font-mono">
+            <Badge className="bg-blue-50 text-[#0F4C81] border-blue-800 text-[10px] font-mono">
               {topSop.code}
             </Badge>
           </div>
-          <p className="text-xs font-bold text-white">{topSop.title}</p>
-          <p className="text-[11px] text-slate-300 leading-normal">{topSop.summary}</p>
-          <div className="pt-1.5 border-t border-slate-700/50 flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-400">
-            <span className="font-semibold text-amber-400">SLA Resmi: {topSop.slaHours} Jam</span>
-            <span className="text-slate-400 truncate max-w-[200px]">{topSop.legalBasis}</span>
+          <p className="text-xs font-bold text-slate-900">{topSop.title}</p>
+          <p className="text-[11px] text-slate-700 leading-normal">{topSop.summary}</p>
+          <div className="pt-1.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-500">
+            <span className="font-semibold text-amber-700">SLA Resmi: {topSop.slaHours} Jam</span>
+            <span className="text-slate-500 truncate max-w-[200px]">{topSop.legalBasis}</span>
           </div>
         </div>
       )}
 
       {/* AI Suggested Response Draft */}
-      <div className="bg-purple-950/25 border border-purple-800/40 rounded-xl p-3.5 flex-1 flex flex-col">
+      <div className="bg-purple-50 border border-purple-800/40 rounded-xl p-3.5 flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+          <span className="text-xs font-bold text-purple-700 flex items-center gap-1.5">
             <Image src="/puri.png" alt="PURI" width={14} height={14} className="w-3.5 h-3.5 rounded-full object-contain" />
             <span>Draf Jawaban AI PURI</span>
           </span>
-          <span className="text-[10px] bg-purple-900/60 text-purple-300 px-2 py-0.5 rounded-full font-mono">
+          <span className="text-[10px] bg-purple-900/60 text-purple-700 px-2 py-0.5 rounded-full font-mono">
             PURI-Gemma 3
           </span>
         </div>
 
-        <div className="flex-1 bg-slate-900/80 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 leading-relaxed overflow-y-auto mb-3 whitespace-pre-wrap">
+        <div className="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-800 leading-relaxed overflow-y-auto mb-3 whitespace-pre-wrap">
           {isGenerating ? (
-            <div className="flex flex-col items-center justify-center h-full text-slate-400 py-6">
-              <Sparkles className="w-6 h-6 animate-spin text-purple-400 mb-2" />
+            <div className="flex flex-col items-center justify-center h-full text-slate-500 py-6">
+              <Sparkles className="w-6 h-6 animate-spin text-purple-700 mb-2" />
               <span>Menyusun draf balasan resmi...</span>
             </div>
           ) : (
@@ -238,12 +238,12 @@ export function AIAssistant({ message }: { message: any | null }) {
           <button
             onClick={handleCopy}
             disabled={!draft || isGenerating}
-            className="flex-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            className="flex-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
           >
             {copied ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Tersalin!</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2E7D32]" />
+                <span className="text-[#2E7D32]">Tersalin!</span>
               </>
             ) : (
               <>
@@ -266,13 +266,13 @@ export function AIAssistant({ message }: { message: any | null }) {
 
       {/* SLA & Crisis Alert Banner */}
       {message.priority === 'TINGGI' && (
-        <div className="bg-red-950/40 border border-red-800/60 rounded-xl p-3 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+        <div className="bg-rose-50 border border-red-800/60 rounded-xl p-3 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
           <div>
-            <span className="text-xs font-bold text-red-300 block mb-0.5">
+            <span className="text-xs font-bold text-rose-700 block mb-0.5">
               Crisis & SLA Warning (2 Jam)
             </span>
-            <p className="text-[11px] text-red-200/80 leading-normal">
+            <p className="text-[11px] text-rose-700/80 leading-normal">
               Tiket ini diklasifikasikan sebagai pengaduan kritis infrastruktur. Bila tidak dijawab dalam 2 jam, notifikasi otomatis dikirim ke Kepala Dinas PUPR.
             </p>
           </div>

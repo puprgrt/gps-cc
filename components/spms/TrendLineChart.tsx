@@ -5,14 +5,14 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 export function TrendLineChart({ data }: { data: SPMSTrendPoint[] }) {
   if (!data || data.length === 0) {
-    return <div className="glass-card p-6 h-full animate-pulse bg-white/5" />;
+    return <div className="glass-card p-6 h-full animate-pulse bg-slate-50" />;
   }
 
   return (
     <div className="glass-card p-5 h-full flex flex-col">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xs font-bold text-slate-300 tracking-wider uppercase flex items-center gap-2">
-          <Activity className="w-4 h-4 text-blue-400" />
+        <h2 className="text-xs font-bold text-slate-700 tracking-wider uppercase flex items-center gap-2">
+          <Activity className="w-4 h-4 text-[#0F4C81]" />
           Tren Performa (12 Bulan Terakhir)
         </h2>
       </div>
@@ -20,12 +20,12 @@ export function TrendLineChart({ data }: { data: SPMSTrendPoint[] }) {
       <div className="flex-1 w-full relative min-h-[250px]">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
             <XAxis 
               dataKey="period" 
               axisLine={false} 
               tickLine={false} 
-              tick={{ fill: '#94a3b8', fontSize: 10 }} 
+              tick={{ fill: '#64748B', fontSize: 10 }} 
               padding={{ left: 10, right: 10 }}
             />
             <YAxis 
@@ -33,7 +33,7 @@ export function TrendLineChart({ data }: { data: SPMSTrendPoint[] }) {
               domain={[60, 100]} 
               axisLine={false} 
               tickLine={false} 
-              tick={{ fill: '#94a3b8', fontSize: 10 }}
+              tick={{ fill: '#64748B', fontSize: 10 }}
               tickFormatter={(val) => `${val}%`}
             />
             <YAxis 
@@ -42,7 +42,7 @@ export function TrendLineChart({ data }: { data: SPMSTrendPoint[] }) {
               domain={[0, 'auto']} 
               axisLine={false} 
               tickLine={false} 
-              tick={{ fill: '#94a3b8', fontSize: 10 }}
+              tick={{ fill: '#64748B', fontSize: 10 }}
               hide
             />
             <Tooltip

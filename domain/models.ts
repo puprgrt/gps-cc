@@ -24,7 +24,14 @@ export interface ComplaintData {
   jumlah: number;
 }
 
-export type UserRole = 'super_admin' | 'admin' | 'operator' | 'viewer';
+export type UserRole =
+  | 'super_admin'
+  | 'admin'
+  | 'kepala_dinas'
+  | 'sekretaris_dinas'
+  | 'bidang'
+  | 'operator'
+  | 'viewer';
 
 export interface User {
   id: string;                    // Firebase Auth UID
@@ -32,6 +39,7 @@ export interface User {
   displayName: string;
   role: UserRole;
   bidang?: string;               // Bidang di Dinas PUPR
+  jabatan?: string;
   phoneNumber?: string;
   avatarUrl?: string;
   isActive: boolean;
@@ -44,4 +52,6 @@ export * from './aiRouting';
 export * from './aiOrchestrator';
 export * from './whatsappIntegration';
 export * from './complaint';
+export * from './bidang';
+export * from './pimpinan';
 

@@ -6,7 +6,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 export function SLAComplianceChart({ data }: { data: BidangPerformance[] }) {
   if (!data || data.length === 0) {
-    return <div className="glass-card p-6 h-full animate-pulse bg-white/5" />;
+    return <div className="glass-card p-6 h-full animate-pulse bg-slate-50" />;
   }
 
   // Transform data for chart
@@ -21,8 +21,8 @@ export function SLAComplianceChart({ data }: { data: BidangPerformance[] }) {
   return (
     <div className="glass-card p-5 h-full flex flex-col">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xs font-bold text-slate-300 tracking-wider uppercase flex items-center gap-2">
-          <Target className="w-4 h-4 text-emerald-400" />
+        <h2 className="text-xs font-bold text-slate-700 tracking-wider uppercase flex items-center gap-2">
+          <Target className="w-4 h-4 text-[#2E7D32]" />
           Kepatuhan SLA per Bidang
         </h2>
         <div className="flex items-center gap-2 text-[10px]">
@@ -35,12 +35,12 @@ export function SLAComplianceChart({ data }: { data: BidangPerformance[] }) {
       <div className="flex-1 w-full relative min-h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
             <XAxis 
               dataKey="shortName" 
               axisLine={false} 
               tickLine={false} 
-              tick={{ fill: '#94a3b8', fontSize: 9 }} 
+              tick={{ fill: '#64748B', fontSize: 9 }} 
               interval={0}
               angle={-45}
               textAnchor="end"
@@ -49,7 +49,7 @@ export function SLAComplianceChart({ data }: { data: BidangPerformance[] }) {
               domain={[0, 100]} 
               axisLine={false} 
               tickLine={false} 
-              tick={{ fill: '#94a3b8', fontSize: 10 }}
+              tick={{ fill: '#64748B', fontSize: 10 }}
               tickFormatter={(val) => `${val}%`}
             />
             <Tooltip
@@ -58,9 +58,9 @@ export function SLAComplianceChart({ data }: { data: BidangPerformance[] }) {
                 if (active && payload && payload.length) {
                   const data = payload[0].payload;
                   return (
-                    <div className="bg-slate-900/90 border border-white/10 px-3 py-2 rounded shadow-xl">
-                      <p className="text-xs font-bold text-white mb-1">{data.name}</p>
-                      <p className="text-[10px] text-slate-300">
+                    <div className="bg-slate-50 border border-slate-200 px-3 py-2 rounded shadow-xl">
+                      <p className="text-xs font-bold text-slate-900 mb-1">{data.name}</p>
+                      <p className="text-[10px] text-slate-700">
                         SLA Compliance: <span className="font-mono font-bold" style={{ color: data.color }}>{data.sla}%</span>
                       </p>
                     </div>

@@ -98,16 +98,16 @@ export function MeetingCalendar({ meetings, selectedDate, onSelectDate, classNam
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={handlePrevMonth}
-          className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+          className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <h3 className="text-sm font-semibold text-white">
+        <h3 className="text-sm font-semibold text-slate-900">
           {BULAN[currentMonth.month]} {currentMonth.year}
         </h3>
         <button
           onClick={handleNextMonth}
-          className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+          className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -136,10 +136,10 @@ export function MeetingCalendar({ meetings, selectedDate, onSelectDate, classNam
               onClick={() => handleDateClick(date)}
               className={cn(
                 'relative aspect-square flex flex-col items-center justify-center rounded-lg text-xs transition-all duration-200',
-                isCurrentMonth ? 'text-slate-300' : 'text-slate-600',
-                isToday && !isSelected && 'bg-blue-600/20 text-blue-400 font-bold',
+                isCurrentMonth ? 'text-slate-700' : 'text-slate-600',
+                isToday && !isSelected && 'bg-blue-600/20 text-[#0F4C81] font-bold',
                 isSelected && 'bg-blue-600 text-white font-bold shadow-lg shadow-blue-600/25',
-                !isSelected && isCurrentMonth && 'hover:bg-white/10',
+                !isSelected && isCurrentMonth && 'hover:bg-slate-100',
                 hasMeetings && !isSelected && 'font-semibold'
               )}
             >
@@ -165,9 +165,9 @@ export function MeetingCalendar({ meetings, selectedDate, onSelectDate, classNam
 
       {/* Selected date info */}
       {selectedDate && (
-        <div className="mt-3 pt-3 border-t border-white/5">
+        <div className="mt-3 pt-3 border-t border-slate-200">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               {new Date(selectedDate + 'T00:00:00').toLocaleDateString('id-ID', {
                 weekday: 'long',
                 day: 'numeric',
@@ -175,7 +175,7 @@ export function MeetingCalendar({ meetings, selectedDate, onSelectDate, classNam
                 year: 'numeric',
               })}
             </p>
-            <span className="text-[10px] text-blue-400 font-semibold">
+            <span className="text-[10px] text-[#0F4C81] font-semibold">
               {meetingDates.get(selectedDate) || 0} meeting
             </span>
           </div>

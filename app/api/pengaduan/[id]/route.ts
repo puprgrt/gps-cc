@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { auth } from '@/auth';
 import type { ComplaintTicket, ComplaintStatus } from '@/domain/models';
+import { resolveWhatsAppTarget } from '@/lib/whatsappTargetResolver';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server/data');
 const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
@@ -66,6 +68,20 @@ export async function PATCH(
     }
 
     const item = complaints[index];
+
+    const session = await auth();
+    const sessionUser = session?.user as unknown as { name?: string; role?: string; bidang?: string } | undefined;
+    if (sessionUser?.role === 'bidang') {
+      const userBidang = String(sessionUser.bidang || 'SEKRETARIAT').trim().toUpperCase();
+      const ticketBidang = String(item.bidang || 'SEKRETARIAT').trim().toUpperCase();
+      if (ticketBidang !== userBidang) {
+        return NextResponse.json(
+          { success: false, error: 'Anda hanya dapat menjawab dan memperbarui pengaduan milik bidang Anda sendiri.' },
+          { status: 403 }
+        );
+      }
+    }
+
     if (body.status) {
       item.status = body.status.toUpperCase() as ComplaintStatus;
     }
@@ -111,25 +127,50 @@ export async function PATCH(
 
         const notifText = `🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\nKpd. Yth. *${item.pelapor}*\n\nBerikut perkembangan status laporan pengaduan Anda:\n📋 *Nomor Tiket:* ${item.nomorTiket}\n📍 *Lokasi:* ${item.lokasi}\n⚡ *Status:* *${statusLabel}*\n${item.catatanPetugas ? `📝 *Catatan Petugas:* ${item.catatanPetugas}\n` : ''}\nTerima kasih atas kepedulian Anda dalam menjaga fasilitas dan infrastruktur Kabupaten Garut. Laporan Anda ditangani oleh *${item.assignedOperator || 'Tim Teknis Dinas PUPR Garut'}*. 🙏`;
 
-        // Format nomor telepon
-        let targetPhone = item.nomorKontak.replace(/\D/g, '');
-        if (targetPhone.startsWith('0')) targetPhone = '62' + targetPhone.substring(1);
-        else if (targetPhone.startsWith('8')) targetPhone = '62' + targetPhone;
+        // Format nomor telepon / resolve LID jika berasal dari WhatsApp v7
+        const resolvedWa = resolveWhatsAppTarget(item.conversationId || item.nomorKontak);
+        const targetTo = resolvedWa.resolvedPhone || resolvedWa.targetJid;
+        const firstNewImage = Array.isArray(body.tindakLanjut?.buktiLampiran)
+          ? body.tindakLanjut.buktiLampiran.find(
+              (att: { type?: string; base64?: string; url?: string; fileName?: string }) =>
+                att && att.type === 'image' && (att.base64 || att.url)
+            )
+          : null;
 
-        await fetch(`${baileysUrl}/api/send-message`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-baileys-api-key': apiKey,
-          },
-          body: JSON.stringify({
-            to: targetPhone,
-            text: notifText,
-            sender: 'operator',
-          }),
-        }).catch((err) => {
-          console.warn('[API Pengaduan] Gagal mengirim pesan notifikasi WA:', err.message);
-        });
+        if (firstNewImage) {
+          await fetch(`${baileysUrl}/api/send-media`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-baileys-api-key': apiKey,
+            },
+            body: JSON.stringify({
+              to: targetTo,
+              mediaType: 'image',
+              mediaData: firstNewImage.base64 || firstNewImage.url,
+              caption: notifText,
+              fileName: firstNewImage.fileName || `Bukti_${item.nomorTiket}.jpg`,
+              sender: 'operator',
+            }),
+          }).catch((err) => {
+            console.warn('[API Pengaduan] Gagal mengirim media notifikasi WA:', err.message);
+          });
+        } else {
+          await fetch(`${baileysUrl}/api/send-message`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-baileys-api-key': apiKey,
+            },
+            body: JSON.stringify({
+              to: targetTo,
+              text: notifText,
+              sender: 'operator',
+            }),
+          }).catch((err) => {
+            console.warn('[API Pengaduan] Gagal mengirim pesan notifikasi WA:', err.message);
+          });
+        }
       } catch (notifErr: any) {
         console.warn('[API Pengaduan] Exception saat memicu notifikasi WA:', notifErr.message);
       }

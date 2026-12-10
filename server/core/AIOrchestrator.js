@@ -31,6 +31,7 @@ const aiSettingsService = require('../services/aiSettingsService');
 const puriPromptEngine = require('../services/puriPromptEngine');
 const spreadsheetService = require('../services/spreadsheetService');
 const adminAlertService = require('../services/adminAlertService');
+const trustedLinkService = require('../services/trustedLinkService');
 
 class AIOrchestrator {
   constructor() {
@@ -533,6 +534,86 @@ class AIOrchestrator {
   }
 
   /**
+   * Build deterministic fallback reply when trusted links were inspected
+   * and all cloud/local LLM providers are unavailable.
+   * @param {string} userText
+   * @param {Object} linkInspection
+   * @param {string} [senderName]
+   * @param {string} [detectedBidang]
+   * @returns {string}
+   */
+  buildTrustedLinkFallbackReply(userText, linkInspection, senderName = '', detectedBidang = 'SEKRETARIAT') {
+    const links = linkInspection?.summary?.links || [];
+    const untrusted = linkInspection?.summary?.untrustedLinks || [];
+    const verified = links.find((l) => l.status === 'VERIFIED' || l.status === 'PARTIAL');
+
+    if (verified && (verified.caption || verified.title)) {
+      const content = verified.caption || verified.title;
+      const combined = `${userText}\n${content}`;
+      const hasLocation = /\b(jl\.?|jalan|desa|kelurahan|kec\.?|kecamatan|kp\.?|kampung|garut|tarogong|samarang|bayongbong|cikajang|leles|kadungora|pameungpeuk|bungbulang|karangpawitan|wanaraja|malangbong|cilawu|cisurupan|banyuresmi)\b/i.test(combined);
+      const isEmergency = /\b(ambruk|putus|longsor|banjir bandang|darurat|roboh)\b/i.test(combined);
+
+      const bidangLabelMap = {
+        BINA_MARGA: 'Bina Marga',
+        SDA: 'Sumber Daya Air',
+        BANGUNAN_GEDUNG: 'Bangunan Gedung',
+        PENATAAN_RUANG: 'Penataan Ruang',
+        AMPL: 'AMPL',
+        JASA_KONSTRUKSI: 'Jasa Konstruksi',
+        SEKRETARIAT: 'Sekretariat',
+      };
+      const bidangName = bidangLabelMap[detectedBidang] || 'Sekretariat';
+
+      if (hasLocation) {
+        return (
+          `🏛️ *PURI — Verifikasi Tautan ${verified.platform} & Laporan Pengaduan*\n` +
+          `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+          `Terima kasih telah mengirimkan tautan laporan dari *${verified.platform}*${verified.authorHandle ? ` (${verified.authorHandle})` : ''}. 🙏\n\n` +
+          `Berikut informasi yang berhasil diverifikasi dari tautan:\n` +
+          `"${content.slice(0, 350)}"\n\n` +
+          `*📋 Ringkasan Laporan Pengaduan:*\n` +
+          `- *Pelapor:* ${senderName || 'Warga Garut'}\n` +
+          `- *Lokasi:* Sesuai keterangan laporan (${combined.slice(0, 120).replace(/\n+/g, ' ')})\n` +
+          `- *Jenis Permasalahan:* ${content.slice(0, 140)}\n` +
+          `- *Kategori Bidang:* ${bidangName}\n` +
+          `- *Tingkat Prioritas:* ${isEmergency ? 'Kritis' : 'Tinggi'}\n` +
+          `- *Sumber Tautan:* ${verified.resolvedUrl || verified.url}\n` +
+          `*Langkah Penanganan:* Laporan diteruskan ke Unit Reaksi Cepat / Tim Teknis Bidang terkait untuk verifikasi dan tindak lanjut lapangan.\n\n` +
+          `Laporan telah dicatat ke Command Center GPS-CC Dinas PUPR Kab. Garut. 🙏`
+        );
+      }
+
+      return (
+        `🏛️ *PURI — Hasil Pengecekan Tautan ${verified.platform}*\n` +
+        `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+        `PURI berhasil membaca keterangan publik dari tautan *${verified.platform}*${verified.authorHandle ? ` (${verified.authorHandle})` : ''}:\n` +
+        `"${content.slice(0, 350)}"\n\n` +
+        `Agar laporan resmi dapat dicatat dan diteruskan ke tim teknis lapangan, mohon lengkapi detail *lokasi kejadian di Kabupaten Garut* (Nama Jalan/Kampung, Desa/Kelurahan, dan Kecamatan). 🙏`
+      );
+    }
+
+    const firstLink = links[0];
+    if (firstLink) {
+      return (
+        `🏛️ *PURI — Hasil Pengecekan Tautan ${firstLink.platform}*\n` +
+        `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+        `Tautan terdeteksi berasal dari domain tepercaya *${firstLink.platform}*, namun sistem saat ini belum dapat membaca isi/caption postingan secara publik${firstLink.reason ? ` (${firstLink.reason})` : ''}.\n\n` +
+        `Mohon bantu kirimkan rincian singkat agar laporan dapat langsung dicatat:\n` +
+        `1. *Lokasi* (Nama jalan/kampung, Desa/Kelurahan, Kecamatan)\n` +
+        `2. *Jenis Permasalahan* (Jalan/jembatan rusak, irigasi/banjir, bangunan/PBG, atau tata ruang)\n` +
+        `3. *Foto/Screenshot* kondisi di lapangan (jika ada). 🙏`
+      );
+    }
+
+    return (
+      `🏛️ *PURI — Informasi Pemeriksaan Tautan*\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `Mohon maaf, tautan (${untrusted.join(', ')}) belum termasuk daftar domain tepercaya yang dapat diperiksa otomatis oleh PURI (saat ini mendukung tautan publik *TikTok* dan *Instagram*).\n\n` +
+      `Silakan tulis langsung lokasi dan keluhan infrastruktur PUPR Garut atau kirimkan foto lapangan agar PURI dapat mencatat laporannya. 🙏`
+    );
+  }
+
+  /**
    * Main Orchestrator Entry Point: Process User Message with 100% Free Tier / Local Resilience
    * Enhanced with Anti-Limit Protection: circuit breaker skip, structured error logging
    * @param {Object} request
@@ -575,7 +656,16 @@ class AIOrchestrator {
       };
     }
 
-    // 2. Cache Engine Check (0 Token Cost, < 10ms) - Bypass cache if inspecting model
+    // 1b. Trusted Link Inspection (TikTok & Instagram)
+    const linkInspection = await trustedLinkService.inspectLinksInText(userText, {
+      fetchPreviewMedia: !media || !media.base64,
+    });
+    const effectiveMedia = (media && media.base64) ? media : linkInspection.previewMedia;
+    const enrichedUserText = linkInspection.enrichedText
+      ? `${userText}\n\n${linkInspection.enrichedText}`
+      : userText;
+
+    // 2. Cache Engine Check (0 Token Cost, < 10ms) - Bypass cache if inspecting model or message contains URLs
     const lowerUserText = userText.toLowerCase();
     const isModelInspectQuery =
       lowerUserText.includes('cek model') ||
@@ -583,7 +673,7 @@ class AIOrchestrator {
       lowerUserText.includes('ai apa') ||
       lowerUserText.includes('provider');
 
-    if ((!media || !media.base64) && !isModelInspectQuery) {
+    if (!linkInspection.summary.hasLinks && (!media || !media.base64) && !isModelInspectQuery) {
       const cacheResult = cacheService.get(userText);
       if (cacheResult.hit && cacheResult.entry) {
         const executionTimeMs = Date.now() - startTime;
@@ -598,6 +688,7 @@ class AIOrchestrator {
           confidenceScore: 100,
           fallbackHistory: [],
           routingDecision,
+          linkVerification: linkInspection.summary,
           executionTimeMs,
           timestamp: new Date().toISOString(),
         };
@@ -605,7 +696,7 @@ class AIOrchestrator {
     }
 
     // 3. RAG First Retrieval (7 Official PUPR Garut Domains)
-    const ragResult = ragService.retrieveContext(userText);
+    const ragResult = ragService.retrieveContext(enrichedUserText);
     
     // Build Comprehensive System Prompt using PURI Prompt Engine
     // Avoid duplicating 50KB+ full PURI spec if bot_settings.system_prompt already contains it
@@ -681,7 +772,8 @@ class AIOrchestrator {
       conversationHistory: sanitizedHistory,
       ragContext: ragContextForPrompt,
       supplementPrompts: supplementPrompts,
-      spreadsheetContext: spreadsheetContext
+      spreadsheetContext: spreadsheetContext,
+      linkContext: linkInspection.promptContext
     });
 
     // 4. Circuit Breaker-Aware Fallback Execution (Dynamic AI Settings integrated)
@@ -748,7 +840,7 @@ class AIOrchestrator {
           {
             systemPrompt: customSystemPrompt,
             userText,
-            media,
+            media: effectiveMedia,
             conversationHistory: sanitizedHistory, // Pass multi-turn history
           },
           { model: activeModel, temperature: activeTemperature }
@@ -815,7 +907,7 @@ class AIOrchestrator {
             {
               systemPrompt,
               userText,
-              media,
+              media: effectiveMedia,
               conversationHistory: sanitizedHistory,
             },
             {
@@ -853,9 +945,20 @@ class AIOrchestrator {
       const detectedBidang = ragResult.primaryBidang || 'SEKRETARIAT';
 
       // ────────────────────────────────────────────────────────────────────────
+      // LAYER 0B: TRUSTED LINK FALLBACK (Jika ada link TikTok/Instagram)
+      // ────────────────────────────────────────────────────────────────────────
+      if (linkInspection.summary.hasLinks) {
+        fallbackReplyText = this.buildTrustedLinkFallbackReply(
+          userText,
+          linkInspection,
+          request.senderName,
+          detectedBidang
+        );
+
+      // ────────────────────────────────────────────────────────────────────────
       // LAYER 1: RAG Snippet — jika ada konteks yang sudah diambil dari KB
       // ────────────────────────────────────────────────────────────────────────
-      if (ragResult && ragResult.found && ragResult.snippets && ragResult.snippets.length > 0) {
+      } else if (ragResult && ragResult.found && ragResult.snippets && ragResult.snippets.length > 0) {
         const ragBody = ragResult.snippets.slice(0, 2).join('\n\n');
         fallbackReplyText =
           `🏛️ *PURI — Asisten Virtual Dinas PUPR Kab. Garut*\n` +
@@ -1606,14 +1709,14 @@ class AIOrchestrator {
     const responseContainsSenderName = senderName.length >= 3 &&
       selectedResponse.text.toLowerCase().includes(senderName.toLowerCase());
 
-    if (!media && finalConfidence >= 95 && taskCategory === 'CHAT_GENERAL' && selectedResponse.text.length > 30
+    if (!linkInspection.summary.hasLinks && !media && finalConfidence >= 95 && taskCategory === 'CHAT_GENERAL' && selectedResponse.text.length > 30
         && !isGreetingInput && !responseContainsSenderName) {
       cacheService.set(userText, selectedResponse.text, taskCategory);
     }
 
     // 8. Build 6-Tier Hierarchical Routing Decision
     const routingDecision = this.build6TierRoutingDecision(
-      userText,
+      enrichedUserText,
       taskCategory,
       ragResult,
       selectedResponse.text
@@ -1654,6 +1757,7 @@ class AIOrchestrator {
       confidenceScore: finalConfidence,
       fallbackHistory,
       routingDecision,
+      linkVerification: linkInspection.summary,
       executionTimeMs,
       timestamp: new Date().toISOString(),
     };

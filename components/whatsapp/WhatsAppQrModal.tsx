@@ -93,29 +93,29 @@ export const WhatsAppQrModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto overflow-x-hidden">
-      <div className="relative modal-container bg-slate-900 border border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92vh] min-w-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-50 backdrop-blur-md animate-fade-in overflow-y-auto overflow-x-hidden">
+      <div className="relative modal-container bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92vh] min-w-0">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-slate-950/90 border-b border-white/10 shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
+            <div className="p-2 rounded-xl bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30 shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 flex-wrap">
                 <span>WhatsApp Web Gateway</span>
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-xs font-mono border border-blue-500/30">
+                <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-[#0F4C81] text-xs font-mono border border-blue-500/30">
                   Baileys v6.7
                 </span>
               </h3>
-              <p className="text-xs text-slate-400 truncate">
+              <p className="text-xs text-slate-500 truncate">
                 Pautkan perangkat WhatsApp Resmi PUPR Garut
               </p>
             </div>
           </div>
           <button
             onClick={() => setShowQrModal(false)}
-            className="p-2 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-colors cursor-pointer shrink-0 ml-2"
+            className="p-2 text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer shrink-0 ml-2"
           >
             <X className="w-5 h-5" />
           </button>
@@ -124,7 +124,7 @@ export const WhatsAppQrModal: React.FC = () => {
         {/* Modal Content */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 min-w-0">
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center p-1 bg-slate-950/70 rounded-xl border border-white/10">
+          <div className="flex items-center p-1 bg-slate-50 rounded-xl border border-slate-200">
             <button
               onClick={() => {
                 setPairingMode('qr');
@@ -133,7 +133,7 @@ export const WhatsAppQrModal: React.FC = () => {
               className={`flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 pairingMode === 'qr'
                   ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <QrCode className="w-4 h-4" />
@@ -144,7 +144,7 @@ export const WhatsAppQrModal: React.FC = () => {
               className={`flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 pairingMode === 'pairing'
                   ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <Smartphone className="w-4 h-4" />
@@ -192,27 +192,27 @@ export const WhatsAppQrModal: React.FC = () => {
 
               {/* Steps Guide */}
               <div className="space-y-4 min-w-0">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+                <h4 className="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#2E7D32] shrink-0" />
                   <span>Panduan Pemautan</span>
                 </h4>
-                <ol className="space-y-2 text-xs sm:text-sm text-slate-300">
-                  <li className="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-white/5">
-                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">1</span>
+                <ol className="space-y-2 text-xs sm:text-sm text-slate-700">
+                  <li className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">1</span>
                     <span>Buka **WhatsApp** di HP resmi PUPR.</span>
                   </li>
-                  <li className="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-white/5">
-                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">2</span>
+                  <li className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">2</span>
                     <span>Pilih **Perangkat Tertaut** &rarr; **Tautkan Perangkat**.</span>
                   </li>
-                  <li className="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-white/5">
-                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">3</span>
+                  <li className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">3</span>
                     <span>Arahkan kamera ke **Kode QR**.</span>
                   </li>
                 </ol>
 
                 <div className="pt-1">
-                  <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-[11px] text-emerald-300 leading-relaxed text-center">
+                  <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-[11px] text-[#2E7D32] leading-relaxed text-center">
                     QR Code dihasilkan langsung dari server Meta WhatsApp. Pindai dengan kamera HP untuk menautkan perangkat.
                   </div>
                 </div>
@@ -224,7 +224,7 @@ export const WhatsAppQrModal: React.FC = () => {
           {pairingMode === 'pairing' && (
             <div className="space-y-5">
               <form onSubmit={handleRequestPairing} className="space-y-3">
-                <label className="block text-xs font-semibold text-slate-300">
+                <label className="block text-xs font-semibold text-slate-700">
                   Masukkan Nomor WhatsApp Resmi PUPR Garut:
                 </label>
                 <div className="flex gap-2">
@@ -233,7 +233,7 @@ export const WhatsAppQrModal: React.FC = () => {
                     value={phoneInput}
                     onChange={(e) => setPhoneInput(e.target.value)}
                     placeholder="Contoh: 081234567890"
-                    className="flex-1 px-3.5 py-2.5 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
+                    className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono"
                   />
                   <button
                     type="submit"
@@ -250,18 +250,18 @@ export const WhatsAppQrModal: React.FC = () => {
                 const group2 = cleanCode.substring(4, 8).split('');
 
                 return (
-                  <div className="p-4 bg-slate-950 border border-emerald-500/30 rounded-2xl text-center space-y-3">
+                  <div className="p-4 bg-slate-50 border border-emerald-500/30 rounded-2xl text-center space-y-3">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-emerald-300 font-bold uppercase tracking-wider">
+                      <p className="text-xs text-[#2E7D32] font-bold uppercase tracking-wider">
                         Kode Tautan Perangkat
                       </p>
                       <button
                         onClick={() => handleCopyPairingCode(connectionStatus.pairingCode!)}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded-lg text-xs font-bold border border-emerald-500/30 transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-[#2E7D32] rounded-lg text-xs font-bold border border-emerald-500/30 transition-colors cursor-pointer"
                       >
                         {copied ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
                             <span>Tersalin!</span>
                           </>
                         ) : (
@@ -278,7 +278,7 @@ export const WhatsAppQrModal: React.FC = () => {
                         {group1.map((char, idx) => (
                           <div
                             key={`modal-g1-${idx}`}
-                            className="w-8 h-10 sm:w-10 sm:h-12 bg-slate-900 border-2 border-emerald-500/50 rounded-lg flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-white"
+                            className="w-8 h-10 sm:w-10 sm:h-12 bg-slate-50 border-2 border-emerald-500/50 rounded-lg flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-slate-900"
                           >
                             {char}
                           </div>
@@ -291,7 +291,7 @@ export const WhatsAppQrModal: React.FC = () => {
                         {group2.map((char, idx) => (
                           <div
                             key={`modal-g2-${idx}`}
-                            className="w-8 h-10 sm:w-10 sm:h-12 bg-slate-900 border-2 border-emerald-500/50 rounded-lg flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-white"
+                            className="w-8 h-10 sm:w-10 sm:h-12 bg-slate-50 border-2 border-emerald-500/50 rounded-lg flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-slate-900"
                           >
                             {char}
                           </div>
@@ -299,7 +299,7 @@ export const WhatsAppQrModal: React.FC = () => {
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-slate-300">
+                    <p className="text-[11px] text-slate-700">
                       Buka WhatsApp &rarr; Perangkat Tertaut &rarr; Tautkan dengan nomor telepon saja &rarr; Masukkan 8 karakter di atas.
                     </p>
                   </div>
@@ -307,7 +307,7 @@ export const WhatsAppQrModal: React.FC = () => {
               })()}
 
               <div className="pt-2">
-                <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-[11px] text-emerald-300 leading-relaxed text-center">
+                <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-[11px] text-[#2E7D32] leading-relaxed text-center">
                   Kode tautan dihasilkan dari server Baileys. Masukkan kode ini di HP WhatsApp untuk menautkan perangkat.
                 </div>
               </div>
@@ -315,23 +315,23 @@ export const WhatsAppQrModal: React.FC = () => {
           )}
 
           {/* Baileys WebSocket Terminal Log Stream */}
-          <div className="space-y-2 pt-2 border-t border-white/10">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span className="font-mono flex items-center gap-1.5 font-semibold text-slate-300">
-                <Terminal className="w-3.5 h-3.5 text-blue-400" />
+          <div className="space-y-2 pt-2 border-t border-slate-200">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span className="font-mono flex items-center gap-1.5 font-semibold text-slate-700">
+                <Terminal className="w-3.5 h-3.5 text-[#0F4C81]" />
                 Baileys Socket Event Stream Log
               </span>
-              <span className="text-emerald-400 font-mono text-[10px] flex items-center gap-1">
+              <span className="text-[#2E7D32] font-mono text-[10px] flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Socket Active
               </span>
             </div>
-            <div className="bg-slate-950 p-3 rounded-xl border border-white/10 font-mono text-[11px] text-slate-300 space-y-1 max-h-32 overflow-y-auto leading-relaxed shadow-inner">
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 font-mono text-[11px] text-slate-700 space-y-1 max-h-32 overflow-y-auto leading-relaxed shadow-inner">
               {terminalLogs.length > 0 ? (
                 terminalLogs.map((log, idx) => (
                   <div key={idx} className="flex items-start gap-2">
                     <span className="text-slate-600 shrink-0">&gt;</span>
-                    <span className={log.includes('Event') || log.includes('QR') ? 'text-emerald-400' : log.includes('WS') || log.includes('Connecting') ? 'text-blue-300' : log.includes('Error') || log.includes('Gagal') ? 'text-red-400' : 'text-slate-400'}>
+                    <span className={log.includes('Event') || log.includes('QR') ? 'text-[#2E7D32]' : log.includes('WS') || log.includes('Connecting') ? 'text-[#0F4C81]' : log.includes('Error') || log.includes('Gagal') ? 'text-rose-700' : 'text-slate-500'}>
                       {log}
                     </span>
                   </div>
@@ -347,14 +347,14 @@ export const WhatsAppQrModal: React.FC = () => {
         </div>
 
         {/* Footer info */}
-        <div className="px-6 py-3 bg-slate-950 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
           <div className="flex items-center gap-1.5">
-            <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+            <AlertCircle className="w-3.5 h-3.5 text-amber-700" />
             <span>Koneksi aman menggunakan skema terenkripsi end-to-end Multi-Device Baileys.</span>
           </div>
           <button
             onClick={() => setShowQrModal(false)}
-            className="text-slate-300 hover:text-white font-semibold cursor-pointer"
+            className="text-slate-700 hover:text-slate-900 font-semibold cursor-pointer"
           >
             Tutup
           </button>

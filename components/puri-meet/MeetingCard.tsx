@@ -16,16 +16,16 @@ interface MeetingCardProps {
 }
 
 const STATUS_STYLES: Record<Meeting['status'], string> = {
-  SCHEDULED: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-  LIVE: 'bg-red-500/15 text-red-400 border-red-500/30',
-  COMPLETED: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  CANCELLED: 'bg-slate-500/15 text-slate-400 border-slate-500/30',
+  SCHEDULED: 'bg-blue-500/15 text-[#0F4C81] border-blue-500/30',
+  LIVE: 'bg-red-500/15 text-rose-700 border-red-500/30',
+  COMPLETED: 'bg-emerald-500/15 text-[#2E7D32] border-emerald-500/30',
+  CANCELLED: 'bg-slate-500/15 text-slate-500 border-slate-500/30',
 };
 
 const PRIORITY_STYLES: Record<Meeting['priority'], string> = {
   NORMAL: '',
-  PENTING: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-  MENDESAK: 'bg-red-500/15 text-red-400 border-red-500/30',
+  PENTING: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
+  MENDESAK: 'bg-red-500/15 text-rose-700 border-red-500/30',
 };
 
 export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCardProps) {
@@ -60,7 +60,7 @@ export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCar
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        'glass-card p-4 hover:border-white/20 transition-all duration-300 group',
+        'glass-card p-4 hover:border-slate-200 transition-all duration-300 group',
         isLive && 'border-red-500/30 shadow-[0_0_20px_rgba(239,68,68,0.1)]',
         isCancelled && 'opacity-60',
         className
@@ -97,19 +97,19 @@ export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCar
 
           {/* Title */}
           <h3 className={cn(
-            'text-sm font-semibold text-white mb-1 truncate',
-            isCancelled && 'line-through text-slate-400'
+            'text-sm font-semibold text-slate-900 mb-1 truncate',
+            isCancelled && 'line-through text-slate-500'
           )}>
             {meeting.title}
           </h3>
 
           {/* Type */}
-          <p className="text-xs text-slate-400 mb-3">
+          <p className="text-xs text-slate-500 mb-3">
             {MEETING_TYPE_LABELS[meeting.type]}
           </p>
 
           {/* Meta */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
             <span className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
               {dateStr} • {timeStr}
@@ -118,11 +118,11 @@ export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCar
               <Users className="w-3.5 h-3.5" />
               {meeting.participantCount} peserta
             </span>
-            <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-300">
-              ID: <strong className="text-blue-400">{meeting.meetingIdDisplay || '849 203 1192'}</strong>
+            <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-700">
+              ID: <strong className="text-[#0F4C81]">{meeting.meetingIdDisplay || '849 203 1192'}</strong>
             </span>
-            <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-300">
-              Passcode: <strong className="text-emerald-400">{meeting.passcode || '789123'}</strong>
+            <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-700">
+              Passcode: <strong className="text-[#2E7D32]">{meeting.passcode || '789123'}</strong>
             </span>
           </div>
         </div>
@@ -147,14 +147,14 @@ export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCar
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopyLink}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 transition-colors"
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[#2E7D32]" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? 'Tersalin!' : 'Link'}
             </button>
             <button
               onClick={handleShareWA}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-green-500/10 hover:bg-green-500/20 text-green-400 transition-colors"
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-green-500/10 hover:bg-green-500/20 text-[#2E7D32] transition-colors"
               title="Bagikan via WhatsApp"
             >
               <Share2 className="w-3.5 h-3.5" />
@@ -165,7 +165,7 @@ export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCar
           {isScheduled && onCancel && (
             <button
               onClick={() => onCancel(meeting)}
-              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-700 hover:bg-red-500/10 transition-colors"
             >
               <XIcon className="w-3.5 h-3.5" />
               Batal
@@ -176,12 +176,12 @@ export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCar
 
       {/* Agenda preview */}
       {meeting.agenda.length > 0 && !isCancelled && (
-        <div className="mt-3 pt-3 border-t border-white/5">
+        <div className="mt-3 pt-3 border-t border-slate-200">
           <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-1.5">Agenda</p>
           <ul className="space-y-1">
             {meeting.agenda.slice(0, 3).map((item, i) => (
-              <li key={i} className="text-xs text-slate-400 flex items-start gap-1.5">
-                <span className="text-blue-400 mt-0.5">•</span>
+              <li key={i} className="text-xs text-slate-500 flex items-start gap-1.5">
+                <span className="text-[#0F4C81] mt-0.5">•</span>
                 <span className="line-clamp-1">{item}</span>
               </li>
             ))}

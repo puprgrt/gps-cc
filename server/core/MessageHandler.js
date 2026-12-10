@@ -6,6 +6,8 @@ const supabaseService = require('../services/supabaseService');
 const localDb = require('../services/localDbService'); // Keep for logs if needed
 const aiOrchestrator = require('./AIOrchestrator');
 const complaintService = require('../services/complaintService');
+const bidangForwardingService = require('../services/bidangForwardingService');
+const operatorRelayService = require('../services/operatorRelayService');
 
 class MessageHandler {
   constructor(client) {
@@ -154,6 +156,7 @@ class MessageHandler {
           pushName,
           cleanPhone,
           messageId: msg.key.id,
+          msgKey: msg.key,
           mediaBase64,
           enrichedMetadata,
           mediaBuffer,
@@ -176,6 +179,7 @@ class MessageHandler {
     pushName = 'Warga Garut',
     cleanPhone = '',
     messageId = null,
+    msgKey = null,
     mediaBase64 = null,
     enrichedMetadata = {},
     mediaBuffer = null,
@@ -221,6 +225,21 @@ class MessageHandler {
       return { handled: true, action: 'staff_resolution' };
     }
 
+    // Priority -0.5: Balasan Langsung PIC Bidang via WA ke Pelapor Terakhir yang Tersambung
+    const isPicRelayHandled = await this.tryHandlePicRelayReply({
+      senderJid,
+      text,
+      type,
+      pushName,
+      cleanPhone: resolvedPhone,
+      msgKey,
+      mediaBuffer,
+      enrichedMetadata,
+    });
+    if (isPicRelayHandled) {
+      return { handled: true, action: 'pic_relay_forwarded' };
+    }
+
     // Priority 0: Cek Status Permohonan / Tiket
     if (type === 'text') {
       const isStatusHandled = await this.tryHandleStatusCheck(senderJid, text, pushName, resolvedPhone);
@@ -229,9 +248,9 @@ class MessageHandler {
       }
     }
 
-    // Priority 0.5: Human Operator Escalation Request
+    // Priority 0.5: Human Operator Escalation Request (mengirim Alert + Pesan ke PIC Bidang)
     if (type === 'text') {
-      const isEscalateHandled = await this.tryHandleHumanEscalation(senderJid, text, pushName, resolvedPhone);
+      const isEscalateHandled = await this.tryHandleHumanEscalation(senderJid, text, pushName, resolvedPhone, msgKey);
       if (isEscalateHandled) {
         return { handled: true, action: 'human_escalation' };
       }
@@ -274,6 +293,7 @@ class MessageHandler {
       const isDetailedMessage =
         cleanInput.length > 35 ||
         cleanInput.includes('?') ||
+        /https?:\/\//i.test(cleanInput) ||
         /\b(jl\.?|jalan|desa|kecamatan|kp\.?|kampung|rt|rw|syarat|cara|bagaimana|kenapa|kapan|berapa|rusak|ambruk|banjir|longsor|pbg|slf|krk|pkkpr)\b/i.test(cleanInput);
 
       const matchedKeyword = keywordRules.find(k => {
@@ -485,6 +505,7 @@ class MessageHandler {
               fallbackHistory: orchestratorResult.fallbackHistory,
               executionTimeMs: orchestratorResult.executionTimeMs,
               routingDecision: orchestratorResult.routingDecision,
+              linkVerification: orchestratorResult.linkVerification,
             },
           },
         };
@@ -502,6 +523,7 @@ class MessageHandler {
             senderJid,
             conversationId: convId,
             attachment: inboundAttachment,
+            linkVerification: orchestratorResult.linkVerification,
           },
           orchestratorResult.routingDecision,
           this.client
@@ -636,44 +658,241 @@ class MessageHandler {
     return false;
   }
 
-  async tryHandleHumanEscalation(senderJid, text, pushName, cleanPhone) {
-    if (!text) return false;
-    const lower = text.trim().toLowerCase();
-    const exactEscalateCommands = new Set([
-      'operator', 'admin', 'petugas', 'staf', 'manusia', 'cs',
-      'bantuan langsung', 'hubungi petugas', 'hubungi operator', 'hubungi admin',
-      'minta operator', 'minta admin', 'operator manusia', 'bicara operator',
-    ]);
-    const explicitEscalationPhrase =
-      /\b(hubungi|minta|sambungkan|terhubung|bicara|chat|komunikasi)\s+(?:ke|dengan)?\s*(operator|admin|petugas|staf|cs|manusia)\b/i.test(lower) ||
-      /\boperator\s+manusia\b/i.test(lower);
+  async tryHandlePicRelayReply({
+    senderJid,
+    text = '',
+    type = 'text',
+    pushName = 'PIC Bidang PUPR',
+    cleanPhone = '',
+    msgKey = null,
+    mediaBuffer = null,
+    enrichedMetadata = {},
+  }) {
+    try {
+      const settings = await bidangForwardingService.getSettings();
+      const picMatch = operatorRelayService.findPicBidangBySender({
+        senderJid,
+        cleanPhone,
+        msgKey,
+        settings,
+      });
+      if (!picMatch) return false;
 
-    const isEscalating = exactEscalateCommands.has(lower) || explicitEscalationPhrase;
+      const picPhone = picMatch.normalizedPicPhone;
 
-    if (isEscalating) {
-      const replyText = `🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\n🙏 *PENGALIHAN KE OPERATOR MANUSIA*\n\nPesan Anda telah kami teruskan ke *Operator Bidang Pelayanan PUPR Garut*. Petugas kami akan segera merespons obrolan ini pada jam kerja operasional (Senin - Jumat, 08:00 - 15:30 WIB).\n\nTerima kasih atas kesabaran Anda!`;
+      if (type === 'text' && operatorRelayService.isCloseRelayCommand(text)) {
+        const closed = operatorRelayService.closeSessionForPic(picPhone);
+        const replyText = closed
+          ? `✅ Sesi sambungan operator dengan pelapor *${closed.citizenName}* (${closed.citizenPhone}) telah ditutup.`
+          : 'ℹ️ Saat ini tidak ada sesi pelapor yang aktif tersambung.';
+        await this.sendPuriReply(senderJid, replyText, false);
+        this.client.addLog('OPERATOR_SESSION_CLOSED', `PIC ${picMatch.contact.namaBidang} (${picPhone}) menutup sesi operator.`);
+        return true;
+      }
 
-      const botMsgObj = {
-        id: `msg-esc-${Date.now()}`,
-        sender: 'bot',
-        senderName: 'PURI',
-        text: replyText,
+      if (type === 'text' && operatorRelayService.isStatusRelayCommand(text)) {
+        const active = operatorRelayService.getActiveSessionForPic(picPhone);
+        const replyText = active
+          ? `ℹ️ *PELAPOR TERAKHIR TERSAMBUNG*\n• Nama: *${active.citizenName}*\n• Kontak: ${active.citizenPhone}\n• Bidang: ${active.namaBidang}\n• Pesan: "${active.lastMessageText || '-'}"`
+          : 'ℹ️ Belum ada pelapor yang tersambung ke akun PIC Anda.';
+        await this.sendPuriReply(senderJid, replyText, false);
+        return true;
+      }
+
+      const activeSession = operatorRelayService.getActiveSessionForPic(picPhone);
+      if (!activeSession) {
+        return false;
+      }
+
+      // Skip forwarding if PIC is clearly invoking a menu command for the bot itself
+      if (type === 'text' && /^(?:0|menu|bantuan|help|#\S+)$/i.test(String(text || '').trim())) {
+        return false;
+      }
+
+      const hasMedia = Boolean(mediaBuffer && (type === 'image' || type === 'document'));
+      const forwardedText = operatorRelayService.formatCitizenForwardFromPic({
+        session: activeSession,
+        text: String(text || '').trim(),
+        hasMedia,
+      });
+
+      if (type === 'image' && mediaBuffer) {
+        await this.client.sendMessageReliable(activeSession.citizenJid, {
+          image: mediaBuffer,
+          mimetype: enrichedMetadata?.mimetype || 'image/jpeg',
+          caption: forwardedText,
+        });
+      } else if (type === 'document' && mediaBuffer) {
+        await this.client.sendMessageReliable(activeSession.citizenJid, {
+          document: mediaBuffer,
+          mimetype: enrichedMetadata?.mimetype || 'application/pdf',
+          fileName: enrichedMetadata?.fileName || 'Lampiran_Bidang_PUPR.pdf',
+          caption: forwardedText,
+        });
+      } else {
+        await this.client.sendMessageReliable(activeSession.citizenJid, {
+          text: forwardedText,
+        });
+      }
+
+      operatorRelayService.touchSession(picPhone);
+
+      const savedOperatorMsg = {
+        id: `msg-pic-fwd-${Date.now()}`,
+        sender: 'operator',
+        senderName: activeSession.picName || pushName,
+        text: forwardedText,
         timestamp: new Date().toISOString(),
         status: 'sent',
-        type: 'text'
+        type: hasMedia ? type : 'text',
       };
+      await supabaseService
+        .saveMessage(activeSession.citizenConvId, savedOperatorMsg, {
+          name: activeSession.citizenName,
+          phoneNumber: activeSession.citizenPhone,
+        })
+        .catch(() => {});
 
-      await this.sendPuriReply(senderJid, replyText, false);
-      await supabaseService.saveMessage(`conv-${senderJid}`, botMsgObj, { name: pushName, phoneNumber: cleanPhone });
-      await supabaseService.updateConversationStatus(`conv-${senderJid}`, 'pending', {
-        prioritas: 'TINGGI',
-        smart_labels: ['Eskalasi Operator', 'Bantuan Langsung'],
-        assigned_operator: 'OP-SEKRETARIAT-01 (Online)'
+      await this.client.sendMessageReliable(senderJid, {
+        text: `✅ Balasan Anda diteruskan ke pelapor terakhir: *${activeSession.citizenName}* (${activeSession.citizenPhone}).\n_Ketik *SELESAI OPERATOR* untuk menutup sesi._`,
       });
-      this.client.addLog('ESCALATION_TRIGGERED', `Warga ${pushName} meminta terhubung dengan Operator Manusia`);
+
+      this.client.addLog(
+        'OPERATOR_PIC_REPLY_FORWARDED',
+        `Balasan WA PIC ${activeSession.namaBidang} (${picPhone}) diteruskan ke pelapor ${activeSession.citizenName} (${activeSession.citizenPhone})`
+      );
       return true;
+    } catch (err) {
+      console.warn('[MessageHandler] Warning pada tryHandlePicRelayReply:', err.message);
+      return false;
     }
-    return false;
+  }
+
+  async tryHandleHumanEscalation(senderJid, text, pushName, cleanPhone, msgKey = null) {
+    if (!operatorRelayService.isOperatorRequestMessage(text)) return false;
+
+    const convId = `conv-${senderJid}`;
+    let recentContextLines = [];
+    let conversationBidang = null;
+
+    try {
+      const history = await supabaseService.getConversationHistory(convId, 6);
+      if (Array.isArray(history) && history.length > 0) {
+        recentContextLines = history
+          .filter((h) => h.sender_type === 'user' && h.text && h.text !== text)
+          .slice(-3)
+          .map((h) => String(h.text).slice(0, 140));
+      }
+
+      if (supabaseService.supabase) {
+        const { data: convRow } = await supabaseService.supabase
+          .from('wa_conversations')
+          .select('bidang')
+          .eq('id', convId)
+          .maybeSingle();
+        if (convRow?.bidang) {
+          conversationBidang = convRow.bidang;
+        }
+      }
+    } catch {
+      // Proceed cleanly without DB history if offline
+    }
+
+    const combinedContextText = [text, ...recentContextLines].join(' ');
+    const preferredBidang = operatorRelayService.detectTargetBidangForOperatorMessage(
+      combinedContextText,
+      conversationBidang
+    );
+
+    let settings = null;
+    try {
+      settings = await bidangForwardingService.getSettings();
+    } catch {
+      settings = bidangForwardingService.readLocalSettings();
+    }
+
+    const resolvedPic = operatorRelayService.resolveActiveContactForBidang(settings, preferredBidang);
+    let alertDispatched = false;
+
+    const resolvedCitizenPhone =
+      operatorRelayService
+        .collectCandidatePhones({ senderJid, cleanPhone, msgKey, authDir: operatorRelayService.authDir })[0] ||
+      cleanPhone ||
+      senderJid.split('@')[0];
+
+    if (resolvedPic) {
+      const alertText = operatorRelayService.formatPicAlertMessage({
+        contact: resolvedPic.contact,
+        bidang: resolvedPic.bidang,
+        pushName,
+        cleanPhone: resolvedCitizenPhone,
+        text,
+        recentContextLines,
+      });
+
+      try {
+        await this.client.sendMessageReliable(resolvedPic.picJid, { text: alertText });
+        alertDispatched = true;
+
+        operatorRelayService.registerConnectedSession({
+          picPhone: resolvedPic.picPhone,
+          bidang: resolvedPic.bidang,
+          namaBidang: resolvedPic.contact.namaBidang,
+          picName: resolvedPic.contact.namaPejabat,
+          citizenJid: senderJid,
+          citizenConvId: convId,
+          citizenPhone: resolvedCitizenPhone,
+          citizenName: pushName,
+          lastMessageText: text,
+          source: 'OPERATOR_ESCALATION',
+        });
+
+        this.client.addLog(
+          'OPERATOR_ALERT_SENT',
+          `Alert & pesan warga "${pushName}" (${resolvedCitizenPhone}) dikirim ke PIC ${resolvedPic.contact.namaBidang} (${resolvedPic.picPhone})`
+        );
+      } catch (picErr) {
+        console.warn(`[MessageHandler] Gagal kirim alert operator ke PIC ${resolvedPic.picPhone}:`, picErr.message);
+        this.client.addLog(
+          'OPERATOR_ALERT_ERROR',
+          `Gagal mengirim alert operator ke PIC ${resolvedPic.contact.namaBidang}: ${picErr.message}`,
+          'warn'
+        );
+      }
+    }
+
+    const picTargetDesc = resolvedPic
+      ? `*${resolvedPic.contact.namaPejabat || 'PIC Bidang'}* (${resolvedPic.contact.namaBidang})`
+      : '*Operator Bidang Pelayanan PUPR Garut*';
+
+    const replyText =
+      `🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n` +
+      `────────────────────────\n` +
+      `🙏 *PENGALIHAN KE OPERATOR / PIC BIDANG*\n\n` +
+      `Pesan Anda telah kami teruskan secara otomatis ${alertDispatched ? 'beserta notifikasi prioritas ' : ''}ke ${picTargetDesc}.\n` +
+      `Petugas kami dapat membalas langsung obrolan ini (jam kerja Senin–Jumat, 08:00–15:30 WIB, atau respon cepat layanan darurat).\n\n` +
+      `Terima kasih atas kesabaran Anda!`;
+
+    const botMsgObj = {
+      id: `msg-esc-${Date.now()}`,
+      sender: 'bot',
+      senderName: 'PURI',
+      text: replyText,
+      timestamp: new Date().toISOString(),
+      status: 'sent',
+      type: 'text',
+    };
+
+    await this.sendPuriReply(senderJid, replyText, false);
+    await supabaseService.saveMessage(convId, botMsgObj, { name: pushName, phoneNumber: resolvedCitizenPhone });
+    await supabaseService.updateConversationStatus(convId, 'pending', {
+      prioritas: 'TINGGI',
+      bidang: resolvedPic?.bidang || preferredBidang || 'SEKRETARIAT',
+      smart_labels: ['Eskalasi Operator', 'Alert PIC Bidang'],
+      assigned_operator: resolvedPic?.contact?.namaPejabat || 'OP-SEKRETARIAT-01 (Online)',
+    });
+    this.client.addLog('ESCALATION_TRIGGERED', `Warga ${pushName} meminta terhubung dengan Operator (${resolvedPic?.bidang || preferredBidang})`);
+    return true;
   }
 
   /**

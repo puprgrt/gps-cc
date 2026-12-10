@@ -101,7 +101,7 @@ export default function AIOrchestratorDashboard() {
       name: 'Google Gemini',
       model: aiSettings.GEMINI?.model || 'gemini-3.6-flash',
       role: 'AI Utama: PDF Besar, Vision & RAG',
-      icon: <Cpu className="h-5 w-5 text-blue-400" />,
+      icon: <Cpu className="h-5 w-5 text-[#0F4C81]" />,
       freeTier: 'Ya (Konteks Sangat Panjang)',
       defaultStatus: aiSettings.GEMINI?.isActive === false ? 'offline' : 'healthy',
       defaultLatency: 380,
@@ -111,7 +111,7 @@ export default function AIOrchestratorDashboard() {
       name: 'NVIDIA NIM AI Cloud',
       model: aiSettings.NVIDIA?.model || 'nvidia/nemotron-3.5-super-vl-120b-a12b',
       role: 'Pelayanan Warga, Penalaran & Vision Cloud',
-      icon: <Sparkles className="h-5 w-5 text-emerald-400" />,
+      icon: <Sparkles className="h-5 w-5 text-[#2E7D32]" />,
       freeTier: 'NVIDIA NIM API Cloud (High Throughput)',
       defaultStatus: aiSettings.NVIDIA?.isActive === false ? 'offline' : 'healthy',
       defaultLatency: 420,
@@ -121,7 +121,7 @@ export default function AIOrchestratorDashboard() {
       name: 'Kimi AI Global (Moonshot)',
       model: aiSettings.KIMI?.model || 'kimi-k2.6',
       role: 'Analisis Teknis, Penalaran & Kapasitas Besar',
-      icon: <Code2 className="h-5 w-5 text-purple-400" />,
+      icon: <Code2 className="h-5 w-5 text-purple-700" />,
       freeTier: 'Ya (Kapasitas Tinggi & Penalaran)',
       defaultStatus: aiSettings.KIMI?.isActive === false ? 'offline' : 'healthy',
       defaultLatency: 450,
@@ -131,7 +131,7 @@ export default function AIOrchestratorDashboard() {
       name: 'Local AI Cluster (Ollama)',
       model: aiSettings.LOCAL?.model || 'qwen2.5:7b',
       role: 'Ultimate Fallback 100% Uptime (Offline)',
-      icon: <Server className="h-5 w-5 text-teal-400" />,
+      icon: <Server className="h-5 w-5 text-teal-700" />,
       freeTier: '100% Open Weight (Zero Cloud Cost)',
       defaultStatus: aiSettings.LOCAL?.isActive === false ? 'offline' : 'healthy',
       defaultLatency: 85,
@@ -141,7 +141,7 @@ export default function AIOrchestratorDashboard() {
       name: 'PURI Cache Engine',
       model: 'L1 Semantic & Exact Memory',
       role: '0-Token FAQ Instant Reply',
-      icon: <Database className="h-5 w-5 text-amber-300" />,
+      icon: <Database className="h-5 w-5 text-amber-700" />,
       freeTier: '0 Token AI (< 5ms Latency)',
       defaultStatus: 'healthy',
       defaultLatency: 3,
@@ -266,7 +266,7 @@ export default function AIOrchestratorDashboard() {
     const status = found ? found.status : (id === 'CACHE' ? 'healthy' : 'offline');
     if (status === 'healthy') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400 border border-emerald-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-[#2E7D32] border border-emerald-500/20">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           Optimal
         </span>
@@ -274,7 +274,7 @@ export default function AIOrchestratorDashboard() {
     }
     if (status === 'degraded') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400 border border-amber-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 border border-amber-500/20">
           <span className="h-2 w-2 rounded-full bg-amber-500" />
           Degraded
         </span>
@@ -282,7 +282,7 @@ export default function AIOrchestratorDashboard() {
     }
     if (status === 'billing_exhausted') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300 border border-rose-500/30">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-700 border border-rose-500/30">
           <span className="h-2 w-2 rounded-full bg-rose-400" />
           Saldo / Credit Habis
         </span>
@@ -290,7 +290,7 @@ export default function AIOrchestratorDashboard() {
     }
     if (status === 'auth_error') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-300 border border-red-500/30">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-rose-700 border border-red-500/30">
           <span className="h-2 w-2 rounded-full bg-red-400" />
           Auth / API Key Error
         </span>
@@ -298,7 +298,7 @@ export default function AIOrchestratorDashboard() {
     }
     if (status === 'circuit_open') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-semibold text-orange-300 border border-orange-500/30">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-semibold text-orange-700 border border-orange-500/30">
           <span className="h-2 w-2 rounded-full bg-orange-400" />
           Cooldown (Circuit Open)
         </span>
@@ -306,14 +306,14 @@ export default function AIOrchestratorDashboard() {
     }
     if (status === 'rate_limited') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300 border border-amber-500/30">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 border border-amber-500/30">
           <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
           ⚡ Quota Limit (429)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-400 border border-red-500/20">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-rose-700 border border-red-500/20">
         <span className="h-2 w-2 rounded-full bg-red-500" />
         Offline (Fallback Ready)
       </span>
@@ -322,21 +322,21 @@ export default function AIOrchestratorDashboard() {
 
   // e. Render
   return (
-    <div className="min-h-screen bg-[#0D1117] text-slate-100 p-4 md:p-8 space-y-8">
+    <div className="max-w-[1440px] mx-auto text-slate-900 space-y-6 pb-10">
       {/* HEADER HERO SECTION */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F4C81]/40 via-[#161B22] to-[#2E7D32]/30 border border-slate-800 p-6 md:p-8 shadow-2xl">
+      <div className="relative overflow-hidden rounded-2xl bg-white border-t-4 border-t-[#0F4C81] border border-slate-200 p-6 md:p-8 shadow-2xl">
         <div className="absolute top-0 right-0 -mt-12 -mr-12 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
         
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-400 border border-blue-500/20">
+            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#0F4C81] border border-blue-500/20">
               <Sparkles className="h-3.5 w-3.5" />
               PURI 2026 AI Architecture • Free-Tier & Local Open-Weight
             </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
               PURI Multi-Modal AI Orchestrator
             </h1>
-            <p className="text-sm md:text-base text-slate-300 leading-relaxed">
+            <p className="text-sm md:text-base text-slate-700 leading-relaxed">
               Sistem Kendali Kecerdasan Buatan Pelayanan Umum & Informasi PUPR Kabupaten Garut.
               Menggabungkan <strong>Google Gemini, NVIDIA NIM AI Cloud, Kimi, dan Open-Weight Lokal (Qwen/Llama)</strong> melalui
               <em> Hierarchical AI Routing Engine 6-Tier</em> dan <em>0-Token Cache</em> untuk pelayanan 24/7 tanpa batas.
@@ -348,7 +348,7 @@ export default function AIOrchestratorDashboard() {
               onClick={handleRefreshHealth}
               disabled={isLoadingHealth}
               variant="outline"
-              className="bg-slate-800/80 hover:bg-slate-700 text-slate-200 border-slate-700 shadow-sm"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 shadow-sm"
             >
               <RefreshCw className={cn('h-4 w-4 mr-2', isLoadingHealth && 'animate-spin')} />
               Periksa Status Kesehatan
@@ -359,67 +359,67 @@ export default function AIOrchestratorDashboard() {
 
       {/* 4 TOP SUMMARY METRICS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-[#161B22] border-slate-800 shadow-md">
+        <Card className="bg-white border-slate-200 shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="text-slate-400 flex items-center justify-between">
+            <CardDescription className="text-slate-500 flex items-center justify-between">
               Total Permohonan AI
-              <MessageSquare className="h-4 w-4 text-blue-400" />
+              <MessageSquare className="h-4 w-4 text-[#0F4C81]" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-white">
+            <CardTitle className="text-2xl font-bold text-slate-900">
               {Number(realMetrics.totalRequests || 1428).toLocaleString()}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-emerald-400 font-medium">
+            <p className="text-xs text-[#2E7D32] font-medium">
               +18.4% bulan ini • Terdistribusi otomatis
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#161B22] border-slate-800 shadow-md">
+        <Card className="bg-white border-slate-200 shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="text-slate-400 flex items-center justify-between">
+            <CardDescription className="text-slate-500 flex items-center justify-between">
               0-Token Cache Hit Ratio
-              <Database className="h-4 w-4 text-amber-400" />
+              <Database className="h-4 w-4 text-amber-700" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-amber-400">
+            <CardTitle className="text-2xl font-bold text-amber-700">
               {realMetrics.cacheRatio || '42.8'}%
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-slate-400">
-              {Number(realMetrics.cacheHits || 611).toLocaleString()} FAQ dijawab langsung (<span className="text-emerald-400 font-semibold">0 Token Cost</span>)
+            <p className="text-xs text-slate-500">
+              {Number(realMetrics.cacheHits || 611).toLocaleString()} FAQ dijawab langsung (<span className="text-[#2E7D32] font-semibold">0 Token Cost</span>)
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#161B22] border-slate-800 shadow-md">
+        <Card className="bg-white border-slate-200 shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="text-slate-400 flex items-center justify-between">
+            <CardDescription className="text-slate-500 flex items-center justify-between">
               Akurasi 6-Tier Routing
-              <Layers className="h-4 w-4 text-purple-400" />
+              <Layers className="h-4 w-4 text-purple-700" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-white">
+            <CardTitle className="text-2xl font-bold text-slate-900">
               {realMetrics.accuracy || '96.4'}%
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-emerald-400 font-medium">
+            <p className="text-xs text-[#2E7D32] font-medium">
               Bidang → Layanan → Intent → Prioritas
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#161B22] border-slate-800 shadow-md">
+        <Card className="bg-white border-slate-200 shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="text-slate-400 flex items-center justify-between">
+            <CardDescription className="text-slate-500 flex items-center justify-between">
               Resilience & Uptime
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <ShieldCheck className="h-4 w-4 text-[#2E7D32]" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-400">100%</CardTitle>
+            <CardTitle className="text-2xl font-bold text-[#2E7D32]">100%</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Zero Downtime (Cloud Fallback + Local Ollama)
             </p>
           </CardContent>
@@ -428,7 +428,7 @@ export default function AIOrchestratorDashboard() {
 
       {/* TABS INTERACTIVE SECTION */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col w-full space-y-6">
-        <TabsList className="flex flex-wrap items-center justify-start gap-2 bg-[#161B22] border border-slate-800 p-1.5 rounded-xl w-full">
+        <TabsList className="flex flex-wrap items-center justify-start gap-2 bg-white border border-slate-200 p-1.5 rounded-xl w-full">
           <TabsTrigger value="health" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white rounded-lg px-4 py-2 text-sm font-medium transition-all flex items-center cursor-pointer">
             <Activity className="h-4 w-4 mr-2" />
             AI Health Monitor
@@ -444,7 +444,7 @@ export default function AIOrchestratorDashboard() {
           <TabsTrigger value="settings" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white rounded-lg px-4 py-2 text-sm font-medium transition-all flex items-center cursor-pointer">
             ⚙️ Pengaturan Model AI (All Engines)
           </TabsTrigger>
-          <TabsTrigger value="bot" className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white rounded-lg px-4 py-2 text-sm font-medium transition-all flex items-center cursor-pointer border border-emerald-500/20 bg-emerald-500/5 text-emerald-300">
+          <TabsTrigger value="bot" className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white rounded-lg px-4 py-2 text-sm font-medium transition-all flex items-center cursor-pointer border border-emerald-500/20 bg-emerald-500/5 text-[#2E7D32]">
             <Image src="/puri.png" alt="PURI" width={16} height={16} className="w-4 h-4 mr-2 rounded-full object-contain shrink-0" />
             Bot AI WhatsApp & Menu (Integrated)
           </TabsTrigger>
@@ -454,35 +454,35 @@ export default function AIOrchestratorDashboard() {
         <TabsContent value="health" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {providersInfo.map((prov) => (
-              <Card key={prov.id} className="bg-[#161B22] border-slate-800 hover:border-slate-700 transition-all">
+              <Card key={prov.id} className="bg-white border-slate-200 hover:border-slate-200 transition-all">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-slate-800/80 border border-slate-700">
+                      <div className="p-2 rounded-lg bg-slate-100 border border-slate-200">
                         {prov.icon}
                       </div>
                       <div>
-                        <CardTitle className="text-base font-bold text-white">
+                        <CardTitle className="text-base font-bold text-slate-900">
                           {prov.name}
                         </CardTitle>
-                        <p className="text-xs text-slate-400">{prov.model}</p>
+                        <p className="text-xs text-slate-500">{prov.model}</p>
                       </div>
                     </div>
                     {getProviderStatusBadge(prov.id)}
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
-                  <div className="flex items-center justify-between text-xs text-slate-300 py-1.5 border-t border-slate-800">
+                  <div className="flex items-center justify-between text-xs text-slate-700 py-1.5 border-t border-slate-200">
                     <span>Peran Spesialis</span>
-                    <span className="font-semibold text-slate-200">{prov.role}</span>
+                    <span className="font-semibold text-slate-800">{prov.role}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-300 py-1.5 border-t border-slate-800">
+                  <div className="flex items-center justify-between text-xs text-slate-700 py-1.5 border-t border-slate-200">
                     <span>Lisensi & Kuota</span>
-                    <span className="font-semibold text-emerald-400">{prov.freeTier}</span>
+                    <span className="font-semibold text-[#2E7D32]">{prov.freeTier}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-300 py-1.5 border-t border-slate-800">
+                  <div className="flex items-center justify-between text-xs text-slate-700 py-1.5 border-t border-slate-200">
                     <span>Waktu Tanggap (Latency)</span>
-                    <span className="font-mono font-semibold text-blue-400">
+                    <span className="font-mono font-semibold text-[#0F4C81]">
                       {getProviderLatency(prov.id, prov.defaultLatency)}
                     </span>
                   </div>
@@ -490,7 +490,7 @@ export default function AIOrchestratorDashboard() {
                     const healthEntry = healthList.find((h) => h.provider === prov.id);
                     if (!healthEntry?.error) return null;
                     return (
-                      <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-2.5 py-2 text-[11px] text-red-300 break-words">
+                      <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-2.5 py-2 text-[11px] text-rose-700 break-words">
                         <span className="font-semibold">Diagnostik: </span>
                         {healthEntry.error.slice(0, 160)}
                       </div>
@@ -505,13 +505,13 @@ export default function AIOrchestratorDashboard() {
         {/* TAB 2: COST & TASK ROUTING */}
         <TabsContent value="cost" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="bg-[#161B22] border-slate-800">
+            <Card className="bg-white border-slate-200">
               <CardHeader>
-                <CardTitle className="text-lg font-bold text-white flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-amber-400" />
+                <CardTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-amber-700" />
                   Smart Task Distribution (Pemilihan Model)
                 </CardTitle>
-                <CardDescription className="text-slate-400">
+                <CardDescription className="text-slate-500">
                   Pembagian beban kerja sesuai kompetensi ke 4 engine AI &amp; Cache Engine
                 </CardDescription>
               </CardHeader>
@@ -523,11 +523,11 @@ export default function AIOrchestratorDashboard() {
                   { label: 'Pengaduan Kritis Darurat & Fallback Lokal (Ollama)', percentage: 8, color: 'bg-red-500' },
                 ].map((item, idx) => (
                   <div key={idx} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-medium text-slate-300">
+                    <div className="flex items-center justify-between text-xs font-medium text-slate-700">
                       <span>{item.label}</span>
-                      <span className="font-mono font-bold text-white">{item.percentage}%</span>
+                      <span className="font-mono font-bold text-slate-900">{item.percentage}%</span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div className={cn('h-full rounded-full transition-all duration-500', item.color)} style={{ width: `${item.percentage}%` }} />
                     </div>
                   </div>
@@ -535,46 +535,46 @@ export default function AIOrchestratorDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="bg-[#161B22] border-slate-800">
+            <Card className="bg-white border-slate-200">
               <CardHeader>
-                <CardTitle className="text-lg font-bold text-white flex items-center gap-2">
-                  <Database className="h-5 w-5 text-emerald-400" />
+                <CardTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Database className="h-5 w-5 text-[#2E7D32]" />
                   Efisiensi Kuota & Circuit Breaker Fallback
                 </CardTitle>
-                <CardDescription className="text-slate-400">
+                <CardDescription className="text-slate-500">
                   Perbandingan konsumsi token API vs penghematan RAG First
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-3">
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Total Permohonan Bulan Ini</span>
-                    <span className="font-bold text-white">
+                    <span className="text-slate-500">Total Permohonan Bulan Ini</span>
+                    <span className="font-bold text-slate-900">
                       {Number(realMetrics.totalRequests || 1428).toLocaleString()} Permohonan
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Dijawab dari Cache (0 Token AI)</span>
-                    <span className="font-bold text-amber-400">
+                    <span className="text-slate-500">Dijawab dari Cache (0 Token AI)</span>
+                    <span className="font-bold text-amber-700">
                       {Number(realMetrics.cacheHits || 611).toLocaleString()} Permohonan ({realMetrics.cacheRatio || '42.8'}%)
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Dijawab Model Cloud Free Tier</span>
-                    <span className="font-bold text-emerald-400">
+                    <span className="text-slate-500">Dijawab Model Cloud Free Tier</span>
+                    <span className="font-bold text-[#2E7D32]">
                       {Number(realMetrics.cloudRequests || 789).toLocaleString()} Permohonan ({realMetrics.cloudRatio || '55.2'}%)
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Fallback ke Local AI (Ollama)</span>
-                    <span className="font-bold text-blue-400">
+                    <span className="text-slate-500">Fallback ke Local AI (Ollama)</span>
+                    <span className="font-bold text-[#0F4C81]">
                       {Number(realMetrics.localRequests || 28).toLocaleString()} Permohonan ({realMetrics.localRatio || '2.0'}%)
                     </span>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300 flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-blue-400 shrink-0" />
+                <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-xs text-[#0F4C81] flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#0F4C81] shrink-0" />
                   <span>
                     Strategi <strong>No-Exploit</strong> mematuhi batas kuota masing-masing penyedia sekaligus menjaga layanan Dinas PUPR tetap aktif 24/7.
                   </span>
@@ -586,13 +586,13 @@ export default function AIOrchestratorDashboard() {
 
         {/* TAB 3: SIMULATOR 6-TIER PURI ROUTING */}
         <TabsContent value="simulator" className="space-y-6">
-          <Card className="bg-[#161B22] border-slate-800">
+          <Card className="bg-white border-slate-200">
             <CardHeader>
-              <CardTitle className="text-lg font-bold text-white flex items-center gap-2">
-                <Send className="h-5 w-5 text-blue-400" />
+              <CardTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Send className="h-5 w-5 text-[#0F4C81]" />
                 Simulator Uji Coba PURI AI Orchestrator
               </CardTitle>
-              <CardDescription className="text-slate-400">
+              <CardDescription className="text-slate-500">
                 Ketik pertanyaan atau laporan warga untuk menguji pemilihan model & klasifikasi 6-Tier secara langsung
               </CardDescription>
             </CardHeader>
@@ -602,7 +602,7 @@ export default function AIOrchestratorDashboard() {
                   value={simInput}
                   onChange={(e) => setSimInput(e.target.value)}
                   placeholder="Contoh: Jalan menuju Kampung Cisarua rusak berat..."
-                  className="flex-1 bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                  className="flex-1 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-500 h-11"
                 />
                 <Button
                   type="submit"
@@ -625,8 +625,8 @@ export default function AIOrchestratorDashboard() {
 
               {/* SIMULATION RESULT DISPLAY */}
               {simError && (
-                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 flex items-center gap-3">
-                  <AlertTriangle className="h-5 w-5 shrink-0 text-red-400" />
+                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-rose-700 flex items-center gap-3">
+                  <AlertTriangle className="h-5 w-5 shrink-0 text-rose-700" />
                   <span>{simError}</span>
                 </div>
               )}
@@ -634,17 +634,17 @@ export default function AIOrchestratorDashboard() {
               {simResult && (
                 <div className="space-y-6 animate-in fade-in duration-300">
                   {/* METADATA BAR */}
-                  <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
-                    <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/30 px-3 py-1">
+                  <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <Badge variant="outline" className="bg-blue-500/10 text-[#0F4C81] border-blue-500/30 px-3 py-1">
                       Provider: <strong>{simResult.providerUsed}</strong>
                     </Badge>
-                    <Badge variant="outline" className="bg-purple-500/10 text-purple-400 border-purple-500/30 px-3 py-1">
+                    <Badge variant="outline" className="bg-purple-500/10 text-purple-700 border-purple-500/30 px-3 py-1">
                       Model: <strong>{simResult.modelName}</strong>
                     </Badge>
-                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 px-3 py-1">
+                    <Badge variant="outline" className="bg-emerald-500/10 text-[#2E7D32] border-emerald-500/30 px-3 py-1">
                       Confidence: <strong>{simResult.confidenceScore}%</strong>
                     </Badge>
-                    <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30 px-3 py-1">
+                    <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-500/30 px-3 py-1">
                       Latency: <strong>{simResult.executionTimeMs} ms</strong>
                     </Badge>
                     {simResult.isFromCache && (
@@ -656,44 +656,44 @@ export default function AIOrchestratorDashboard() {
 
                   {/* 6-TIER HIERARCHICAL ROUTING ENGINE CARDS */}
                   <div className="space-y-3">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-blue-400" />
+                    <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                      <Layers className="h-4 w-4 text-[#0F4C81]" />
                       Hasil Klasifikasi 6-Tier (PURI Standards)
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                        <span className="text-[10px] uppercase text-slate-400">1. Bidang PUPR</span>
-                        <p className="text-xs font-bold text-blue-400">
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <span className="text-[10px] uppercase text-slate-500">1. Bidang PUPR</span>
+                        <p className="text-xs font-bold text-[#0F4C81]">
                           {simResult.routingDecision?.primaryBidang || 'SEKRETARIAT'}
                         </p>
                       </div>
-                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                        <span className="text-[10px] uppercase text-slate-400">2. Layanan</span>
-                        <p className="text-xs font-bold text-white">
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <span className="text-[10px] uppercase text-slate-500">2. Layanan</span>
+                        <p className="text-xs font-bold text-slate-900">
                           {simResult.routingDecision?.layanan || 'Informasi Publik'}
                         </p>
                       </div>
-                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                        <span className="text-[10px] uppercase text-slate-400">3. Intent</span>
-                        <p className="text-xs font-bold text-purple-400">
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <span className="text-[10px] uppercase text-slate-500">3. Intent</span>
+                        <p className="text-xs font-bold text-purple-700">
                           {simResult.routingDecision?.intent || 'INFORMASI'}
                         </p>
                       </div>
-                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                        <span className="text-[10px] uppercase text-slate-400">4. Prioritas</span>
-                        <p className="text-xs font-bold text-amber-400">
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <span className="text-[10px] uppercase text-slate-500">4. Prioritas</span>
+                        <p className="text-xs font-bold text-amber-700">
                           {simResult.routingDecision?.prioritas || 'NORMAL'}
                         </p>
                       </div>
-                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                        <span className="text-[10px] uppercase text-slate-400">5. Operator</span>
-                        <p className="text-xs font-bold text-emerald-400">
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <span className="text-[10px] uppercase text-slate-500">5. Operator</span>
+                        <p className="text-xs font-bold text-[#2E7D32]">
                           {simResult.routingDecision?.assignedOperatorId || 'OP-SEK-01'}
                         </p>
                       </div>
-                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                        <span className="text-[10px] uppercase text-slate-400">6. SLA Waktu</span>
-                        <p className="text-xs font-bold text-red-400">
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <span className="text-[10px] uppercase text-slate-500">6. SLA Waktu</span>
+                        <p className="text-xs font-bold text-rose-700">
                           {simResult.routingDecision?.slaDuration || '15 Menit'}
                         </p>
                       </div>
@@ -701,9 +701,9 @@ export default function AIOrchestratorDashboard() {
                   </div>
 
                   {/* AI RESPONSE BOX */}
-                  <div className="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                      <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                  <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
                         <span>Draf Jawaban Resmi Warga (</span>
                         <Image src="/puri.png" alt="PURI" width={14} height={14} className="w-3.5 h-3.5 rounded-full object-contain inline-block" />
                         <span>PURI)</span>
@@ -712,7 +712,7 @@ export default function AIOrchestratorDashboard() {
                         {simResult.routingDecision?.draftResponse?.knowledgeBaseSource || 'Knowledge Base PUPR Garut'}
                       </span>
                     </div>
-                    <div className="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed font-sans">
+                    <div className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">
                       {simResult.text}
                     </div>
                   </div>
@@ -724,15 +724,15 @@ export default function AIOrchestratorDashboard() {
 
         {/* TAB 4: PENGATURAN SEMUA MODEL AI KOMPREHENSIF */}
         <TabsContent value="settings" className="space-y-6">
-          <Card className="bg-[#161B22] border-slate-800 shadow-xl">
-            <CardHeader className="border-b border-slate-800 pb-4">
+          <Card className="bg-white border-slate-200 shadow-xl">
+            <CardHeader className="border-b border-slate-200 pb-4">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                  <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-blue-400" />
+                  <CardTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-[#0F4C81]" />
                     Pengaturan Terpusat Model Semua AI (PURI 2026)
                   </CardTitle>
-                  <CardDescription className="text-slate-400 mt-1">
+                  <CardDescription className="text-slate-500 mt-1">
                     Konfigurasi model AI, status aktif, dan temperatur di bawah ini terintegrasi 100% secara real-time ke dalam PURI Multi-Model Orchestrator dan WhatsApp Bot.
                   </CardDescription>
                 </div>
@@ -756,8 +756,8 @@ export default function AIOrchestratorDashboard() {
               </div>
 
               {settingsSuccessMsg && (
-                <div className="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                <div className="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[#2E7D32] text-sm flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#2E7D32] shrink-0" />
                   {settingsSuccessMsg}
                 </div>
               )}
@@ -765,11 +765,11 @@ export default function AIOrchestratorDashboard() {
             <CardContent className="pt-6 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {/* GEMINI CARD */}
-                <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4 hover:border-blue-500/30 transition-all">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 hover:border-blue-500/30 transition-all">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Cpu className="h-5 w-5 text-blue-400" />
-                      <span className="font-bold text-white text-base">Google Gemini AI</span>
+                      <Cpu className="h-5 w-5 text-[#0F4C81]" />
+                      <span className="font-bold text-slate-900 text-base">Google Gemini AI</span>
                     </div>
                     <label className="inline-flex items-center cursor-pointer">
                       <input
@@ -778,18 +778,18 @@ export default function AIOrchestratorDashboard() {
                         onChange={(e) => handleSettingChange('GEMINI', 'isActive', e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 relative"></div>
+                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 relative"></div>
                     </label>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Spesialis membaca PDF besar, Vision RAG, dan konteks dokumen PUPR.
                   </p>
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-300">Model Gemini (Active):</label>
+                    <label className="text-xs font-semibold text-slate-700">Model Gemini (Active):</label>
                     <select
                       value={aiSettings.GEMINI?.model || 'gemini-3.6-flash'}
                       onChange={(e) => handleSettingChange('GEMINI', 'model', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500"
                     >
                       <option value="gemini-3.6-flash">gemini-3.6-flash (Recommended Utama)</option>
                       <option value="gemini-3.5-flash">gemini-3.5-flash (Stabil & Cepat)</option>
@@ -798,9 +798,9 @@ export default function AIOrchestratorDashboard() {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-slate-300">
+                    <div className="flex justify-between text-xs text-slate-700">
                       <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-blue-400">{aiSettings.GEMINI?.temperature ?? 0.5}</span>
+                      <span className="font-mono text-[#0F4C81]">{aiSettings.GEMINI?.temperature ?? 0.5}</span>
                     </div>
                     <input
                       type="range"
@@ -815,11 +815,11 @@ export default function AIOrchestratorDashboard() {
                 </div>
 
                 {/* NVIDIA NIM CARD */}
-                <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4 hover:border-emerald-500/30 transition-all">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 hover:border-emerald-500/30 transition-all">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-5 w-5 text-emerald-400" />
-                      <span className="font-bold text-white text-base">NVIDIA NIM AI Cloud</span>
+                      <Sparkles className="h-5 w-5 text-[#2E7D32]" />
+                      <span className="font-bold text-slate-900 text-base">NVIDIA NIM AI Cloud</span>
                     </div>
                     <label className="inline-flex items-center cursor-pointer">
                       <input
@@ -828,18 +828,18 @@ export default function AIOrchestratorDashboard() {
                         onChange={(e) => handleSettingChange('NVIDIA', 'isActive', e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600 relative"></div>
                     </label>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Inference NVIDIA NIM AI Cloud untuk pelayanan warga, penalaran regulasi, &amp; analisis teknis.
                   </p>
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-300">Model NVIDIA NIM (Active):</label>
+                    <label className="text-xs font-semibold text-slate-700">Model NVIDIA NIM (Active):</label>
                     <select
                       value={aiSettings.NVIDIA?.model || 'nvidia/nemotron-3.5-super-vl-120b-a12b'}
                       onChange={(e) => handleSettingChange('NVIDIA', 'model', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-500"
                     >
                       <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">nvidia/nemotron-3.5-super-vl-120b-a12b (Rekomendasi Utama)</option>
                       <option value="nvidia/nemotron-3.5-lightning-30b-a3b">nvidia/nemotron-3.5-lightning-30b-a3b (Cepat & Ringan)</option>
@@ -848,9 +848,9 @@ export default function AIOrchestratorDashboard() {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-slate-300">
+                    <div className="flex justify-between text-xs text-slate-700">
                       <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-emerald-400">{aiSettings.NVIDIA?.temperature ?? 0.5}</span>
+                      <span className="font-mono text-[#2E7D32]">{aiSettings.NVIDIA?.temperature ?? 0.5}</span>
                     </div>
                     <input
                       type="range"
@@ -865,11 +865,11 @@ export default function AIOrchestratorDashboard() {
                 </div>
 
                 {/* KIMI CARD */}
-                <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4 hover:border-purple-500/30 transition-all">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 hover:border-purple-500/30 transition-all">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Code2 className="h-5 w-5 text-purple-400" />
-                      <span className="font-bold text-white text-base">Kimi AI Global (Moonshot)</span>
+                      <Code2 className="h-5 w-5 text-purple-700" />
+                      <span className="font-bold text-slate-900 text-base">Kimi AI Global (Moonshot)</span>
                     </div>
                     <label className="inline-flex items-center cursor-pointer">
                       <input
@@ -878,18 +878,18 @@ export default function AIOrchestratorDashboard() {
                         onChange={(e) => handleSettingChange('KIMI', 'isActive', e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600 relative"></div>
+                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600 relative"></div>
                     </label>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Spesialis penalaran panjang, kapasitas token besar, dan analisis teknis PUPR.
                   </p>
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-300">Model Kimi (Active):</label>
+                    <label className="text-xs font-semibold text-slate-700">Model Kimi (Active):</label>
                     <select
                       value={aiSettings.KIMI?.model || 'kimi-k2.6'}
                       onChange={(e) => handleSettingChange('KIMI', 'model', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                      className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-purple-500"
                     >
                       <option value="kimi-k2.6">kimi-k2.6 (Flagship General & Technical)</option>
                       <option value="kimi-k3">kimi-k3 (Extended Reasoning)</option>
@@ -897,9 +897,9 @@ export default function AIOrchestratorDashboard() {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-slate-300">
+                    <div className="flex justify-between text-xs text-slate-700">
                       <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-purple-400">{aiSettings.KIMI?.temperature ?? 0.6}</span>
+                      <span className="font-mono text-purple-700">{aiSettings.KIMI?.temperature ?? 0.6}</span>
                     </div>
                     <input
                       type="range"
@@ -914,11 +914,11 @@ export default function AIOrchestratorDashboard() {
                 </div>
 
                 {/* LOCAL AI CARD */}
-                <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4 hover:border-teal-500/30 transition-all">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 hover:border-teal-500/30 transition-all">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Server className="h-5 w-5 text-teal-400" />
-                      <span className="font-bold text-white text-base">Local AI (Ollama)</span>
+                      <Server className="h-5 w-5 text-teal-700" />
+                      <span className="font-bold text-slate-900 text-base">Local AI (Ollama)</span>
                     </div>
                     <label className="inline-flex items-center cursor-pointer">
                       <input
@@ -927,18 +927,18 @@ export default function AIOrchestratorDashboard() {
                         onChange={(e) => handleSettingChange('LOCAL', 'isActive', e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-600 relative"></div>
+                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-600 relative"></div>
                     </label>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Ultimate Zero-Cloud Fallback Engine (100% Offline Tanpa Biaya Cloud).
                   </p>
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-300">Model Lokal Open-Weight:</label>
+                    <label className="text-xs font-semibold text-slate-700">Model Lokal Open-Weight:</label>
                     <select
                       value={aiSettings.LOCAL?.model || 'qwen2.5:7b'}
                       onChange={(e) => handleSettingChange('LOCAL', 'model', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                      className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                     >
                       <option value="qwen2.5:7b">Qwen 2.5 7B (Rekomendasi Bahasa Indonesia)</option>
                       <option value="gemma2:9b">Google Gemma 2 9B (Multimodal & Ringan)</option>
@@ -947,9 +947,9 @@ export default function AIOrchestratorDashboard() {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-slate-300">
+                    <div className="flex justify-between text-xs text-slate-700">
                       <span>Temperature (Kreativitas)</span>
-                      <span className="font-mono text-teal-400">{aiSettings.LOCAL?.temperature ?? 0.5}</span>
+                      <span className="font-mono text-teal-700">{aiSettings.LOCAL?.temperature ?? 0.5}</span>
                     </div>
                     <input
                       type="range"
@@ -969,13 +969,13 @@ export default function AIOrchestratorDashboard() {
 
         {/* TAB 5: WHATSAPP BOT AI & MENU INTEGRATION */}
         <TabsContent value="bot" className="space-y-6">
-          <Card className="bg-[#161B22] border-slate-800 shadow-xl">
+          <Card className="bg-white border-slate-200 shadow-xl">
             <CardHeader>
-              <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
-                <Bot className="h-6 w-6 text-emerald-400" />
+              <CardTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <Bot className="h-6 w-6 text-[#2E7D32]" />
                 Integrasi & Pengaturan Bot AI WhatsApp PURI
               </CardTitle>
-              <CardDescription className="text-slate-400">
+              <CardDescription className="text-slate-500">
                 Kelola status aktif, sistem prompt (guardrails), menu interaktif, kata kunci otomatis, dan mesin AI Orchestrator untuk layanan chat WhatsApp warga 24/7.
               </CardDescription>
             </CardHeader>

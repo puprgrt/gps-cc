@@ -41,56 +41,56 @@ export function SocialKPI() {
       title: 'Reputasi Digital AI',
       value: `${reputation?.score?.toFixed(1) || '88.5'} / 100`,
       icon: Award,
-      color: 'text-amber-400',
+      color: 'text-amber-700',
       border: 'border-amber-500/30 bg-amber-500/10',
     },
     {
       title: 'Mention Hari Ini',
       value: `${reputation?.totalConversations || '142'}`,
       icon: MessageSquare,
-      color: 'text-blue-400',
+      color: 'text-[#0F4C81]',
     },
     {
       title: 'AI Auto Resolved',
       value: `${reputation?.totalResolvedByAI || '115'}`,
       icon: Bot,
-      color: 'text-purple-400',
+      color: 'text-purple-700',
     },
     {
       title: 'Manual Operator',
       value: `${reputation?.totalResolvedByOperator || '27'}`,
       icon: User,
-      color: 'text-orange-400',
+      color: 'text-orange-700',
     },
     {
       title: 'Kepatuhan SLA',
       value: `${reputation?.slaComplianceRate?.toFixed(1) || '96.2'}%`,
       icon: CheckCircle2,
-      color: 'text-emerald-400',
+      color: 'text-[#2E7D32]',
     },
     {
       title: 'Sentimen Positif',
       value: `${reputation?.positivePercentage?.toFixed(1) || '78.0'}%`,
       icon: BarChart2,
-      color: 'text-green-400',
+      color: 'text-[#2E7D32]',
     },
     {
       title: 'Sentimen Negatif',
       value: `${reputation?.negativePercentage?.toFixed(1) || '8.0'}%`,
       icon: AlertCircle,
-      color: 'text-red-400',
+      color: 'text-rose-700',
     },
     {
       title: 'Response Time AI',
       value: '1s 45ms',
       icon: Clock,
-      color: 'text-teal-400',
+      color: 'text-teal-700',
     },
     {
       title: 'Operator Bidang',
       value: '7 Bidang',
       icon: Users,
-      color: 'text-indigo-400',
+      color: 'text-[#0F4C81]',
     },
   ];
 
@@ -100,12 +100,12 @@ export function SocialKPI() {
         <div
           key={idx}
           className={`border rounded-xl p-3 flex flex-col justify-center items-center text-center transition-all ${
-            kpi.border || 'bg-slate-800/60 border-slate-700/50 hover:bg-slate-800/90'
+            kpi.border || 'bg-slate-100 border-slate-200 hover:bg-slate-100'
           }`}
         >
           <kpi.icon className={`w-5 h-5 mb-1.5 ${kpi.color}`} />
-          <span className="text-lg font-bold text-white tracking-tight">{kpi.value}</span>
-          <span className="text-[11px] text-slate-300 mt-1 leading-tight font-medium">
+          <span className="text-lg font-bold text-slate-900 tracking-tight">{kpi.value}</span>
+          <span className="text-[11px] text-slate-700 mt-1 leading-tight font-medium">
             {kpi.title}
           </span>
         </div>

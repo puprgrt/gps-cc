@@ -22,19 +22,25 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
 
     // Jika tidak login dan bukan di halaman login, redirect ke login
     if (!isAuthenticated && pathname !== '/login') {
-      router.push('/login');
+      router.replace('/login');
       return;
     }
 
-    // Jika sudah login dan mencoba akses halaman login, redirect ke dashboard (/)
+    // Jika sudah login dan mencoba akses halaman login, arahkan sesuai role
     if (isAuthenticated && pathname === '/login') {
-      router.push('/');
+      if (user?.role === 'kepala_dinas' || user?.role === 'sekretaris_dinas') {
+        router.replace('/pimpinan');
+      } else if (user?.role === 'bidang') {
+        router.replace('/bidang');
+      } else {
+        router.replace('/');
+      }
       return;
     }
 
     // Pengecekan Role (RBAC)
     if (isAuthenticated && user && allowedRoles && allowedRoles.length > 0) {
-      if (!allowedRoles.includes(user.role)) {
+      if (!user.role || !allowedRoles.includes(user.role)) {
         // Redirect ke unauthorized page atau dashboard utama (/)
         router.push('/'); 
       }

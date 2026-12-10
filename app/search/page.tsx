@@ -1,9 +1,21 @@
 'use client';
 
-import React, { Suspense, useState, useEffect } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, ArrowRight, MessageSquare, Bot, BarChart3, MapPin, AlertTriangle, Clock, Users, BookOpen, Layers } from 'lucide-react';
+import {
+  Search,
+  ArrowRight,
+  MessageSquare,
+  Bot,
+  BarChart3,
+  MapPin,
+  AlertTriangle,
+  Clock,
+  Users,
+  BookOpen,
+  Layers,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface SearchResultItem {
@@ -65,14 +77,14 @@ const ALL_SEARCH_ITEMS: SearchResultItem[] = [
     description: 'Daftar tiket masuk pengaduan warga terkait perizinan, infrastruktur, dan layanan publik.',
     href: '/pengaduan',
     icon: AlertTriangle,
-    badgeText: 'Critical',
+    badgeText: 'Prioritas',
     badgeVariant: 'danger',
   },
   {
     id: 'sla-1',
     title: 'Monitoring SLA & Respons Time',
     category: 'SLA',
-    description: 'Laporan kepatuhan batas waktu penanganan (SLA) per dinas dan instansi daerah.',
+    description: 'Laporan kepatuhan batas waktu penanganan (SLA) per bidang teknis Dinas PUPR.',
     href: '/sla',
     icon: Clock,
     badgeText: '98.2% SLA',
@@ -104,7 +116,7 @@ function SearchContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryParam = searchParams?.get('q') || '';
-  
+
   const [searchTerm, setSearchTerm] = useState(queryParam);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [prevQuery, setPrevQuery] = useState(queryParam);
@@ -137,40 +149,37 @@ function SearchContent() {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-          <Search className="w-6 h-6 text-blue-400" />
-          Pencarian Lintas Modul Command Center
+    <div className="space-y-5 max-w-5xl mx-auto pb-10">
+      <div className="space-y-1">
+        <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <Search className="w-5 h-5 text-[#0F4C81]" />
+          Pencarian Modul Command Center
         </h1>
-        <p className="text-sm text-slate-400">
-          Cari modul, layanan publik, tiket pengaduan, atau basis pengetahuan di seluruh sistem GPS-CC.
+        <p className="text-xs text-slate-500">
+          Cari modul layanan publik, tiket pengaduan, atau basis pengetahuan di lingkungan Dinas PUPR Garut.
         </p>
       </div>
 
-      {/* Main Search Input */}
       <div className="relative">
-        <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           value={searchTerm}
           onChange={handleSearchChange}
           placeholder="Ketik kata kunci pencarian (misal: WhatsApp, AI, Pengaduan, GIS)..."
-          className="w-full bg-slate-900/90 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all shadow-card"
+          className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#0F4C81] shadow-2xs"
         />
       </div>
 
-      {/* Category Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
               selectedCategory === cat
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
+                ? 'bg-[#0F4C81] text-white'
+                : 'bg-white text-slate-600 hover:text-[#0F4C81] border border-slate-200'
             }`}
           >
             {cat}
@@ -178,16 +187,19 @@ function SearchContent() {
         ))}
       </div>
 
-      {/* Search Results count */}
-      <div className="flex items-center justify-between text-xs text-slate-400 border-b border-white/10 pb-3">
+      <div className="flex items-center justify-between text-xs text-slate-500 border-b border-slate-200 pb-2.5">
         <span>
-          Menampilkan <strong className="text-white">{filteredResults.length}</strong> hasil
-          {searchTerm && <> untuk &quot;<span className="text-blue-400">{searchTerm}</span>&quot;</>}
+          Menampilkan <strong className="text-slate-900">{filteredResults.length}</strong> hasil
+          {searchTerm && (
+            <>
+              {' '}
+              untuk &quot;<span className="text-[#0F4C81] font-medium">{searchTerm}</span>&quot;
+            </>
+          )}
         </span>
-        <span className="text-slate-500">System Index: Ready</span>
+        <span>Indeks Siap</span>
       </div>
 
-      {/* Results List */}
       {filteredResults.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredResults.map((item) => {
@@ -196,29 +208,27 @@ function SearchContent() {
               <Link
                 key={item.id}
                 href={item.href}
-                className="group glass-card p-5 rounded-xl border border-white/10 hover:border-blue-500/40 hover:bg-white/5 transition-all flex flex-col justify-between space-y-4"
+                className="group glass-card p-5 hover:border-[#0F4C81]/40 transition-all flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                        <Icon className="w-5 h-5" />
+                      <div className="p-2 rounded-lg bg-blue-50 text-[#0F4C81] border border-blue-100">
+                        <Icon className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{item.category}</span>
+                      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                        {item.category}
+                      </span>
                     </div>
-                    {item.badgeText && (
-                      <Badge variant={item.badgeVariant || 'info'}>{item.badgeText}</Badge>
-                    )}
+                    {item.badgeText && <Badge variant={item.badgeVariant || 'info'}>{item.badgeText}</Badge>}
                   </div>
-                  <h3 className="text-base font-bold text-white group-hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#0F4C81] transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {item.description}
-                  </p>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
                 </div>
 
-                <div className="flex items-center text-xs text-blue-400 font-medium group-hover:translate-x-1 transition-transform">
+                <div className="flex items-center text-xs text-[#0F4C81] font-semibold group-hover:translate-x-1 transition-transform">
                   Buka Modul <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </div>
               </Link>
@@ -226,11 +236,11 @@ function SearchContent() {
           })}
         </div>
       ) : (
-        <div className="glass-card p-12 text-center rounded-xl border border-white/10 space-y-3">
-          <Layers className="w-10 h-10 text-slate-500 mx-auto" />
-          <h3 className="text-lg font-bold text-white">Hasil Tidak Ditemukan</h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
-            Tidak ada modul atau layanan yang cocok dengan pencarian &quot;{searchTerm}&quot;. Coba gunakan kata kunci lain seperti &quot;WhatsApp&quot;, &quot;SLA&quot;, atau &quot;GIS&quot;.
+        <div className="glass-card p-10 text-center space-y-3">
+          <Layers className="w-9 h-9 text-slate-400 mx-auto" />
+          <h3 className="text-base font-bold text-slate-900">Hasil Tidak Ditemukan</h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Tidak ada modul atau layanan yang cocok dengan pencarian &quot;{searchTerm}&quot;.
           </p>
         </div>
       )}
@@ -240,11 +250,13 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center h-[50vh] text-slate-400 text-sm">
-        Memuat hasil pencarian...
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-[45vh] text-slate-500 text-sm">
+          Memuat hasil pencarian...
+        </div>
+      }
+    >
       <SearchContent />
     </Suspense>
   );

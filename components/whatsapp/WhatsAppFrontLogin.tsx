@@ -87,44 +87,44 @@ export function WhatsAppFrontLogin({
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6 pb-12 animate-fade-in">
       {/* Header Announcement Banner */}
-      <div className="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-md">
+      <div className="bg-slate-50 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden backdrop-blur-md">
         <div className="absolute -right-12 -top-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 bg-emerald-500/20 text-emerald-400 rounded-2xl border border-emerald-500/30 shrink-0 shadow-inner">
+            <div className="p-3 bg-emerald-500/20 text-[#2E7D32] rounded-2xl border border-emerald-500/30 shrink-0 shadow-inner">
               <ShieldCheck className="w-7 h-7 sm:w-8 sm:h-8" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg sm:text-xl font-extrabold text-white">WhatsApp Gateway PUPR Garut</h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-mono border border-emerald-500/30 font-semibold">
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">WhatsApp Gateway PUPR Garut</h2>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[#2E7D32] text-xs font-mono border border-emerald-500/30 font-semibold">
                   Baileys MD v6.7
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1">
+              <p className="text-xs sm:text-sm text-slate-700 mt-1">
                 Pautkan akun WhatsApp resmi Dinas Pekerjaan Umum & Penataan Ruang Kabupaten Garut.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 bg-slate-950/70 p-2.5 rounded-xl border border-white/10 text-xs">
+          <div className="flex items-center gap-2 shrink-0 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-            <span className="font-mono text-amber-300 font-bold">STATUS: MENUNGGU LOG IN</span>
+            <span className="font-mono text-amber-700 font-bold">STATUS: MENUNGGU LOG IN</span>
           </div>
         </div>
       </div>
 
       {/* Main Front QR Gateway Card */}
-      <div className="bg-slate-900 border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
+      <div className="bg-slate-50 border border-slate-200 rounded-3xl shadow-2xl overflow-hidden">
         {/* Gateway Tabs Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-950/80 border-b border-white/10 flex-wrap gap-3">
+        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200 flex-wrap gap-3">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-emerald-400" />
-            <span className="text-sm font-bold text-white uppercase tracking-wider">Metode Pemautan Perangkat</span>
+            <MessageSquare className="w-5 h-5 text-[#2E7D32]" />
+            <span className="text-sm font-bold text-slate-900 uppercase tracking-wider">Metode Pemautan Perangkat</span>
           </div>
 
           {/* Mode Switcher */}
-          <div className="flex items-center p-1 bg-slate-900 rounded-xl border border-white/10">
+          <div className="flex items-center p-1 bg-slate-50 rounded-xl border border-slate-200">
             <button
               onClick={() => {
                 setPairingMode('qr');
@@ -133,7 +133,7 @@ export function WhatsAppFrontLogin({
               className={`py-2 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 pairingMode === 'qr'
                   ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <QrCode className="w-4 h-4" />
@@ -147,7 +147,7 @@ export function WhatsAppFrontLogin({
               className={`py-2 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 pairingMode === 'pairing'
                   ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <Smartphone className="w-4 h-4" />
@@ -177,7 +177,7 @@ export function WhatsAppFrontLogin({
                       <span className="text-xs font-semibold text-center leading-tight">
                         Menunggu QR Code dari<br />server WhatsApp...
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-slate-500">
                         Pastikan server Baileys berjalan
                       </span>
                     </div>
@@ -207,55 +207,55 @@ export function WhatsAppFrontLogin({
               {/* Instructions & Simulation Action (7 cols) */}
               <div className="md:col-span-7 space-y-5">
                 <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-emerald-400" />
+                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#2E7D32]" />
                     <span>Langkah Mudah Menghubungkan WhatsApp</span>
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     Gunakan aplikasi WhatsApp di smartphone resmi PUPR Garut untuk memindai kode QR di sebelah kiri.
                   </p>
                 </div>
 
-                <ol className="space-y-3 text-xs sm:text-sm text-slate-300">
-                  <li className="flex items-start gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-white/10">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">1</span>
+                <ol className="space-y-3 text-xs sm:text-sm text-slate-700">
+                  <li className="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">1</span>
                     <div>
-                      <strong className="text-white font-semibold">Buka WhatsApp</strong> di HP dinas PUPR Garut.
+                      <strong className="text-slate-900 font-semibold">Buka WhatsApp</strong> di HP dinas PUPR Garut.
                     </div>
                   </li>
-                  <li className="flex items-start gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-white/10">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">2</span>
+                  <li className="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">2</span>
                     <div>
-                      Masuk ke <strong className="text-white font-semibold">Pengaturan</strong> / titik tiga (⋮) &rarr; <strong className="text-white font-semibold">Perangkat Tertaut</strong>.
+                      Masuk ke <strong className="text-slate-900 font-semibold">Pengaturan</strong> / titik tiga (⋮) &rarr; <strong className="text-slate-900 font-semibold">Perangkat Tertaut</strong>.
                     </div>
                   </li>
-                  <li className="flex items-start gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-white/10">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">3</span>
+                  <li className="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">3</span>
                     <div>
-                      Tekan <strong className="text-white font-semibold">Tautkan Perangkat</strong> lalu arahkan kamera ke <strong className="text-white font-semibold">Kode QR</strong>.
+                      Tekan <strong className="text-slate-900 font-semibold">Tautkan Perangkat</strong> lalu arahkan kamera ke <strong className="text-slate-900 font-semibold">Kode QR</strong>.
                     </div>
                   </li>
                 </ol>
 
                 <div className="pt-2">
                   {/* Notice Box about server connection */}
-                  <div className="mb-3 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs text-emerald-200/90 leading-relaxed">
+                  <div className="mb-3 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs text-[#2E7D32]/90 leading-relaxed">
                     <div className="flex items-start gap-2">
-                      <Lock className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <Lock className="w-4 h-4 text-[#2E7D32] shrink-0 mt-0.5" />
                       <div>
-                        <strong className="text-emerald-300 font-semibold block mb-0.5">Koneksi Aman End-to-End</strong>
+                        <strong className="text-[#2E7D32] font-semibold block mb-0.5">Koneksi Aman End-to-End</strong>
                         QR Code di atas dihasilkan langsung dari server Meta WhatsApp melalui protokol Noise. Pindai menggunakan kamera HP WhatsApp untuk menautkan perangkat secara resmi.
                       </div>
                     </div>
                   </div>
 
                   {!qrString && (
-                    <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-200/90 leading-relaxed">
+                    <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-700/90 leading-relaxed">
                       <div className="flex items-start gap-2">
-                        <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <strong className="text-amber-300 font-semibold block mb-0.5">Server Baileys Belum Terhubung</strong>
-                          Pastikan server backend Baileys (<code className="text-amber-200 font-mono">server/baileys-server.js</code>) sudah berjalan agar QR Code otentik dari WhatsApp dapat ditampilkan.
+                          <strong className="text-amber-700 font-semibold block mb-0.5">Server Baileys Belum Terhubung</strong>
+                          Pastikan server backend Baileys (<code className="text-amber-700 font-mono">server/baileys-server.js</code>) sudah berjalan agar QR Code otentik dari WhatsApp dapat ditampilkan.
                         </div>
                       </div>
                     </div>
@@ -267,10 +267,10 @@ export function WhatsAppFrontLogin({
             /* Pairing Code View - Formatted in 2-Column Grid matching QR layout */
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               {/* Left Column: Phone Input & 8-Digit Pairing Code Display (5 cols) */}
-              <div className="md:col-span-5 flex flex-col justify-center p-5 bg-slate-950/80 border border-white/10 rounded-2xl shadow-xl space-y-4">
+              <div className="md:col-span-5 flex flex-col justify-center p-5 bg-slate-50 border border-slate-200 rounded-2xl shadow-xl space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <Smartphone className="w-4 h-4 text-emerald-400" />
+                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <Smartphone className="w-4 h-4 text-[#2E7D32]" />
                     <span>Nomor Telepon WhatsApp</span>
                   </label>
                   <form onSubmit={handleGeneratePairingCode} className="flex gap-2">
@@ -279,7 +279,7 @@ export function WhatsAppFrontLogin({
                       value={phoneNumberInput}
                       onChange={(e) => setPhoneNumberInput(e.target.value)}
                       placeholder="+62 8xx-xxxx-xxxx"
-                      className="flex-1 bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
+                      className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono"
                     />
                     <button
                       type="submit"
@@ -298,18 +298,18 @@ export function WhatsAppFrontLogin({
                   const group2 = cleanCode.substring(4, 8).split('');
 
                   return (
-                    <div className="bg-slate-900 border border-emerald-500/40 p-4 rounded-xl space-y-3 text-center shadow-lg">
+                    <div className="bg-slate-50 border border-emerald-500/40 p-4 rounded-xl space-y-3 text-center shadow-lg">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
+                        <span className="text-[11px] font-bold text-[#2E7D32] uppercase tracking-wider">
                           Kode Tautan 8 Karakter
                         </span>
                         <button
                           onClick={handleCopyCode}
-                          className="flex items-center gap-1 px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded-lg text-xs font-bold border border-emerald-500/30 transition-colors cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-[#2E7D32] rounded-lg text-xs font-bold border border-emerald-500/30 transition-colors cursor-pointer"
                         >
                           {copiedCode ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
                               <span>Tersalin</span>
                             </>
                           ) : (
@@ -327,7 +327,7 @@ export function WhatsAppFrontLogin({
                           {group1.map((char, idx) => (
                             <div
                               key={`g1-${idx}`}
-                              className="w-9 h-11 sm:w-11 sm:h-12 bg-slate-950 border-2 border-emerald-500/60 rounded-xl flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-white shadow-md"
+                              className="w-9 h-11 sm:w-11 sm:h-12 bg-slate-50 border-2 border-emerald-500/60 rounded-xl flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-slate-900 shadow-md"
                             >
                               {char}
                             </div>
@@ -340,7 +340,7 @@ export function WhatsAppFrontLogin({
                           {group2.map((char, idx) => (
                             <div
                               key={`g2-${idx}`}
-                              className="w-9 h-11 sm:w-11 sm:h-12 bg-slate-950 border-2 border-emerald-500/60 rounded-xl flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-white shadow-md"
+                              className="w-9 h-11 sm:w-11 sm:h-12 bg-slate-50 border-2 border-emerald-500/60 rounded-xl flex items-center justify-center text-lg sm:text-xl font-mono font-extrabold text-slate-900 shadow-md"
                             >
                               {char}
                             </div>
@@ -348,7 +348,7 @@ export function WhatsAppFrontLogin({
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-slate-400 leading-tight">
+                      <p className="text-[11px] text-slate-500 leading-tight">
                         Kode ini akan berubah otomatis jika waktu sesi habis.
                       </p>
                     </div>
@@ -359,45 +359,45 @@ export function WhatsAppFrontLogin({
               {/* Right Column: Step-by-Step Guide & Simulation Action (7 cols) */}
               <div className="md:col-span-7 space-y-5">
                 <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-emerald-400" />
+                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#2E7D32]" />
                     <span>Langkah Pemautan Menggunakan Nomor HP</span>
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     Masukkan kode 8 karakter dari kotak sebelah kiri langsung ke aplikasi WhatsApp di HP Anda.
                   </p>
                 </div>
 
-                <ol className="space-y-2.5 text-xs sm:text-sm text-slate-300">
-                  <li className="flex items-start gap-3 bg-slate-950/60 p-3 rounded-xl border border-white/10">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">1</span>
+                <ol className="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                  <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">1</span>
                     <div>
-                      <strong className="text-white font-semibold">Buka WhatsApp</strong> di HP dinas PUPR Garut.
+                      <strong className="text-slate-900 font-semibold">Buka WhatsApp</strong> di HP dinas PUPR Garut.
                     </div>
                   </li>
-                  <li className="flex items-start gap-3 bg-slate-950/60 p-3 rounded-xl border border-white/10">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">2</span>
+                  <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">2</span>
                     <div>
-                      Pilih <strong className="text-white font-semibold">Pengaturan</strong> / titik tiga (⋮) &rarr; <strong className="text-white font-semibold">Perangkat Tertaut</strong> &rarr; <strong className="text-white font-semibold">Tautkan Perangkat</strong>.
+                      Pilih <strong className="text-slate-900 font-semibold">Pengaturan</strong> / titik tiga (⋮) &rarr; <strong className="text-slate-900 font-semibold">Perangkat Tertaut</strong> &rarr; <strong className="text-slate-900 font-semibold">Tautkan Perangkat</strong>.
                     </div>
                   </li>
-                  <li className="flex items-start gap-3 bg-slate-950/60 p-3 rounded-xl border border-white/10">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">3</span>
+                  <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">3</span>
                     <div>
-                      Tekan opsi <strong className="text-emerald-400 font-semibold">&quot;Tautkan dengan nomor telepon saja&quot;</strong> di bagian bawah layar HP.
+                      Tekan opsi <strong className="text-[#2E7D32] font-semibold">&quot;Tautkan dengan nomor telepon saja&quot;</strong> di bagian bawah layar HP.
                     </div>
                   </li>
-                  <li className="flex items-start gap-3 bg-slate-950/60 p-3 rounded-xl border border-white/10">
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">4</span>
+                  <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">4</span>
                     <div>
-                      Ketikkan <strong className="text-white font-semibold">Kode 8 Karakter</strong> di sebelah kiri ke dalam aplikasi WhatsApp.
+                      Ketikkan <strong className="text-slate-900 font-semibold">Kode 8 Karakter</strong> di sebelah kiri ke dalam aplikasi WhatsApp.
                     </div>
                   </li>
                 </ol>
 
                 <div className="pt-1">
-                  <p className="text-[11px] text-slate-400 text-center mt-2 flex items-center justify-center gap-1">
-                    <Info className="w-3.5 h-3.5 text-blue-400" />
+                  <p className="text-[11px] text-slate-500 text-center mt-2 flex items-center justify-center gap-1">
+                    <Info className="w-3.5 h-3.5 text-[#0F4C81]" />
                     Memasukkan kode ini akan menautkan sesi Baileys PUPR Garut secara otomatis.
                   </p>
                 </div>
@@ -407,25 +407,25 @@ export function WhatsAppFrontLogin({
         </div>
 
         {/* Live Baileys Socket Terminal */}
-        <div className="bg-slate-950 border-t border-white/10 p-4 sm:p-5">
+        <div className="bg-slate-50 border-t border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-mono font-bold text-slate-300">BAILEYS WEBSOCKET EVENT LOG STREAM</span>
+              <Terminal className="w-4 h-4 text-[#2E7D32]" />
+              <span className="text-xs font-mono font-bold text-slate-700">BAILEYS WEBSOCKET EVENT LOG STREAM</span>
             </div>
-            <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono">
-              <Server className="w-3 h-3 text-blue-400" />
+            <div className="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+              <Server className="w-3 h-3 text-[#0F4C81]" />
               <span>Session: ./baileys_auth_info</span>
             </div>
           </div>
 
-          <div className="bg-slate-900 border border-white/10 rounded-xl p-3 font-mono text-xs text-slate-300 h-28 overflow-y-auto space-y-1 scrollbar-thin">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 font-mono text-xs text-slate-700 h-28 overflow-y-auto space-y-1 scrollbar-thin">
             {logs.length > 0 ? (
               logs.slice(0, 8).map((log) => (
                 <div key={log.id} className={`truncate ${
-                  log.level === 'error' ? 'text-red-400' :
-                  log.level === 'warn' ? 'text-amber-300' :
-                  'text-slate-400'
+                  log.level === 'error' ? 'text-rose-700' :
+                  log.level === 'warn' ? 'text-amber-700' :
+                  'text-slate-500'
                 }`}>
                   [{typeof log.timestamp === 'string' ? log.timestamp : log.timestamp.toLocaleTimeString('id-ID')}] [{log.level.toUpperCase()}] {log.event} - {log.details}
                 </div>

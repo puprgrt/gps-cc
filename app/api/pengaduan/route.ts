@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { auth } from '@/auth';
 import type { ComplaintTicket, ComplaintStats } from '@/domain/models';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server/data');
@@ -42,6 +43,16 @@ export async function GET(req: NextRequest) {
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : undefined;
 
     let complaints = getComplaintsFromFile();
+
+    // Jika login dengan role 'bidang', otomatis batasi ke tiket bidang miliknya
+    const session = await auth();
+    const sessionUser = session?.user as unknown as { role?: string; bidang?: string } | undefined;
+    const isBidangRole = sessionUser?.role === 'bidang' && Boolean(sessionUser?.bidang);
+    const scopedBidang = isBidangRole ? String(sessionUser?.bidang).trim().toUpperCase() : null;
+
+    if (scopedBidang) {
+      complaints = complaints.filter((c) => (c.bidang || 'SEKRETARIAT').toUpperCase() === scopedBidang);
+    }
 
     // Hitung statistik lengkap
     const stats: ComplaintStats = {
@@ -128,6 +139,7 @@ export async function POST(req: NextRequest) {
       kecamatan: body.kecamatan || 'Garut Kota',
       judul: body.judul,
       deskripsi: body.deskripsi || body.judul,
+      pesanLaporan: body.pesanLaporan || undefined,
       bidang: body.bidang || 'SEKRETARIAT',
       bidangLabel: body.bidangLabel || body.bidang || 'Sekretariat',
       kategori: body.kategori || 'Pengaduan Layanan',
@@ -137,6 +149,7 @@ export async function POST(req: NextRequest) {
       ringkasanBot: body.ringkasanBot || undefined,
       assignedOperator: body.assignedOperator || 'Operator Command Center',
       catatanPetugas: body.catatanPetugas || 'Tiket dibuat secara manual oleh operator.',
+      sourceLinks: Array.isArray(body.sourceLinks) && body.sourceLinks.length > 0 ? body.sourceLinks : undefined,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
       source: body.source || 'MANUAL',

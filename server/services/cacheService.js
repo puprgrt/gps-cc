@@ -83,6 +83,12 @@ class CacheService {
    * @returns {{hit: boolean, entry?: {replyText: string, category: string, hitCount: number}, matchType?: string}}
    */
   get(userText) {
+    // Bypass FAQ cache whenever user message contains an HTTP/HTTPS URL
+    if (/https?:\/\//i.test(String(userText || ''))) {
+      this.missCountTotal += 1;
+      return { hit: false };
+    }
+
     const key = this.normalizeKey(userText);
     if (!key) {
       this.missCountTotal += 1;

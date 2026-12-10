@@ -970,7 +970,7 @@ export function DaftarSimakMandiriForm() {
                 onClick={() => handleTriggerUpload('tampak', undefined, 99)}
                 className="w-full h-24 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#0F4C81] bg-white flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-blue-50/50 p-4 text-center"
               >
-                <UploadCloud className="w-6 h-6 text-slate-400 mb-1" />
+                <UploadCloud className="w-6 h-6 text-slate-500 mb-1" />
                 <span className="text-xs font-medium text-slate-600">Klik untuk memilih file denah sketsa</span>
               </div>
             </div>
@@ -999,13 +999,13 @@ export function DaftarSimakMandiriForm() {
                       {photoUrl ? (
                         <>
                           <img src={photoUrl} alt={item.title} className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                            <span className="text-[11px] font-bold text-white px-2 py-1 rounded bg-black/60">Ganti Foto</span>
+                          <div className="absolute inset-0 bg-slate-100 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <span className="text-[11px] font-bold text-slate-900 px-2 py-1 rounded bg-black/60">Ganti Foto</span>
                           </div>
                         </>
                       ) : (
                         <>
-                          <UploadCloud className="w-6 h-6 text-slate-400 group-hover:text-[#0F4C81] mb-1 transition-colors" />
+                          <UploadCloud className="w-6 h-6 text-slate-500 group-hover:text-[#0F4C81] mb-1 transition-colors" />
                           <span className="text-xs font-semibold text-slate-500 group-hover:text-[#0F4C81] transition-colors">
                             Unggah Foto
                           </span>
@@ -1091,7 +1091,7 @@ export function DaftarSimakMandiriForm() {
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                 DAFTAR KOMPONEN STRUKTUR GEDUNG:
               </h4>
-              <span className="text-[11px] text-slate-400">Centang komponen yang mengalami kerusakan</span>
+              <span className="text-[11px] text-slate-500">Centang komponen yang mengalami kerusakan</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1116,7 +1116,7 @@ export function DaftarSimakMandiriForm() {
                       <div className="flex items-center justify-between">
                         <label htmlFor={`chk-${comp.kode}`} className="text-sm font-bold text-[#0A2540] cursor-pointer flex items-center gap-1.5">
                           <span>{comp.nama}</span>
-                          <Info className="w-3.5 h-3.5 text-slate-400" />
+                          <Info className="w-3.5 h-3.5 text-slate-500" />
                         </label>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                           Satuan: {comp.satuan}
@@ -1194,7 +1194,7 @@ export function DaftarSimakMandiriForm() {
                                       <img src={photoItem.url} alt="Foto Bukti" className="w-full h-full object-cover" />
                                     ) : (
                                       <>
-                                        <UploadCloud className="w-4 h-4 text-slate-400 group-hover:text-[#0F4C81]" />
+                                        <UploadCloud className="w-4 h-4 text-slate-500 group-hover:text-[#0F4C81]" />
                                         <span className="text-[9px] font-semibold text-slate-500 mt-0.5">
                                           Foto #{slotIdx + 1}
                                         </span>
@@ -1347,7 +1347,7 @@ export function DaftarSimakMandiriForm() {
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                 DAFTAR KOMPONEN ARSITEKTUR GEDUNG:
               </h4>
-              <span className="text-[11px] text-slate-400">Centang komponen yang mengalami kerusakan</span>
+              <span className="text-[11px] text-slate-500">Centang komponen yang mengalami kerusakan</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1371,7 +1371,7 @@ export function DaftarSimakMandiriForm() {
                       <div className="flex items-center justify-between">
                         <label htmlFor={`chk-${comp.kode}`} className="text-xs font-bold text-[#0A2540] cursor-pointer flex items-center gap-1.5">
                           <span>{comp.nama}</span>
-                          <Info className="w-3.5 h-3.5 text-slate-400" />
+                          <Info className="w-3.5 h-3.5 text-slate-500" />
                         </label>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                           Satuan: {comp.satuan}
@@ -1608,7 +1608,7 @@ export function DaftarSimakMandiriForm() {
               <div className="text-xl font-bold text-emerald-600">
                 Rp {calculatedSummary.calcResult.estimasiBiayaPerbaikan.toLocaleString('id-ID')}
               </div>
-              <span className="text-[10px] text-slate-400 block">
+              <span className="text-[10px] text-slate-500 block">
                 Standar HSBGN Kab. Garut
               </span>
             </div>
@@ -1617,7 +1617,7 @@ export function DaftarSimakMandiriForm() {
           {/* Pratinjau Kop Surat Resmi Permohonan */}
           <div className="p-6 rounded-2xl bg-white border-2 border-slate-300 shadow-md space-y-4 font-serif">
             {/* Kop Surat Resmi */}
-            <div className="text-center border-b-2 border-slate-800 pb-3 space-y-1">
+            <div className="text-center border-b-2 border-slate-200 pb-3 space-y-1">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
                 PEMERINTAH KABUPATEN GARUT
               </h4>
@@ -1678,23 +1678,23 @@ export function DaftarSimakMandiriForm() {
       {/* MODAL KAMERA INTERAKTIF                                               */}
       {/* ===================================================================== */}
       {isCameraModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/20 rounded-3xl w-full max-w-lg p-5 space-y-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-50 border border-slate-200 rounded-3xl w-full max-w-lg p-5 space-y-4 text-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2 text-xs font-bold text-[#F2A900]">
                 <Camera className="w-4 h-4" />
                 <span>Kamera & Penandaan Elemen Kerusakan</span>
               </div>
-              <button onClick={handleCloseCameraModal} className="text-slate-400 hover:text-white">
+              <button onClick={handleCloseCameraModal} className="text-slate-500 hover:text-slate-900">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Video Viewport */}
-            <div className="w-full aspect-[4/3] rounded-2xl bg-black overflow-hidden relative border border-white/10 flex items-center justify-center">
+            <div className="w-full aspect-[4/3] rounded-2xl bg-black overflow-hidden relative border border-slate-200 flex items-center justify-center">
               <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
               {/* Geotag Overlay Banner */}
-              <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-[10px] text-slate-300 font-mono flex items-center justify-between">
+              <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-[10px] text-slate-700 font-mono flex items-center justify-between">
                 <span>GPS: {formData.titikKoordinatGps}</span>
                 <span>{new Date().toLocaleTimeString()}</span>
               </div>
@@ -1705,7 +1705,7 @@ export function DaftarSimakMandiriForm() {
               <button
                 type="button"
                 onClick={handleCloseCameraModal}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900"
               >
                 Batal
               </button>

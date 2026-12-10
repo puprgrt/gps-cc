@@ -26,24 +26,24 @@ export function EarlyWarningTicker({ warnings }: { warnings: EarlyWarning[] }) {
       {warnings.map((warning) => (
         <div 
           key={warning.id} 
-          className={`flex items-start gap-3 p-3 rounded-r-lg border border-white/5 border-l-4 ${getBorderColor(warning.level)} backdrop-blur-sm relative group`}
+          className={`flex items-start gap-3 p-3 rounded-r-lg border border-slate-200 border-l-4 ${getBorderColor(warning.level)} backdrop-blur-sm relative group`}
         >
           {getIcon(warning.level)}
           
           <div className="flex-1 min-w-0">
-            <h4 className="text-xs font-bold text-slate-200 mb-0.5">{warning.title}</h4>
-            <p className="text-[10px] text-slate-400 leading-relaxed">{warning.description}</p>
+            <h4 className="text-xs font-bold text-slate-800 mb-0.5">{warning.title}</h4>
+            <p className="text-[10px] text-slate-500 leading-relaxed">{warning.description}</p>
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-[9px] font-mono text-slate-500 bg-black/20 px-1.5 py-0.5 rounded">
+              <span className="text-[9px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                 {warning.affectedBidang} {warning.affectedLayanan ? `• ${warning.affectedLayanan}` : ''}
               </span>
-              <span className="text-[9px] font-mono font-bold text-white">
+              <span className="text-[9px] font-mono font-bold text-slate-900">
                 {warning.currentValue} / {warning.threshold}
               </span>
             </div>
           </div>
           
-          <button className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-white/10 rounded absolute top-2 right-2 text-slate-500 hover:text-white">
+          <button className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-slate-100 rounded absolute top-2 right-2 text-slate-500 hover:text-slate-900">
             <X className="w-3 h-3" />
           </button>
         </div>

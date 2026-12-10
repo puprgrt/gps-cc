@@ -82,10 +82,66 @@ class ComplaintService {
   }
 
   /**
+   * Normalize trusted link verification items for persistence on ComplaintTicket.
+   * @param {Object} [linkVerification]
+   * @returns {Array<import('../../domain/complaint').ComplaintSourceLink>}
+   */
+  toSourceLinksMeta(linkVerification) {
+    const links = Array.isArray(linkVerification?.links) ? linkVerification.links : [];
+    return links.map((l) => ({
+      url: l.url,
+      resolvedUrl: l.resolvedUrl || undefined,
+      platform: l.platform,
+      status: l.status,
+      authorName: l.authorName || undefined,
+      authorHandle: l.authorHandle || undefined,
+      title: l.title || undefined,
+      caption: l.caption ? String(l.caption).slice(0, 600) : undefined,
+      thumbnailUrl: l.thumbnailUrl || undefined,
+      reason: l.reason || undefined,
+    }));
+  }
+
+  mergeSourceLinks(existingLinks = [], newLinks = []) {
+    const merged = Array.isArray(existingLinks) ? [...existingLinks] : [];
+    const seen = new Set(merged.map((l) => l?.url).filter(Boolean));
+    for (const item of (newLinks || [])) {
+      if (!item || !item.url || seen.has(item.url)) continue;
+      seen.add(item.url);
+      merged.push(item);
+    }
+    return merged;
+  }
+
+  formatSourceLinksReportText(sourceLinks = []) {
+    if (!Array.isArray(sourceLinks) || sourceLinks.length === 0) return '';
+    const blocks = sourceLinks.map((l, idx) => {
+      const author = [l.authorName, l.authorHandle].filter(Boolean).join(' ');
+      const lines = [
+        `[Tautan Terverifikasi #${idx + 1} — ${l.platform} (${l.status})]`,
+        `URL: ${l.resolvedUrl || l.url}`,
+      ];
+      if (author) lines.push(`Akun: ${author}`);
+      if (l.caption) lines.push(`Keterangan: ${l.caption}`);
+      else if (l.title) lines.push(`Judul: ${l.title}`);
+      return lines.join('\n');
+    });
+    return blocks.join('\n\n');
+  }
+
+  /**
    * Ekstraksi cerdas entitas pengaduan dari teks jawaban WA BOT & AI Routing
    */
   extractComplaintFromBotReply(replyText, userMessageText = '', senderInfo = {}, routingDecision = {}) {
     if (!replyText) return null;
+
+    const sourceLinks = this.toSourceLinksMeta(senderInfo.linkVerification);
+    const verifiedLinkText = sourceLinks
+      .filter((l) => l.status === 'VERIFIED' || l.status === 'PARTIAL')
+      .map((l) => l.caption || l.title || '')
+      .filter(Boolean)
+      .join(' ');
+    const combinedUserAndLinkText = [userMessageText, verifiedLinkText].filter(Boolean).join('\n').trim();
 
     const hasRecapTitle =
       /Ringkasan Laporan Pengaduan/i.test(replyText) ||
@@ -95,11 +151,11 @@ class ComplaintService {
 
     const isEmergencyRouting = routingDecision?.isEmergency === true || routingDecision?.prioritas === 'KRITIS';
     const isComplaintIntent = routingDecision?.intent === 'PENGADUAN';
-    const hasLocationHint = /\b(jl\.?|jalan|desa|kelurahan|kec\.?|kecamatan|kp\.?|kampung|rt|rw|jembatan|saluran|irigasi|sungai|tebing|garut)\b/i.test(userMessageText || '');
+    const hasLocationHint = /\b(jl\.?|jalan|desa|kelurahan|kec\.?|kecamatan|kp\.?|kampung|rt|rw|jembatan|saluran|irigasi|sungai|tebing|garut)\b/i.test(combinedUserAndLinkText);
     const botAskingMissingInfo = /(?:mohon|silakan)\s+(?:sertakan|lengkapi|kirimkan|informasikan)\s+.*(?:lokasi|alamat|detail)/i.test(replyText);
 
     // Tangkap jika ada ringkasan resmi, ATAU jika kondisi darurat/KRITIS, ATAU pengaduan lengkap dengan lokasi
-    if (!hasRecapTitle && !isEmergencyRouting && !(isComplaintIntent && hasLocationHint && !botAskingMissingInfo && (userMessageText || '').length >= 25)) {
+    if (!hasRecapTitle && !isEmergencyRouting && !(isComplaintIntent && hasLocationHint && !botAskingMissingInfo && combinedUserAndLinkText.length >= 25)) {
       return null;
     }
 
@@ -188,13 +244,14 @@ class ComplaintService {
       lokasi: rawLokasi,
       kecamatan,
       judul: rawJudul,
-      deskripsi: userMessageText || rawJudul,
+      deskripsi: combinedUserAndLinkText || rawJudul,
       bidang,
       bidangLabel,
       kategori,
       prioritas,
       langkahPenanganan: langkah,
-      ringkasanBot: replyText
+      ringkasanBot: replyText,
+      sourceLinks,
     };
   }
 
@@ -372,6 +429,10 @@ class ComplaintService {
         userMessageText,
         senderInfo
       );
+      const sourceLinksReportBlock = this.formatSourceLinksReportText(extracted.sourceLinks);
+      const enrichedFullReportText = sourceLinksReportBlock
+        ? [fullReportText, sourceLinksReportBlock].filter(Boolean).join('\n\n')
+        : fullReportText;
 
       // Cek apakah sudah ada tiket aktif (PENDING/DIPROSES) pada percakapan & bidang yang sama dalam 2 jam terakhir (cegah spam forward berulang)
       const existing = complaints.find(c => {
@@ -395,8 +456,11 @@ class ComplaintService {
         if (userMessageText && userMessageText.length > (existing.deskripsi || '').length) {
           existing.deskripsi = userMessageText;
         }
-        if (fullReportText) {
-          existing.pesanLaporan = fullReportText;
+        if (enrichedFullReportText) {
+          existing.pesanLaporan = enrichedFullReportText;
+        }
+        if (extracted.sourceLinks && extracted.sourceLinks.length > 0) {
+          existing.sourceLinks = this.mergeSourceLinks(existing.sourceLinks, extracted.sourceLinks);
         }
         if (attachments.length > 0) {
           existing.buktiLampiran = this.mergeTicketAttachments(existing.buktiLampiran, attachments);
@@ -472,8 +536,9 @@ class ComplaintService {
         kecamatan: extracted.kecamatan,
         judul: extracted.judul,
         deskripsi: extracted.deskripsi,
-        pesanLaporan: fullReportText || extracted.deskripsi,
+        pesanLaporan: enrichedFullReportText || extracted.deskripsi,
         buktiLampiran: this.mergeTicketAttachments([], attachments),
+        sourceLinks: extracted.sourceLinks && extracted.sourceLinks.length > 0 ? extracted.sourceLinks : undefined,
         forwardedAttachmentKeys: attachmentKeys,
         bidang: extracted.bidang,
         bidangLabel: extracted.bidangLabel,

@@ -79,7 +79,6 @@ export function CreateComplaintModal({
 
     const success = await onSubmit(payload);
     if (success) {
-      // Reset form
       setPelapor('');
       setNomorKontak('');
       setLokasi('');
@@ -91,26 +90,26 @@ export function CreateComplaintModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="glass-card max-w-2xl w-full p-6 border border-white/20 shadow-2xl relative bg-slate-900/95 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+      <div className="bg-white max-w-2xl w-full p-6 rounded-2xl border border-slate-200 shadow-xl relative max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           disabled={isSubmitting}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors cursor-pointer"
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2 mb-1">
-          <PlusCircle className="w-5 h-5 text-blue-400" />
-          <h2 className="text-base font-bold text-white">Catat Pengaduan Warga Baru</h2>
+          <PlusCircle className="w-5 h-5 text-[#0F4C81]" />
+          <h2 className="text-base font-bold text-slate-900">Catat Pengaduan Warga Baru</h2>
         </div>
-        <p className="text-xs text-slate-400 mb-4">
-          Pendaftaran tiket pengaduan manual oleh operator Command Center Dinas PUPR Garut.
+        <p className="text-xs text-slate-500 mb-4">
+          Pendaftaran tiket pengaduan manual oleh operator Dinas PUPR Kabupaten Garut.
         </p>
 
         {formError && (
-          <div className="p-3 mb-4 rounded-xl bg-red-950/40 border border-red-500/30 text-xs text-red-300">
+          <div className="p-3 mb-4 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
             {formError}
           </div>
         )}
@@ -118,56 +117,56 @@ export function CreateComplaintModal({
         <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
-                Nama Pelapor <span className="text-red-400">*</span>
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                Nama Pelapor <span className="text-rose-600">*</span>
               </label>
               <input
                 required
                 value={pelapor}
                 onChange={(e) => setPelapor(e.target.value)}
                 placeholder="Contoh: Bpk. Kurnia / Warga RW 05"
-                className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Nomor Kontak / WhatsApp
               </label>
               <input
                 value={nomorKontak}
                 onChange={(e) => setNomorKontak(e.target.value)}
                 placeholder="Contoh: 081234567890"
-                className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="md:col-span-2">
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
-                Lokasi Detail <span className="text-red-400">*</span>
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                Lokasi Detail <span className="text-rose-600">*</span>
               </label>
               <input
                 required
                 value={lokasi}
                 onChange={(e) => setLokasi(e.target.value)}
                 placeholder="Contoh: Jl. Pembangunan No. 12, Kp. Sukaregang"
-                className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Kecamatan
               </label>
               <select
                 value={kecamatan}
                 onChange={(e) => setKecamatan(e.target.value)}
-                className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81] cursor-pointer"
               >
                 {KECAMATAN_GARUT.map((kec) => (
-                  <option key={kec} value={kec} className="bg-slate-900 text-white">
+                  <option key={kec} value={kec}>
                     {kec}
                   </option>
                 ))}
@@ -177,7 +176,7 @@ export function CreateComplaintModal({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Bidang PUPR
               </label>
               <select
@@ -191,10 +190,10 @@ export function CreateComplaintModal({
                   else if (b === 'AMPL') setKategori('Drainase & Sanitasi');
                   else if (b === 'PENATAAN_RUANG') setKategori('Tata Ruang / KRK');
                 }}
-                className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81] cursor-pointer"
               >
                 {BIDANG_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id} className="bg-slate-900 text-white">
+                  <option key={opt.id} value={opt.id}>
                     {opt.label}
                   </option>
                 ))}
@@ -202,85 +201,85 @@ export function CreateComplaintModal({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Kategori Permasalahan
               </label>
               <input
                 value={kategori}
                 onChange={(e) => setKategori(e.target.value)}
                 placeholder="Contoh: Kerusakan Jalan, Irigasi"
-                className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Tingkat Prioritas
               </label>
               <select
                 value={prioritas}
                 onChange={(e) => setPrioritas(e.target.value as ComplaintPriority)}
-                className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81] cursor-pointer"
               >
-                <option value="NORMAL" className="bg-slate-900 text-white">NORMAL</option>
-                <option value="TINGGI" className="bg-slate-900 text-white">TINGGI</option>
-                <option value="KRITIS" className="bg-slate-900 text-white">KRITIS (Darurat)</option>
-                <option value="RENDAH" className="bg-slate-900 text-white">RENDAH</option>
+                <option value="NORMAL">NORMAL</option>
+                <option value="TINGGI">TINGGI</option>
+                <option value="KRITIS">KRITIS (Darurat)</option>
+                <option value="RENDAH">RENDAH</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
-              Judul Pengaduan <span className="text-red-400">*</span>
+            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Judul Pengaduan <span className="text-rose-600">*</span>
             </label>
             <input
               required
               value={judul}
               onChange={(e) => setJudul(e.target.value)}
-              placeholder="Contoh: Jalan Ambles Sedalam 30cm Rawan Kecelakaan di Dekat Jembatan"
-              className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+              placeholder="Contoh: Jalan Ambles Rawan Kecelakaan di Dekat Jembatan"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
               Keterangan / Rincian Pengaduan
             </label>
             <textarea
               rows={3}
               value={deskripsi}
               onChange={(e) => setDeskripsi(e.target.value)}
-              placeholder="Jelaskan kondisi kronologi kerusakan atau permohonan penanganan secara lengkap..."
-              className="w-full bg-slate-800/80 border border-white/10 rounded-xl p-3 text-white outline-none focus:border-blue-500/50 resize-none"
+              placeholder="Jelaskan kondisi kronologi kerusakan atau permohonan penanganan..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81] resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
               Petugas / Operator yang Ditugaskan
             </label>
             <input
               value={assignedOperator}
               onChange={(e) => setAssignedOperator(e.target.value)}
-              placeholder="Contoh: TRC Bina Marga (Pak Dedi) / Tim OP Irigasi SDA"
-              className="w-full bg-slate-800/80 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+              placeholder="Contoh: TRC Bina Marga / Tim OP Irigasi SDA"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 outline-none focus:bg-white focus:border-[#0F4C81]"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 text-slate-300 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold rounded-lg transition-all cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 px-5 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] disabled:opacity-50 text-white font-bold rounded-lg transition-colors cursor-pointer"
             >
               {isSubmitting ? (
                 <>

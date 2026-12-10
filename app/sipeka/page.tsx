@@ -2,24 +2,19 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { 
-  Building2, 
-  Calculator, 
-  PlusCircle, 
-  MapPin, 
-  Clock, 
-  CheckCircle2, 
-  AlertTriangle, 
-  FileText, 
-  Lock, 
-  Unlock, 
-  ChevronRight, 
-  Send, 
-  Award,
+import {
+  Building2,
+  Calculator,
+  PlusCircle,
+  Clock,
+  CheckCircle2,
+  FileText,
+  Lock,
+  Unlock,
+  ChevronRight,
   Search,
-  Filter
 } from 'lucide-react';
-import { PermohonanPenilaian, StatusPermohonan } from '@/sipeka/types';
+import { PermohonanPenilaian } from '@/sipeka/types';
 import { WorkflowStepper } from '@/components/sipeka/WorkflowStepper';
 import { cn } from '@/lib/utils';
 
@@ -46,7 +41,6 @@ export default function SipekaDashboardPage() {
     loadData();
   }, []);
 
-  // Filtered List
   const filteredList = permohonanList.filter((p) => {
     const matchStatus = selectedStatus === 'ALL' || p.status === selectedStatus;
     const matchSearch =
@@ -56,123 +50,114 @@ export default function SipekaDashboardPage() {
     return matchStatus && matchSearch;
   });
 
-  // Metrik Ringkasan
   const totalPermohonan = permohonanList.length;
   const dalamProses = permohonanList.filter((p) => p.status !== 'SELESAI' && p.status !== 'DRAFT').length;
   const menungguSkm = permohonanList.filter((p) => p.status === 'MENUNGGU_SKM').length;
   const selesaiArsip = permohonanList.filter((p) => p.status === 'SELESAI').length;
 
   return (
-    <div className="min-h-screen p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* Top Banner Kedinasan PUPR Garut */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0A2540] via-[#0D1B2A] to-[#0A111F] border border-[#F2A900]/30 p-6 md:p-8 shadow-2xl">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#F2A900]/20 text-[#F2A900] border border-[#F2A900]/40">
-              <Building2 className="w-4 h-4" />
+    <div className="space-y-5 max-w-[1440px] mx-auto pb-10">
+      {/* Header Kedinasan PUPR Garut */}
+      <div className="glass-card p-6 border-t-4 border-t-[#0F4C81]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-[#0F4C81] border border-amber-200">
+              <Building2 className="w-3.5 h-3.5 text-[#F4B400]" />
               <span>Bidang Bangunan Gedung • Dinas PUPR Kabupaten Garut</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
-              SIPEKA (Sistem Penilaian Kerusakan Bangunan Gedung)
+            <h1 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight">
+              SIPEKA — Sistem Penilaian Kerusakan Bangunan Gedung
             </h1>
-            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Platform SPBE terpadu dengan standar IDDS untuk penilaian kuantitatif 2-tahap KemenPUPR, delegated cloud storage 0 MB Dinas, validasi berjenjang, dan Tanda Tangan Elektronik (TTE) legal BSrE.
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Platform SPBE penilaian kuantitatif 2-tahap standar KemenPUPR, validasi berjenjang, dan arsip Tanda Tangan Elektronik (TTE).
             </p>
           </div>
 
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
               href="/sipeka/kalkulator"
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0A2540] text-[#F2A900] border border-[#F2A900]/40 hover:bg-[#0A2540]/80 transition-all flex items-center gap-2 shadow-md"
+              className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0F4C81] border border-slate-200 hover:bg-slate-50 transition-colors flex items-center gap-1.5"
             >
-              <Calculator className="w-4 h-4" />
+              <Calculator className="w-4 h-4 text-[#F4B400]" />
               <span>Kalkulator PUPR</span>
             </Link>
 
             <Link
               href="/sipeka/permohonan/baru"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2 shadow-lg shadow-[#F2A900]/20"
+              className="px-4 py-2 rounded-lg text-xs font-bold bg-[#0F4C81] text-white hover:bg-[#0B3A63] transition-colors flex items-center gap-1.5"
             >
-              <PlusCircle className="w-4 h-4" />
+              <PlusCircle className="w-4 h-4 text-[#F4B400]" />
               <span>Ajukan Permohonan</span>
             </Link>
           </div>
         </div>
-
-        {/* Ornamen Latar IDDS */}
-        <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-[#F2A900]/5 rounded-full blur-3xl pointer-events-none" />
       </div>
 
-      {/* Stepper Workflow 10 Tahap IDDS (Default sample pada tahap 2) */}
+      {/* KPI Ringkas 4 Kolom */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div className="glass-card p-4">
+          <div className="flex items-center justify-between text-slate-500 mb-1">
+            <span className="text-xs font-semibold">Total Permohonan</span>
+            <FileText className="w-4 h-4 text-[#0F4C81]" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 font-mono">{totalPermohonan}</div>
+          <span className="text-[11px] text-slate-500 mt-0.5 block">Tercatat di sistem</span>
+        </div>
+
+        <div className="glass-card p-4">
+          <div className="flex items-center justify-between text-slate-500 mb-1">
+            <span className="text-xs font-semibold">Dalam Proses</span>
+            <Clock className="w-4 h-4 text-sky-600" />
+          </div>
+          <div className="text-2xl font-bold text-sky-700 font-mono">{dalamProses}</div>
+          <span className="text-[11px] text-slate-500 mt-0.5 block">Disposisi &amp; Analisis</span>
+        </div>
+
+        <div className="glass-card p-4 border-l-4 border-l-[#F4B400]">
+          <div className="flex items-center justify-between text-slate-500 mb-1">
+            <span className="text-xs font-semibold">Menunggu SKM</span>
+            <Lock className="w-4 h-4 text-amber-600" />
+          </div>
+          <div className="text-2xl font-bold text-amber-700 font-mono">{menungguSkm}</div>
+          <span className="text-[11px] text-amber-700 mt-0.5 block">Perlu pengisian survei</span>
+        </div>
+
+        <div className="glass-card p-4 border-l-4 border-l-[#2E7D32]">
+          <div className="flex items-center justify-between text-slate-500 mb-1">
+            <span className="text-xs font-semibold">Selesai &amp; Ter-TTE</span>
+            <CheckCircle2 className="w-4 h-4 text-[#2E7D32]" />
+          </div>
+          <div className="text-2xl font-bold text-[#2E7D32] font-mono">{selesaiArsip}</div>
+          <span className="text-[11px] text-[#2E7D32] mt-0.5 block">Dokumen resmi terbit</span>
+        </div>
+      </div>
+
       <WorkflowStepper currentStatus={permohonanList[0]?.status || 'SUBMITTED'} />
 
-      {/* Grid Metrik Ringkasan (IDDS KPI Cards) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-[#111B2E] border border-white/10 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Total Permohonan</span>
-            <FileText className="w-4 h-4 text-[#F2A900]" />
-          </div>
-          <div className="text-2xl font-black text-white">{totalPermohonan}</div>
-          <span className="text-[10px] text-slate-400 mt-1 block">Tercatat di Database</span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#111B2E] border border-white/10 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Dalam Proses / Disposisi</span>
-            <Clock className="w-4 h-4 text-blue-400" />
-          </div>
-          <div className="text-2xl font-black text-blue-400">{dalamProses}</div>
-          <span className="text-[10px] text-slate-400 mt-1 block">Tahap 2 s/d Tahap 8</span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#111B2E] border border-amber-500/20 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Menunggu SKM</span>
-            <Lock className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-2xl font-black text-amber-400">{menungguSkm}</div>
-          <span className="text-[10px] text-amber-300 mt-1 block">Unduh Terkunci Gate SKM</span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#111B2E] border border-emerald-500/20 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-semibold">Selesai & Ter-TTE</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-2xl font-black text-emerald-400">{selesaiArsip}</div>
-          <span className="text-[10px] text-emerald-300 mt-1 block">Legalitas BSrE Terbit</span>
-        </div>
-      </div>
-
-      {/* Bagian Daftar Permohonan Penilaian */}
-      <div className="bg-[#111B2E] border border-white/10 rounded-2xl p-5 md:p-6 shadow-xl space-y-4">
-        {/* Filter & Search Bar */}
+      {/* Daftar Permohonan */}
+      <div className="glass-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-white">Daftar Berkas Permohonan Penilaian Kerusakan</h3>
-            <p className="text-xs text-slate-400">Pantau proses permohonan mandiri, disposisi, dan legalitas TTE</p>
+            <h2 className="text-sm font-bold text-slate-900">Daftar Berkas Permohonan Penilaian Kerusakan</h2>
+            <p className="text-xs text-slate-500">Pantau proses permohonan, disposisi, dan legalitas TTE</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Search Input */}
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Cari nomor tiket atau gedung..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-3 py-1.5 text-xs text-white bg-slate-900 border border-white/10 rounded-xl focus:outline-none focus:border-[#F2A900] w-52 md:w-64"
+                className="pl-8 pr-3 py-1.5 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-[#0F4C81] w-52 md:w-60"
               />
             </div>
 
-            {/* Filter Status */}
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-3 py-1.5 text-xs text-white bg-slate-900 border border-white/10 rounded-xl focus:outline-none focus:border-[#F2A900]"
+              className="px-3 py-1.5 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0F4C81]"
             >
               <option value="ALL">Semua Status</option>
               <option value="SUBMITTED">Tahap 1: Pengajuan Mandiri</option>
@@ -188,84 +173,83 @@ export default function SipekaDashboardPage() {
           </div>
         </div>
 
-        {/* Tabel / Kartu Permohonan */}
         {isLoading ? (
-          <div className="py-12 text-center text-xs text-slate-400 animate-pulse">
+          <div className="py-12 text-center text-xs text-slate-500">
             Memuat data permohonan penilaian bangunan gedung...
           </div>
         ) : filteredList.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 text-xs">
+          <div className="py-12 text-center text-slate-500 text-xs">
             Belum ada permohonan yang sesuai kriteria pencarian.
           </div>
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-slate-100">
             {filteredList.map((item) => {
               const isLocked = item.status !== 'SELESAI';
               return (
-                <div key={item.id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-white/[0.02] p-3 rounded-xl transition-colors">
-                  {/* Info Gedung & Tiket */}
+                <div
+                  key={item.id}
+                  className="py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50 px-3 rounded-lg transition-colors"
+                >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#F2A900]">
+                      <span className="font-mono text-xs font-bold text-[#0F4C81]">
                         {item.nomor_permohonan}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#0A2540] text-slate-300 border border-white/10">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                         {item.alt_form === 'ALT_A' ? '1 Lantai' : item.alt_form === 'ALT_B' ? '2 Lantai' : '3+ Lantai'}
                       </span>
                       {item.butuh_survey && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-950/40 text-amber-300 border border-amber-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                           Survey Lapangan
                         </span>
                       )}
                     </div>
 
-                    <h4 className="text-sm font-bold text-white">
+                    <h4 className="text-sm font-bold text-slate-900">
                       {item.bangunan?.nama_bangunan || 'Gedung Bangunan Negara'}
                     </h4>
 
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
                       <span>Pemohon: {item.pengelola?.nama_lengkap || 'Pengelola BG'}</span>
                       <span>•</span>
                       <span>Tanggal: {item.created_at.split('T')[0]}</span>
                     </div>
                   </div>
 
-                  {/* Status & Action */}
                   <div className="flex items-center gap-4 shrink-0 justify-between md:justify-end">
-                    {/* Status Badge */}
                     <div className="text-left md:text-right">
-                      <span className={cn(
-                        "px-3 py-1 rounded-full text-xs font-bold inline-block border",
-                        item.status === 'SELESAI' && "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-                        item.status === 'MENUNGGU_SKM' && "bg-amber-500/20 text-amber-300 border-amber-500/40",
-                        item.status !== 'SELESAI' && item.status !== 'MENUNGGU_SKM' && "bg-blue-500/20 text-blue-300 border-blue-500/40"
-                      )}>
+                      <span
+                        className={cn(
+                          'px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-block border',
+                          item.status === 'SELESAI' && 'bg-emerald-50 text-[#2E7D32] border-emerald-200',
+                          item.status === 'MENUNGGU_SKM' && 'bg-amber-50 text-amber-800 border-amber-200',
+                          item.status !== 'SELESAI' && item.status !== 'MENUNGGU_SKM' && 'bg-blue-50 text-[#0F4C81] border-blue-200'
+                        )}
+                      >
                         {item.status.replace(/_/g, ' ')}
                       </span>
 
-                      {/* Download Lock status */}
-                      <div className="flex items-center md:justify-end gap-1 text-[10px] text-slate-400 mt-1">
+                      <div className="flex items-center md:justify-end gap-1 text-[10px] text-slate-500 mt-1">
                         {isLocked ? (
                           <>
-                            <Lock className="w-3 h-3 text-amber-400" />
+                            <Lock className="w-3 h-3 text-amber-600" />
                             <span>Unduh Terkunci (SKM)</span>
                           </>
                         ) : (
                           <>
-                            <Unlock className="w-3 h-3 text-emerald-400" />
+                            <Unlock className="w-3 h-3 text-[#2E7D32]" />
                             <span>Surat Legal Terbuka</span>
                           </>
                         )}
                       </div>
                     </div>
 
-                    {/* Tombol Aksi Detail */}
                     <Link
                       href={`/sipeka/permohonan/${item.id}`}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A2540] text-[#F2A900] border border-[#F2A900]/30 hover:bg-[#0A2540]/80 transition-all flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-[#0F4C81] border border-slate-200 hover:bg-blue-50 transition-colors flex items-center gap-1"
                     >
-                      <span>Kelola & Detail</span>
-                      <ChevronRight className="w-4 h-4" />
+                      <span>Detail</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -277,4 +261,3 @@ export default function SipekaDashboardPage() {
     </div>
   );
 }
-

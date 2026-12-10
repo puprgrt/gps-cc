@@ -200,8 +200,8 @@ export function WhatsAppIntegrationsHub() {
   if (isLoading || !settings) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
-        <p className="text-sm text-slate-400 font-medium">Memuat Pengaturan Integrasi WhatsApp Center...</p>
+        <RefreshCw className="w-8 h-8 text-[#0F4C81] animate-spin" />
+        <p className="text-sm text-slate-500 font-medium">Memuat Pengaturan Integrasi WhatsApp Center...</p>
       </div>
     );
   }
@@ -211,31 +211,31 @@ export function WhatsAppIntegrationsHub() {
       {/* ------------------------------------------------------------- */}
       {/* 1. TOP HEADER & BREADCRUMB                                    */}
       {/* ------------------------------------------------------------- */}
-      <div className="glass-card rounded-2xl border border-white/10 p-6 shadow-2xl bg-gradient-to-r from-[#0F4C81]/40 via-[#161B22] to-[#0D1117] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div className="glass-card rounded-2xl border border-slate-200 p-6 shadow-2xl bg-white border-t-4 border-t-[#0F4C81] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-3xl">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Link href="/" className="hover:text-blue-400 transition-colors">Dashboard</Link>
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <Link href="/" className="hover:text-[#0F4C81] transition-colors">Dashboard</Link>
             <span>/</span>
-            <Link href="/whatsapp" className="hover:text-blue-400 transition-colors">WhatsApp Center</Link>
+            <Link href="/whatsapp" className="hover:text-[#0F4C81] transition-colors">WhatsApp Center</Link>
             <span>/</span>
-            <span className="text-white font-medium">Integrasi Aplikasi Eksternal</span>
+            <span className="text-slate-900 font-medium">Integrasi Aplikasi Eksternal</span>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-emerald-500/20 border border-blue-400/30 flex items-center justify-center shrink-0 shadow-inner">
-              <Share2 className="w-5 h-5 text-blue-400" />
+              <Share2 className="w-5 h-5 text-[#0F4C81]" />
             </div>
             <div>
-              <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-3 flex-wrap">
+              <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-3 flex-wrap">
                 Pengaturan Integrasi & Gateway WhatsApp
-                <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-[11px]">
+                <Badge className="bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40 text-[11px]">
                   ⚡ Baileys Gateway Online
                 </Badge>
-                <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/40 text-[11px]">
+                <Badge className="bg-blue-500/20 text-[#0F4C81] border-blue-500/40 text-[11px]">
                   🔒 HMAC SHA-256
                 </Badge>
               </h1>
-              <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+              <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
                 Sambungkan obrolan WhatsApp Center PUPR Garut ke Chatwoot Omnichannel, n8n/Zapier Webhooks, Sistem SIMBG, Telegram TRC, dan Custom AI Pipeline.
               </p>
             </div>
@@ -244,7 +244,7 @@ export function WhatsAppIntegrationsHub() {
 
         <div className="flex items-center gap-3 w-full lg:w-auto justify-end flex-wrap">
           <Link href="/whatsapp">
-            <Button variant="outline" className="bg-white/5 border-white/10 hover:bg-white/10 text-slate-200 text-xs h-9 gap-2">
+            <Button variant="outline" className="bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-800 text-xs h-9 gap-2">
               <ArrowLeft className="w-4 h-4" />
               Kembali ke WhatsApp
             </Button>
@@ -268,13 +268,13 @@ export function WhatsAppIntegrationsHub() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 flex items-center justify-between text-xs shadow-lg"
+            className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-[#2E7D32] flex items-center justify-between text-xs shadow-lg"
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#2E7D32] shrink-0" />
               <span className="font-semibold">Pengaturan integrasi WhatsApp Center berhasil disimpan dan diterapkan ke gateway!</span>
             </div>
-            <button onClick={() => setSaveSuccess(false)} className="text-emerald-300 hover:text-white">✕</button>
+            <button onClick={() => setSaveSuccess(false)} className="text-[#2E7D32] hover:text-slate-900">✕</button>
           </motion.div>
         )}
         {errorMessage && (
@@ -282,13 +282,13 @@ export function WhatsAppIntegrationsHub() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="p-4 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 flex items-center justify-between text-xs shadow-lg"
+            className="p-4 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-700 flex items-center justify-between text-xs shadow-lg"
           >
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-rose-700 shrink-0" />
               <span>{errorMessage}</span>
             </div>
-            <button onClick={() => setErrorMessage(null)} className="text-rose-300 hover:text-white">✕</button>
+            <button onClick={() => setErrorMessage(null)} className="text-rose-700 hover:text-slate-900">✕</button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -297,62 +297,62 @@ export function WhatsAppIntegrationsHub() {
       {/* 2. TOP KPI CARDS                                              */}
       {/* ------------------------------------------------------------- */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-md">
+        <div className="glass-card p-4 rounded-xl border border-slate-200 flex items-center justify-between shadow-md">
           <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Konektor Aktif</div>
-            <div className="text-2xl font-black text-white font-mono mt-1">
-              {summaryStats?.totalActiveConnectors || 4} <span className="text-xs font-normal text-slate-400">/ 6 Layanan</span>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Konektor Aktif</div>
+            <div className="text-2xl font-black text-slate-900 font-mono mt-1">
+              {summaryStats?.totalActiveConnectors || 4} <span className="text-xs font-normal text-slate-500">/ 6 Layanan</span>
             </div>
-            <div className="text-[10px] text-emerald-400 font-medium mt-1 flex items-center gap-1">
+            <div className="text-[10px] text-[#2E7D32] font-medium mt-1 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3" /> Gateway Berjalan Normal
             </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center shadow-inner">
+          <div className="w-11 h-11 rounded-xl bg-blue-500/10 text-[#0F4C81] border border-blue-500/20 flex items-center justify-center shadow-inner">
             <Radio className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-md">
+        <div className="glass-card p-4 rounded-xl border border-slate-200 flex items-center justify-between shadow-md">
           <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Webhook Forward (24h)</div>
-            <div className="text-2xl font-black text-emerald-400 font-mono mt-1">
-              {summaryStats?.totalWebhooksSent24h || 1808} <span className="text-xs font-normal text-slate-400">Events</span>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Webhook Forward (24h)</div>
+            <div className="text-2xl font-black text-[#2E7D32] font-mono mt-1">
+              {summaryStats?.totalWebhooksSent24h || 1808} <span className="text-xs font-normal text-slate-500">Events</span>
             </div>
-            <div className="text-[10px] text-emerald-400 font-medium mt-1 flex items-center gap-1">
+            <div className="text-[10px] text-[#2E7D32] font-medium mt-1 flex items-center gap-1">
               <Zap className="w-3 h-3" /> Sukses 99.7%
             </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shadow-inner">
+          <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-[#2E7D32] border border-emerald-500/20 flex items-center justify-center shadow-inner">
             <Webhook className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-md">
+        <div className="glass-card p-4 rounded-xl border border-slate-200 flex items-center justify-between shadow-md">
           <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Rata-Rata Latensi</div>
-            <div className="text-2xl font-black text-purple-400 font-mono mt-1">
-              {summaryStats?.avgDeliveryLatencyMs || 185} <span className="text-xs font-normal text-slate-400">ms</span>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Rata-Rata Latensi</div>
+            <div className="text-2xl font-black text-purple-700 font-mono mt-1">
+              {summaryStats?.avgDeliveryLatencyMs || 185} <span className="text-xs font-normal text-slate-500">ms</span>
             </div>
-            <div className="text-[10px] text-purple-400 font-medium mt-1 flex items-center gap-1">
+            <div className="text-[10px] text-purple-700 font-medium mt-1 flex items-center gap-1">
               <Clock className="w-3 h-3" /> Fast Ingest Processing
             </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center shadow-inner">
+          <div className="w-11 h-11 rounded-xl bg-purple-500/10 text-purple-700 border border-purple-500/20 flex items-center justify-center shadow-inner">
             <Activity className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="glass-card p-4 rounded-xl border border-white/10 flex items-center justify-between shadow-md">
+        <div className="glass-card p-4 rounded-xl border border-slate-200 flex items-center justify-between shadow-md">
           <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kunci REST API Aktif</div>
-            <div className="text-2xl font-black text-amber-400 font-mono mt-1">
-              {settings.apiKeys.filter((k: RestApiKeyItem) => k.isActive).length} <span className="text-xs font-normal text-slate-400">Aplikasi</span>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kunci REST API Aktif</div>
+            <div className="text-2xl font-black text-amber-700 font-mono mt-1">
+              {settings.apiKeys.filter((k: RestApiKeyItem) => k.isActive).length} <span className="text-xs font-normal text-slate-500">Aplikasi</span>
             </div>
-            <div className="text-[10px] text-amber-400 font-medium mt-1 flex items-center gap-1">
+            <div className="text-[10px] text-amber-700 font-medium mt-1 flex items-center gap-1">
               <Lock className="w-3 h-3" /> Token Auth Protected
             </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center shadow-inner">
+          <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-700 border border-amber-500/20 flex items-center justify-center shadow-inner">
             <Key className="w-5 h-5" />
           </div>
         </div>
@@ -361,7 +361,7 @@ export function WhatsAppIntegrationsHub() {
       {/* ------------------------------------------------------------- */}
       {/* 3. NAVIGATION TABS                                            */}
       {/* ------------------------------------------------------------- */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-white/10 custom-scrollbar text-xs font-semibold">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 custom-scrollbar text-xs font-semibold">
         {[
           { id: 'overview', label: '📊 Ikhtisar Konektor', badge: '' },
           { id: 'bidang_forwarding', label: '🏛️ Nomor WA 7 Bidang & Disposisi', badge: '7 Bidang' },
@@ -381,13 +381,13 @@ export function WhatsAppIntegrationsHub() {
             className={`px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
               activeTab === tab.id
                 ? 'bg-blue-600 text-white shadow-md font-bold'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             <span>{tab.label}</span>
             {tab.badge && (
               <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-blue-500/20 text-blue-300'
+                activeTab === tab.id ? 'bg-white/20 text-slate-900' : 'bg-blue-500/20 text-[#0F4C81]'
               }`}>
                 {tab.badge}
               </span>
@@ -409,168 +409,168 @@ export function WhatsAppIntegrationsHub() {
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Bidang Forwarding Card in Overview */}
-          <div className="glass-card p-5 rounded-2xl border border-blue-500/40 bg-blue-950/20 flex flex-col justify-between space-y-4 hover:border-blue-400 transition-all shadow-md">
+          <div className="glass-card p-5 rounded-2xl border border-blue-500/40 bg-blue-50 flex flex-col justify-between space-y-4 hover:border-blue-400 transition-all shadow-md">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-[#0F4C81] border border-blue-500/30 flex items-center justify-center font-bold">
                   🏛️
                 </div>
-                <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
+                <Badge className="bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40">
                   7 Bidang PUPR Siap
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-white">Nomor WA 7 Bidang & Disposisi</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900">Nomor WA 7 Bidang & Disposisi</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Kelola nomor WhatsApp resmi masing-masing bidang (Bina Marga, SDA, PBG, Tata Ruang, AMPL, Jakon, Sekretariat) untuk disposisi otomatis pengaduan & permohonan.
               </p>
             </div>
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-emerald-400 font-mono">PURI 6-Tier Smart Routing</span>
-              <Button onClick={() => setActiveTab('bidang_forwarding')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-blue-500/30 bg-blue-600/20 hover:bg-blue-600/30 text-white cursor-pointer">
+            <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-[#2E7D32] font-mono">PURI 6-Tier Smart Routing</span>
+              <Button onClick={() => setActiveTab('bidang_forwarding')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-blue-500/30 bg-blue-600/20 hover:bg-blue-600/30 text-slate-900 cursor-pointer">
                 Atur Nomor Bidang <ArrowUpRight className="w-3 h-3" />
               </Button>
             </div>
           </div>
 
           {/* Chatwoot Card */}
-          <div className="glass-card p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
+          <div className="glass-card p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-[#0F4C81] border border-blue-500/30 flex items-center justify-center font-bold">
                   💬
                 </div>
-                <Badge className={settings.chatwoot.isActive ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-500/20 text-slate-400'}>
+                <Badge className={settings.chatwoot.isActive ? 'bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40' : 'bg-slate-500/20 text-slate-500'}>
                   {settings.chatwoot.isActive ? '🟢 Tersambung' : '⚪ Nonaktif'}
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-white">Chatwoot Omnichannel Inbox</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900">Chatwoot Omnichannel Inbox</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Menyinkronkan percakapan WhatsApp ke dashboard helpdesk multi-agen Chatwoot dengan auto-tagging 6-Tier AI PURI.
               </p>
             </div>
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">ID Akun: {settings.chatwoot.accountId}</span>
-              <Button onClick={() => setActiveTab('chatwoot')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-white/10 hover:bg-white/10">
+            <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500 font-mono">ID Akun: {settings.chatwoot.accountId}</span>
+              <Button onClick={() => setActiveTab('chatwoot')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-slate-200 hover:bg-slate-100">
                 Atur Koneksi <ArrowUpRight className="w-3 h-3" />
               </Button>
             </div>
           </div>
 
           {/* Webhook Card */}
-          <div className="glass-card p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
+          <div className="glass-card p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30 flex items-center justify-center font-bold">
                   🪝
                 </div>
-                <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
+                <Badge className="bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40">
                   {settings.webhooks.filter((w: OutboundWebhookConfig) => w.isActive).length} Webhook Aktif
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-white">Outbound Webhooks (n8n / API)</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900">Outbound Webhooks (n8n / API)</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Forward otomatis pesan masuk, status aduan darurat, dan notifikasi ke server eksternal secara real-time via HTTP POST.
               </p>
             </div>
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">HMAC SHA-256 Protected</span>
-              <Button onClick={() => setActiveTab('webhooks')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-white/10 hover:bg-white/10">
+            <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500 font-mono">HMAC SHA-256 Protected</span>
+              <Button onClick={() => setActiveTab('webhooks')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-slate-200 hover:bg-slate-100">
                 Kelola Webhook <ArrowUpRight className="w-3 h-3" />
               </Button>
             </div>
           </div>
 
           {/* REST API Keys Card */}
-          <div className="glass-card p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
+          <div className="glass-card p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 border border-amber-500/30 flex items-center justify-center font-bold">
                   🔑
                 </div>
-                <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/40">
+                <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/40">
                   {settings.apiKeys.length} Kunci Terdaftar
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-white">REST API Gateway & Tokens</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900">REST API Gateway & Tokens</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Akses programatik untuk aplikasi internal/eksternal agar dapat mengirim pesan WhatsApp via endpoint REST aman.
               </p>
             </div>
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">Rate-Limit Guard</span>
-              <Button onClick={() => setActiveTab('apikeys')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-white/10 hover:bg-white/10">
+            <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500 font-mono">Rate-Limit Guard</span>
+              <Button onClick={() => setActiveTab('apikeys')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-slate-200 hover:bg-slate-100">
                 Kelola Kunci <ArrowUpRight className="w-3 h-3" />
               </Button>
             </div>
           </div>
 
           {/* Telegram TRC Card */}
-          <div className="glass-card p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
+          <div className="glass-card p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-700 border border-sky-500/30 flex items-center justify-center font-bold">
                   ✈️
                 </div>
-                <Badge className={settings.telegramBridge.isActive ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-500/20 text-slate-400'}>
+                <Badge className={settings.telegramBridge.isActive ? 'bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40' : 'bg-slate-500/20 text-slate-500'}>
                   {settings.telegramBridge.isActive ? '🟢 TRC Bridge Aktif' : '⚪ Nonaktif'}
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-white">Telegram TRC Emergency Bridge</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900">Telegram TRC Emergency Bridge</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Meneruskan laporan aduan berkategori KRITIS (longsor, jembatan putus, banjir) langsung ke grup Telegram Tim Reaksi Cepat PUPR.
               </p>
             </div>
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">Filter: Hanya Aduan Kritis</span>
-              <Button onClick={() => setActiveTab('telegram')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-white/10 hover:bg-white/10">
+            <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500 font-mono">Filter: Hanya Aduan Kritis</span>
+              <Button onClick={() => setActiveTab('telegram')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-slate-200 hover:bg-slate-100">
                 Atur Telegram <ArrowUpRight className="w-3 h-3" />
               </Button>
             </div>
           </div>
 
           {/* SIMBG / Perizinan Card */}
-          <div className="glass-card p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
+          <div className="glass-card p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-700 border border-purple-500/30 flex items-center justify-center font-bold">
                   🏛️
                 </div>
-                <Badge className={settings.simbgBridge.isActive ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-500/20 text-slate-400'}>
+                <Badge className={settings.simbgBridge.isActive ? 'bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40' : 'bg-slate-500/20 text-slate-500'}>
                   {settings.simbgBridge.isActive ? '🟢 Sync Aktif' : '⚪ Nonaktif'}
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-white">SIMBG & Portal Perizinan</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900">SIMBG & Portal Perizinan</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Sinkronisasi otomatis status persetujuan PBG dan SLF ke pemohon via pesan notifikasi WhatsApp resmi.
               </p>
             </div>
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">PBG & SLF Notifier</span>
-              <Button onClick={() => setActiveTab('simbg')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-white/10 hover:bg-white/10">
+            <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500 font-mono">PBG & SLF Notifier</span>
+              <Button onClick={() => setActiveTab('simbg')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-slate-200 hover:bg-slate-100">
                 Atur SIMBG <ArrowUpRight className="w-3 h-3" />
               </Button>
             </div>
           </div>
 
           {/* Custom AI Gateway Card */}
-          <div className="glass-card p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
+          <div className="glass-card p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-all">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-700 border border-teal-500/30 flex items-center justify-center font-bold">
                   🤖
                 </div>
-                <Badge className={settings.customAiGateway.isActive ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-500/20 text-slate-400'}>
+                <Badge className={settings.customAiGateway.isActive ? 'bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40' : 'bg-slate-500/20 text-slate-500'}>
                   {settings.customAiGateway.isActive ? '🟢 Custom LLM' : '⚪ PURI Internal'}
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-white">Custom AI & LLM Gateway</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900">Custom AI & LLM Gateway</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Hubungkan WhatsApp dengan agen AI eksternal seperti Dify, Flowise, atau microservice Python FastAPI kustom.
               </p>
             </div>
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">Provider: {settings.customAiGateway.providerName}</span>
-              <Button onClick={() => setActiveTab('custom_ai')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-white/10 hover:bg-white/10">
+            <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500 font-mono">Provider: {settings.customAiGateway.providerName}</span>
+              <Button onClick={() => setActiveTab('custom_ai')} variant="outline" size="sm" className="text-xs h-7 gap-1 border-slate-200 hover:bg-slate-100">
                 Atur AI <ArrowUpRight className="w-3 h-3" />
               </Button>
             </div>
@@ -580,18 +580,18 @@ export function WhatsAppIntegrationsHub() {
 
       {/* TAB 2: CHATWOOT */}
       {activeTab === 'chatwoot' && (
-        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
-          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-white/10">
+        <div className="glass-card p-6 rounded-2xl border border-slate-200 space-y-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-slate-200">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span>💬</span> Konfigurasi Chatwoot Omnichannel Inbox
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Hubungkan nomor WhatsApp Baileys PUPR Garut ke Chatwoot agar operator dapat membalas pesan warga melalui antarmuka web helpdesk Chatwoot.
               </p>
             </div>
-            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-white/10">
-              <span className="text-xs text-slate-300 font-semibold">Aktifkan Integrasi Chatwoot:</span>
+            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200">
+              <span className="text-xs text-slate-700 font-semibold">Aktifkan Integrasi Chatwoot:</span>
               <input
                 type="checkbox"
                 checked={settings.chatwoot.isActive}
@@ -606,7 +606,7 @@ export function WhatsAppIntegrationsHub() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Base URL Server Chatwoot</label>
+              <label className="text-xs font-semibold text-slate-700">Base URL Server Chatwoot</label>
               <Input
                 value={settings.chatwoot.baseUrl}
                 onChange={(e) => setSettings({
@@ -614,13 +614,13 @@ export function WhatsAppIntegrationsHub() {
                   chatwoot: { ...settings.chatwoot, baseUrl: e.target.value }
                 })}
                 placeholder="https://app.chatwoot.com atau https://chatwoot.garutkab.go.id"
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
               <p className="text-[11px] text-slate-500">Domain instans Chatwoot Anda (Cloud atau Self-Hosted).</p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Account ID Chatwoot</label>
+              <label className="text-xs font-semibold text-slate-700">Account ID Chatwoot</label>
               <Input
                 value={settings.chatwoot.accountId}
                 onChange={(e) => setSettings({
@@ -628,13 +628,13 @@ export function WhatsAppIntegrationsHub() {
                   chatwoot: { ...settings.chatwoot, accountId: e.target.value }
                 })}
                 placeholder="Contoh: 1"
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
               <p className="text-[11px] text-slate-500">Nomor ID Akun Chatwoot (default: 1).</p>
             </div>
 
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-xs font-semibold text-slate-300">API Access Token Chatwoot (User / Bot Token)</label>
+              <label className="text-xs font-semibold text-slate-700">API Access Token Chatwoot (User / Bot Token)</label>
               <div className="relative">
                 <Input
                   type="password"
@@ -644,7 +644,7 @@ export function WhatsAppIntegrationsHub() {
                     chatwoot: { ...settings.chatwoot, apiAccessToken: e.target.value }
                   })}
                   placeholder="Dapatkan di Profile Settings -> Access Token pada Chatwoot"
-                  className="bg-slate-950/80 border-white/10 text-xs font-mono pr-10"
+                  className="bg-slate-50 border-slate-200 text-xs font-mono pr-10"
                 />
               </div>
               <p className="text-[11px] text-slate-500">Token otentikasi REST API untuk mengizinkan sinkronisasi label dan pesan.</p>
@@ -652,10 +652,10 @@ export function WhatsAppIntegrationsHub() {
           </div>
 
           {/* Fitur Otomatis */}
-          <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider">Otomasi AI PURI di Chatwoot</h4>
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Otomasi AI PURI di Chatwoot</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={settings.chatwoot.syncLabels}
@@ -668,7 +668,7 @@ export function WhatsAppIntegrationsHub() {
                 <span>Auto-Pasang Label (Bina Marga, PBG, dll)</span>
               </label>
 
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={settings.chatwoot.syncPrivateNotes}
@@ -681,7 +681,7 @@ export function WhatsAppIntegrationsHub() {
                 <span>Kirim Catatan Internal (Memo AI)</span>
               </label>
 
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={settings.chatwoot.autoAssignOperator}
@@ -702,10 +702,10 @@ export function WhatsAppIntegrationsHub() {
               {chatwootTestMessage && (
                 <div className={`p-2.5 rounded-lg border text-xs flex items-center gap-2 ${
                   chatwootTestMessage.success
-                    ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-200'
-                    : 'bg-rose-500/20 border-rose-500/30 text-rose-200'
+                    ? 'bg-emerald-500/20 border-emerald-500/30 text-[#2E7D32]'
+                    : 'bg-rose-500/20 border-rose-500/30 text-rose-700'
                 }`}>
-                  {chatwootTestMessage.success ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <AlertCircle className="w-4 h-4 text-rose-400" />}
+                  {chatwootTestMessage.success ? <CheckCircle2 className="w-4 h-4 text-[#2E7D32]" /> : <AlertCircle className="w-4 h-4 text-rose-700" />}
                   <span>{chatwootTestMessage.text}</span>
                 </div>
               )}
@@ -715,7 +715,7 @@ export function WhatsAppIntegrationsHub() {
               onClick={handleTestChatwoot}
               disabled={isTestingChatwoot}
               variant="outline"
-              className="bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/30 text-xs h-9 gap-2"
+              className="bg-blue-600/20 hover:bg-blue-600/30 text-[#0F4C81] border-blue-500/30 text-xs h-9 gap-2"
             >
               {isTestingChatwoot ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
               <span>Uji Koneksi Chatwoot API</span>
@@ -729,10 +729,10 @@ export function WhatsAppIntegrationsHub() {
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span>🪝</span> Daftar Webhook Keluar (Outbound Forwarders)
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Pesan dan peristiwa WhatsApp akan diteruskan ke URL target di bawah secara otomatis dengan tanda tangan HMAC SHA-256.
               </p>
             </div>
@@ -765,10 +765,10 @@ export function WhatsAppIntegrationsHub() {
 
           <div className="space-y-4">
             {settings.webhooks.map((wh: OutboundWebhookConfig, idx: number) => (
-              <div key={wh.id} className="glass-card p-5 rounded-2xl border border-white/10 space-y-4">
+              <div key={wh.id} className="glass-card p-5 rounded-2xl border border-slate-200 space-y-4">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-mono font-bold text-xs">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30 flex items-center justify-center font-mono font-bold text-xs">
                       #{idx + 1}
                     </div>
                     <div>
@@ -779,14 +779,14 @@ export function WhatsAppIntegrationsHub() {
                           updated[idx].name = e.target.value;
                           setSettings({ ...settings, webhooks: updated });
                         }}
-                        className="bg-slate-950/80 border-white/10 text-sm font-bold text-white h-8 max-w-sm"
+                        className="bg-slate-50 border-slate-200 text-sm font-bold text-slate-900 h-8 max-w-sm"
                         placeholder="Nama Webhook (contoh: n8n Workflow TRC)"
                       />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label className="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-white/10 cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
                       <span>Aktif:</span>
                       <input
                         type="checkbox"
@@ -806,7 +806,7 @@ export function WhatsAppIntegrationsHub() {
                       }}
                       variant="ghost"
                       size="sm"
-                      className="text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 h-8 px-2"
+                      className="text-rose-700 hover:text-rose-700 hover:bg-rose-500/20 h-8 px-2"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -815,7 +815,7 @@ export function WhatsAppIntegrationsHub() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-300">Target Webhook URL (POST)</label>
+                    <label className="text-xs font-semibold text-slate-700">Target Webhook URL (POST)</label>
                     <Input
                       value={wh.targetUrl}
                       onChange={(e) => {
@@ -824,12 +824,12 @@ export function WhatsAppIntegrationsHub() {
                         setSettings({ ...settings, webhooks: updated });
                       }}
                       placeholder="https://n8n.example.com/webhook/..."
-                      className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                      className="bg-slate-50 border-slate-200 text-xs font-mono"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-300">Secret Token (Header X-PUPR-Signature HMAC)</label>
+                    <label className="text-xs font-semibold text-slate-700">Secret Token (Header X-PUPR-Signature HMAC)</label>
                     <Input
                       value={wh.secretToken || ''}
                       onChange={(e) => {
@@ -838,14 +838,14 @@ export function WhatsAppIntegrationsHub() {
                         setSettings({ ...settings, webhooks: updated });
                       }}
                       placeholder="whsec_..."
-                      className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                      className="bg-slate-50 border-slate-200 text-xs font-mono"
                     />
                   </div>
                 </div>
 
                 {/* Event Trigger Selection */}
-                <div className="space-y-2 pt-2 border-t border-white/10">
-                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Peristiwa yang Memicu Webhook (Events)</label>
+                <div className="space-y-2 pt-2 border-t border-slate-200">
+                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Peristiwa yang Memicu Webhook (Events)</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {EVENT_OPTIONS.map((ev) => {
                       const isChecked = wh.events.includes(ev.id);
@@ -854,8 +854,8 @@ export function WhatsAppIntegrationsHub() {
                           key={ev.id}
                           className={`p-2.5 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-all ${
                             isChecked
-                              ? 'bg-blue-600/20 border-blue-500/40 text-white font-medium'
-                              : 'bg-slate-900/40 border-white/5 text-slate-400 hover:text-slate-200'
+                              ? 'bg-blue-600/20 border-blue-500/40 text-slate-900 font-medium'
+                              : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800'
                           }`}
                         >
                           <input
@@ -877,7 +877,7 @@ export function WhatsAppIntegrationsHub() {
                               <span>{ev.icon}</span>
                               <span>{ev.label}</span>
                             </div>
-                            <p className="text-[10px] text-slate-400 leading-tight">{ev.desc}</p>
+                            <p className="text-[10px] text-slate-500 leading-tight">{ev.desc}</p>
                           </div>
                         </label>
                       );
@@ -895,10 +895,10 @@ export function WhatsAppIntegrationsHub() {
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span>🔑</span> Kunci REST API untuk Aplikasi Eksternal
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Gunakan Kunci API ini pada aplikasi luar (misal SIMBG, Portal Perizinan, Sistem Kepegawaian) untuk mengirim pesan WhatsApp secara terautentikasi.
               </p>
             </div>
@@ -922,35 +922,35 @@ export function WhatsAppIntegrationsHub() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="glass-card p-6 rounded-2xl border border-amber-500/40 bg-slate-900/95 space-y-4 shadow-2xl"
+                className="glass-card p-6 rounded-2xl border border-amber-500/40 bg-slate-50 space-y-4 shadow-2xl"
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Key className="w-4 h-4 text-amber-400" />
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <Key className="w-4 h-4 text-amber-700" />
                     Buat Kunci REST API Baru
                   </h3>
-                  <button onClick={() => setShowNewKeyModal(false)} className="text-slate-400 hover:text-white">✕</button>
+                  <button onClick={() => setShowNewKeyModal(false)} className="text-slate-500 hover:text-slate-900">✕</button>
                 </div>
 
                 {!createdKeyResult ? (
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-300">Nama Aplikasi / Klien</label>
+                      <label className="text-xs font-semibold text-slate-700">Nama Aplikasi / Klien</label>
                       <Input
                         value={newKeyName}
                         onChange={(e) => setNewKeyName(e.target.value)}
                         placeholder="Contoh: Portal SIMBG Garut Notifier"
-                        className="bg-slate-950/80 border-white/10 text-xs"
+                        className="bg-slate-50 border-slate-200 text-xs"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-300">Hak Akses (Role Permissions)</label>
+                        <label className="text-xs font-semibold text-slate-700">Hak Akses (Role Permissions)</label>
                         <select
                           value={newKeyRole}
                           onChange={(e) => setNewKeyRole(e.target.value as any)}
-                          className="w-full bg-slate-950/80 border border-white/10 rounded-lg p-2 text-xs text-white"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-900"
                         >
                           <option value="full_access">Kirim & Baca Percakapan (Full Access)</option>
                           <option value="send_only">Hanya Kirim Pesan (Send Only / Notifier)</option>
@@ -959,19 +959,19 @@ export function WhatsAppIntegrationsHub() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-300">Batas Request (Rate Limit per Menit)</label>
+                        <label className="text-xs font-semibold text-slate-700">Batas Request (Rate Limit per Menit)</label>
                         <Input
                           type="number"
                           value={newKeyRateLimit}
                           onChange={(e) => setNewKeyRateLimit(e.target.value)}
                           placeholder="60"
-                          className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                          className="bg-slate-50 border-slate-200 text-xs font-mono"
                         />
                       </div>
                     </div>
 
                     <div className="flex justify-end gap-3 pt-2">
-                      <Button onClick={() => setShowNewKeyModal(false)} variant="outline" size="sm" className="text-xs border-white/10">Batal</Button>
+                      <Button onClick={() => setShowNewKeyModal(false)} variant="outline" size="sm" className="text-xs border-slate-200">Batal</Button>
                       <Button onClick={handleGenerateKey} size="sm" className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs">
                         Generate Token Sekarang
                       </Button>
@@ -980,16 +980,16 @@ export function WhatsAppIntegrationsHub() {
                 ) : (
                   <div className="space-y-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
                     <div className="space-y-1">
-                      <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4" /> Kunci API Berhasil Dibuat!
                       </p>
-                      <p className="text-[11px] text-slate-300">
+                      <p className="text-[11px] text-slate-700">
                         Salin Kunci API ini sekarang. Demi alasan keamanan, token lengkap ini <strong>tidak akan ditampilkan lagi</strong>.
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2 bg-black/60 p-3 rounded-lg border border-amber-500/40">
-                      <code className="text-xs font-mono text-amber-200 flex-1 break-all">
+                      <code className="text-xs font-mono text-amber-700 flex-1 break-all">
                         {createdKeyResult.fullKey}
                       </code>
                       <Button
@@ -1003,7 +1003,7 @@ export function WhatsAppIntegrationsHub() {
                     </div>
 
                     <div className="flex justify-end">
-                      <Button onClick={() => setShowNewKeyModal(false)} size="sm" className="bg-white/10 text-white text-xs">Tutup Dialog</Button>
+                      <Button onClick={() => setShowNewKeyModal(false)} size="sm" className="bg-white/10 text-slate-900 text-xs">Tutup Dialog</Button>
                     </div>
                   </div>
                 )}
@@ -1012,10 +1012,10 @@ export function WhatsAppIntegrationsHub() {
           </AnimatePresence>
 
           {/* List API Keys */}
-          <div className="glass-card rounded-2xl border border-white/10 overflow-hidden">
+          <div className="glass-card rounded-2xl border border-slate-200 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-900/80 border-b border-white/10 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
                     <th className="p-4">Nama Aplikasi</th>
                     <th className="p-4">Kunci Token (Masked)</th>
@@ -1025,23 +1025,23 @@ export function WhatsAppIntegrationsHub() {
                     <th className="p-4 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 text-slate-300 font-mono">
+                <tbody className="divide-y divide-slate-200 text-slate-700 font-mono">
                   {settings.apiKeys.map((k: RestApiKeyItem, idx: number) => (
-                    <tr key={k.id} className="hover:bg-white/5 transition-colors">
-                      <td className="p-4 font-sans font-semibold text-white">
+                    <tr key={k.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="p-4 font-sans font-semibold text-slate-900">
                         <div className="flex items-center gap-2">
                           <span className="w-2 h-2 rounded-full bg-emerald-400" />
                           <span>{k.name}</span>
                         </div>
                       </td>
-                      <td className="p-4 text-amber-300 font-mono text-[11px]">
+                      <td className="p-4 text-amber-700 font-mono text-[11px]">
                         {k.maskedKey}
                       </td>
                       <td className="p-4 font-sans">
                         <Badge className={
-                          k.role === 'full_access' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30 text-[10px]' :
-                          k.role === 'send_only' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30 text-[10px]' :
-                          'bg-slate-500/20 text-slate-300 border-slate-500/30 text-[10px]'
+                          k.role === 'full_access' ? 'bg-purple-500/20 text-purple-700 border-purple-500/30 text-[10px]' :
+                          k.role === 'send_only' ? 'bg-blue-500/20 text-[#0F4C81] border-blue-500/30 text-[10px]' :
+                          'bg-slate-500/20 text-slate-700 border-slate-500/30 text-[10px]'
                         }>
                           {k.role === 'full_access' ? 'Full Access' : k.role === 'send_only' ? 'Send Message Only' : 'Read Only'}
                         </Badge>
@@ -1049,7 +1049,7 @@ export function WhatsAppIntegrationsHub() {
                       <td className="p-4 font-mono text-[11px]">
                         {k.rateLimitPerMinute} req/min
                       </td>
-                      <td className="p-4 font-sans text-slate-400 text-[11px]">
+                      <td className="p-4 font-sans text-slate-500 text-[11px]">
                         {k.lastUsedAt ? new Date(k.lastUsedAt).toLocaleString('id-ID') : 'Belum digunakan'}
                       </td>
                       <td className="p-4 text-right font-sans">
@@ -1060,7 +1060,7 @@ export function WhatsAppIntegrationsHub() {
                           }}
                           variant="ghost"
                           size="sm"
-                          className="text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 h-7 px-2 text-xs"
+                          className="text-rose-700 hover:text-rose-700 hover:bg-rose-500/20 h-7 px-2 text-xs"
                         >
                           Revoke
                         </Button>
@@ -1076,18 +1076,18 @@ export function WhatsAppIntegrationsHub() {
 
       {/* TAB 5: TELEGRAM TRC BRIDGE */}
       {activeTab === 'telegram' && (
-        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
-          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-white/10">
+        <div className="glass-card p-6 rounded-2xl border border-slate-200 space-y-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-slate-200">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span>✈️</span> Telegram TRC Emergency Alert Bridge
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Kirim notifikasi otomatis ke Grup Telegram Tim Reaksi Cepat (TRC) PUPR Garut saat warga melaporkan keadaan darurat kritis di WhatsApp.
               </p>
             </div>
-            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-white/10">
-              <span className="text-xs text-slate-300 font-semibold">Aktifkan Telegram Bridge:</span>
+            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200">
+              <span className="text-xs text-slate-700 font-semibold">Aktifkan Telegram Bridge:</span>
               <input
                 type="checkbox"
                 checked={settings.telegramBridge.isActive}
@@ -1102,7 +1102,7 @@ export function WhatsAppIntegrationsHub() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Telegram Bot Token (dari @BotFather)</label>
+              <label className="text-xs font-semibold text-slate-700">Telegram Bot Token (dari @BotFather)</label>
               <Input
                 type="password"
                 value={settings.telegramBridge.botToken}
@@ -1111,12 +1111,12 @@ export function WhatsAppIntegrationsHub() {
                   telegramBridge: { ...settings.telegramBridge, botToken: e.target.value }
                 })}
                 placeholder="6829104821:AAHkL78w9..."
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Telegram Group / Channel Chat ID</label>
+              <label className="text-xs font-semibold text-slate-700">Telegram Group / Channel Chat ID</label>
               <Input
                 value={settings.telegramBridge.chatId}
                 onChange={(e) => setSettings({
@@ -1124,12 +1124,12 @@ export function WhatsAppIntegrationsHub() {
                   telegramBridge: { ...settings.telegramBridge, chatId: e.target.value }
                 })}
                 placeholder="-1002938475821"
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-xs font-semibold text-slate-300">Nama Saluran TRC</label>
+              <label className="text-xs font-semibold text-slate-700">Nama Saluran TRC</label>
               <Input
                 value={settings.telegramBridge.channelName}
                 onChange={(e) => setSettings({
@@ -1137,13 +1137,13 @@ export function WhatsAppIntegrationsHub() {
                   telegramBridge: { ...settings.telegramBridge, channelName: e.target.value }
                 })}
                 placeholder="Grup TRC Tim Tanggap Bencana PUPR Garut"
-                className="bg-slate-950/80 border-white/10 text-xs"
+                className="bg-slate-50 border-slate-200 text-xs"
               />
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-2">
-            <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={settings.telegramBridge.notifyOnlyCriticalEmergency}
@@ -1161,18 +1161,18 @@ export function WhatsAppIntegrationsHub() {
 
       {/* TAB 6: SIMBG */}
       {activeTab === 'simbg' && (
-        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
-          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-white/10">
+        <div className="glass-card p-6 rounded-2xl border border-slate-200 space-y-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-slate-200">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span>🏛️</span> Integrasi SIMBG & Portal Perizinan PUPR Garut
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Kirim pemberitahuan otomatis ke WhatsApp pemohon setiap kali terdapat pembaruan status pendaftaran PBG atau SLF pada SIMBG.
               </p>
             </div>
-            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-white/10">
-              <span className="text-xs text-slate-300 font-semibold">Aktifkan Notifikasi SIMBG:</span>
+            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200">
+              <span className="text-xs text-slate-700 font-semibold">Aktifkan Notifikasi SIMBG:</span>
               <input
                 type="checkbox"
                 checked={settings.simbgBridge.isActive}
@@ -1187,7 +1187,7 @@ export function WhatsAppIntegrationsHub() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Endpoint Webhook SIMBG Garut Ingestion</label>
+              <label className="text-xs font-semibold text-slate-700">Endpoint Webhook SIMBG Garut Ingestion</label>
               <Input
                 value={settings.simbgBridge.endpointUrl}
                 onChange={(e) => setSettings({
@@ -1195,12 +1195,12 @@ export function WhatsAppIntegrationsHub() {
                   simbgBridge: { ...settings.simbgBridge, endpointUrl: e.target.value }
                 })}
                 placeholder="https://simbg.pu.go.id/api/..."
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">API Secret Key SIMBG Bridge</label>
+              <label className="text-xs font-semibold text-slate-700">API Secret Key SIMBG Bridge</label>
               <Input
                 type="password"
                 value={settings.simbgBridge.apiKey || ''}
@@ -1209,7 +1209,7 @@ export function WhatsAppIntegrationsHub() {
                   simbgBridge: { ...settings.simbgBridge, apiKey: e.target.value }
                 })}
                 placeholder="simbg_sec_..."
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
             </div>
           </div>
@@ -1218,18 +1218,18 @@ export function WhatsAppIntegrationsHub() {
 
       {/* TAB 7: CUSTOM AI */}
       {activeTab === 'custom_ai' && (
-        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
-          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-white/10">
+        <div className="glass-card p-6 rounded-2xl border border-slate-200 space-y-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-slate-200">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span>🤖</span> Custom AI & External LLM Pipeline Gateway
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Arahkan pemrosesan pertanyaan warga ke endpoint model kustom (Dify.ai, Flowise, microservice Python) alih-alih Gemini internal.
               </p>
             </div>
-            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-white/10">
-              <span className="text-xs text-slate-300 font-semibold">Aktifkan Custom AI Gateway:</span>
+            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200">
+              <span className="text-xs text-slate-700 font-semibold">Aktifkan Custom AI Gateway:</span>
               <input
                 type="checkbox"
                 checked={settings.customAiGateway.isActive}
@@ -1244,7 +1244,7 @@ export function WhatsAppIntegrationsHub() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Nama Provider / Platform</label>
+              <label className="text-xs font-semibold text-slate-700">Nama Provider / Platform</label>
               <Input
                 value={settings.customAiGateway.providerName}
                 onChange={(e) => setSettings({
@@ -1252,12 +1252,12 @@ export function WhatsAppIntegrationsHub() {
                   customAiGateway: { ...settings.customAiGateway, providerName: e.target.value }
                 })}
                 placeholder="Dify.ai / FastAPI LangChain"
-                className="bg-slate-950/80 border-white/10 text-xs"
+                className="bg-slate-50 border-slate-200 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Model Name ID</label>
+              <label className="text-xs font-semibold text-slate-700">Model Name ID</label>
               <Input
                 value={settings.customAiGateway.modelName || ''}
                 onChange={(e) => setSettings({
@@ -1265,12 +1265,12 @@ export function WhatsAppIntegrationsHub() {
                   customAiGateway: { ...settings.customAiGateway, modelName: e.target.value }
                 })}
                 placeholder="qwen2.5-72b-garut-instruct"
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-xs font-semibold text-slate-300">API Endpoint URL</label>
+              <label className="text-xs font-semibold text-slate-700">API Endpoint URL</label>
               <Input
                 value={settings.customAiGateway.endpointUrl}
                 onChange={(e) => setSettings({
@@ -1278,7 +1278,7 @@ export function WhatsAppIntegrationsHub() {
                   customAiGateway: { ...settings.customAiGateway, endpointUrl: e.target.value }
                 })}
                 placeholder="https://ai.garutkab.go.id/v1/chat/completions"
-                className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                className="bg-slate-50 border-slate-200 text-xs font-mono"
               />
             </div>
           </div>
@@ -1288,29 +1288,29 @@ export function WhatsAppIntegrationsHub() {
       {/* TAB 8: SIMULATOR & LIVE TESTING */}
       {activeTab === 'simulator' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-white/10 space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-              <Play className="w-4 h-4 text-emerald-400" />
+          <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-slate-200 space-y-4">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
+              <Play className="w-4 h-4 text-[#2E7D32]" />
               Live Webhook Dispatcher Simulator
             </h3>
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-300">Target Webhook URL</label>
+                <label className="text-xs font-semibold text-slate-700">Target Webhook URL</label>
                 <Input
                   value={simulatorUrl}
                   onChange={(e) => setSimulatorUrl(e.target.value)}
-                  className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                  className="bg-slate-50 border-slate-200 text-xs font-mono"
                   placeholder="https://your-webhook-endpoint.com/..."
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-300">Tipe Peristiwa (Event Trigger)</label>
+                <label className="text-xs font-semibold text-slate-700">Tipe Peristiwa (Event Trigger)</label>
                 <select
                   value={simulatorEvent}
                   onChange={(e) => setSimulatorEvent(e.target.value as any)}
-                  className="w-full bg-slate-950/80 border border-white/10 rounded-lg p-2 text-xs text-white"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-900"
                 >
                   {EVENT_OPTIONS.map((ev) => (
                     <option key={ev.id} value={ev.id}>{ev.icon} {ev.label}</option>
@@ -1319,21 +1319,21 @@ export function WhatsAppIntegrationsHub() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-300">Secret Token (HMAC Signature)</label>
+                <label className="text-xs font-semibold text-slate-700">Secret Token (HMAC Signature)</label>
                 <Input
                   value={simulatorSecret}
                   onChange={(e) => setSimulatorSecret(e.target.value)}
-                  className="bg-slate-950/80 border-white/10 text-xs font-mono"
+                  className="bg-slate-50 border-slate-200 text-xs font-mono"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-300">Isi Pesan Contoh (Payload Text)</label>
+                <label className="text-xs font-semibold text-slate-700">Isi Pesan Contoh (Payload Text)</label>
                 <textarea
                   value={simulatorMessage}
                   onChange={(e) => setSimulatorMessage(e.target.value)}
                   rows={3}
-                  className="w-full bg-slate-950/80 border border-white/10 rounded-lg p-2.5 text-xs text-white"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-900"
                 />
               </div>
 
@@ -1348,39 +1348,39 @@ export function WhatsAppIntegrationsHub() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-white/10 space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-              <Terminal className="w-4 h-4 text-purple-400" />
+          <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-slate-200 space-y-4">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
+              <Terminal className="w-4 h-4 text-purple-700" />
               Hasil Respons Server Target
             </h3>
 
             {webhookTestResult ? (
               <div className="space-y-3 font-mono text-xs">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-white/10">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-400">HTTP Status:</span>
+                    <span className="text-slate-500">HTTP Status:</span>
                     <Badge className={
                       webhookTestResult.success
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs'
-                        : 'bg-rose-500/20 text-rose-300 border-rose-500/40 text-xs'
+                        ? 'bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40 text-xs'
+                        : 'bg-rose-500/20 text-rose-700 border-rose-500/40 text-xs'
                     }>
                       {webhookTestResult.httpStatus || 'ERROR'} {webhookTestResult.success ? 'OK' : 'FAILED'}
                     </Badge>
                   </div>
-                  <div className="text-slate-400">
-                    Latensi: <strong className="text-purple-300">{webhookTestResult.latencyMs} ms</strong>
+                  <div className="text-slate-500">
+                    Latensi: <strong className="text-purple-700">{webhookTestResult.latencyMs} ms</strong>
                   </div>
                 </div>
 
                 {webhookTestResult.errorMessage && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 text-xs">
                     {webhookTestResult.errorMessage}
                   </div>
                 )}
 
                 <div className="space-y-1">
-                  <label className="text-slate-400 text-[11px]">Response Body Content:</label>
-                  <pre className="p-3 rounded-xl bg-slate-950/90 border border-white/10 text-emerald-300 text-[11px] overflow-x-auto max-h-[220px]">
+                  <label className="text-slate-500 text-[11px]">Response Body Content:</label>
+                  <pre className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[#2E7D32] text-[11px] overflow-x-auto max-h-[220px]">
                     {webhookTestResult.responseBody || '(Body respons kosong)'}
                   </pre>
                 </div>
@@ -1397,18 +1397,18 @@ export function WhatsAppIntegrationsHub() {
 
       {/* TAB 9: DELIVERY LOGS */}
       {activeTab === 'logs' && (
-        <div className="glass-card rounded-2xl border border-white/10 overflow-hidden space-y-4 p-5">
+        <div className="glass-card rounded-2xl border border-slate-200 overflow-hidden space-y-4 p-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-purple-400" />
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-purple-700" />
               Riwayat Pengiriman Webhook Terkini
             </h3>
-            <span className="text-xs text-slate-400 font-mono">{deliveryLogs.length} Events Tercatat</span>
+            <span className="text-xs text-slate-500 font-mono">{deliveryLogs.length} Events Tercatat</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-900/80 border-b border-white/10 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 <tr>
                   <th className="p-3.5">Waktu</th>
                   <th className="p-3.5">Nama Webhook</th>
@@ -1418,33 +1418,33 @@ export function WhatsAppIntegrationsHub() {
                   <th className="p-3.5">Endpoint URL</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-slate-300 font-mono">
+              <tbody className="divide-y divide-slate-200 text-slate-700 font-mono">
                 {deliveryLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-white/5 transition-colors">
-                    <td className="p-3.5 font-sans text-slate-400 text-[11px]">
+                  <tr key={log.id} className="hover:bg-slate-50 transition-colors">
+                    <td className="p-3.5 font-sans text-slate-500 text-[11px]">
                       {new Date(log.createdAt).toLocaleTimeString('id-ID')}
                     </td>
-                    <td className="p-3.5 font-sans font-semibold text-white">
+                    <td className="p-3.5 font-sans font-semibold text-slate-900">
                       {log.webhookName}
                     </td>
                     <td className="p-3.5">
-                      <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30 text-[10px]">
+                      <Badge className="bg-blue-500/20 text-[#0F4C81] border-blue-500/30 text-[10px]">
                         {log.event}
                       </Badge>
                     </td>
                     <td className="p-3.5">
                       <Badge className={
                         log.isSuccess
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-[10px]'
-                          : 'bg-rose-500/20 text-rose-300 border-rose-500/30 text-[10px]'
+                          ? 'bg-emerald-500/20 text-[#2E7D32] border-emerald-500/30 text-[10px]'
+                          : 'bg-rose-500/20 text-rose-700 border-rose-500/30 text-[10px]'
                       }>
                         {log.httpStatus} {log.isSuccess ? 'OK' : 'ERR'}
                       </Badge>
                     </td>
-                    <td className="p-3.5 text-purple-300 text-[11px]">
+                    <td className="p-3.5 text-purple-700 text-[11px]">
                       {log.latencyMs} ms
                     </td>
-                    <td className="p-3.5 text-slate-400 text-[11px] truncate max-w-xs">
+                    <td className="p-3.5 text-slate-500 text-[11px] truncate max-w-xs">
                       {log.endpointUrl}
                     </td>
                   </tr>
@@ -1457,13 +1457,13 @@ export function WhatsAppIntegrationsHub() {
 
       {/* TAB 10: DOCS & CODE GENERATOR */}
       {activeTab === 'docs' && (
-        <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-6">
-          <div className="space-y-2 border-b border-white/10 pb-4">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Code2 className="w-5 h-5 text-emerald-400" />
+        <div className="glass-card p-6 rounded-2xl border border-slate-200 space-y-6">
+          <div className="space-y-2 border-b border-slate-200 pb-4">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Code2 className="w-5 h-5 text-[#2E7D32]" />
               Panduan Integrasi REST API & Contoh Kode Pengiriman WhatsApp
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Kirim pesan WhatsApp langsung dari aplikasi Anda (SIAP Garut, SIMBG, Presensi, dll) menggunakan endpoint resmi di bawah.
             </p>
           </div>
@@ -1471,12 +1471,12 @@ export function WhatsAppIntegrationsHub() {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <Badge className="bg-emerald-500 text-black font-mono font-bold text-xs">POST</Badge>
-              <code className="text-xs font-mono text-white bg-slate-950 px-3 py-1.5 rounded-lg border border-white/10">
+              <code className="text-xs font-mono text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
                 https://domain-pupr-garut.com/api/whatsapp/messages
               </code>
             </div>
 
-            <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+            <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
               {[
                 { id: 'curl', label: 'cURL Terminal' },
                 { id: 'nodejs', label: 'Node.js (Fetch)' },
@@ -1487,7 +1487,7 @@ export function WhatsAppIntegrationsHub() {
                   key={l.id}
                   onClick={() => setCodeLang(l.id as any)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                    codeLang === l.id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                    codeLang === l.id ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   {l.label}
@@ -1496,7 +1496,7 @@ export function WhatsAppIntegrationsHub() {
             </div>
 
             <div className="relative">
-              <pre className="p-4 rounded-xl bg-slate-950/90 border border-white/10 text-emerald-300 font-mono text-xs overflow-x-auto leading-relaxed">
+              <pre className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-[#2E7D32] font-mono text-xs overflow-x-auto leading-relaxed">
                 {codeLang === 'curl' && `curl -X POST https://domain-pupr-garut.com/api/whatsapp/messages \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer pupr_live_simbg_YOUR_API_KEY" \\
@@ -1564,9 +1564,9 @@ echo $response;`}
                   copyToClipboard(text, 'snippet');
                 }}
                 size="sm"
-                className="absolute right-3 top-3 bg-white/10 hover:bg-white/20 text-white text-xs h-7 gap-1"
+                className="absolute right-3 top-3 bg-white/10 hover:bg-slate-200 text-slate-900 text-xs h-7 gap-1"
               >
-                {copiedKeyId === 'snippet' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKeyId === 'snippet' ? <Check className="w-3.5 h-3.5 text-[#2E7D32]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedKeyId === 'snippet' ? 'Tersalin' : 'Salin'}</span>
               </Button>
             </div>

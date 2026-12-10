@@ -69,12 +69,12 @@ export default function DedicatedSKMPage() {
   if (isSuccess) {
     return (
       <div className="min-h-screen p-4 md:p-8 flex items-center justify-center">
-        <div className="bg-[#111B2E] border border-emerald-500/40 rounded-3xl p-8 max-w-lg text-center space-y-4 shadow-2xl">
-          <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+        <div className="bg-white border border-emerald-500/40 rounded-3xl p-8 max-w-lg text-center space-y-4 shadow-2xl">
+          <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-white">Survei Kepuasan Berhasil Disimpan</h2>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <h2 className="text-xl font-bold text-slate-900">Survei Kepuasan Berhasil Disimpan</h2>
+          <p className="text-xs text-slate-700 leading-relaxed">
             Terima kasih atas partisipasi Anda dalam survei SKM PermenPAN-RB No. 14 Tahun 2017. Akses unduh berkas legal Surat Hasil Analisis telah dibuka secara otomatis.
           </p>
           <div className="pt-2 flex flex-col gap-2">
@@ -88,7 +88,7 @@ export default function DedicatedSKMPage() {
             </a>
             <Link
               href={`/sipeka/permohonan/${id}`}
-              className="px-4 py-2 text-xs text-slate-400 hover:text-white"
+              className="px-4 py-2 text-xs text-slate-500 hover:text-slate-900"
             >
               Kembali ke Detail Permohonan
             </Link>
@@ -101,10 +101,10 @@ export default function DedicatedSKMPage() {
   return (
     <div className="min-h-screen p-4 md:p-8 space-y-6 max-w-3xl mx-auto">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+      <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
         <Link
           href={`/sipeka/permohonan/${id}`}
-          className="p-2 rounded-xl bg-slate-900 border border-white/10 text-slate-400 hover:text-white transition-colors"
+          className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-900 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </Link>
@@ -112,7 +112,7 @@ export default function DedicatedSKMPage() {
           <span className="text-[10px] font-bold tracking-wider uppercase text-[#F2A900]">
             PermenPAN-RB No. 14 Tahun 2017
           </span>
-          <h1 className="text-lg md:text-xl font-black text-white">
+          <h1 className="text-lg md:text-xl font-black text-slate-900">
             Survei Kepuasan Masyarakat (Mandatory SKM)
           </h1>
         </div>
@@ -124,7 +124,7 @@ export default function DedicatedSKMPage() {
       </div>
 
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300">
+        <div className="p-4 rounded-xl bg-rose-50 border border-rose-500/40 text-xs text-rose-700">
           {errorMessage}
         </div>
       )}
@@ -134,14 +134,14 @@ export default function DedicatedSKMPage() {
         {SKM_INDIKATOR_QUESTIONS.map((q, idx) => {
           const currentVal = answers[q.code] || 4;
           return (
-            <div key={q.code} className="p-5 rounded-2xl bg-[#111B2E] border border-white/10 space-y-3">
+            <div key={q.code} className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3">
               <div className="flex items-start gap-2.5">
                 <span className="w-6 h-6 rounded-full bg-[#0A2540] text-[#F2A900] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {idx + 1}
                 </span>
                 <div>
-                  <h4 className="text-sm font-bold text-white">{q.name}</h4>
-                  <p className="text-xs text-slate-300 mt-0.5">{q.pertanyaan}</p>
+                  <h4 className="text-sm font-bold text-slate-900">{q.name}</h4>
+                  <p className="text-xs text-slate-700 mt-0.5">{q.pertanyaan}</p>
                 </div>
               </div>
 
@@ -155,12 +155,12 @@ export default function DedicatedSKMPage() {
                       "p-3 rounded-xl text-left text-xs font-medium transition-all flex items-center gap-2.5 border",
                       currentVal === opt.score
                         ? "bg-[#0A2540] text-[#F2A900] border-[#F2A900]/50 shadow-md"
-                        : "bg-slate-900/40 text-slate-400 border-white/5 hover:border-white/15"
+                        : "bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-200"
                     )}
                   >
                     <span className={cn(
                       "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0",
-                      currentVal === opt.score ? "bg-[#F2A900] text-[#0A2540]" : "bg-slate-800 text-slate-400"
+                      currentVal === opt.score ? "bg-[#F2A900] text-[#0A2540]" : "bg-slate-100 text-slate-500"
                     )}>
                       {opt.score}
                     </span>
@@ -172,13 +172,13 @@ export default function DedicatedSKMPage() {
           );
         })}
 
-        <div className="p-5 rounded-2xl bg-[#111B2E] border border-white/10 space-y-2">
-          <label className="text-xs font-bold text-white">Saran & Masukan:</label>
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <label className="text-xs font-bold text-slate-900">Saran & Masukan:</label>
           <textarea
             rows={3}
             value={saran}
             onChange={(e) => setSaran(e.target.value)}
-            className="w-full px-3 py-2 text-xs text-white bg-slate-900 border border-white/10 rounded-xl focus:outline-none focus:border-[#F2A900]"
+            className="w-full px-3 py-2 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#F2A900]"
           />
         </div>
 

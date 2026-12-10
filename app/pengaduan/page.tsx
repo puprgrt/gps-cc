@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  AlertTriangle, RefreshCw, Plus
-} from 'lucide-react';
+import { AlertTriangle, RefreshCw, Plus } from 'lucide-react';
 
 import { usePengaduan } from '@/hooks/usePengaduan';
-import type { ComplaintTicket, ComplaintStatus } from '@/domain/models';
+import { useAuth } from '@/hooks/useAuth';
+import { BIDANG_META_MAP } from '@/constants/bidangCatalog';
+import type { ComplaintTicket, ComplaintStatus, BidangPUPR } from '@/domain/models';
 
 import { ComplaintStatsCards } from '@/components/pengaduan/ComplaintStatsCards';
 import { ComplaintFilters } from '@/components/pengaduan/ComplaintFilters';
@@ -16,6 +16,16 @@ import { CreateComplaintModal } from '@/components/pengaduan/CreateComplaintModa
 import { UpdateStatusModal } from '@/components/pengaduan/UpdateStatusModal';
 
 export default function PengaduanPage() {
+  const { user } = useAuth();
+  const isBidangRole = user?.role === 'bidang' && Boolean(user?.bidang);
+  const userBidang = (user?.bidang as BidangPUPR | undefined);
+  const lockedBidangLabel =
+    isBidangRole && userBidang && BIDANG_META_MAP[userBidang]
+      ? BIDANG_META_MAP[userBidang].shortLabel
+      : isBidangRole
+        ? user?.bidang || null
+        : null;
+
   const {
     complaints,
     stats,
@@ -27,7 +37,7 @@ export default function PengaduanPage() {
     refetch,
     updateStatus,
     createComplaint,
-  } = usePengaduan();
+  } = usePengaduan(isBidangRole && user?.bidang ? { bidang: user.bidang } : {});
 
   const [selectedTicket, setSelectedTicket] = useState<ComplaintTicket | null>(null);
   const [searchInput, setSearchInput] = useState('');
@@ -46,14 +56,24 @@ export default function PengaduanPage() {
 
   const handleResetFilters = () => {
     setSearchInput('');
-    setFilters({});
+    setFilters(isBidangRole && user?.bidang ? { bidang: user.bidang } : {});
   };
 
   const handleExportCsv = () => {
     if (complaints.length === 0) return;
     const headers = [
-      'Nomor Tiket', 'Pelapor', 'Nomor Kontak', 'Lokasi', 'Kecamatan',
-      'Bidang', 'Kategori', 'Prioritas', 'Status', 'Judul', 'Waktu Masuk', 'Petugas'
+      'Nomor Tiket',
+      'Pelapor',
+      'Nomor Kontak',
+      'Lokasi',
+      'Kecamatan',
+      'Bidang',
+      'Kategori',
+      'Prioritas',
+      'Status',
+      'Judul',
+      'Waktu Masuk',
+      'Petugas',
     ];
     const rows = complaints.map((c) => [
       `"${c.nomorTiket}"`,
@@ -76,10 +96,7 @@ export default function PengaduanPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute(
-      'download',
-      `pengaduan-pupr-garut-${new Date().toISOString().slice(0, 10)}.csv`
-    );
+    link.setAttribute('download', `pengaduan-pupr-garut-${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -125,54 +142,59 @@ export default function PengaduanPage() {
   };
 
   const hasActiveFilters = Boolean(
-    filters.status || filters.prioritas || filters.bidang || filters.search || searchInput
+    filters.status ||
+      filters.prioritas ||
+      (!isBidangRole && filters.bidang) ||
+      filters.search ||
+      searchInput
   );
 
   return (
-    <div className="flex flex-col gap-5 pb-12 w-full max-w-[1600px] mx-auto">
+    <div className="flex flex-col gap-5 pb-10 w-full max-w-[1440px] mx-auto">
       {/* Top Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center shadow-lg shadow-red-500/10">
-            <AlertTriangle className="w-5 h-5 text-red-400" />
+          <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5 text-rose-600" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white tracking-tight">
-              Pusat Pengaduan & Laporan Warga
+            <h1 className="text-lg font-bold text-slate-900 tracking-tight">
+              Pusat Pengaduan &amp; Laporan Warga
             </h1>
-            <p className="text-xs text-slate-400">
-              Daftar tiket pengaduan otomatis dari WA BOT PURI & input manual operator Dinas PUPR Garut
+            <p className="text-xs text-slate-500">
+              Tiket pengaduan otomatis dari WhatsApp PURI &amp; input operator Dinas PUPR Garut
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <span className="text-[10px] text-slate-500 font-mono hidden sm:inline">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-slate-500 font-mono hidden sm:inline">
             Update: {lastUpdated.toLocaleTimeString('id-ID')}
           </span>
 
           <button
             onClick={() => refetch()}
-            className="flex items-center gap-1.5 px-3 py-2 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-xs text-slate-300 font-medium transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-700 font-semibold transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Segarkan
+            <RefreshCw className={`w-3.5 h-3.5 text-[#0F4C81] ${loading ? 'animate-spin' : ''}`} /> Segarkan
           </button>
 
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md shadow-blue-600/20"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> Catat Pengaduan Baru
+            <Plus className="w-4 h-4 text-[#F4B400]" /> Catat Pengaduan Baru
           </button>
         </div>
       </div>
 
-      {/* KPI Stats Cards */}
+      {/* KPI Stats Cards (Clean 4-column summary) */}
       <ComplaintStatsCards stats={stats} />
 
       {/* Filters, Search & Export */}
       <ComplaintFilters
         filters={filters}
+        lockedBidangLabel={lockedBidangLabel}
         searchInput={searchInput}
         onSearchInputChange={setSearchInput}
         onSearchSubmit={handleSearchSubmit}
@@ -184,9 +206,9 @@ export default function PengaduanPage() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* Main Split Grid: Table List (2 Cols) & Detail Panel (1 Col) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2">
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7">
           <ComplaintTableList
             complaints={complaints}
             selectedTicket={selectedTicket}
@@ -195,16 +217,22 @@ export default function PengaduanPage() {
           />
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-5">
           <ComplaintDetailPanel
             ticket={selectedTicket}
+            defaultStaffName={user?.name || (lockedBidangLabel ? `Tim ${lockedBidangLabel}` : undefined)}
             onClose={() => setSelectedTicket(null)}
             onRequestStatusChange={handleRequestStatusChange}
+            onResolutionSaved={(updatedTicket) => {
+              if (updatedTicket) {
+                setSelectedTicket(updatedTicket);
+              }
+              void refetch();
+            }}
           />
         </div>
       </div>
 
-      {/* Modal Catat Pengaduan Baru */}
       <CreateComplaintModal
         isOpen={isCreateModalOpen}
         isSubmitting={isUpdating}
@@ -212,7 +240,6 @@ export default function PengaduanPage() {
         onSubmit={handleCreateComplaintSubmit}
       />
 
-      {/* Modal Perbarui Status & Kirim Notifikasi WA */}
       <UpdateStatusModal
         isOpen={statusModalConfig.isOpen}
         ticket={selectedTicket}

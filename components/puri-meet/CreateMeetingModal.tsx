@@ -78,17 +78,17 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative modal-container glass-card border border-white/10 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+          className="relative modal-container glass-card border border-slate-200 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-5 border-b border-white/10 bg-white/5">
+          <div className="flex items-center justify-between p-5 border-b border-slate-200 bg-slate-50">
             <div>
-              <h2 className="text-lg font-bold text-white">Jadwalkan Meeting Baru</h2>
-              <p className="text-xs text-slate-400 mt-1">PURI Meet Video Conference</p>
+              <h2 className="text-lg font-bold text-slate-900">Jadwalkan Meeting Baru</h2>
+              <p className="text-xs text-slate-500 mt-1">PURI Meet Video Conference</p>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+              className="p-2 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors"
             >
               <XIcon className="w-5 h-5" />
             </button>
@@ -101,31 +101,31 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
               {/* Row 1: Title & Type */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-blue-400" />
-                    Judul Meeting <span className="text-red-400">*</span>
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-[#0F4C81]" />
+                    Judul Meeting <span className="text-rose-700">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-slate-600"
+                    className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-slate-600"
                     placeholder="Misal: Konsultasi PBG Gedung A"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Target className="w-3.5 h-3.5 text-blue-400" />
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <Target className="w-3.5 h-3.5 text-[#0F4C81]" />
                     Tipe Meeting
                   </label>
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as CreateMeetingInput['type'] })}
-                    className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                    className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
                   >
                     {Object.entries(MEETING_TYPE_LABELS).map(([val, label]) => (
-                      <option key={val} value={val} className="bg-slate-900">{label}</option>
+                      <option key={val} value={val} className="bg-slate-50">{label}</option>
                     ))}
                   </select>
                 </div>
@@ -134,22 +134,22 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
               {/* Row 2: Date & Duration */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                    Waktu Mulai <span className="text-red-400">*</span>
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#2E7D32]" />
+                    Waktu Mulai <span className="text-rose-700">*</span>
                   </label>
                   <input
                     type="datetime-local"
                     required
                     value={formData.scheduledAt}
                     onChange={(e) => setFormData({ ...formData, scheduledAt: e.target.value })}
-                    className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all [color-scheme:dark]"
+                    className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all [color-scheme:dark]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                    <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#2E7D32]" />
                       Durasi (Menit)
                     </label>
                     <input
@@ -158,12 +158,12 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
                       step="15"
                       value={formData.durationMinutes}
                       onChange={(e) => setFormData({ ...formData, durationMinutes: parseInt(e.target.value) || 60 })}
-                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all"
+                      className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 transition-all"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-emerald-400" />
+                    <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-[#2E7D32]" />
                       Maks Peserta
                     </label>
                     <input
@@ -172,7 +172,7 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
                       max="100"
                       value={formData.maxParticipants}
                       onChange={(e) => setFormData({ ...formData, maxParticipants: parseInt(e.target.value) || 20 })}
-                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all"
+                      className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 transition-all"
                     />
                   </div>
                 </div>
@@ -181,37 +181,37 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
               {/* Row 3: Bidang & Priority */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300">Bidang Terkait</label>
+                  <label className="text-xs font-semibold text-slate-700">Bidang Terkait</label>
                   <select
                     value={formData.bidang}
                     onChange={(e) => setFormData({ ...formData, bidang: e.target.value as CreateMeetingInput['bidang'] })}
-                    className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all"
+                    className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 transition-all"
                   >
                     {Object.entries(BIDANG_LABELS).map(([val, label]) => (
-                      <option key={val} value={val} className="bg-slate-900">{label}</option>
+                      <option key={val} value={val} className="bg-slate-50">{label}</option>
                     ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
                     Prioritas
                   </label>
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as CreateMeetingInput['priority'] })}
-                    className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all"
+                    className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 transition-all"
                   >
-                    <option value="NORMAL" className="bg-slate-900">Normal</option>
-                    <option value="PENTING" className="bg-slate-900">Penting</option>
-                    <option value="MENDESAK" className="bg-slate-900">Mendesak</option>
+                    <option value="NORMAL" className="bg-slate-50">Normal</option>
+                    <option value="PENTING" className="bg-slate-50">Penting</option>
+                    <option value="MENDESAK" className="bg-slate-50">Mendesak</option>
                   </select>
                 </div>
               </div>
 
               {/* Row 4: Agenda */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-300">Agenda / Topik Pembahasan</label>
+                <label className="text-xs font-semibold text-slate-700">Agenda / Topik Pembahasan</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -224,28 +224,28 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
                       }
                     }}
                     placeholder="Ketik topik agenda lalu tekan Enter atau klik Tambah"
-                    className="flex-1 bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all placeholder:text-slate-600"
+                    className="flex-1 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 transition-all placeholder:text-slate-600"
                   />
                   <button
                     type="button"
                     onClick={addAgenda}
-                    className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-sm font-medium transition-colors border border-white/10"
+                    className="px-4 py-2 bg-white/10 hover:bg-slate-200 text-slate-900 rounded-lg text-sm font-medium transition-colors border border-slate-200"
                   >
                     Tambah
                   </button>
                 </div>
                 {/* Agenda List */}
                 {formData.agenda && formData.agenda.length > 0 && (
-                  <ul className="mt-3 space-y-2 bg-black/20 rounded-lg border border-white/5 p-3">
+                  <ul className="mt-3 space-y-2 bg-slate-100 rounded-lg border border-slate-200 p-3">
                     {formData.agenda.map((item, idx) => (
                       <li key={idx} className="flex items-center justify-between group">
-                        <span className="text-sm text-slate-300 flex items-center gap-2">
-                          <span className="text-blue-400 font-bold">{idx + 1}.</span> {item}
+                        <span className="text-sm text-slate-700 flex items-center gap-2">
+                          <span className="text-[#0F4C81] font-bold">{idx + 1}.</span> {item}
                         </span>
                         <button
                           type="button"
                           onClick={() => removeAgenda(idx)}
-                          className="p-1 rounded text-slate-500 hover:text-red-400 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all"
+                          className="p-1 rounded text-slate-500 hover:text-rose-700 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all"
                         >
                           <XIcon className="w-3.5 h-3.5" />
                         </button>
@@ -257,13 +257,13 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
 
               {/* Row 5: Description */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-300">Catatan Tambahan (Opsional)</label>
+                <label className="text-xs font-semibold text-slate-700">Catatan Tambahan (Opsional)</label>
                 <textarea
                   rows={3}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Tambahkan catatan khusus untuk peserta..."
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all custom-scrollbar placeholder:text-slate-600 resize-none"
+                  className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 transition-all custom-scrollbar placeholder:text-slate-600 resize-none"
                 />
               </div>
 
@@ -271,12 +271,12 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
           </div>
 
           {/* Footer Actions */}
-          <div className="p-5 border-t border-white/10 bg-black/40 flex justify-end gap-3">
+          <div className="p-5 border-t border-slate-200 bg-slate-100 flex justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors disabled:opacity-50"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors disabled:opacity-50"
             >
               Batal
             </button>
@@ -288,7 +288,7 @@ export function CreateMeetingModal({ isOpen, onClose, onSubmit }: CreateMeetingM
             >
               {isSubmitting ? (
                 <>
-                  <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                  <span className="w-4 h-4 border-2 border-slate-200 border-t-white rounded-full animate-spin" />
                   Menyimpan...
                 </>
               ) : (

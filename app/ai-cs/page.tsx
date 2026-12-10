@@ -1,44 +1,26 @@
 'use client';
 
-// ============================================================
-// 1. IMPORTS (terkelompok dan terurut sesuai aturan AGENTS.md)
-// ============================================================
-// a. React / Next.js core
 import React, { useState, useRef, useEffect } from 'react';
-
-// b. Third-party libraries
 import {
   Send,
   Sparkles,
   User as UserIcon,
-  Bot,
-  Database,
-  Layers,
   CheckCircle2,
-  AlertCircle,
   RefreshCw,
   ShieldCheck,
-  Cpu,
-  FileText,
-  Clock,
   HelpCircle,
+  Link2,
+  ExternalLink,
 } from 'lucide-react';
 
-// c. Internal components
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 
-// d. Domain types & constants
-import type { AIOrchestratorResponse } from '@/domain/models';
-
-// e. Utilities (terakhir)
+import type { AIOrchestratorResponse, TrustedLinkSummary } from '@/domain/models';
 import { cn } from '@/lib/utils';
 
-// ============================================================
-// 2. TYPES & INTERFACES
-// ============================================================
 interface ChatMessageItem {
   id: string;
   sender: 'user' | 'ai';
@@ -55,14 +37,14 @@ interface ChatMessageItem {
     layanan?: string;
     sla?: string;
     kbSource?: string;
+    prioritas?: string;
+    linkVerification?: TrustedLinkSummary;
+    savedTicketNumber?: string;
   };
+  sourceUserText?: string;
 }
 
-// ============================================================
-// 3. COMPONENT DEFINITION
-// ============================================================
 export default function AICustomerServicePage() {
-  // a. Local state
   const [messages, setMessages] = useState<ChatMessageItem[]>([
     {
       id: 'welcome-1',
@@ -81,16 +63,14 @@ export default function AICustomerServicePage() {
   ]);
   const [input, setInput] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [activeBidangFilter, setActiveBidangFilter] = useState<string>('SEMUA');
+  const [savingTicketMsgId, setSavingTicketMsgId] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // b. Effects
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // c. Event handlers
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
@@ -135,6 +115,7 @@ export default function AICustomerServicePage() {
           senderName: 'PURI AI Orchestrator',
           text: data.text,
           timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          sourceUserText: userText,
           metadata: {
             providerUsed: data.providerUsed,
             modelName: data.modelName,
@@ -145,6 +126,8 @@ export default function AICustomerServicePage() {
             layanan: data.routingDecision?.layanan,
             sla: data.routingDecision?.slaDuration,
             kbSource: data.routingDecision?.draftResponse?.knowledgeBaseSource,
+            prioritas: data.routingDecision?.prioritas,
+            linkVerification: data.linkVerification,
           },
         };
         setMessages((prev) => [...prev, newAiMsg]);
@@ -170,47 +153,96 @@ export default function AICustomerServicePage() {
     setInput(questionText);
   };
 
-  // d. Render
+  const handleSaveReportTicket = async (msg: ChatMessageItem) => {
+    if (savingTicketMsgId || msg.metadata?.savedTicketNumber) return;
+    setSavingTicketMsgId(msg.id);
+
+    try {
+      const lokasiMatch = msg.text.match(/[-*•]\s*\*?Lokasi(?:\s*Detail)?:\*?\s*([^\n\r]+)/i);
+      const jenisMatch =
+        msg.text.match(/[-*•]\s*\*?Jenis Permasalahan:\*?\s*([^\n\r]+)/i) ||
+        msg.text.match(/[-*•]\s*\*?Permasalahan:\*?\s*([^\n\r]+)/i);
+      const clean = (v?: string) => (v ? v.replace(/^\*+|\*+$/g, '').trim() : '');
+
+      const verifiedLinks = (msg.metadata?.linkVerification?.links || []).filter(
+        (l) => l.status === 'VERIFIED' || l.status === 'PARTIAL'
+      );
+      const judul =
+        clean(jenisMatch?.[1]) ||
+        verifiedLinks[0]?.caption?.slice(0, 100) ||
+        msg.sourceUserText?.slice(0, 100) ||
+        'Laporan Pengaduan dari AI CS PURI';
+      const lokasi = clean(lokasiMatch?.[1]) || 'Kabupaten Garut';
+
+      const res = await fetch('/api/pengaduan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pelapor: 'Pelapor AI CS Portal',
+          lokasi,
+          judul,
+          deskripsi: msg.sourceUserText || judul,
+          pesanLaporan: msg.text,
+          bidang: msg.metadata?.routingBidang || 'SEKRETARIAT',
+          prioritas: msg.metadata?.prioritas || 'TINGGI',
+          ringkasanBot: msg.text,
+          sourceLinks: msg.metadata?.linkVerification?.links,
+          source: 'PORTAL',
+        }),
+      });
+      const json = await res.json();
+      if (json.success && json.data?.nomorTiket) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === msg.id
+              ? { ...m, metadata: { ...m.metadata, savedTicketNumber: json.data.nomorTiket } }
+              : m
+          )
+        );
+      }
+    } catch {
+      // Silent reset in finally
+    } finally {
+      setSavingTicketMsgId(null);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#0D1117] text-slate-100 p-4 md:p-8 space-y-6">
-      {/* TOP HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div className="flex items-center gap-4">
-          <img src="/puri.png" alt="Logo PURI PUPR Garut" className="h-14 w-auto object-contain drop-shadow-lg shrink-0" />
+    <div className="max-w-[1440px] mx-auto space-y-5 pb-10">
+      {/* Focused Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+            <img src="/puri.png" alt="Logo PURI PUPR Garut" className="h-full w-full object-contain" />
+          </div>
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-400 border border-blue-500/20 mb-2">
-              <Sparkles className="h-3.5 w-3.5" />
-              Front Office Digital 24/7 • PURI AI Orchestrator
+            <div className="flex items-center gap-2">
+              <h1 className="text-lg font-bold tracking-tight text-slate-900">
+                AI Customer Service &amp; Konsultasi Publik
+              </h1>
+              <Badge variant="success" className="text-[10px]">
+                <ShieldCheck className="h-3 w-3" /> PURI 24/7
+              </Badge>
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
-              AI Customer Service & Konsultasi Publik
-            </h1>
-            <p className="text-sm text-slate-400">
-              Diteruskan secara otomatis melalui 6-Tier Hierarchical Routing dan didukung RAG First Knowledge Base 7 Bidang PUPR.
+            <p className="text-xs text-slate-500 mt-0.5">
+              6-Tier Hierarchical Routing &amp; Verifikasi Tautan TikTok/Instagram Dinas PUPR Garut
             </p>
           </div>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Badge className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4" />
-            100% Free-Tier & Local Fallback
-          </Badge>
-        </div>
       </div>
 
-      {/* MAIN CONTAINER */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* SIDEBAR FAQ / DOMAIN INFO */}
-        <div className="lg:col-span-1 space-y-4">
-          <Card className="bg-[#161B22] border-slate-800">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 text-amber-400" />
-                Pertanyaan Cepat (0-Token Cache)
+      {/* Main 2-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left Quick Prompts (3 cols) */}
+        <div className="lg:col-span-4 xl:col-span-3 space-y-4">
+          <Card className="bg-white border-slate-200 shadow-2xs">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <HelpCircle className="h-4 w-4 text-[#F4B400]" />
+                Contoh Pertanyaan
               </CardTitle>
-              <CardDescription className="text-xs text-slate-400">
-                Klik untuk menguji kecepatan respons &lt; 5ms
+              <CardDescription className="text-xs text-slate-500">
+                Klik untuk mengisi prompt konsultasi cepat
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -224,113 +256,163 @@ export default function AICustomerServicePage() {
                 <button
                   key={idx}
                   onClick={() => handleQuickQuestion(q)}
-                  className="w-full text-left p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800/80 hover:border-blue-500/40 text-xs text-slate-300 transition-all"
+                  className="w-full text-left p-2.5 rounded-lg bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-[#0F4C81]/40 text-xs text-slate-700 transition-colors cursor-pointer"
                 >
                   {q}
                 </button>
               ))}
             </CardContent>
           </Card>
-
-          <Card className="bg-[#161B22] border-slate-800">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-                <Layers className="h-4 w-4 text-blue-400" />
-                7 Bidang Resmi PUPR Garut
-              </CardTitle>
-              <CardDescription className="text-xs text-slate-400">
-                Otomatis diklasifikasikan oleh AI Router
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-1.5 text-xs">
-              {[
-                { name: 'Sekretariat', tag: 'Administrasi & PPID' },
-                { name: 'Penataan Ruang', tag: 'KRK, PKKPR, RTRW' },
-                { name: 'Bangunan', tag: 'PBG, SLF, Renovasi' },
-                { name: 'Bina Marga', tag: 'Jalan & Jembatan' },
-                { name: 'SDA', tag: 'Irigasi & Drainase' },
-                { name: 'AMPL', tag: 'Air Minum & Sanitasi' },
-                { name: 'Jasa Konstruksi', tag: 'Pembinaan BUJK' },
-              ].map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between p-2 rounded bg-slate-900/60 border border-slate-800/60">
-                  <span className="font-semibold text-slate-200">{item.name}</span>
-                  <span className="text-[10px] text-slate-400">{item.tag}</span>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
         </div>
 
-        {/* CHAT INTERFACE AREA */}
-        <div className="lg:col-span-3 flex flex-col h-[700px] rounded-2xl bg-[#161B22] border border-slate-800 shadow-xl overflow-hidden">
-          {/* CHAT MESSAGES SCROLL CONTAINER */}
-          <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+        {/* Right Chat Area (8/9 cols) */}
+        <div className="lg:col-span-8 xl:col-span-9 flex flex-col h-[680px] rounded-2xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+              <Sparkles className="h-4 w-4 text-[#0F4C81]" />
+              <span>Percakapan Konsultasi Layanan PUPR Garut</span>
+            </div>
+            <span className="text-[11px] text-slate-500 font-mono">RAG + Trusted Link Check</span>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5 bg-slate-50/40 custom-scrollbar">
             {messages.map((msg) => (
               <div
                 key={msg.id}
                 className={cn(
-                  'flex gap-3 max-w-[85%] md:max-w-[75%]',
+                  'flex gap-3 max-w-[90%] md:max-w-[78%]',
                   msg.sender === 'user' ? 'ml-auto flex-row-reverse' : 'mr-auto'
                 )}
               >
-                {/* AVATAR */}
                 <div
                   className={cn(
-                    'h-9 w-9 rounded-full flex items-center justify-center shrink-0 border shadow-sm',
+                    'h-8 w-8 rounded-full flex items-center justify-center shrink-0 border',
                     msg.sender === 'user'
-                      ? 'bg-blue-600 text-white border-blue-500'
-                      : 'bg-emerald-600/20 text-emerald-400 border-emerald-500/40'
+                      ? 'bg-[#0F4C81] text-white border-[#0B3A63]'
+                      : 'bg-white border-slate-200 p-1'
                   )}
                 >
-                  {msg.sender === 'user' ? <UserIcon className="h-4 w-4" /> : <img src="/puri.png" alt="PURI" className="h-7 w-7 object-contain" />}
+                  {msg.sender === 'user' ? (
+                    <UserIcon className="h-4 w-4" />
+                  ) : (
+                    <img src="/puri.png" alt="PURI" className="h-full w-full object-contain" />
+                  )}
                 </div>
 
-                {/* BUBBLE CONTENT */}
-                <div className="space-y-2">
-                  <div className={cn('flex items-center gap-2 text-xs text-slate-400', msg.sender === 'user' && 'justify-end')}>
-                    <span className="font-semibold text-slate-200">{msg.senderName}</span>
+                <div className="space-y-1.5">
+                  <div className={cn('flex items-center gap-2 text-[11px] text-slate-500', msg.sender === 'user' && 'justify-end')}>
+                    <span className="font-semibold text-slate-700">{msg.senderName}</span>
                     <span>•</span>
                     <span>{msg.timestamp}</span>
                   </div>
 
                   <div
                     className={cn(
-                      'p-4 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap font-sans shadow-md',
+                      'p-3.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap font-sans',
                       msg.sender === 'user'
-                        ? 'bg-blue-600 text-white rounded-tr-none'
-                        : 'bg-slate-900/90 text-slate-200 border border-slate-800 rounded-tl-none'
+                        ? 'bg-[#0F4C81] text-white rounded-tr-none shadow-xs'
+                        : 'bg-white text-slate-800 border border-slate-200 rounded-tl-none shadow-2xs'
                     )}
                   >
                     {msg.text}
                   </div>
 
-                  {/* AI ORCHESTRATOR METADATA BADGES (ONLY FOR AI MESSAGES) */}
                   {msg.sender === 'ai' && msg.metadata && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <Badge variant="outline" className="bg-slate-800/80 text-blue-400 border-slate-700 text-[10px] px-2 py-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <Badge variant="neutral" className="text-[10px]">
                         Provider: <strong>{msg.metadata.providerUsed || 'LOCAL'}</strong>
                       </Badge>
 
                       {msg.metadata.isFromCache ? (
-                        <Badge className="bg-amber-500 text-black font-bold text-[10px] px-2 py-0.5">
-                          0-Token Cache Hit (&lt; {msg.metadata.latencyMs || 5}ms)
+                        <Badge variant="warning" className="text-[10px]">
+                          Cache Hit (&lt; {msg.metadata.latencyMs || 5}ms)
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="bg-slate-800/80 text-purple-300 border-slate-700 text-[10px] px-2 py-0.5">
-                          Model: <strong>{msg.metadata.modelName}</strong> ({msg.metadata.latencyMs}ms)
+                        <Badge variant="info" className="text-[10px]">
+                          {msg.metadata.modelName} ({msg.metadata.latencyMs}ms)
                         </Badge>
                       )}
 
                       {msg.metadata.routingBidang && (
-                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] px-2 py-0.5">
+                        <Badge variant="success" className="text-[10px]">
                           Bidang: <strong>{msg.metadata.routingBidang}</strong>
                         </Badge>
                       )}
 
                       {msg.metadata.sla && (
-                        <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/30 text-[10px] px-2 py-0.5">
+                        <Badge variant="danger" className="text-[10px]">
                           SLA: <strong>{msg.metadata.sla}</strong>
                         </Badge>
+                      )}
+
+                      {msg.metadata.linkVerification?.hasLinks && (
+                        <Badge variant="neutral" className="text-[10px] flex items-center gap-1">
+                          <Link2 className="h-3 w-3 text-[#0F4C81]" />
+                          Link Dicek: {msg.metadata.linkVerification.verifiedCount}/{msg.metadata.linkVerification.checkedCount}
+                        </Badge>
+                      )}
+                    </div>
+                  )}
+
+                  {msg.sender === 'ai' && msg.metadata?.linkVerification?.links && msg.metadata.linkVerification.links.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      {msg.metadata.linkVerification.links.map((linkItem, idx) => (
+                        <div
+                          key={`${linkItem.url}-${idx}`}
+                          className="rounded-lg bg-white border border-slate-200 p-2.5 text-xs space-y-1 shadow-2xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                              <Link2 className="h-3.5 w-3.5 text-[#0F4C81]" />
+                              {linkItem.platform}{' '}
+                              {linkItem.authorHandle || linkItem.authorName
+                                ? `• ${linkItem.authorHandle || linkItem.authorName}`
+                                : ''}
+                            </span>
+                            <Badge
+                              variant={linkItem.status === 'VERIFIED' || linkItem.status === 'PARTIAL' ? 'success' : 'warning'}
+                              className="text-[10px]"
+                            >
+                              {linkItem.status}
+                            </Badge>
+                          </div>
+                          {linkItem.caption && (
+                            <p className="text-slate-600 text-[11px] line-clamp-2">&quot;{linkItem.caption}&quot;</p>
+                          )}
+                          {linkItem.reason && !linkItem.caption && (
+                            <p className="text-amber-700 text-[11px]">{linkItem.reason}</p>
+                          )}
+                          <a
+                            href={linkItem.resolvedUrl || linkItem.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[10px] text-[#0F4C81] font-medium hover:underline break-all"
+                          >
+                            {linkItem.resolvedUrl || linkItem.url} <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {msg.sender === 'ai' && /Ringkasan Laporan Pengaduan/i.test(msg.text) && (
+                    <div className="pt-1">
+                      {msg.metadata?.savedTicketNumber ? (
+                        <Badge variant="success" className="text-xs px-2.5 py-1 flex items-center gap-1.5 w-fit">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Tercatat sebagai Tiket #{msg.metadata.savedTicketNumber}
+                        </Badge>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={savingTicketMsgId === msg.id}
+                          onClick={() => handleSaveReportTicket(msg)}
+                          className="h-7 text-xs bg-emerald-50 hover:bg-emerald-100 text-[#2E7D32] border-emerald-200 cursor-pointer"
+                        >
+                          {savingTicketMsgId === msg.id ? 'Menyimpan...' : 'Catat sebagai Tiket Pengaduan'}
+                        </Button>
                       )}
                     </div>
                   )}
@@ -340,11 +422,11 @@ export default function AICustomerServicePage() {
 
             {isLoading && (
               <div className="flex items-center gap-3 mr-auto max-w-[75%]">
-                <div className="h-9 w-9 rounded-full bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center p-1.5 overflow-hidden">
+                <div className="h-8 w-8 rounded-full bg-white border border-slate-200 flex items-center justify-center p-1 overflow-hidden">
                   <img src="/favicon.ico" alt="PURI" className="h-full w-full object-contain animate-pulse" />
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-sm text-slate-400 flex items-center gap-2">
-                  <RefreshCw className="h-4 w-4 animate-spin text-blue-400" />
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-600 flex items-center gap-2 shadow-2xs">
+                  <RefreshCw className="h-4 w-4 animate-spin text-[#0F4C81]" />
                   <span>PURI sedang menganalisis dokumen &amp; rute 6-Tier...</span>
                 </div>
               </div>
@@ -352,27 +434,26 @@ export default function AICustomerServicePage() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* INPUT BAR */}
-          <div className="p-4 bg-slate-900/90 border-t border-slate-800">
-            <form onSubmit={handleSendMessage} className="flex items-center gap-3">
+          <div className="p-4 bg-white border-t border-slate-200">
+            <form onSubmit={handleSendMessage} className="flex items-center gap-2.5">
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ketik pesan atau laporan Anda di sini..."
+                placeholder="Ketik pertanyaan layanan, tautan laporan, atau aduan infrastruktur..."
                 disabled={isLoading}
-                className="flex-1 bg-[#161B22] border-slate-700 text-white placeholder:text-slate-500 h-12 rounded-xl focus:border-blue-500"
+                className="flex-1 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-500 h-11 rounded-xl focus:bg-white focus:border-[#0F4C81]"
               />
               <Button
                 type="submit"
                 disabled={isLoading || !input.trim()}
-                className="bg-blue-600 hover:bg-blue-500 text-white font-semibold h-12 px-6 rounded-xl shadow-md transition-all"
+                className="bg-[#0F4C81] hover:bg-[#0B3A63] text-white font-semibold h-11 px-5 rounded-xl cursor-pointer"
               >
                 {isLoading ? (
-                  <RefreshCw className="h-5 w-5 animate-spin" />
+                  <RefreshCw className="h-4 w-4 animate-spin" />
                 ) : (
                   <>
                     <span>Kirim</span>
-                    <Send className="h-4 w-4 ml-2" />
+                    <Send className="h-4 w-4 ml-1.5" />
                   </>
                 )}
               </Button>

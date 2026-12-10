@@ -204,28 +204,28 @@ export const WhatsAppLogViewer: React.FC = () => {
   const baileysCount = logs.filter((l) => l.source === 'baileys_socket').length;
 
   return (
-    <div className="glass-card rounded-2xl border border-white/10 shadow-2xl overflow-hidden bg-slate-950/95 flex flex-col h-[680px]">
+    <div className="glass-card rounded-2xl border border-slate-200 shadow-2xl overflow-hidden bg-slate-50 flex flex-col h-[680px]">
       {/* Top Header Controls Bar */}
-      <div className="p-3.5 border-b border-white/10 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="p-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+          <div className="p-2 rounded-xl bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30">
             <Terminal className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 BAILEYS ENGINE REAL-TIME LOGS
               </h3>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-400 flex items-center gap-1">
-                <Radio className="w-2.5 h-2.5 animate-pulse text-emerald-400" />
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-mono font-bold text-[#2E7D32] flex items-center gap-1">
+                <Radio className="w-2.5 h-2.5 animate-pulse text-[#2E7D32]" />
                 {isLive ? 'LIVE STREAM' : 'PAUSED'}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+            <p className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
               <Server className="w-3 h-3 text-slate-500" />
               <span>{standaloneStatus}</span>
               <span className="text-slate-600">•</span>
-              <span className="text-emerald-400 font-mono">Ping: {pingMs}ms</span>
+              <span className="text-[#2E7D32] font-mono">Ping: {pingMs}ms</span>
             </p>
           </div>
         </div>
@@ -236,7 +236,7 @@ export const WhatsAppLogViewer: React.FC = () => {
             onClick={() => setIsLive(!isLive)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               isLive
-                ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30'
+                ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 border border-amber-500/30'
                 : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md'
             }`}
           >
@@ -246,24 +246,24 @@ export const WhatsAppLogViewer: React.FC = () => {
 
           <button
             onClick={handleInjectTestLog}
-            className="px-2.5 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 border border-blue-500/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 text-[#0F4C81] border border-blue-500/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Simulasikan Uji Ping / Event Socket Baru"
           >
-            <Cpu className="w-3.5 h-3.5 text-blue-400" />
+            <Cpu className="w-3.5 h-3.5 text-[#0F4C81]" />
             <span>Uji Telemetri</span>
           </button>
 
           <button
             onClick={handleCopyAll}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            {copiedAll ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedAll ? <Check className="w-3.5 h-3.5 text-[#2E7D32]" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copiedAll ? 'Tersalin' : 'Salin Semua'}</span>
           </button>
 
           <button
             onClick={handleDownloadLogs}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Unduh File Log (.log)"
           >
             <Download className="w-3.5 h-3.5" />
@@ -272,7 +272,7 @@ export const WhatsAppLogViewer: React.FC = () => {
 
           <button
             onClick={handleClearLogs}
-            className="px-2.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-rose-700 border border-red-500/20 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Bersihkan Semua Log"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -281,7 +281,7 @@ export const WhatsAppLogViewer: React.FC = () => {
       </div>
 
       {/* Sub-Header KPI Metrics & Search Filter Bar */}
-      <div className="p-3 bg-slate-900/60 border-b border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+      <div className="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
         {/* Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           <button
@@ -289,7 +289,7 @@ export const WhatsAppLogViewer: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-bold text-[11px] transition-all cursor-pointer ${
               levelFilter === 'all'
                 ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-400 hover:text-white'
+                : 'bg-slate-100 text-slate-500 hover:text-slate-900'
             }`}
           >
             SEMUA ({logs.length})
@@ -300,10 +300,10 @@ export const WhatsAppLogViewer: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-bold text-[11px] transition-all cursor-pointer flex items-center gap-1 ${
               levelFilter === 'baileys'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-purple-950/40 text-purple-300 border border-purple-500/20 hover:bg-purple-900/40'
+                : 'bg-purple-50 text-purple-700 border border-purple-500/20 hover:bg-purple-900/40'
             }`}
           >
-            <Cpu className="w-3 h-3 text-purple-400" />
+            <Cpu className="w-3 h-3 text-purple-700" />
             <span>SOCKET ({baileysCount})</span>
           </button>
 
@@ -312,7 +312,7 @@ export const WhatsAppLogViewer: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-bold text-[11px] transition-all cursor-pointer ${
               levelFilter === 'info'
                 ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-blue-400 hover:text-white'
+                : 'bg-slate-100 text-[#0F4C81] hover:text-slate-900'
             }`}
           >
             INFO ({infoCount})
@@ -323,7 +323,7 @@ export const WhatsAppLogViewer: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-bold text-[11px] transition-all cursor-pointer ${
               levelFilter === 'warn'
                 ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-amber-400 hover:text-white'
+                : 'bg-slate-100 text-amber-700 hover:text-slate-900'
             }`}
           >
             WARN ({warnCount})
@@ -334,7 +334,7 @@ export const WhatsAppLogViewer: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-bold text-[11px] transition-all cursor-pointer ${
               levelFilter === 'error'
                 ? 'bg-red-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-red-400 hover:text-white'
+                : 'bg-slate-100 text-rose-700 hover:text-slate-900'
             }`}
           >
             ERROR ({errorCount})
@@ -350,7 +350,7 @@ export const WhatsAppLogViewer: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari kata kunci log..."
-              className="bg-slate-950 border border-white/10 rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 w-44"
+              className="bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-44"
             />
           </div>
 
@@ -358,12 +358,12 @@ export const WhatsAppLogViewer: React.FC = () => {
             onClick={() => setAutoScroll(!autoScroll)}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors flex items-center gap-1 cursor-pointer ${
               autoScroll
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                : 'bg-slate-900 text-slate-500 border-white/10'
+                ? 'bg-emerald-500/10 text-[#2E7D32] border-emerald-500/30'
+                : 'bg-slate-50 text-slate-500 border-slate-200'
             }`}
             title="Gulir otomatis ke atas pada log terbaru"
           >
-            <ArrowDownCircle className={`w-3.5 h-3.5 ${autoScroll ? 'text-emerald-400' : ''}`} />
+            <ArrowDownCircle className={`w-3.5 h-3.5 ${autoScroll ? 'text-[#2E7D32]' : ''}`} />
             <span>Auto Scroll</span>
           </button>
         </div>
@@ -372,7 +372,7 @@ export const WhatsAppLogViewer: React.FC = () => {
       {/* Main Terminal Console Content */}
       <div 
         ref={logContainerRef}
-        className="flex-1 overflow-y-auto p-4 space-y-2 font-mono text-xs scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent bg-slate-950"
+        className="flex-1 overflow-y-auto p-4 space-y-2 font-mono text-xs scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent bg-slate-50"
       >
         {filteredLogs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-slate-500 py-12 space-y-2">
@@ -395,14 +395,14 @@ export const WhatsAppLogViewer: React.FC = () => {
             return (
               <div
                 key={log.id}
-                className={`p-2.5 rounded-xl border transition-all hover:bg-slate-900/80 group flex flex-col gap-1.5 ${
+                className={`p-2.5 rounded-xl border transition-all hover:bg-slate-50 group flex flex-col gap-1.5 ${
                   isError
-                    ? 'bg-red-950/20 border-red-500/30 text-red-200'
+                    ? 'bg-rose-50 border-red-500/30 text-rose-700'
                     : isWarn
-                    ? 'bg-amber-950/20 border-amber-500/30 text-amber-200'
+                    ? 'bg-amber-50 border-amber-500/30 text-amber-700'
                     : isBaileys
-                    ? 'bg-purple-950/15 border-purple-500/30 text-purple-200'
-                    : 'bg-slate-900/40 border-white/5 text-slate-300'
+                    ? 'bg-purple-50 border-purple-500/30 text-purple-700'
+                    : 'bg-slate-50 border-slate-200 text-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -414,25 +414,25 @@ export const WhatsAppLogViewer: React.FC = () => {
                     <span
                       className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide ${
                         isError
-                          ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                          ? 'bg-red-500/20 text-rose-700 border border-red-500/30'
                           : isWarn
-                          ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                          ? 'bg-amber-500/20 text-amber-700 border border-amber-500/30'
                           : isBaileys
-                          ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                          : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                          ? 'bg-purple-500/20 text-purple-700 border border-purple-500/30'
+                          : 'bg-blue-500/20 text-[#0F4C81] border border-blue-500/30'
                       }`}
                     >
                       {log.level}
                     </span>
 
                     {/* Event Tag */}
-                    <span className="text-xs font-bold text-white tracking-wide font-mono">
+                    <span className="text-xs font-bold text-slate-900 tracking-wide font-mono">
                       {log.event}
                     </span>
 
                     {/* Source Tag */}
                     {log.source && (
-                      <span className="text-[10px] text-slate-400 px-1.5 py-0.2 bg-white/5 rounded border border-white/5">
+                      <span className="text-[10px] text-slate-500 px-1.5 py-0.2 bg-slate-50 rounded border border-slate-200">
                         {log.source}
                       </span>
                     )}
@@ -441,21 +441,21 @@ export const WhatsAppLogViewer: React.FC = () => {
                   {/* Copy Line Button */}
                   <button
                     onClick={() => handleCopyLog(`[${timeStr}] [${log.event}] ${log.details}`, log.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-white rounded hover:bg-white/10 transition-all cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 transition-all cursor-pointer"
                     title="Salin baris ini"
                   >
-                    {copiedId === log.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedId === log.id ? <Check className="w-3.5 h-3.5 text-[#2E7D32]" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
 
                 {/* Main Details Description */}
-                <p className="text-xs font-sans text-slate-200 leading-relaxed font-normal pl-0.5">
+                <p className="text-xs font-sans text-slate-800 leading-relaxed font-normal pl-0.5">
                   {log.details}
                 </p>
 
                 {/* Expanded Raw Payload if present */}
                 {log.rawPayload && (
-                  <pre className="mt-1 p-2 bg-black/60 rounded-lg border border-white/10 text-[10px] text-emerald-400 font-mono overflow-x-auto">
+                  <pre className="mt-1 p-2 bg-black/60 rounded-lg border border-slate-200 text-[10px] text-[#2E7D32] font-mono overflow-x-auto">
                     {log.rawPayload}
                   </pre>
                 )}
@@ -466,16 +466,16 @@ export const WhatsAppLogViewer: React.FC = () => {
       </div>
 
       {/* Footer Info Bar */}
-      <div className="p-2.5 bg-slate-900 border-t border-white/10 text-[10px] text-slate-400 flex items-center justify-between shrink-0">
+      <div className="p-2.5 bg-slate-50 border-t border-slate-200 text-[10px] text-slate-500 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-emerald-400 font-bold">
+          <span className="flex items-center gap-1 text-[#2E7D32] font-bold">
             <CheckCircle2 className="w-3 h-3" /> WASocket Connection Pool: Active
           </span>
           <span className="hidden sm:inline text-slate-600">|</span>
           <span className="hidden sm:inline">MultiFileAuthState: ./baileys_auth_garut</span>
         </div>
         <div>
-          <span>Total Baris Log: <strong className="text-white font-mono">{filteredLogs.length}</strong></span>
+          <span>Total Baris Log: <strong className="text-slate-900 font-mono">{filteredLogs.length}</strong></span>
         </div>
       </div>
     </div>

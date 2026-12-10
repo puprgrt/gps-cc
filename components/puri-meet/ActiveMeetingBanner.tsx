@@ -55,17 +55,17 @@ export function ActiveMeetingBanner({ meeting, onJoin }: ActiveMeetingBannerProp
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500 text-white tracking-widest uppercase">
               LIVE SEKARANG
             </span>
-            <span className="text-xs text-red-300 font-medium">{meeting.bidang}</span>
+            <span className="text-xs text-rose-700 font-medium">{meeting.bidang}</span>
           </div>
-          <h2 className="text-lg font-bold text-white leading-tight">{meeting.title}</h2>
+          <h2 className="text-lg font-bold text-slate-900 leading-tight">{meeting.title}</h2>
           
-          <div className="flex items-center gap-4 mt-2 text-xs text-slate-300">
+          <div className="flex items-center gap-4 mt-2 text-xs text-slate-700">
             <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-red-400" />
+              <Clock className="w-3.5 h-3.5 text-rose-700" />
               Dimulai {startedTime}
             </span>
             <span className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-red-400" />
+              <Users className="w-3.5 h-3.5 text-rose-700" />
               {meeting.participantCount} / {meeting.maxParticipants} Peserta
             </span>
           </div>
@@ -75,14 +75,14 @@ export function ActiveMeetingBanner({ meeting, onJoin }: ActiveMeetingBannerProp
       <div className="relative z-10 w-full md:w-auto flex flex-col sm:flex-row gap-2">
         <button
           onClick={handleCopyLink}
-          className="px-4 py-3 rounded-lg text-sm font-semibold bg-white/10 hover:bg-white/20 text-white transition-all flex items-center justify-center gap-2"
+          className="px-4 py-3 rounded-lg text-sm font-semibold bg-white/10 hover:bg-slate-200 text-slate-900 transition-all flex items-center justify-center gap-2"
         >
-          {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+          {copied ? <Check className="w-4 h-4 text-[#2E7D32]" /> : <Copy className="w-4 h-4" />}
           <span className="hidden sm:inline">{copied ? 'Tersalin!' : 'Salin'}</span>
         </button>
         <button
           onClick={handleShareWA}
-          className="px-4 py-3 rounded-lg text-sm font-semibold bg-green-500/10 hover:bg-green-500/20 text-green-400 transition-all flex items-center justify-center gap-2"
+          className="px-4 py-3 rounded-lg text-sm font-semibold bg-green-500/10 hover:bg-green-500/20 text-[#2E7D32] transition-all flex items-center justify-center gap-2"
           title="Bagikan via WhatsApp"
         >
           <Share2 className="w-4 h-4" />

@@ -11,6 +11,12 @@ function getTargetUrl(): string {
   return targetUrl.replace(/\/$/, '');
 }
 
+function getBaileysApiKey(): string {
+  return String(process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026')
+    .replace(/^["']|["']$/g, '')
+    .trim();
+}
+
 export async function GET(req: NextRequest) {
   try {
     const targetUrl = getTargetUrl();
@@ -18,7 +24,7 @@ export async function GET(req: NextRequest) {
     const res = await fetch(`${targetUrl}/api/status`, { 
       cache: 'no-store',
       headers: {
-        'x-baileys-api-key': process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026'
+        'x-baileys-api-key': getBaileysApiKey()
       }
     });
     if (res.ok) {
@@ -54,7 +60,7 @@ export async function POST(req: NextRequest) {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
-        'x-baileys-api-key': process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026'
+        'x-baileys-api-key': getBaileysApiKey()
       },
       body: JSON.stringify({ mode, phoneNumber }),
     });

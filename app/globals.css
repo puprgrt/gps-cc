@@ -3,16 +3,36 @@
 
 @theme {
   --color-garut-blue: #0F4C81;
+  --color-garut-navy: #0B3A63;
   --color-garut-green: #2E7D32;
   --color-garut-gold: #F4B400;
-  --color-danger: #E53935;
-  --color-warning: #FB8C00;
-  --color-success: #43A047;
-  --color-info: #039BE5;
+  --color-danger: #DC2626;
+  --color-warning: #D97706;
+  --color-success: #16A34A;
+  --color-info: #0284C7;
+  --color-bg-light: #F4F6F9;
+  --color-card-light: #FFFFFF;
   --color-bg-dark: #0D1117;
   --color-card-dark: #161B22;
-  --color-glass: rgba(255, 255, 255, 0.08);
-  --color-glass-border: rgba(255, 255, 255, 0.1);
+  --color-glass: rgba(255, 255, 255, 0.96);
+  --color-glass-border: #E2E8F0;
+
+  --color-background: #F4F6F9;
+  --color-foreground: #0F172A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0F172A;
+  --color-primary: #0F4C81;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F1F5F9;
+  --color-secondary-foreground: #0F172A;
+  --color-muted: #F1F5F9;
+  --color-muted-foreground: #64748B;
+  --color-accent: #FEF3C7;
+  --color-accent-foreground: #92400E;
+  --color-destructive: #DC2626;
+  --color-border: #E2E8F0;
+  --color-input: #CBD5E1;
+  --color-ring: #0F4C81;
 
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -28,42 +48,39 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
 
-  --shadow-glass: 0 10px 40px rgba(0, 0, 0, 0.2);
-  --shadow-glow: 0 0 20px rgba(15, 76, 129, 0.35);
-  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
-  --shadow-panel: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --shadow-glass: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-glow: 0 4px 16px rgba(15, 76, 129, 0.12);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-panel: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+:root {
+  color-scheme: light;
 }
 
 body {
-  background-color: var(--color-bg-dark);
-  color: white;
-  background-attachment: fixed;
-  background-size: cover;
-  background-position: center;
+  background-color: var(--color-bg-light);
+  color: #0F172A;
 }
 
 .dashboard-bg {
-  background-image: linear-gradient(rgba(10, 17, 31, 0.82), rgba(10, 17, 31, 0.92)), url('https://www.wisatagunung.com/wp-content/uploads/2022/06/1683483351.jpeg');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
+  background-color: #F4F6F9;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(15, 76, 129, 0.04) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(244, 180, 0, 0.04) 0px, transparent 45%);
 }
 
 .glass-panel {
-  background: var(--color-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--color-glass-border);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
 }
 
 .glass-card {
-  background: var(--color-card-dark);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--color-glass-border);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
   border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 .modal-container {
@@ -82,15 +99,15 @@ body {
 
 .modal-container-auth {
   width: 92vw;
-  max-width: 480px;
-  min-width: 360px;
+  max-width: 460px;
+  min-width: 340px;
   flex-shrink: 0;
 }
 
 @media (min-width: 640px) {
   .modal-container-auth {
-    width: 480px;
-    min-width: 440px;
+    width: 460px;
+    min-width: 420px;
   }
 }
 
@@ -105,21 +122,21 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.14);
   border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.25);
 }
 
 /* Base styles for Recharts */
 .recharts-cartesian-grid-horizontal line,
 .recharts-cartesian-grid-vertical line {
-  stroke: rgba(255, 255, 255, 0.1);
+  stroke: #E2E8F0;
 }
 
 .recharts-text {
-  fill: #94a3b8;
+  fill: #64748B;
   font-size: 10px;
 }

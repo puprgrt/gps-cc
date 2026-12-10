@@ -227,7 +227,7 @@ export default function PermohonanDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-8 text-xs text-slate-400 animate-pulse">
+      <div className="min-h-screen flex items-center justify-center p-8 text-xs text-slate-500 animate-pulse">
         Memuat detail permohonan penilaian bangunan gedung...
       </div>
     );
@@ -236,7 +236,7 @@ export default function PermohonanDetailPage() {
   if (!permohonan) {
     return (
       <div className="min-h-screen p-8 text-center space-y-4">
-        <p className="text-sm text-rose-400">Permohonan tidak ditemukan.</p>
+        <p className="text-sm text-rose-700">Permohonan tidak ditemukan.</p>
         <Link href="/sipeka" className="text-xs text-[#F2A900] underline">
           Kembali ke Dashboard SIPEKA
         </Link>
@@ -249,11 +249,11 @@ export default function PermohonanDetailPage() {
   return (
     <div className="min-h-screen p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="flex items-center gap-3">
           <Link
             href="/sipeka"
-            className="p-2 rounded-xl bg-slate-900 border border-white/10 text-slate-400 hover:text-white transition-colors"
+            className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
@@ -266,7 +266,7 @@ export default function PermohonanDetailPage() {
                 {permohonan.alt_form}
               </span>
             </div>
-            <h1 className="text-lg md:text-xl font-black text-white mt-0.5">
+            <h1 className="text-lg md:text-xl font-black text-slate-900 mt-0.5">
               {permohonan.bangunan?.nama_bangunan || 'Detail Permohonan'}
             </h1>
           </div>
@@ -276,9 +276,9 @@ export default function PermohonanDetailPage() {
         <div className="flex items-center gap-3">
           <span className={cn(
             "px-3 py-1 rounded-full text-xs font-bold border",
-            permohonan.status === 'SELESAI' && "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-            permohonan.status === 'MENUNGGU_SKM' && "bg-amber-500/20 text-amber-300 border-amber-500/40",
-            permohonan.status !== 'SELESAI' && permohonan.status !== 'MENUNGGU_SKM' && "bg-blue-500/20 text-blue-300 border-blue-500/40"
+            permohonan.status === 'SELESAI' && "bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40",
+            permohonan.status === 'MENUNGGU_SKM' && "bg-amber-500/20 text-amber-700 border-amber-500/40",
+            permohonan.status !== 'SELESAI' && permohonan.status !== 'MENUNGGU_SKM' && "bg-blue-500/20 text-[#0F4C81] border-blue-500/40"
           )}>
             {permohonan.status.replace(/_/g, ' ')}
           </span>
@@ -296,7 +296,7 @@ export default function PermohonanDetailPage() {
           ) : (
             <button
               onClick={() => setIsSKMModalOpen(true)}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-amber-400 border border-amber-500/30 flex items-center gap-2 hover:bg-slate-700 transition-all"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-amber-700 border border-amber-500/30 flex items-center gap-2 hover:bg-slate-200 transition-all"
             >
               <Lock className="w-4 h-4" />
               <span>Unduh Terkunci (Wajib SKM)</span>
@@ -310,11 +310,11 @@ export default function PermohonanDetailPage() {
         <div className={cn(
           "p-4 rounded-2xl text-xs border flex items-center justify-between animate-in fade-in",
           messageNotice.type === 'success'
-            ? "bg-emerald-950/40 border-emerald-500/40 text-emerald-300"
-            : "bg-rose-950/40 border-rose-500/40 text-rose-300"
+            ? "bg-emerald-50 border-emerald-500/40 text-[#2E7D32]"
+            : "bg-rose-50 border-rose-500/40 text-rose-700"
         )}>
           <span>{messageNotice.text}</span>
-          <button onClick={() => setMessageNotice(null)} className="text-slate-400 hover:text-white">
+          <button onClick={() => setMessageNotice(null)} className="text-slate-500 hover:text-slate-900">
             Tutup
           </button>
         </div>
@@ -328,20 +328,20 @@ export default function PermohonanDetailPage() {
         {/* Kolom Kiri: Action Workflow Panel Sesuai Tahapan (7 Kolom) */}
         <div className="lg:col-span-7 space-y-5">
           {/* Panel Eksekusi Workflow Berdasarkan Status */}
-          <div className="bg-[#111B2E] border border-[#F2A900]/30 rounded-2xl p-5 shadow-xl space-y-4">
-            <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+          <div className="bg-white border border-[#F2A900]/30 rounded-2xl p-5 shadow-xl space-y-4">
+            <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
               <ShieldCheck className="w-5 h-5 text-[#F2A900]" />
-              <h3 className="text-sm font-bold text-white">Panel Aksi Operasional Berjenjang</h3>
+              <h3 className="text-sm font-bold text-slate-900">Panel Aksi Operasional Berjenjang</h3>
             </div>
 
             {/* Tahap 1: Baru Diajukan -> Aksi Kabid Disposisi */}
             {permohonan.status === 'SUBMITTED' && (
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <Send className="w-4 h-4" />
                   <span>Tahap 2: Menunggu Disposisi Kepala Bidang Bangunan Gedung</span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700">
                   Kepala Bidang memeriksa berkas mandiri dan mendisposisikan kepada Subkoordinator untuk ditindaklanjuti.
                 </p>
                 <button
@@ -357,12 +357,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 2: Disposisi Subkoord -> Aksi Subkoord Assign Tim Teknis */}
             {permohonan.status === 'DISPOSISI_SUBKOORD' && (
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <UserCheck className="w-4 h-4" />
                   <span>Tahap 3: Disposisi Penugasan oleh Subkoordinator</span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700">
                   Subkoordinator meneruskan disposisi kepada Tim Teknis penilai lapangan.
                 </p>
                 <button
@@ -378,12 +378,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 3 & 4: Verifikasi Berkas & Gate Keputusan Survey */}
             {(permohonan.status === 'DISPOSISI_TIM_TEKNIS' || permohonan.status === 'VERIFIKASI_BERKAS') && (
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <Calculator className="w-4 h-4" />
                   <span>Tahap 4: Verifikasi Berkas & Gate Keputusan Survey</span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700">
                   Tim Teknis memeriksa berkas dan foto kerusakan. Tentukan apakah memerlukan survey fisik ke lokasi atau dapat langsung dilakukan analisis dokumen.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -407,12 +407,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 5: Survey & Pengisian Analisis 2-Tahap */}
             {(permohonan.status === 'MENUNGGU_SURVEY' || permohonan.status === 'ANALISIS_TEKNIS') && (
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <Calculator className="w-4 h-4" />
                   <span>Tahap 5: Input Lembar Penilaian & Kalkulasi 2-Tahap</span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700">
                   Tim Teknis menginput volume kerusakan dan derajat keparahan komponen. Sistem akan menjalankan Visual Safety Gate dan perhitungan kuantitatif PUPR.
                 </p>
                 <button
@@ -428,12 +428,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 6: Validasi & TTE Subkoordinator */}
             {permohonan.status === 'VALIDASI_SUBKOORD' && (
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <PenTool className="w-4 h-4" />
                   <span>Tahap 6: Validasi & Tanda Tangan Elektronik Subkoordinator</span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700">
                   Subkoordinator memeriksa kalkulasi komponen dan membubuhkan TTE tersertifikasi BSrE.
                 </p>
                 <button
@@ -449,12 +449,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 7: Approval & TTE Kabid BG */}
             {permohonan.status === 'APPROVAL_KABID' && (
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <Award className="w-4 h-4" />
                   <span>Tahap 7: Persetujuan & TTE Kabid Bangunan Gedung</span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700">
                   Kepala Bidang meninjau lembar penilaian dan membubuhkan persetujuan TTE berjenjang.
                 </p>
                 <button
@@ -470,12 +470,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 8: Approval & TTE Kadis PUPR */}
             {(permohonan.status === 'GENERATED_SURAT_HASIL' || permohonan.status === 'APPROVAL_KADIS') && (
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Tahap 8: Auto-Generate Surat Hasil Analisis & TTE Kadis PUPR</span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700">
                   Kepala Dinas PUPR Garut menerbitkan dan menandatangani secara elektronik dokumen legal Surat Hasil Analisis Kerusakan Bangunan Gedung.
                 </p>
                 <button
@@ -491,12 +491,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 9: Mandatory SKM Pengelola BG */}
             {permohonan.status === 'MENUNGGU_SKM' && (
-              <div className="p-5 rounded-xl bg-amber-950/40 border border-amber-500/40 space-y-3">
-                <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
+              <div className="p-5 rounded-xl bg-amber-50 border border-amber-500/40 space-y-3">
+                <div className="flex items-center gap-2 text-amber-700 text-xs font-bold">
                   <Lock className="w-4 h-4" />
                   <span>Tahap 9: Dokumen Terkunci — Wajib Mengisi Survei Kepuasan (SKM)</span>
                 </div>
-                <p className="text-xs text-slate-200 leading-relaxed">
+                <p className="text-xs text-slate-800 leading-relaxed">
                   Surat Hasil Analisis telah ditandatangani oleh Kepala Dinas PUPR. Sesuai PermenPAN-RB No. 14 Tahun 2017, Pengelola Gedung/Sekolah wajib menyelesaikan 9 indikator survei kepuasan masyarakat untuk membuka akses unduh berkas resmi.
                 </p>
                 <button
@@ -511,12 +511,12 @@ export default function PermohonanDetailPage() {
 
             {/* Tahap 10: Selesai */}
             {permohonan.status === 'SELESAI' && (
-              <div className="p-5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold">
+              <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-500/40 space-y-3">
+                <div className="flex items-center gap-2 text-[#2E7D32] text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Tahap 10: Selesai & Terarsip Digital</span>
                 </div>
-                <p className="text-xs text-slate-200 leading-relaxed">
+                <p className="text-xs text-slate-800 leading-relaxed">
                   Seluruh tahapan telah tuntas. Surat Hasil Analisis bertanda tangan digital BSrE siap diunduh dan tersimpan permanen pada riwayat aset gedung.
                 </p>
                 <a
@@ -534,60 +534,60 @@ export default function PermohonanDetailPage() {
 
           {/* Hasil Penilaian & Hash TTE (Jika sudah ada kalkulasi) */}
           {permohonan.history && (
-            <div className="bg-[#111B2E] border border-white/10 rounded-2xl p-5 shadow-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <h3 className="text-sm font-bold text-white">Lembar Hasil Analisis Kuantitatif PUPR</h3>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 className="text-sm font-bold text-slate-900">Lembar Hasil Analisis Kuantitatif PUPR</h3>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30">
                   {permohonan.history.kesimpulan_klasifikasi}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3 rounded-xl bg-slate-900/60 border border-white/5">
-                  <span className="text-[10px] text-slate-400 block">Total Kerusakan</span>
-                  <span className="text-lg font-black text-white">{permohonan.history.persentase_total_kerusakan}%</span>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Total Kerusakan</span>
+                  <span className="text-lg font-black text-slate-900">{permohonan.history.persentase_total_kerusakan}%</span>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-900/60 border border-white/5">
-                  <span className="text-[10px] text-slate-400 block">Struktur</span>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Struktur</span>
                   <span className="text-lg font-bold text-[#F2A900]">{permohonan.history.persentase_struktur}%</span>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-900/60 border border-white/5">
-                  <span className="text-[10px] text-slate-400 block">Arsitektur</span>
-                  <span className="text-lg font-bold text-blue-400">{permohonan.history.persentase_arsitektur}%</span>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Arsitektur</span>
+                  <span className="text-lg font-bold text-[#0F4C81]">{permohonan.history.persentase_arsitektur}%</span>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-900/60 border border-white/5">
-                  <span className="text-[10px] text-slate-400 block">Utilitas</span>
-                  <span className="text-lg font-bold text-emerald-400">{permohonan.history.persentase_utilitas}%</span>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Utilitas</span>
+                  <span className="text-lg font-bold text-[#2E7D32]">{permohonan.history.persentase_utilitas}%</span>
                 </div>
               </div>
 
               {/* Rekomendasi */}
               <div className="p-3.5 rounded-xl bg-[#0A2540]/60 border border-[#F2A900]/20 text-xs">
                 <span className="font-bold text-[#F2A900] block mb-1">Rekomendasi Teknis Kedinasan:</span>
-                <p className="text-slate-300 text-[11px] leading-relaxed">
+                <p className="text-slate-700 text-[11px] leading-relaxed">
                   {permohonan.history.rekomendasi_teknis}
                 </p>
               </div>
 
               {/* Hash Legalitas TTE BSrE */}
-              <div className="pt-2 border-t border-white/5 space-y-2 text-[11px]">
-                <span className="font-bold text-slate-300 block">Jejak Keabsahan Tanda Tangan Elektronik (TTE):</span>
+              <div className="pt-2 border-t border-slate-200 space-y-2 text-[11px]">
+                <span className="font-bold text-slate-700 block">Jejak Keabsahan Tanda Tangan Elektronik (TTE):</span>
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-slate-400">
+                  <div className="flex items-center justify-between text-slate-500">
                     <span>TTE Subkoordinator:</span>
-                    <span className="font-mono text-[10px] text-slate-300 truncate max-w-[200px]">
+                    <span className="font-mono text-[10px] text-slate-700 truncate max-w-[200px]">
                       {permohonan.history.tte_subkoor_hash || 'Menunggu TTE'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-400">
+                  <div className="flex items-center justify-between text-slate-500">
                     <span>TTE Kabid BG:</span>
-                    <span className="font-mono text-[10px] text-slate-300 truncate max-w-[200px]">
+                    <span className="font-mono text-[10px] text-slate-700 truncate max-w-[200px]">
                       {permohonan.history.tte_kabid_hash || 'Menunggu TTE'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-400">
+                  <div className="flex items-center justify-between text-slate-500">
                     <span>TTE Kadis PUPR:</span>
-                    <span className="font-mono text-[10px] text-emerald-400 truncate max-w-[200px]">
+                    <span className="font-mono text-[10px] text-[#2E7D32] truncate max-w-[200px]">
                       {permohonan.history.tte_kadis_hash || 'Menunggu TTE'}
                     </span>
                   </div>
@@ -600,58 +600,58 @@ export default function PermohonanDetailPage() {
         {/* Kolom Kanan: Master Data Bangunan & Delegated Storage (5 Kolom) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Card Profil Gedung */}
-          <div className="bg-[#111B2E] border border-white/10 rounded-2xl p-5 shadow-lg space-y-3">
-            <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-3">
+            <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
               <Building2 className="w-5 h-5 text-[#F2A900]" />
-              <h3 className="text-sm font-bold text-white">Identitas Bangunan Gedung</h3>
+              <h3 className="text-sm font-bold text-slate-900">Identitas Bangunan Gedung</h3>
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-slate-400">Nama Gedung:</span>
-                <span className="font-bold text-white text-right">{permohonan.bangunan?.nama_bangunan}</span>
+              <div className="flex justify-between py-1 border-b border-slate-200">
+                <span className="text-slate-500">Nama Gedung:</span>
+                <span className="font-bold text-slate-900 text-right">{permohonan.bangunan?.nama_bangunan}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-slate-400">Nomor Aset (BMD / NUP):</span>
+              <div className="flex justify-between py-1 border-b border-slate-200">
+                <span className="text-slate-500">Nomor Aset (BMD / NUP):</span>
                 <span className="font-mono font-bold text-[#F2A900]">{permohonan.bangunan?.nup_bmd}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-slate-400">Jumlah Lantai:</span>
-                <span className="font-bold text-white">{permohonan.bangunan?.jumlah_lantai} Lantai</span>
+              <div className="flex justify-between py-1 border-b border-slate-200">
+                <span className="text-slate-500">Jumlah Lantai:</span>
+                <span className="font-bold text-slate-900">{permohonan.bangunan?.jumlah_lantai} Lantai</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-slate-400">Luas Bangunan:</span>
-                <span className="font-bold text-white">{permohonan.bangunan?.luas_bangunan_m2} m²</span>
+              <div className="flex justify-between py-1 border-b border-slate-200">
+                <span className="text-slate-500">Luas Bangunan:</span>
+                <span className="font-bold text-slate-900">{permohonan.bangunan?.luas_bangunan_m2} m²</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-white/5">
-                <span className="text-slate-400">Tahun Pembangunan:</span>
-                <span className="font-bold text-white">{permohonan.bangunan?.tahun_dibangun || '-'}</span>
+              <div className="flex justify-between py-1 border-b border-slate-200">
+                <span className="text-slate-500">Tahun Pembangunan:</span>
+                <span className="font-bold text-slate-900">{permohonan.bangunan?.tahun_dibangun || '-'}</span>
               </div>
             </div>
           </div>
 
           {/* Card Delegated Google Drive Storage */}
-          <div className="bg-[#111B2E] border border-white/10 rounded-2xl p-5 shadow-lg space-y-3">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-400" />
-                <h3 className="text-sm font-bold text-white">Delegated Storage Pengelola</h3>
+                <FileText className="w-5 h-5 text-[#0F4C81]" />
+                <h3 className="text-sm font-bold text-slate-900">Delegated Storage Pengelola</h3>
               </div>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-[#2E7D32]">
                 0 MB Kuota PUPR
               </span>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-700 leading-relaxed">
               Berkas foto dokumentasi tersimpan langsung pada Google Drive pemohon di folder:
             </p>
-            <div className="p-3 bg-slate-900/90 rounded-xl font-mono text-[11px] text-slate-300 break-all border border-white/10">
+            <div className="p-3 bg-slate-50 rounded-xl font-mono text-[11px] text-slate-700 break-all border border-slate-200">
               Google Drive Pengelola/SIPEKA_GARUT/{permohonan.bangunan?.nup_bmd}/Tahun_2026/Permohonan_{permohonan.id}
             </div>
 
-            <div className="pt-2 flex items-center justify-between text-xs text-slate-400">
+            <div className="pt-2 flex items-center justify-between text-xs text-slate-500">
               <span>Status Penyimpanan:</span>
-              <span className="text-emerald-400 font-bold flex items-center gap-1">
+              <span className="text-[#2E7D32] font-bold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Tersinkronisasi</span>
               </span>
@@ -659,13 +659,13 @@ export default function PermohonanDetailPage() {
           </div>
 
           {/* Card Bukti Dokumentasi Tampak Gedung */}
-          <div className="bg-[#111B2E] border border-white/10 rounded-2xl p-5 shadow-lg space-y-3">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-[#F2A900]" />
-                <h3 className="text-sm font-bold text-white">Dokumentasi 4 Tampak Gedung</h3>
+                <h3 className="text-sm font-bold text-slate-900">Dokumentasi 4 Tampak Gedung</h3>
               </div>
-              <span className="text-[10px] text-slate-400 font-semibold">Lampiran Mandiri</span>
+              <span className="text-[10px] text-slate-500 font-semibold">Lampiran Mandiri</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -675,16 +675,16 @@ export default function PermohonanDetailPage() {
                 { title: 'Samping Kanan', id: 'kanan' },
                 { title: 'Samping Kiri', id: 'kiri' },
               ].map((tampak) => (
-                <div key={tampak.id} className="p-2.5 rounded-xl bg-slate-900/60 border border-white/5 text-center space-y-1">
-                  <span className="text-[10px] font-bold text-slate-300 block">{tampak.title}</span>
-                  <div className="w-full aspect-[4/3] rounded-lg bg-slate-800/80 border border-dashed border-white/10 flex items-center justify-center text-[10px] text-slate-500">
+                <div key={tampak.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
+                  <span className="text-[10px] font-bold text-slate-700 block">{tampak.title}</span>
+                  <div className="w-full aspect-[4/3] rounded-lg bg-slate-100 border border-dashed border-slate-200 flex items-center justify-center text-[10px] text-slate-500">
                     <span>Dokumentasi #{tampak.id}</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
+            <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
               <span>Koordinat GPS Terverifikasi:</span>
               <span className="font-mono text-[#F2A900] font-semibold">
                 {permohonan.bangunan?.latitude || -7.2144}, {permohonan.bangunan?.longitude || 107.8988}

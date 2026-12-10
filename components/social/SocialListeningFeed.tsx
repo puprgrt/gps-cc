@@ -120,7 +120,7 @@ export function SocialListeningFeed() {
     switch (platform.toLowerCase()) {
       case 'twitter':
       case 'x':
-        return <Twitter className="w-4 h-4 text-sky-400" />;
+        return <Twitter className="w-4 h-4 text-sky-700" />;
       case 'instagram':
         return <Instagram className="w-4 h-4 text-pink-500" />;
       case 'facebook':
@@ -128,21 +128,21 @@ export function SocialListeningFeed() {
       case 'youtube':
         return <Youtube className="w-4 h-4 text-red-500" />;
       case 'tiktok':
-        return <Video className="w-4 h-4 text-cyan-400" />;
+        return <Video className="w-4 h-4 text-sky-700" />;
       case 'whatsapp':
-        return <MessageCircle className="w-4 h-4 text-emerald-400" />;
+        return <MessageCircle className="w-4 h-4 text-[#2E7D32]" />;
       case 'telegram':
-        return <Send className="w-4 h-4 text-sky-400" />;
+        return <Send className="w-4 h-4 text-sky-700" />;
       case 'threads':
-        return <Hash className="w-4 h-4 text-slate-300" />;
+        return <Hash className="w-4 h-4 text-slate-700" />;
       case 'google_business':
-        return <MapPin className="w-4 h-4 text-amber-400" />;
+        return <MapPin className="w-4 h-4 text-amber-700" />;
       case 'email':
         return <Mail className="w-4 h-4 text-violet-400" />;
       case 'website':
       case 'portal_pengaduan':
       default:
-        return <Globe className="w-4 h-4 text-teal-400" />;
+        return <Globe className="w-4 h-4 text-teal-700" />;
     }
   };
 
@@ -150,20 +150,20 @@ export function SocialListeningFeed() {
     const s = sentiment?.toLowerCase() || 'neutral';
     if (s.includes('positi')) {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-800">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-[#2E7D32] border border-emerald-800">
           Positif
         </span>
       );
     }
     if (s.includes('negati') || s === 'urgent') {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-950 text-red-400 border border-red-800">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-rose-50 text-rose-700 border border-red-800">
           Negatif
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">
         Netral
       </span>
     );
@@ -173,8 +173,8 @@ export function SocialListeningFeed() {
     if (!bidang) return null;
     const label = bidang.replace(/_/g, ' ');
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-950/80 text-blue-300 border border-blue-700/50">
-        <Building2 className="w-3 h-3 mr-1 text-blue-400" />
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-[#0F4C81] border border-blue-700/50">
+        <Building2 className="w-3 h-3 mr-1 text-[#0F4C81]" />
         {label}
       </span>
     );
@@ -195,16 +195,16 @@ export function SocialListeningFeed() {
   ];
 
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
+          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <span>Live Omnichannel Social Feed</span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30">
               Realtime PSIC
             </span>
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Monitoring otomatis interaksi warga Garut dari 11 kanal komunikasi
           </p>
         </div>
@@ -212,7 +212,7 @@ export function SocialListeningFeed() {
         <div className="flex items-center gap-2">
           <button
             onClick={fetchMentions}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
             title="Refresh feed"
           >
             <RefreshCcw className="w-4 h-4" />
@@ -221,7 +221,7 @@ export function SocialListeningFeed() {
       </div>
 
       {/* Channel Pill Filters */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-5 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center gap-1.5 mb-5 pb-3 border-b border-slate-200">
         {channels.map((chan) => (
           <button
             key={chan.id}
@@ -229,7 +229,7 @@ export function SocialListeningFeed() {
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               selectedChannel === chan.id
                 ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-slate-800/60 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                : 'bg-slate-100 text-slate-500 hover:bg-slate-100 hover:text-slate-800'
             }`}
           >
             {chan.label}
@@ -240,7 +240,7 @@ export function SocialListeningFeed() {
       {/* Mentions Stream */}
       <div className="space-y-3 max-h-[580px] overflow-y-auto pr-1">
         {loading ? (
-          <div className="text-center py-12 text-slate-400">
+          <div className="text-center py-12 text-slate-500">
             Memuat aliran data PSIC Omnichannel...
           </div>
         ) : filteredMentions.length === 0 ? (
@@ -255,30 +255,30 @@ export function SocialListeningFeed() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/60 rounded-xl p-4 transition-all"
+                className="bg-slate-100 hover:bg-slate-100 border border-slate-200 rounded-xl p-4 transition-all"
               >
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
+                    <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
                       {getPlatformIcon(item.platform)}
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-semibold text-white">
+                        <span className="text-sm font-semibold text-slate-900">
                           {item.author}
                         </span>
                         {item.isVerified && (
-                          <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded font-bold">
+                          <span className="text-[10px] bg-blue-500/20 text-[#0F4C81] px-1.5 py-0.5 rounded font-bold">
                             ✔ Verified
                           </span>
                         )}
                         {item.isInfluencer && (
-                          <span className="text-[10px] bg-purple-500/20 text-purple-400 px-1.5 py-0.5 rounded font-bold">
+                          <span className="text-[10px] bg-purple-500/20 text-purple-700 px-1.5 py-0.5 rounded font-bold">
                             ★ Influencer
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-slate-400 uppercase tracking-wider font-mono">
+                      <span className="text-xs text-slate-500 uppercase tracking-wider font-mono">
                         {item.platform} •{' '}
                         {new Date(item.timestamp).toLocaleTimeString('id-ID', {
                           hour: '2-digit',
@@ -294,21 +294,21 @@ export function SocialListeningFeed() {
                   </div>
                 </div>
 
-                <p className="text-sm text-slate-200 mb-3 leading-relaxed">
+                <p className="text-sm text-slate-800 mb-3 leading-relaxed">
                   {item.content}
                 </p>
 
-                <div className="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-700/40">
+                <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-200">
                   <div className="flex items-center gap-3">
                     {(typeof item.location === 'object' ? item.location.kecamatan : (item.kecamatan || item.location)) && (
-                      <span className="inline-flex items-center text-slate-300">
-                        <MapPin className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                      <span className="inline-flex items-center text-slate-700">
+                        <MapPin className="w-3.5 h-3.5 mr-1 text-slate-500" />
                         {typeof item.location === 'object' ? `Kec. ${item.location.kecamatan}` : (item.kecamatan ? `Kec. ${item.kecamatan}` : item.location)}
                       </span>
                     )}
                     {item.emotion && (
-                      <span className="text-slate-400">
-                        Emosi: <strong className="text-slate-300">{item.emotion}</strong>
+                      <span className="text-slate-500">
+                        Emosi: <strong className="text-slate-700">{item.emotion}</strong>
                       </span>
                     )}
                   </div>

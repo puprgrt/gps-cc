@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const supabaseService = require('./supabaseService');
+const operatorRelayService = require('./operatorRelayService');
 
 const LOCAL_FILE_PATH = path.join(__dirname, '../data/bidang_forwarding_settings.json');
 
@@ -603,6 +604,28 @@ class BidangForwardingService {
           'FORWARD_ATTACHMENT_SENT',
           `${forwardedAttachments.length} dokumen/foto lampiran tiket [${input.ticketNumber || 'TKT'}] diteruskan ke ${contact.namaBidang}`
         );
+      }
+    }
+
+    // 1c. Sinkronkan sesi pelapor terakhir tersambung ke PIC agar PIC bisa membalas langsung di WA
+    const rawRelayCitizen = input.pelaporJid || reportContext.conversationId?.replace(/^conv-/, '') || input.pelaporPhone || '';
+    if (isSuccess && rawRelayCitizen) {
+      try {
+        operatorRelayService.registerConnectedSession({
+          picPhone: cleanWa,
+          bidang: input.bidang,
+          namaBidang: contact.namaBidang,
+          picName: contact.namaPejabat,
+          citizenJid: rawRelayCitizen,
+          citizenConvId: reportContext.conversationId || undefined,
+          citizenPhone: input.pelaporPhone,
+          citizenName: input.pelaporName,
+          lastMessageText: input.deskripsi || input.judul,
+          ticketNumber: input.ticketNumber,
+          source: 'AUTO_FORWARD',
+        });
+      } catch {
+        // Non-blocking sync
       }
     }
 

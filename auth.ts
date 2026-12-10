@@ -1,100 +1,346 @@
-import NextAuth from "next-auth"
-import KeycloakProvider from "next-auth/providers/keycloak"
-import CredentialsProvider from "next-auth/providers/credentials"
+import NextAuth from "next-auth";
+import KeycloakProvider from "next-auth/providers/keycloak";
+import CredentialsProvider from "next-auth/providers/credentials";
+import fs from "fs";
+import path from "path";
+import { createClient } from "@supabase/supabase-js";
+import { authRequestOriginStorage } from "@/lib/authOriginContext";
+import type { UserRole, BidangPUPR } from "@/domain/models";
+import type { BidangForwardingSettings, BidangWhatsAppContact } from "@/domain/whatsappIntegration";
+
+interface AuthenticatedAppUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  bidang: string;
+  jabatan: string;
+}
+
+const VALID_BIDANG_SET = new Set<BidangPUPR>([
+  "BINA_MARGA",
+  "SDA",
+  "BANGUNAN_GEDUNG",
+  "PENATAAN_RUANG",
+  "AMPL",
+  "JASA_KONSTRUKSI",
+  "SEKRETARIAT",
+]);
+
+function resolveSafeUrl(rawUrl: string | undefined, fallback: string): string {
+  const cleaned = (rawUrl || "").trim().replace(/^["']|["']$/g, "");
+  if (!cleaned) return fallback;
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString().replace(/\/$/, "");
+    }
+  } catch {
+    // Fallback when URL env is malformed
+  }
+  return fallback;
+}
+
+export function resolveSafeRedirectUrl(
+  url: string,
+  baseUrl: string,
+  activeRequestOrigin?: string
+): string {
+  const resolvedBase = resolveSafeUrl(baseUrl, "http://localhost:3000");
+  const resolvedActive = resolveSafeUrl(
+    activeRequestOrigin ?? authRequestOriginStorage.getStore(),
+    ""
+  );
+  const safeBase = resolvedActive || resolvedBase;
+
+  if (!url) return safeBase;
+
+  if (url.startsWith("/") && !url.startsWith("//")) {
+    try {
+      return new URL(url, safeBase).toString();
+    } catch {
+      return safeBase;
+    }
+  }
+
+  try {
+    const urlObj = new URL(url);
+    const activeBaseObj = new URL(safeBase);
+    const fallbackBaseObj = new URL(resolvedBase);
+
+    if (
+      urlObj.origin === activeBaseObj.origin ||
+      urlObj.host === activeBaseObj.host ||
+      urlObj.origin === fallbackBaseObj.origin ||
+      urlObj.host === fallbackBaseObj.host
+    ) {
+      // Rewrite host to active browser origin when internal server baseUrl was 0.0.0.0/localhost behind proxy
+      if (resolvedActive && urlObj.origin !== activeBaseObj.origin) {
+        return new URL(`${urlObj.pathname}${urlObj.search}${urlObj.hash}`, activeBaseObj.origin).toString();
+      }
+      return urlObj.toString();
+    }
+  } catch {
+    // Ignore invalid external URLs
+  }
+
+  return safeBase;
+}
+
+export function normalizeAppRole(rawRole?: unknown): UserRole {
+  const normalized = String(rawRole || "").trim().toLowerCase();
+  if (normalized === "super admin" || normalized === "super_admin" || normalized === "superadmin") {
+    return "super_admin";
+  }
+  if (normalized === "kepala dinas" || normalized === "kepala_dinas" || normalized === "kadis") {
+    return "kepala_dinas";
+  }
+  if (
+    normalized === "sekretaris dinas" ||
+    normalized === "sekretaris_dinas" ||
+    normalized === "sekdis"
+  ) {
+    return "sekretaris_dinas";
+  }
+  if (
+    normalized === "admin" ||
+    normalized === "kabid" ||
+    normalized === "kadis_pupr" ||
+    normalized === "kabid_bg"
+  ) {
+    return "admin";
+  }
+  if (
+    normalized === "bidang" ||
+    normalized === "admin bidang" ||
+    normalized === "role bidang" ||
+    normalized.startsWith("bidang ")
+  ) {
+    return "bidang";
+  }
+  if (
+    normalized === "operator" ||
+    normalized === "kasi" ||
+    normalized === "subkoordinator" ||
+    normalized === "tim_teknis"
+  ) {
+    return "operator";
+  }
+  return "viewer";
+}
+
+function findBidangContactByEmail(email: string): BidangWhatsAppContact | null {
+  try {
+    const settingsPath = path.join(process.cwd(), "server/data/bidang_forwarding_settings.json");
+    if (!fs.existsSync(settingsPath)) return null;
+    const raw = fs.readFileSync(settingsPath, "utf8");
+    const parsed = JSON.parse(raw) as BidangForwardingSettings;
+    const contacts = parsed?.contacts || {};
+    const targetEmail = email.trim().toLowerCase();
+
+    for (const contact of Object.values(contacts)) {
+      if (contact?.email && contact.email.trim().toLowerCase() === targetEmail) {
+        return contact;
+      }
+    }
+  } catch {
+    // Ignore read/parse errors and continue with Supabase profile metadata
+  }
+  return null;
+}
+
+function normalizeBidangCode(rawBidang?: unknown): BidangPUPR {
+  const candidate = String(rawBidang || "").trim().toUpperCase() as BidangPUPR;
+  if (VALID_BIDANG_SET.has(candidate)) {
+    return candidate;
+  }
+  return "SEKRETARIAT";
+}
+
+async function authenticateWithSupabase(
+  email: string,
+  password: string
+): Promise<AuthenticatedAppUser | null> {
+  const supabaseUrl = resolveSafeUrl(process.env.NEXT_PUBLIC_SUPABASE_URL, "");
+  const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return null;
+  }
+
+  const supabaseAuthClient = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+
+  const { data, error } = await supabaseAuthClient.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error || !data?.user) {
+    return null;
+  }
+
+  const authUser = data.user;
+  const bidangContact = findBidangContactByEmail(email);
+
+  let profileRole: unknown = authUser.app_metadata?.role ?? authUser.user_metadata?.role;
+  let fullName: string =
+    (typeof authUser.user_metadata?.full_name === "string" && authUser.user_metadata.full_name) ||
+    (typeof authUser.user_metadata?.name === "string" && authUser.user_metadata.name) ||
+    "";
+  let bidang: unknown =
+    bidangContact?.bidang ||
+    authUser.app_metadata?.bidang ||
+    authUser.user_metadata?.bidang ||
+    "SEKRETARIAT";
+  let rawRoleLabel =
+    typeof profileRole === "string"
+      ? profileRole
+      : bidangContact
+        ? "Bidang"
+        : "Pengguna Terdaftar";
+
+  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  if (serviceRoleKey) {
+    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("role, full_name, department")
+      .eq("id", authUser.id)
+      .maybeSingle();
+
+    if (profile) {
+      if (profile.role) {
+        profileRole = profile.role;
+        rawRoleLabel = String(profile.role);
+      }
+      if (profile.full_name) {
+        fullName = String(profile.full_name);
+      }
+      if (profile.department && !bidangContact) {
+        bidang = String(profile.department);
+      }
+    }
+  }
+
+  let mappedRole = normalizeAppRole(profileRole);
+  if (bidangContact && mappedRole !== "super_admin" && mappedRole !== "admin") {
+    mappedRole = "bidang";
+  }
+
+  const resolvedBidang = normalizeBidangCode(bidang);
+  const resolvedName =
+    fullName ||
+    bidangContact?.namaPejabat ||
+    bidangContact?.namaBidang ||
+    (mappedRole === "super_admin" ? "Super Admin PUPR Garut" : authUser.email || "User PUPR");
+
+  return {
+    id: authUser.id,
+    name: resolvedName,
+    email: authUser.email || email,
+    role: mappedRole,
+    bidang: resolvedBidang,
+    jabatan: bidangContact?.jabatan || rawRoleLabel,
+  };
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     KeycloakProvider({
       clientId: process.env.AUTH_KEYCLOAK_ID || "gps-cc-client",
       clientSecret: process.env.AUTH_KEYCLOAK_SECRET || "placeholder-secret",
-      issuer: process.env.AUTH_KEYCLOAK_ISSUER || "https://placeholder-keycloak.local",
+      issuer: resolveSafeUrl(process.env.AUTH_KEYCLOAK_ISSUER, "https://placeholder-keycloak.local"),
     }),
     CredentialsProvider({
       name: "Akun PUPR",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null
+        const email = typeof credentials?.email === "string" ? credentials.email.trim().toLowerCase() : "";
+        const password = typeof credentials?.password === "string" ? credentials.password : "";
+
+        if (!email || !password) {
+          return null;
         }
-        // Super Admin default untuk pengujian & operasional lokal/cloud
+
+        // 1. Akun operasional bawaan untuk pengujian & fallback lokal
         if (
-          (credentials.email === "admin@garutkab.go.id" || credentials.email === "admin@pupr.garutkab.go.id") &&
-          (credentials.password === "PUPRAdmin2024!" || credentials.password === "puprgarut2026")
+          (email === "admin@garutkab.go.id" || email === "admin@pupr.garutkab.go.id") &&
+          (password === "PUPRAdmin2024!" || password === "puprgarut2026")
         ) {
           return {
             id: "usr-admin-01",
             name: "Super Admin PUPR Garut",
             email: "admin@garutkab.go.id",
-            role: "super_admin",
+            role: "super_admin" as UserRole,
             bidang: "SEKRETARIAT",
-            jabatan: "Kepala Bidang TIK PUPR"
-          } as any
+            jabatan: "Kepala Bidang TIK PUPR",
+          };
         }
-        // Operator TIK PUPR
-        if (
-          credentials.email === "operator@pupr.garutkab.go.id" &&
-          credentials.password === "Operator2026!"
-        ) {
+
+        if (email === "operator@pupr.garutkab.go.id" && password === "Operator2026!") {
           return {
             id: "usr-operator-01",
             name: "Operator TIK PUPR Garut",
             email: "operator@pupr.garutkab.go.id",
-            role: "operator",
+            role: "operator" as UserRole,
             bidang: "BINA_MARGA",
-            jabatan: "Operator Laporan Warga"
-          } as any
+            jabatan: "Operator Laporan Warga",
+          };
         }
-        return null
-      }
-    })
+
+        // 2. Autentikasi akun terdaftar di Supabase Auth + sinkronisasi 7 Bidang
+        return authenticateWithSupabase(email, password);
+      },
+    }),
   ],
   callbacks: {
     async jwt({ token, user, account }) {
       if (user) {
-        token.id = user.id
-        token.role = (user as any).role || "super_admin"
-        token.bidang = (user as any).bidang || "SEKRETARIAT"
+        const appUser = user as Partial<AuthenticatedAppUser>;
+        token.id = user.id;
+        token.role = appUser.role || "viewer";
+        token.bidang = appUser.bidang || "SEKRETARIAT";
+        token.jabatan = appUser.jabatan || "";
       }
       if (account) {
-        token.accessToken = account.access_token || "cred-access-token"
+        token.accessToken = account.access_token || "cred-access-token";
       }
-      return token
+      return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string
-        ;(session.user as any).role = token.role || "super_admin"
-        ;(session.user as any).bidang = token.bidang || "SEKRETARIAT"
-        ;(session as any).accessToken = token.accessToken
+        session.user.id = String(token.id || "");
+        const sessionUser = session.user as unknown as Record<string, unknown>;
+        sessionUser.role = (token.role as UserRole) || "viewer";
+        sessionUser.bidang = (token.bidang as string) || "SEKRETARIAT";
+        sessionUser.jabatan = (token.jabatan as string) || "";
+        (session as unknown as Record<string, unknown>).accessToken = token.accessToken;
       }
-      return session
+      return session;
     },
     async redirect({ url, baseUrl }) {
-      // Izinkan relative URL (contoh: "/" atau "/whatsapp") agar tetap berada di Host / IP yang sedang diakses di LAN
-      if (url.startsWith("/")) return url
-
-      // Jika URL memiliki origin atau hostname yang sama dengan baseUrl
-      try {
-        const urlObj = new URL(url)
-        const baseUrlObj = new URL(baseUrl)
-        if (urlObj.origin === baseUrlObj.origin || urlObj.host === baseUrlObj.host) {
-          return url
-        }
-      } catch {}
-
-      return baseUrl
-    }
+      return resolveSafeRedirectUrl(url, baseUrl);
+    },
   },
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   pages: {
-    signIn: '/login'
+    signIn: "/login",
   },
   secret: process.env.AUTH_SECRET || "pupr-garut-default-secret-key-2026",
   trustHost: true,
-})
+});

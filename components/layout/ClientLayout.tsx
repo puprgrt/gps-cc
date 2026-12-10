@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 export function ClientLayout({ children }: { children: React.ReactNode }) {
   const { isCollapsed } = useSidebar();
   const pathname = usePathname();
-  
+
   const isLoginPage = pathname === '/login' || pathname.startsWith('/login/');
   const isGuestMeeting = pathname.startsWith('/puri-meet/guest/');
   const isPublicSurvey = pathname === '/spms/survei' || pathname.startsWith('/spms/survei/');
@@ -22,16 +22,16 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
       <SessionProvider>
         {isLoginPage ? (
           <AuthGuard>
-            <main className="w-full min-h-screen">
+            <main className="w-full min-h-screen dashboard-bg text-slate-900">
               {children}
             </main>
           </AuthGuard>
         ) : isPublicSurvey ? (
-          <main className="w-full min-h-screen dashboard-bg flex flex-col py-10 px-4 md:px-8 overflow-y-auto">
+          <main className="w-full min-h-screen dashboard-bg text-slate-900 flex flex-col py-10 px-4 md:px-8 overflow-y-auto">
             {children}
           </main>
         ) : (
-          <main className="w-full h-screen bg-black overflow-hidden">
+          <main className="w-full h-screen bg-slate-950 text-white overflow-hidden">
             {children}
           </main>
         )}
@@ -43,9 +43,14 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
     <SessionProvider>
       <AuthGuard>
         <Sidebar />
-        <div className={cn("flex flex-col min-h-screen transition-all duration-300 ease-in-out", isCollapsed ? "md:pl-[80px]" : "md:pl-[260px]")}>
+        <div
+          className={cn(
+            'flex flex-col min-h-screen transition-all duration-300 ease-in-out dashboard-bg',
+            isCollapsed ? 'md:pl-[76px]' : 'md:pl-[252px]'
+          )}
+        >
           <Topbar />
-          <main className="flex-1 p-6 pt-2">
+          <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
             {children}
           </main>
         </div>

@@ -36,26 +36,26 @@ const PlatformIcon = ({ platform }: { platform: string }) => {
       return <Facebook className="w-4 h-4 text-blue-600" />;
     case 'twitter':
     case 'x':
-      return <Twitter className="w-4 h-4 text-sky-400" />;
+      return <Twitter className="w-4 h-4 text-sky-700" />;
     case 'whatsapp':
-      return <MessageCircle className="w-4 h-4 text-emerald-400" />;
+      return <MessageCircle className="w-4 h-4 text-[#2E7D32]" />;
     case 'youtube':
       return <Youtube className="w-4 h-4 text-red-500" />;
     case 'tiktok':
-      return <Video className="w-4 h-4 text-cyan-400" />;
+      return <Video className="w-4 h-4 text-sky-700" />;
     case 'telegram':
-      return <Send className="w-4 h-4 text-sky-400" />;
+      return <Send className="w-4 h-4 text-sky-700" />;
     case 'threads':
-      return <Hash className="w-4 h-4 text-slate-300" />;
+      return <Hash className="w-4 h-4 text-slate-700" />;
     case 'google_business':
-      return <MapPin className="w-4 h-4 text-amber-400" />;
+      return <MapPin className="w-4 h-4 text-amber-700" />;
     case 'website':
     case 'portal_pengaduan':
-      return <Globe className="w-4 h-4 text-teal-400" />;
+      return <Globe className="w-4 h-4 text-teal-700" />;
     case 'email':
-      return <Mail className="w-4 h-4 text-slate-400" />;
+      return <Mail className="w-4 h-4 text-slate-500" />;
     default:
-      return <MessageCircle className="w-4 h-4 text-slate-400" />;
+      return <MessageCircle className="w-4 h-4 text-slate-500" />;
   }
 };
 
@@ -141,22 +141,22 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
   });
 
   return (
-    <div className="flex flex-col h-[700px] bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+    <div className="flex flex-col h-[700px] bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-xl">
       {/* Inbox Header */}
-      <div className="p-4 border-b border-slate-800 bg-slate-900/50">
+      <div className="p-4 border-b border-slate-200 bg-slate-50">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-white">Omnichannel Inbox</h2>
-            <Badge variant="secondary" className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-xs">
+            <h2 className="text-base font-bold text-slate-900">Omnichannel Inbox</h2>
+            <Badge variant="secondary" className="bg-blue-500/20 text-[#0F4C81] border-blue-500/30 text-xs">
               {filteredConversations.length} Percakapan
             </Badge>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[#2E7D32] text-[10px] font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               Realtime Sync
             </span>
-            <span className="text-[10px] text-slate-400 uppercase tracking-widest font-mono hidden sm:inline">
+            <span className="text-[10px] text-slate-500 uppercase tracking-widest font-mono hidden sm:inline">
               PSIC
             </span>
           </div>
@@ -164,13 +164,13 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
 
         {/* Search Input */}
         <div className="relative mb-2">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
           <input
             type="text"
             placeholder="Cari warga, judul tiket, atau topik..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-1.5 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full pl-9 pr-4 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
           />
         </div>
 
@@ -179,7 +179,7 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
           <select
             value={filterChannel}
             onChange={(e) => setFilterChannel(e.target.value)}
-            className="flex-1 bg-slate-800 border border-slate-700/60 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-blue-500"
+            className="flex-1 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px] text-slate-700 focus:outline-none focus:border-blue-500"
           >
             <option value="all">Semua Kanal (11)</option>
             <option value="whatsapp">WhatsApp</option>
@@ -193,7 +193,7 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
           <select
             value={filterBidang}
             onChange={(e) => setFilterBidang(e.target.value)}
-            className="flex-1 bg-slate-800 border border-slate-700/60 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-blue-500"
+            className="flex-1 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px] text-slate-700 focus:outline-none focus:border-blue-500"
           >
             <option value="all">Semua Bidang (7)</option>
             <option value="BINA_MARGA">Bina Marga</option>
@@ -208,9 +208,9 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
       </div>
 
       {/* Conversations List */}
-      <div className="flex-1 overflow-y-auto divide-y divide-slate-800/60">
+      <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
         {isLoading ? (
-          <div className="p-8 text-center text-xs text-slate-400">
+          <div className="p-8 text-center text-xs text-slate-500">
             Memuat kotak masuk PSIC Omnichannel...
           </div>
         ) : filteredConversations.length === 0 ? (
@@ -229,19 +229,19 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
                 className={`p-3.5 cursor-pointer transition-all ${
                   isSelected
                     ? 'bg-blue-600/15 border-l-4 border-l-blue-500'
-                    : 'hover:bg-slate-800/50'
+                    : 'hover:bg-slate-100'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="p-1 rounded bg-slate-800 border border-slate-700">
+                    <div className="p-1 rounded bg-slate-100 border border-slate-200">
                       <PlatformIcon platform={conv.channelType} />
                     </div>
-                    <span className="text-sm font-semibold text-white truncate">
+                    <span className="text-sm font-semibold text-slate-900 truncate">
                       {conv.author.name}
                     </span>
                     {conv.author.isVerified && (
-                      <span className="text-[9px] bg-blue-500/20 text-blue-400 px-1 py-0.5 rounded font-bold">
+                      <span className="text-[9px] bg-blue-500/20 text-[#0F4C81] px-1 py-0.5 rounded font-bold">
                         ✔
                       </span>
                     )}
@@ -249,7 +249,7 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     <SentimentEmoji sentiment={conv.sentiment} />
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-slate-500">
                       {new Date(conv.lastMessageAt).toLocaleTimeString('id-ID', {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -258,18 +258,18 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-300 line-clamp-2 mb-2 leading-relaxed">
+                <p className="text-xs text-slate-700 line-clamp-2 mb-2 leading-relaxed">
                   {conv.title}
                 </p>
 
                 <div className="flex items-center justify-between text-[10px]">
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded font-medium bg-blue-950 text-blue-300 border border-blue-800">
-                      <Building2 className="w-2.5 h-2.5 mr-1 text-blue-400" />
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded font-medium bg-blue-50 text-[#0F4C81] border border-blue-800">
+                      <Building2 className="w-2.5 h-2.5 mr-1 text-[#0F4C81]" />
                       {conv.bidang?.replace(/_/g, ' ')}
                     </span>
                     {conv.smartLabel && (
-                      <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-mono">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono">
                         #{conv.smartLabel}
                       </span>
                     )}
@@ -277,12 +277,12 @@ export function UnifiedInbox({ onSelectMessage }: UnifiedInboxProps) {
 
                   <div className="flex items-center gap-1.5">
                     {isHighPriority && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded font-bold bg-red-950 text-red-400 border border-red-800">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded font-bold bg-rose-50 text-rose-700 border border-red-800">
                         <AlertCircle className="w-2.5 h-2.5 mr-0.5" />
                         Prioritas Tinggi
                       </span>
                     )}
-                    <span className="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400">
+                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
                       {conv.status?.replace(/_/g, ' ')}
                     </span>
                   </div>

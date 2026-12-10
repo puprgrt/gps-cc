@@ -29,6 +29,19 @@ export interface ComplaintResolution {
   channel?: 'WHATSAPP_BOT' | 'COMMAND_CENTER';
 }
 
+export interface ComplaintSourceLink {
+  url: string;
+  resolvedUrl?: string;
+  platform: 'TIKTOK' | 'INSTAGRAM';
+  status: 'VERIFIED' | 'PARTIAL' | 'BLOCKED' | 'FAILED';
+  authorName?: string;
+  authorHandle?: string;
+  title?: string;
+  caption?: string;
+  thumbnailUrl?: string;
+  reason?: string;
+}
+
 export interface ComplaintTicket {
   id: string; // contoh: "TKT-20260923-001"
   nomorTiket: string;
@@ -39,6 +52,7 @@ export interface ComplaintTicket {
   kecamatan?: string;
   judul: string;
   deskripsi?: string;
+  pesanLaporan?: string;
   bidang: BidangPUPR;
   bidangLabel: string;
   kategori: string;
@@ -50,6 +64,7 @@ export interface ComplaintTicket {
   catatanPetugas?: string;
   tindakLanjut?: ComplaintResolution;
   buktiLampiran?: ComplaintAttachment[];
+  sourceLinks?: ComplaintSourceLink[];
   createdAt: string;
   updatedAt: string;
   source: 'WHATSAPP_BOT' | 'PORTAL' | 'MANUAL';

@@ -100,12 +100,12 @@ export function ConversationView({ message }: { message: any | null }) {
 
   if (!message) {
     return (
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl h-[700px] flex flex-col items-center justify-center p-8 text-center shadow-xl">
-        <div className="w-16 h-16 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center mb-3">
+      <div className="bg-slate-50 border border-slate-200 rounded-xl h-[700px] flex flex-col items-center justify-center p-8 text-center shadow-xl">
+        <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center mb-3">
           <Image src="/puri.png" alt="PURI" width={32} height={32} className="w-8 h-8 rounded-full object-contain" />
         </div>
-        <h3 className="text-base font-bold text-white mb-1">Pilih Percakapan Warga</h3>
-        <p className="text-xs text-slate-400 max-w-sm">
+        <h3 className="text-base font-bold text-slate-900 mb-1">Pilih Percakapan Warga</h3>
+        <p className="text-xs text-slate-500 max-w-sm">
           Pilih salah satu tiket dari kotak masuk Omnichannel di kiri untuk melihat riwayat pesan lengkap, klasifikasi AI 6-Tier PURI, dan memulai kolaborasi.
         </p>
       </div>
@@ -154,35 +154,35 @@ export function ConversationView({ message }: { message: any | null }) {
   const isHighPriority = message.priority === 'TINGGI' || message.priority === 'KRITIS';
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-xl h-[700px] flex flex-col overflow-hidden shadow-xl">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl h-[700px] flex flex-col overflow-hidden shadow-xl">
       {/* Top Header: Identity & 6-Tier Routing Badge */}
-      <div className="p-4 border-b border-slate-800 bg-slate-900/70">
+      <div className="p-4 border-b border-slate-200 bg-slate-50">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-300 font-bold text-sm">
+            <div className="w-9 h-9 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-[#0F4C81] font-bold text-sm">
               {(message.author?.name || message.senderName || 'W').charAt(0).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h2 className="text-sm font-bold text-white">
+                <h2 className="text-sm font-bold text-slate-900">
                   {message.author?.name || message.senderName || 'Warga Garut'}
                 </h2>
                 {(message.author?.isVerified || message.isVerified) && (
-                  <span className="text-[9px] bg-blue-500/20 text-blue-400 px-1 py-0.5 rounded font-bold">
+                  <span className="text-[9px] bg-blue-500/20 text-[#0F4C81] px-1 py-0.5 rounded font-bold">
                     ✔ Verified
                   </span>
                 )}
               </div>
-              <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
-                <span className="uppercase font-semibold text-blue-400">
+              <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                <span className="uppercase font-semibold text-[#0F4C81]">
                   {message.channelType || message.platform || 'WhatsApp'}
                 </span>
                 <span>•</span>
-                <span className="text-emerald-400 flex items-center gap-1">
+                <span className="text-[#2E7D32] flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
                 </span>
                 <span>•</span>
-                <span className="text-purple-300 flex items-center gap-1 bg-purple-500/10 border border-purple-500/30 px-1.5 py-0.5 rounded text-[10px] font-medium">
+                <span className="text-purple-700 flex items-center gap-1 bg-purple-500/10 border border-purple-500/30 px-1.5 py-0.5 rounded text-[10px] font-medium">
                   ⚡ Chatwoot Synced
                 </span>
               </div>
@@ -202,22 +202,22 @@ export function ConversationView({ message }: { message: any | null }) {
         </div>
 
         {/* 6-Tier PURI Routing Info Banner */}
-        <div className="bg-slate-800/70 border border-slate-700/60 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="bg-slate-100 border border-slate-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center px-2 py-0.5 rounded font-bold bg-blue-950 text-blue-300 border border-blue-800">
-              <Building2 className="w-3 h-3 mr-1 text-blue-400" />
+            <span className="inline-flex items-center px-2 py-0.5 rounded font-bold bg-blue-50 text-[#0F4C81] border border-blue-800">
+              <Building2 className="w-3 h-3 mr-1 text-[#0F4C81]" />
               {message.bidang?.replace(/_/g, ' ') || 'BINA MARGA'}
             </span>
 
             {message.smartLabel && (
-              <span className="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 font-mono">
+              <span className="px-2 py-0.5 rounded bg-slate-50 text-slate-700 border border-slate-200 font-mono">
                 #{message.smartLabel}
               </span>
             )}
 
             {message.location?.kecamatan && (
-              <span className="inline-flex items-center text-slate-300">
-                <MapPin className="w-3 h-3 mr-0.5 text-slate-400" />
+              <span className="inline-flex items-center text-slate-700">
+                <MapPin className="w-3 h-3 mr-0.5 text-slate-500" />
                 Kec. {message.location.kecamatan}
               </span>
             )}
@@ -225,22 +225,22 @@ export function ConversationView({ message }: { message: any | null }) {
 
           <div className="flex items-center gap-2">
             {isHighPriority && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded font-bold bg-red-950 text-red-400 border border-red-800 animate-pulse">
+              <span className="inline-flex items-center px-2 py-0.5 rounded font-bold bg-rose-50 text-rose-700 border border-red-800 animate-pulse">
                 <AlertCircle className="w-3 h-3 mr-1" />
                 Prioritas Tinggi
               </span>
             )}
-            <span className="text-slate-400 font-mono">
-              SLA: <strong className="text-emerald-400">2 Jam</strong>
+            <span className="text-slate-500 font-mono">
+              SLA: <strong className="text-[#2E7D32]">2 Jam</strong>
             </span>
           </div>
         </div>
       </div>
 
       {/* Messages Stream */}
-      <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-slate-950/40">
+      <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-slate-50">
         <div className="flex justify-center">
-          <span className="text-[10px] text-slate-400 bg-slate-900/80 px-3 py-1 rounded-full border border-slate-800 font-mono uppercase tracking-wider">
+          <span className="text-[10px] text-slate-500 bg-slate-50 px-3 py-1 rounded-full border border-slate-200 font-mono uppercase tracking-wider">
             Percakapan Terenkripsi • AI Omnichannel
           </span>
         </div>
@@ -257,9 +257,9 @@ export function ConversationView({ message }: { message: any | null }) {
               <div
                 className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
                   isUser
-                    ? 'bg-slate-800 border border-slate-700 text-slate-300'
+                    ? 'bg-slate-100 border border-slate-200 text-slate-700'
                     : isAI
-                    ? 'bg-purple-900/60 border border-purple-600 text-purple-300'
+                    ? 'bg-purple-900/60 border border-purple-600 text-purple-700'
                     : 'bg-blue-600 border border-blue-500 text-white'
                 }`}
               >
@@ -269,17 +269,17 @@ export function ConversationView({ message }: { message: any | null }) {
               <div
                 className={`rounded-2xl p-3.5 border ${
                   isUser
-                    ? 'bg-slate-800/80 border-slate-700/70 text-slate-200 rounded-tl-none'
+                    ? 'bg-slate-100 border-slate-200 text-slate-800 rounded-tl-none'
                     : isAI
-                    ? 'bg-purple-950/40 border-purple-800/50 text-purple-100 rounded-tr-none'
+                    ? 'bg-purple-50 border-purple-800/50 text-purple-100 rounded-tr-none'
                     : 'bg-blue-600/20 border-blue-500/40 text-blue-100 rounded-tr-none'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 mb-1">
-                  <span className="text-[11px] font-bold text-slate-300">
+                  <span className="text-[11px] font-bold text-slate-700">
                     {msg.senderName}
                   </span>
-                  <span className="text-[9px] text-slate-400">
+                  <span className="text-[9px] text-slate-500">
                     {new Date(msg.createdAt).toLocaleTimeString('id-ID', {
                       hour: '2-digit',
                       minute: '2-digit',
@@ -295,17 +295,17 @@ export function ConversationView({ message }: { message: any | null }) {
       </div>
 
       {/* Reply Input Box */}
-      <form onSubmit={handleSendReply} className="p-3 border-t border-slate-800 bg-slate-900/90 flex items-center gap-2">
+      <form onSubmit={handleSendReply} className="p-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
         <button
           type="button"
-          className="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
+          className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
           title="Lampirkan foto/dokumen"
         >
           <Paperclip className="w-4 h-4" />
         </button>
         <button
           type="button"
-          className="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
+          className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
           title="Emoji"
         >
           <Smile className="w-4 h-4" />
@@ -316,7 +316,7 @@ export function ConversationView({ message }: { message: any | null }) {
           value={replyText}
           onChange={(e) => setReplyText(e.target.value)}
           placeholder="Ketik balasan untuk warga (atau perintah /ai untuk draft balasan otomatis)..."
-          className="flex-1 px-3.5 py-2 bg-slate-800/90 border border-slate-700/60 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+          className="flex-1 px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
         />
 
         <button

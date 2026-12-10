@@ -52,6 +52,7 @@ export async function POST(req: NextRequest) {
       confidenceScore: result.confidenceScore,
       fallbackHistory: result.fallbackHistory,
       routingDecision: result.routingDecision,
+      linkVerification: result.linkVerification,
       executionTimeMs: result.executionTimeMs,
     });
   } catch (error: unknown) {

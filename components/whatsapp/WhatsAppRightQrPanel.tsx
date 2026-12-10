@@ -84,26 +84,26 @@ export const WhatsAppRightQrPanel: React.FC = () => {
   return (
     <div className="glass-card p-4 rounded-2xl border border-emerald-500/30 shadow-card space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-3">
+      <div className="flex items-center justify-between border-b border-slate-200 pb-3">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+          <div className="p-1.5 rounded-lg bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30">
             <QrCode className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">PEMAUTAN PERANGKAT</h3>
-            <p className="text-[10px] text-slate-400">Hubungkan WhatsApp Dinas PUPR Garut</p>
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">PEMAUTAN PERANGKAT</h3>
+            <p className="text-[10px] text-slate-500">Hubungkan WhatsApp Dinas PUPR Garut</p>
           </div>
         </div>
 
         {/* Status Indicator */}
-        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-emerald-400">
+        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-[#2E7D32]">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span>{connectionStatus?.status === 'connected' ? 'TERTAUT' : 'MENUNGGU'}</span>
         </div>
       </div>
 
       {/* Mode Selector Tabs */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/80 rounded-xl border border-white/10">
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-50 rounded-xl border border-slate-200">
         <button
           onClick={() => {
             setPairingMode('qr');
@@ -112,7 +112,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
           className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             pairingMode === 'qr'
               ? 'bg-emerald-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
+              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
           }`}
         >
           <QrCode className="w-3.5 h-3.5" />
@@ -127,7 +127,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
           className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             pairingMode === 'pairing'
               ? 'bg-emerald-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
+              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
           }`}
         >
           <Smartphone className="w-3.5 h-3.5" />
@@ -177,9 +177,9 @@ export const WhatsAppRightQrPanel: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-200 leading-relaxed">
+          <div className="p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-700 leading-relaxed">
             <div className="flex items-start gap-1.5">
-              <Info className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+              <Info className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
               <span>Buka WhatsApp &rarr; Perangkat Tertaut &rarr; Tautkan Perangkat untuk memindai QR ini.</span>
             </div>
           </div>
@@ -188,8 +188,8 @@ export const WhatsAppRightQrPanel: React.FC = () => {
         /* TAB CONTENT 2: PAIRING CODE (PHONE LINKING) */
         <div className="space-y-3">
           <form onSubmit={handleGeneratePairingCode} className="space-y-1.5">
-            <label className="text-[10px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1">
-              <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
+            <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1">
+              <Smartphone className="w-3.5 h-3.5 text-[#2E7D32]" />
               <span>Nomor Telepon WhatsApp</span>
             </label>
             <div className="flex gap-1.5">
@@ -198,7 +198,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
                 value={phoneInput}
                 onChange={(e) => setPhoneInput(e.target.value)}
                 placeholder="+62 8xx-xxxx-xxxx"
-                className="flex-1 bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono"
               />
               <button
                 type="submit"
@@ -217,18 +217,18 @@ export const WhatsAppRightQrPanel: React.FC = () => {
             const group2 = cleanCode.substring(4, 8).split('');
 
             return (
-              <div className="bg-slate-950 border border-emerald-500/30 p-3 rounded-xl space-y-2.5 text-center">
+              <div className="bg-slate-50 border border-emerald-500/30 p-3 rounded-xl space-y-2.5 text-center">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-[#2E7D32] uppercase tracking-wider">
                     Kode Tautan 8 Karakter
                   </span>
                   <button
                     onClick={() => handleCopyCode(rawCode)}
-                    className="flex items-center gap-1 px-2 py-0.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded text-[10px] font-bold border border-emerald-500/30 transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2 py-0.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-[#2E7D32] rounded text-[10px] font-bold border border-emerald-500/30 transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-400" />
+                        <Check className="w-3 h-3 text-[#2E7D32]" />
                         <span>Tersalin</span>
                       </>
                     ) : (
@@ -246,7 +246,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
                     {group1.map((char, idx) => (
                       <div
                         key={`right-g1-${idx}`}
-                        className="w-7 h-9 bg-slate-900 border border-emerald-500/50 rounded-lg flex items-center justify-center text-sm font-mono font-extrabold text-white shadow-sm"
+                        className="w-7 h-9 bg-slate-50 border border-emerald-500/50 rounded-lg flex items-center justify-center text-sm font-mono font-extrabold text-slate-900 shadow-sm"
                       >
                         {char}
                       </div>
@@ -259,7 +259,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
                     {group2.map((char, idx) => (
                       <div
                         key={`right-g2-${idx}`}
-                        className="w-7 h-9 bg-slate-900 border border-emerald-500/50 rounded-lg flex items-center justify-center text-sm font-mono font-extrabold text-white shadow-sm"
+                        className="w-7 h-9 bg-slate-50 border border-emerald-500/50 rounded-lg flex items-center justify-center text-sm font-mono font-extrabold text-slate-900 shadow-sm"
                       >
                         {char}
                       </div>
@@ -267,8 +267,8 @@ export const WhatsAppRightQrPanel: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="text-[10px] text-slate-300 leading-tight">
-                  Di HP: Perangkat Tertaut &rarr; Tautkan Perangkat &rarr; <strong className="text-emerald-300">&quot;Tautkan dengan nomor telepon saja&quot;</strong>.
+                <p className="text-[10px] text-slate-700 leading-tight">
+                  Di HP: Perangkat Tertaut &rarr; Tautkan Perangkat &rarr; <strong className="text-[#2E7D32]">&quot;Tautkan dengan nomor telepon saja&quot;</strong>.
                 </p>
               </div>
             );
@@ -278,25 +278,25 @@ export const WhatsAppRightQrPanel: React.FC = () => {
       )}
 
       {/* Standalone Server Configuration Toggle */}
-      <div className="border-t border-white/10 pt-2.5">
+      <div className="border-t border-slate-200 pt-2.5">
         <button
           onClick={() => setShowServerSettings(!showServerSettings)}
-          className="text-[10px] text-slate-400 hover:text-emerald-400 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer w-full"
+          className="text-[10px] text-slate-500 hover:text-[#2E7D32] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer w-full"
         >
-          <Wifi className="w-3 h-3 text-emerald-400" />
+          <Wifi className="w-3 h-3 text-[#2E7D32]" />
           <span>{showServerSettings ? 'Sembunyikan' : 'Hubungkan Backend Node.js Standalone (Opsional)'}</span>
         </button>
 
         {showServerSettings && (
-          <form onSubmit={handleConnectStandaloneServer} className="mt-2.5 space-y-2 p-2.5 bg-slate-950/90 rounded-xl border border-white/10 text-xs">
+          <form onSubmit={handleConnectStandaloneServer} className="mt-2.5 space-y-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-slate-300">URL Node.js Baileys Server:</label>
+              <label className="text-[10px] font-bold text-slate-700">URL Node.js Baileys Server:</label>
               <input
                 type="text"
                 value={standaloneUrl}
                 onChange={(e) => setStandaloneUrl(e.target.value)}
                 placeholder="http://localhost:3001"
-                className="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-emerald-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:border-emerald-500"
               />
             </div>
             <button
@@ -306,28 +306,28 @@ export const WhatsAppRightQrPanel: React.FC = () => {
               Cek & Hubungkan Server
             </button>
             {serverStatusMsg && (
-              <p className="text-[10px] text-emerald-300 bg-emerald-950/40 p-2 rounded border border-emerald-500/20 leading-tight">
+              <p className="text-[10px] text-[#2E7D32] bg-emerald-50 p-2 rounded border border-emerald-500/20 leading-tight">
                 {serverStatusMsg}
               </p>
             )}
-            <p className="text-[9px] text-slate-400 leading-tight">
-              Gunakan file <code className="text-amber-300">server/baileys-server.js</code> untuk menjalankan backend Baileys tersendiri pada server/VPS PUPR Garut.
+            <p className="text-[9px] text-slate-500 leading-tight">
+              Gunakan file <code className="text-amber-700">server/baileys-server.js</code> untuk menjalankan backend Baileys tersendiri pada server/VPS PUPR Garut.
             </p>
           </form>
         )}
       </div>
 
       {/* Connected Account Footer Info */}
-      <div className="border-t border-white/10 pt-3 flex items-center justify-between text-[11px]">
-        <div className="flex items-center gap-2 text-slate-300">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+      <div className="border-t border-slate-200 pt-3 flex items-center justify-between text-[11px]">
+        <div className="flex items-center gap-2 text-slate-700">
+          <ShieldCheck className="w-4 h-4 text-[#2E7D32]" />
           <span className="truncate max-w-[140px]">
             {connectionStatus?.phoneNumber || 'Belum terhubung'}
           </span>
         </div>
         <button
           onClick={disconnect}
-          className="text-red-400 hover:text-red-300 font-bold text-[10px] flex items-center gap-1 hover:underline cursor-pointer"
+          className="text-rose-700 hover:text-rose-700 font-bold text-[10px] flex items-center gap-1 hover:underline cursor-pointer"
         >
           <LogOut className="w-3 h-3" /> Putuskan Sesi
         </button>

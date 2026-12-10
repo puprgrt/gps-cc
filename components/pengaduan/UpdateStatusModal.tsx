@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, CheckCircle, Loader2, MessageSquare, AlertTriangle, Send } from 'lucide-react';
+import { X, Loader2, MessageSquare, Send } from 'lucide-react';
 import type { ComplaintTicket, ComplaintStatus } from '@/domain/models';
 
 interface UpdateStatusModalProps {
@@ -29,9 +29,7 @@ const PRESET_NOTES: Record<ComplaintStatus, string[]> = {
     'Data lokasi atau rincian pengaduan tidak valid setelah dilakukan verifikasi.',
     'Laporan terduplikasi dengan pengaduan warga yang sudah ditangani sebelumnya.',
   ],
-  PENDING: [
-    'Menunggu verifikasi lebih lanjut dari supervisor bidang.',
-  ],
+  PENDING: ['Menunggu verifikasi lebih lanjut dari supervisor bidang.'],
 };
 
 export function UpdateStatusModal({
@@ -54,46 +52,37 @@ export function UpdateStatusModal({
     await onSubmit(catatan.trim(), notifyCitizen);
   };
 
-  const statusLabel =
-    targetStatus === 'DIPROSES'
-      ? 'DIPROSES'
-      : targetStatus === 'SELESAI'
-      ? 'SELESAI'
-      : targetStatus === 'DITOLAK'
-      ? 'DITOLAK'
-      : targetStatus;
-
   const badgeColor =
     targetStatus === 'DIPROSES'
-      ? 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+      ? 'bg-sky-50 text-sky-700 border-sky-200'
       : targetStatus === 'SELESAI'
-      ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-      : 'bg-red-500/20 text-red-400 border-red-500/30';
+        ? 'bg-emerald-50 text-[#2E7D32] border-emerald-200'
+        : 'bg-rose-50 text-rose-700 border-rose-200';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="glass-card max-w-lg w-full p-6 border border-white/20 shadow-2xl relative bg-slate-900/95">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+      <div className="bg-white max-w-lg w-full p-6 rounded-2xl border border-slate-200 shadow-xl relative">
         <button
           onClick={onClose}
           disabled={isUpdating}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors cursor-pointer"
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs font-mono text-slate-400 font-bold">{ticket.nomorTiket}</span>
+          <span className="text-xs font-mono text-[#0F4C81] font-bold">{ticket.nomorTiket}</span>
           <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${badgeColor}`}>
-            Status Baru: {statusLabel}
+            Status Baru: {targetStatus}
           </span>
         </div>
 
-        <h2 className="text-base font-bold text-white mb-1">Perbarui Status Penanganan Tiket</h2>
-        <p className="text-xs text-slate-400 mb-4 truncate">{ticket.judul}</p>
+        <h2 className="text-base font-bold text-slate-900 mb-1">Perbarui Status Penanganan Tiket</h2>
+        <p className="text-xs text-slate-500 mb-4 truncate">{ticket.judul}</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               Catatan Tindak Lanjut Petugas
             </label>
             <textarea
@@ -101,20 +90,19 @@ export function UpdateStatusModal({
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
               placeholder="Tuliskan keterangan tindakan penanganan di lapangan..."
-              className="w-full bg-slate-800/80 border border-white/10 rounded-xl p-3 text-xs text-white placeholder:text-slate-500 outline-none focus:border-blue-500/50 transition-all resize-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-900 placeholder:text-slate-500 outline-none focus:bg-white focus:border-[#0F4C81] resize-none"
             />
 
-            {/* Quick preset chips */}
             {presets.length > 0 && (
               <div className="mt-2 space-y-1">
-                <span className="text-[10px] text-slate-400 font-semibold">Saran Cepat:</span>
+                <span className="text-[10px] text-slate-500 font-semibold">Saran Cepat:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {presets.map((p, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setCatatan(p)}
-                      className="text-[10px] text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-2 py-1 text-left transition-colors cursor-pointer"
+                      className="text-[10px] text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1 text-left transition-colors cursor-pointer"
                     >
                       {p.slice(0, 48)}...
                     </button>
@@ -124,41 +112,39 @@ export function UpdateStatusModal({
             )}
           </div>
 
-          {/* WhatsApp Notification Toggle */}
           {ticket.nomorKontak && (
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-950/30 border border-blue-500/20 cursor-pointer">
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50/70 border border-blue-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={notifyCitizen}
                 onChange={(e) => setNotifyCitizen(e.target.checked)}
-                className="mt-0.5 rounded border-white/20 bg-slate-800 text-blue-500 focus:ring-0 cursor-pointer"
+                className="mt-0.5 rounded border-slate-300 cursor-pointer"
               />
               <div className="flex flex-col text-xs">
-                <span className="font-semibold text-white flex items-center gap-1.5">
-                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-[#2E7D32]" />
                   Kirim Notifikasi Otomatis ke WhatsApp Pelapor
                 </span>
-                <span className="text-[11px] text-slate-400 mt-0.5">
-                  Kirim pesan status terbaru ke nomor <strong>{ticket.nomorKontak}</strong> ({ticket.pelapor}).
+                <span className="text-[11px] text-slate-600 mt-0.5">
+                  Kirim status terbaru ke <strong>{ticket.nomorKontak}</strong> ({ticket.pelapor}).
                 </span>
               </div>
             </label>
           )}
 
-          {/* Action buttons */}
           <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
               disabled={isUpdating}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 text-xs text-slate-300 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 font-semibold rounded-lg transition-colors cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isUpdating}
-              className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold rounded-lg transition-all cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] disabled:opacity-50 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
             >
               {isUpdating ? (
                 <>
@@ -166,7 +152,7 @@ export function UpdateStatusModal({
                 </>
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" /> Simpan & Perbarui
+                  <Send className="w-3.5 h-3.5" /> Simpan &amp; Perbarui
                 </>
               )}
             </button>

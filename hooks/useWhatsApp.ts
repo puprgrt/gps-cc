@@ -139,11 +139,29 @@ export const useWhatsAppStore = create<WhatsAppState>((set, get) => ({
       if (apiResult?.error) {
         console.warn('[PUPR WhatsApp] Pesan gagal terkirim:', apiResult.error);
         set((state) => ({
+          error: `Gagal mengirim pesan ke ${conversationId.replace('conv-', '')}: ${apiResult.error}`,
           conversations: state.conversations.map((c) => {
             if (c.id === conversationId) {
               return {
                 ...c,
                 messages: c.messages.map((m) => m.id === newMsg.id ? { ...m, status: 'failed', text: `${m.text} ⚠️ (${apiResult.error})` } : m),
+              };
+            }
+            return c;
+          }),
+        }));
+      } else if (apiResult?.saved) {
+        set((state) => ({
+          error: null,
+          conversations: state.conversations.map((c) => {
+            if (c.id === conversationId) {
+              return {
+                ...c,
+                messages: c.messages.map((m) =>
+                  m.id === newMsg.id
+                    ? { ...m, id: apiResult.saved.id || m.id, status: 'sent' }
+                    : m
+                ),
               };
             }
             return c;
@@ -187,6 +205,11 @@ export const useWhatsAppStore = create<WhatsAppState>((set, get) => ({
             file.type
           );
           
+          if (apiResult?.error) {
+            set({ error: `Gagal mengirim media: ${apiResult.error}` });
+            reject(new Error(apiResult.error));
+            return;
+          }
           if (apiResult?.saved) {
              // Append visually
              set((state) => ({
