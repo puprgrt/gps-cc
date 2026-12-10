@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
-import { LogIn, KeyRound, AlertCircle, ShieldCheck, Eye, EyeOff, ChevronDown } from 'lucide-react';
+import { LogIn, AlertCircle, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { useAuth, getActiveBrowserUrl } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { BIDANG_LIST_ORDER, BIDANG_META_MAP } from '@/constants/bidangCatalog';
@@ -14,7 +14,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showAccounts, setShowAccounts] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -80,23 +79,6 @@ export default function LoginPage() {
       await loginWithSSO();
     } catch {
       setError('Gagal terhubung ke layanan otentikasi PUPR-ID.');
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleAdminLogin = async () => {
-    setError('');
-    setIsSubmitting(true);
-    try {
-      const result = await loginWithCredentials('admin@garutkab.go.id', 'PUPRAdmin2024!');
-      if (result.ok) {
-        navigateOnActiveOrigin('/');
-      } else {
-        setError(result.error || 'Gagal login ke akun Admin PUPR.');
-      }
-    } catch {
-      setError('Gagal login ke akun Admin PUPR.');
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -199,94 +181,18 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        {/* Secondary Actions */}
-        <div className="grid grid-cols-2 gap-2.5 w-full mt-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleAdminLogin}
-            className="w-full bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-[#0F4C81] font-semibold h-9 px-3 rounded-lg transition-colors flex items-center justify-center text-xs cursor-pointer"
-            disabled={isBusy}
-          >
-            <KeyRound className="w-3.5 h-3.5 mr-1.5 shrink-0 text-amber-600" />
-            <span>Admin Demo</span>
-          </Button>
-
+        {/* SSO Action */}
+        <div className="w-full mt-3">
           <Button
             type="button"
             variant="outline"
             onClick={handleSSOLogin}
-            className="w-full bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-[#0F4C81] font-semibold h-9 px-3 rounded-lg transition-colors flex items-center justify-center text-xs cursor-pointer"
+            className="w-full bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-[#0F4C81] font-semibold h-10 px-4 rounded-lg transition-colors flex items-center justify-center text-xs cursor-pointer"
             disabled={isBusy}
           >
-            <ShieldCheck className="w-3.5 h-3.5 mr-1.5 shrink-0 text-[#2E7D32]" />
-            <span>SSO PUPR-ID</span>
+            <ShieldCheck className="w-4 h-4 mr-2 shrink-0 text-[#2E7D32]" />
+            <span>Masuk dengan SSO PUPR-ID</span>
           </Button>
-        </div>
-
-        {/* Collapsible Account Reference */}
-        <div className="w-full mt-5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowAccounts((prev) => !prev)}
-            className="w-full px-3.5 py-2.5 flex items-center justify-between text-left font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#0F4C81] shrink-0" />
-              <span>Daftar Akun Pimpinan, 7 Bidang &amp; Demo</span>
-            </span>
-            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${showAccounts ? 'rotate-180' : ''}`} />
-          </button>
-
-          {showAccounts && (
-            <div className="px-3.5 pb-3 pt-2 border-t border-slate-200 space-y-2.5 font-mono text-[11px] bg-white">
-              <div className="space-y-1">
-                <div className="flex justify-between text-slate-600">
-                  <span>Super Admin:</span>
-                  <button
-                    type="button"
-                    onClick={() => setEmail('admin@garutkab.go.id')}
-                    className="text-[#0F4C81] font-semibold hover:underline cursor-pointer"
-                  >
-                    admin@garutkab.go.id
-                  </button>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Password Demo:</span>
-                  <span className="text-amber-700 font-bold">PUPRAdmin2024!</span>
-                </div>
-              </div>
-
-              <div className="border-t border-slate-200 pt-2 space-y-1">
-                <div className="text-[10px] font-sans font-semibold text-slate-500 uppercase tracking-wider">
-                  Akun Pimpinan &amp; 7 Bidang (Klik untuk isi email)
-                </div>
-                <div className="grid grid-cols-1 gap-1 pt-0.5">
-                  {[
-                    { label: 'Kepala Dinas', email: 'kadis.pupr@gps.cc' },
-                    { label: 'Sekretaris Dinas', email: 'sekdis.pupr@gps.cc' },
-                    ...BIDANG_LIST_ORDER.map((b) => ({
-                      label: BIDANG_META_MAP[b].shortLabel,
-                      email: BIDANG_META_MAP[b].defaultEmail,
-                    })),
-                  ].map((acc) => (
-                    <button
-                      key={acc.email}
-                      type="button"
-                      onClick={() => {
-                        setEmail(acc.email);
-                        setShowAccounts(false);
-                      }}
-                      className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-slate-50 hover:bg-blue-50 text-left transition-colors cursor-pointer"
-                    >
-                      <span className="font-sans text-slate-700 font-medium">{acc.label}</span>
-                      <span className="text-[#0F4C81]">{acc.email}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         <p className="text-center text-slate-500 text-[11px] mt-5 leading-relaxed w-full">
