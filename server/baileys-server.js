@@ -15,6 +15,7 @@ const supabaseKeepAliveWorker = require('./workers/supabaseKeepAliveWorker');
 const adminAlertService = require('./services/adminAlertService');
 const bidangForwardingService = require('./services/bidangForwardingService');
 const uptForwardingService = require('./services/uptForwardingService');
+const fieldFollowUpService = require('./services/fieldFollowUpService');
 
 // Inject WhatsApp sender & client into backend services
 adminAlertService.setWhatsAppSender(async (jid, content) => {
@@ -22,6 +23,7 @@ adminAlertService.setWhatsAppSender(async (jid, content) => {
 });
 bidangForwardingService.setWhatsAppClient(whatsappClient);
 uptForwardingService.setWhatsAppClient(whatsappClient);
+fieldFollowUpService.setWhatsAppClient(whatsappClient);
 
 const app = express();
 

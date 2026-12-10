@@ -1,5 +1,236 @@
 [
   {
+    "id": "log-1796900478561",
+    "timestamp": "2026-12-10T11:01:18.561Z",
+    "event": "USER_INFO",
+    "details": "Masuk sebagai: puri117",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900478559",
+    "timestamp": "2026-12-10T11:01:18.559Z",
+    "event": "CONNECTED",
+    "details": "Terhubung ke jaringan Meta WhatsApp",
+    "level": "success"
+  },
+  {
+    "id": "log-1796900478251",
+    "timestamp": "2026-12-10T11:01:18.251Z",
+    "event": "WAITING_FOR_USER",
+    "details": "Sesi terputus. Menunggu user menghubungkan ulang secara manual.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900478250",
+    "timestamp": "2026-12-10T11:01:18.250Z",
+    "event": "SESSION_CLEARED",
+    "details": "Sesi di ./baileys_auth_garut dibersihkan karena logout / kredensial kadaluarsa",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900477992",
+    "timestamp": "2026-12-10T11:01:17.992Z",
+    "event": "DISCONNECTED_LOGGED_OUT",
+    "details": "Sesi ditolak oleh Meta WhatsApp (Kode: 440). Memerlukan scan QR baru.",
+    "level": "error"
+  },
+  {
+    "id": "log-1796900476550",
+    "timestamp": "2026-12-10T11:01:16.550Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900476540",
+    "timestamp": "2026-12-10T11:01:16.540Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900466701",
+    "timestamp": "2026-12-10T11:01:06.701Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 9.7 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900466699",
+    "timestamp": "2026-12-10T11:01:06.699Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900466694",
+    "timestamp": "2026-12-10T11:01:06.694Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900459258",
+    "timestamp": "2026-12-10T11:00:59.258Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 7.4 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900459253",
+    "timestamp": "2026-12-10T11:00:59.253Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900457748",
+    "timestamp": "2026-12-10T11:00:57.748Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900441666",
+    "timestamp": "2026-12-10T11:00:41.666Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 5.7 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900441664",
+    "timestamp": "2026-12-10T11:00:41.664Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900441659",
+    "timestamp": "2026-12-10T11:00:41.659Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900437260",
+    "timestamp": "2026-12-10T11:00:37.260Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 4.4 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900437257",
+    "timestamp": "2026-12-10T11:00:37.257Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900437253",
+    "timestamp": "2026-12-10T11:00:37.253Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900433869",
+    "timestamp": "2026-12-10T11:00:33.869Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 3.4 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900433866",
+    "timestamp": "2026-12-10T11:00:33.866Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900433862",
+    "timestamp": "2026-12-10T11:00:33.862Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900431257",
+    "timestamp": "2026-12-10T11:00:31.257Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 2.6 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900431253",
+    "timestamp": "2026-12-10T11:00:31.253Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900430742",
+    "timestamp": "2026-12-10T11:00:30.742Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900430740",
+    "timestamp": "2026-12-10T11:00:30.740Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900418323",
+    "timestamp": "2026-12-10T11:00:18.323Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 2.0 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900418321",
+    "timestamp": "2026-12-10T11:00:18.321Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900418315",
+    "timestamp": "2026-12-10T11:00:18.315Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 2.0 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900418313",
+    "timestamp": "2026-12-10T11:00:18.313Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900418291",
+    "timestamp": "2026-12-10T11:00:18.291Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1035194821 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796899906359",
+    "timestamp": "2026-12-10T10:51:46.359Z",
+    "event": "UNREPLIED_CATCHUP",
+    "details": "Worker membalas 1 pesan warga yang belum terjawab (ditemukan: 1)",
+    "level": "success"
+  },
+  {
+    "id": "log-1796899905590",
+    "timestamp": "2026-12-10T10:51:45.590Z",
+    "event": "UPT_FIELD_FOLLOWUP",
+    "details": "[TKT-20261210-024] Tindak lanjut PENGERJAAN (50%) oleh Bidang Bangunan Gedung (PBG, SLF & BGN) dicatat GPS -> Bidang: Skip/Gagal, Pelapor: Terkirim",
+    "level": "info"
+  },
+  {
     "id": "log-1796898719155",
     "timestamp": "2026-12-10T10:31:59.155Z",
     "event": "UNREPLIED_CATCHUP",
@@ -3264,237 +3495,6 @@
   {
     "id": "log-1796124303050",
     "timestamp": "2026-12-01T11:25:03.050Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124297641",
-    "timestamp": "2026-12-01T11:24:57.641Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124277572",
-    "timestamp": "2026-12-01T11:24:37.572Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124277571",
-    "timestamp": "2026-12-01T11:24:37.571Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124276223",
-    "timestamp": "2026-12-01T11:24:36.223Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124256151",
-    "timestamp": "2026-12-01T11:24:16.151Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124256150",
-    "timestamp": "2026-12-01T11:24:16.150Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124251403",
-    "timestamp": "2026-12-01T11:24:11.403Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124231223",
-    "timestamp": "2026-12-01T11:23:51.223Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124231222",
-    "timestamp": "2026-12-01T11:23:51.222Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124226623",
-    "timestamp": "2026-12-01T11:23:46.623Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124206514",
-    "timestamp": "2026-12-01T11:23:26.514Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124206512",
-    "timestamp": "2026-12-01T11:23:26.512Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124202963",
-    "timestamp": "2026-12-01T11:23:22.963Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124182891",
-    "timestamp": "2026-12-01T11:23:02.891Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124182889",
-    "timestamp": "2026-12-01T11:23:02.889Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124178698",
-    "timestamp": "2026-12-01T11:22:58.698Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124158623",
-    "timestamp": "2026-12-01T11:22:38.623Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124158622",
-    "timestamp": "2026-12-01T11:22:38.622Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124156540",
-    "timestamp": "2026-12-01T11:22:36.540Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124136472",
-    "timestamp": "2026-12-01T11:22:16.472Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124136470",
-    "timestamp": "2026-12-01T11:22:16.470Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124131040",
-    "timestamp": "2026-12-01T11:22:11.040Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124110971",
-    "timestamp": "2026-12-01T11:21:50.971Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124110969",
-    "timestamp": "2026-12-01T11:21:50.969Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124106842",
-    "timestamp": "2026-12-01T11:21:46.842Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124086768",
-    "timestamp": "2026-12-01T11:21:26.768Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124086765",
-    "timestamp": "2026-12-01T11:21:26.765Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124081415",
-    "timestamp": "2026-12-01T11:21:21.415Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124061345",
-    "timestamp": "2026-12-01T11:21:01.345Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124061344",
-    "timestamp": "2026-12-01T11:21:01.344Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124058605",
-    "timestamp": "2026-12-01T11:20:58.605Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124038532",
-    "timestamp": "2026-12-01T11:20:38.532Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124038531",
-    "timestamp": "2026-12-01T11:20:38.531Z",
     "event": "DISCONNECTED",
     "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
     "level": "warn"

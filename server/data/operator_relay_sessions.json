@@ -31,8 +31,8 @@
       "source": "AUTO_FORWARD",
       "status": "ACTIVE",
       "alertStatus": "WAITING",
-      "connectedAt": "2026-12-10T10:39:11.455Z",
-      "lastActivityAt": "2026-12-10T10:39:11.455Z"
+      "connectedAt": "2026-12-10T11:03:56.482Z",
+      "lastActivityAt": "2026-12-10T11:03:56.482Z"
     },
     "6281211917543": {
       "picPhone": "6281211917543",
@@ -52,5 +52,5 @@
       "lastActivityAt": "2026-12-10T10:26:52.014Z"
     }
   },
-  "updatedAt": "2026-12-10T10:39:11.456Z"
+  "updatedAt": "2026-12-10T11:03:56.482Z"
 }

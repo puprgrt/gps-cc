@@ -1,5 +1,50 @@
 [
   {
+    "id": "rpt-1796899905032-451",
+    "ticketId": "tkt-1796896439330-720",
+    "nomorTiket": "TKT-20261210-024",
+    "uptId": "garut-kota",
+    "kecamatan": "Garut Kota",
+    "namaUpt": "UPT PUPR Kec. Garut Kota",
+    "bidang": "BANGUNAN_GEDUNG",
+    "pelaporName": "Kang Jay",
+    "pelaporPhone": "+95288547082364",
+    "judulTiket": "Permohonan Penilaian Kerusakan Bangunan Gedung Sekolah Belum Selesai / Menunggu Tindak Lanjut Tim Teknis",
+    "reporterRole": "BIDANG",
+    "reporterName": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)",
+    "reporterPhone": "6285179790446",
+    "unitPelapor": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
+    "tahap": "PENGERJAAN",
+    "ticketStatus": "DIPROSES",
+    "progresPersen": 50,
+    "lokasi": "SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota",
+    "uraianTindakan": "Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
+    "attachments": [],
+    "sourceChannel": "WHATSAPP_BIDANG",
+    "parsedBy": "FORMAT_BAKU",
+    "rawMessage": "LAPOR TINDAK LANJUT\nNo. Tiket: TKT-20261210-024\nUnit Pelapor: Bidang Bangunan Gedung (PBG, SLF & BGN)\nPetugas: *PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)\nStatus: PENGERJAAN\nProgres: 50%\nLokasi: SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota\nTindakan: Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.\nKendala: Tidak ada",
+    "forwardStatus": {
+      "gpsRecorded": true,
+      "picBidang": {
+        "attempted": false,
+        "sent": false
+      },
+      "pelapor": {
+        "attempted": true,
+        "sent": true,
+        "targetWa": "6285195999944",
+        "sentAt": "2026-12-10T10:51:45.588Z",
+        "targetName": "Kang Jay"
+      },
+      "picUpt": {
+        "attempted": false,
+        "sent": false
+      }
+    },
+    "createdAt": "2026-12-10T10:51:45.032Z",
+    "updatedAt": "2026-12-10T10:51:45.032Z"
+  },
+  {
     "id": "rpt-1796898717944-373",
     "ticketId": "tkt-1796896439330-720",
     "nomorTiket": "TKT-20261210-024",

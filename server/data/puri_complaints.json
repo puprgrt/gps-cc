@@ -57,17 +57,28 @@
     "assignedOperator": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)",
     "catatanPetugas": "[PENGERJAAN 50% - Bidang Bangunan Gedung (PBG, SLF & BGN)] Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
     "createdAt": "2026-12-10T09:53:59.330Z",
-    "updatedAt": "2026-12-10T10:31:57.943Z",
+    "updatedAt": "2026-12-10T10:51:45.030Z",
     "source": "WHATSAPP_BOT",
     "tindakLanjut": {
       "jawabanPetugas": "Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
       "namaPetugas": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota) (Bidang Bangunan Gedung (PBG, SLF & BGN))",
       "nomorKontakPetugas": "6285179790446",
-      "waktuSelesai": "2026-12-10T10:31:57.943Z",
+      "waktuSelesai": "2026-12-10T10:51:45.030Z",
       "buktiLampiran": [],
       "channel": "WHATSAPP_BIDANG"
     },
     "riwayatTindakLanjut": [
+      {
+        "id": "flw-1796899905030-345",
+        "tahap": "PENGERJAAN",
+        "progresPersen": 50,
+        "uraianTindakan": "Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
+        "namaPetugas": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)",
+        "unitPelapor": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
+        "reporterRole": "BIDANG",
+        "sourceChannel": "WHATSAPP_BIDANG",
+        "createdAt": "2026-12-10T10:51:45.030Z"
+      },
       {
         "id": "flw-1796898717943-713",
         "tahap": "PENGERJAAN",

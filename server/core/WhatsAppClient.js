@@ -38,6 +38,8 @@ class WhatsAppClient {
     this.reconnectTimer = null;
     this.isReconnecting = false;
     this.isExplicitlyLoggedOut = false; // Flag: user explicitly logged out → do NOT auto-reconnect
+    this.isInitializing = false;
+    this.authSessionEpoch = 0;
     
     // Handlers
     this.messageHandler = new MessageHandler(this);
@@ -57,13 +59,100 @@ class WhatsAppClient {
     await localDb.saveLog(event, details, level);
   }
 
-  clearSessionAuth() {
+  ensureSessionDirExists(sessionDir = SESSION_PATH) {
+    if (!fs.existsSync(sessionDir)) {
+      fs.mkdirSync(sessionDir, { recursive: true });
+    }
+  }
+
+  detachCurrentSocket() {
+    if (!this.waSocket) return;
     try {
-      if (fs.existsSync(SESSION_PATH)) {
-        fs.rmSync(SESSION_PATH, { recursive: true, force: true });
-        console.log(`[PUPR Baileys] Directory sesi ${SESSION_PATH} berhasil dibersihkan.`);
-        this.addLog('SESSION_CLEARED', `Sesi di ${SESSION_PATH} dibersihkan karena logout / kredensial kadaluarsa`, 'warn');
+      this.waSocket.ev?.removeAllListeners?.();
+    } catch {
+      // Ignore cleanup errors on closing socket
+    }
+    try {
+      this.waSocket.ws?.close?.();
+    } catch {
+      // Ignore ws close errors
+    }
+    this.waSocket = null;
+  }
+
+  createSafeAuthState(rawState, rawSaveCreds, activeEpoch, sessionDir = SESSION_PATH) {
+    const safeSaveCreds = async () => {
+      if (this.authSessionEpoch !== activeEpoch || this.isExplicitlyLoggedOut) {
+        return;
       }
+      try {
+        this.ensureSessionDirExists(sessionDir);
+        await rawSaveCreds();
+      } catch (err) {
+        if (err?.code === 'ENOENT') {
+          try {
+            this.ensureSessionDirExists(sessionDir);
+            if (this.authSessionEpoch === activeEpoch && !this.isExplicitlyLoggedOut) {
+              await rawSaveCreds();
+            }
+            return;
+          } catch (retryErr) {
+            console.warn('[PUPR Baileys] Gagal menyimpan creds.json setelah retry:', retryErr.message);
+            return;
+          }
+        }
+        console.warn('[PUPR Baileys] Warning saat menyimpan creds.json:', err.message);
+      }
+    };
+
+    const origKeys = rawState.keys;
+    const safeKeys = {
+      get: (...args) => origKeys.get(...args),
+      set: async (data) => {
+        if (this.authSessionEpoch !== activeEpoch || this.isExplicitlyLoggedOut) {
+          return;
+        }
+        try {
+          this.ensureSessionDirExists(sessionDir);
+          await origKeys.set(data);
+        } catch (err) {
+          if (err?.code === 'ENOENT') {
+            try {
+              this.ensureSessionDirExists(sessionDir);
+              if (this.authSessionEpoch === activeEpoch && !this.isExplicitlyLoggedOut) {
+                await origKeys.set(data);
+              }
+              return;
+            } catch (retryErr) {
+              console.warn('[PUPR Baileys] Gagal menyimpan auth keys setelah retry:', retryErr.message);
+              return;
+            }
+          }
+          console.warn('[PUPR Baileys] Warning saat menyimpan auth keys:', err.message);
+        }
+      },
+    };
+
+    return {
+      state: {
+        creds: rawState.creds,
+        keys: safeKeys,
+      },
+      saveCreds: safeSaveCreds,
+    };
+  }
+
+  clearSessionAuth(sessionDir = SESSION_PATH) {
+    this.authSessionEpoch += 1;
+    try {
+      if (fs.existsSync(sessionDir)) {
+        for (const entry of fs.readdirSync(sessionDir)) {
+          fs.rmSync(path.join(sessionDir, entry), { recursive: true, force: true });
+        }
+        console.log(`[PUPR Baileys] Directory sesi ${sessionDir} berhasil dibersihkan.`);
+        this.addLog('SESSION_CLEARED', `Sesi di ${sessionDir} dibersihkan karena logout / kredensial kadaluarsa`, 'warn');
+      }
+      this.ensureSessionDirExists(sessionDir);
     } catch (err) {
       console.error('[PUPR Baileys] Gagal membersihkan direktori sesi:', err);
     }
@@ -108,23 +197,36 @@ class WhatsAppClient {
   }
 
   async init(phoneNumber = null) {
+    if (this.isInitializing) {
+      console.log('[PUPR Baileys] Inisialisasi koneksi sudah berjalan, melewati panggilan duplikat.');
+      return;
+    }
+
     // Reset explicit-logout flag when user initiates a new connection
     this.isExplicitlyLoggedOut = false;
+    this.isInitializing = true;
+    const activeEpoch = ++this.authSessionEpoch;
 
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
 
+    this.detachCurrentSocket();
+
     try {
       // Pastikan direktori ada sebelum memanggil useMultiFileAuthState
-      if (!fs.existsSync(SESSION_PATH)) {
-        fs.mkdirSync(SESSION_PATH, { recursive: true });
-      }
+      this.ensureSessionDirExists(SESSION_PATH);
 
       console.log(`[PUPR Baileys] SESSION_PATH (absolut): ${SESSION_PATH}`);
 
-      const { state, saveCreds } = await getMultiFileAuthState(SESSION_PATH);
+      const rawAuth = await getMultiFileAuthState(SESSION_PATH);
+      const { state, saveCreds } = this.createSafeAuthState(
+        rawAuth.state,
+        rawAuth.saveCreds,
+        activeEpoch,
+        SESSION_PATH
+      );
       const { version } = await fetchLatestBaileysVersion();
 
       // Log apakah sesi yang tersimpan berisi credentials yang valid
@@ -148,7 +250,7 @@ class WhatsAppClient {
         retryRequestDelayMs: 2000,
       });
 
-      // 1. Credentials Persistence Listener
+      // 1. Credentials Persistence Listener (aman terhadap ENOENT & sesi kadaluarsa)
       this.waSocket.ev.on('creds.update', saveCreds);
 
       // 2. Connection State Lifecycle Listener
@@ -176,11 +278,10 @@ class WhatsAppClient {
             // Sesi dicabut oleh WhatsApp / user logout dari HP
             console.warn(`[PUPR Baileys] Sesi ditolak / Dilogout dari WhatsApp (Kode: ${statusCode}). Membersihkan sesi lama.`);
             this.addLog('DISCONNECTED_LOGGED_OUT', `Sesi ditolak oleh Meta WhatsApp (Kode: ${statusCode}). Memerlukan scan QR baru.`, 'error');
+            this.isExplicitlyLoggedOut = true;
+            this.detachCurrentSocket();
             this.clearSessionAuth();
             this.isReconnecting = false;
-            // JANGAN auto-reconnect setelah logout — tunggu user scan QR manual
-            // Hanya re-init agar QR Code baru tersedia (tapi tidak force-connect)
-            this.isExplicitlyLoggedOut = true;
             console.log('[PUPR Baileys] Menunggu user untuk menghubungkan ulang secara manual (Scan QR / Pairing Code).');
             this.addLog('WAITING_FOR_USER', 'Sesi terputus. Menunggu user menghubungkan ulang secara manual.', 'info');
           } else {
@@ -289,6 +390,8 @@ class WhatsAppClient {
       this.addLog('INIT_ERROR', `Gagal inisialisasi socket: ${error.message}`, 'error');
       this.connectionState = 'disconnected';
       this.scheduleAutoReconnect(null);
+    } finally {
+      this.isInitializing = false;
     }
   }
 
@@ -305,7 +408,7 @@ class WhatsAppClient {
 
     if (this.waSocket) {
       try { await this.waSocket.logout(); } catch (e) { }
-      this.waSocket = null;
+      this.detachCurrentSocket();
     }
     this.connectionState = 'disconnected';
     this.currentQrCode = null;
