@@ -29,8 +29,8 @@
       "autoForwardPengaduan": true,
       "autoForwardPermohonan": true,
       "forwardEmergencyOnly": false,
-      "lastForwardedAt": "2026-11-12T09:36:17.575Z",
-      "totalForwardedCount": 7
+      "lastForwardedAt": "2026-12-08T05:14:24.214Z",
+      "totalForwardedCount": 8
     },
     "BANGUNAN_GEDUNG": {
       "bidang": "BANGUNAN_GEDUNG",
@@ -104,6 +104,20 @@
     }
   },
   "history": [
+    {
+      "id": "hist-1796706864214-118",
+      "ticketNumber": "TKT-20261208-017",
+      "type": "PENGADUAN",
+      "bidang": "SDA",
+      "targetNomorWa": "6281383981866",
+      "targetName": "Milka Fradesy, ST.",
+      "pelaporName": "Bapak Hedi Heryadi (Kp. Sukapura RT 03/RW 01, Desa Mandalakasih, Kec. Pameungpeuk)",
+      "judul": "Bangunan toko permanen (cor beton) di atas badan & sempadan saluran irigasi yang mengakibatkan penyumbatan, hambatan pemeliharaan, dan luapan air saat hujan",
+      "prioritas": "TINGGI",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "createdAt": "2026-12-08T05:14:24.214Z"
+    },
     {
       "id": "hist-1794476177575-369",
       "ticketNumber": "TKT-20261112-016",

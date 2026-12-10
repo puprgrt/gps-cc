@@ -1,5 +1,28 @@
 [
   {
+    "id": "tkt-1796706863403-664",
+    "nomorTiket": "TKT-20261208-017",
+    "conversationId": "conv-264771848929401@lid",
+    "pelapor": "Bapak Hedi Heryadi (Kp. Sukapura RT 03/RW 01, Desa Mandalakasih, Kec. Pameungpeuk)",
+    "nomorKontak": "+264771848929401",
+    "lokasi": "Jl. Pameungpeuk (Area Alun-alun), Desa Mandalakasih, Kecamatan Pameungpeuk, Kab. Garut",
+    "kecamatan": "Pameungpeuk",
+    "judul": "Bangunan toko permanen (cor beton) di atas badan & sempadan saluran irigasi yang mengakibatkan penyumbatan, hambatan pemeliharaan, dan luapan air saat hujan",
+    "deskripsi": "Yth. Bapak/Ibu Petugas Layanan Pengaduan Satpol PP / Dinas PUPR Kabupaten Garut,\nDengan hormat,\nSaya bermaksud melaporkan adanya bangunan permanen/semi-permanen berupa rumah/toko yang didirikan tepat di atas badan dan sempadan saluran irigasi tanpa izin yang berpotensi mengganggu fungsi pengairan dan ketertiban umum.\nAdapun detail lokasi dan kondisi di lapangan sebagai berikut:\n• Lokasi: dekat plaza mandala/Jl.pameungpeuk,  Desa mandalakasih, Kecamatan Pameungpeuk, Kab. Garut]\n• Titik Koordinat / Patokan: Google Maps \n• Jenis Bangunan: Bangunan toko permanen dengan cor beton yang menutup penuh saluran irigasi\n• Dampak yang Ditimbulkan Aliran air irigasi tersumbat sampah/sedimentasi, menyulitkan petugas melakukan pemeliharaan saluran, serta menyebabkan air meluap ke jalan/permukiman saat hujan deras\nSebagai bahan pertimbangan dan tindak lanjut, bersama pesan ini saya lampirkan dokumentasi foto dan video kondisi bangunan di lokasi.\nBesar harapan kami agar pihak Satpol PP dan Dinas PUPR Kabupaten Garut dapat segera melakukan pengecekan lapangan serta penertiban sesuai ketentuan peraturan perundang-undangan dan Perda yang berlaku. Atas perhatian dan tindak lanjutnya, saya ucapkan terima kasih.\n\n\nNama : Hedi heryadi \nAlamat : kp sukapura 0301 desa mandalakasih kcm pameungpeuk, kb garut\n Atas nama masyarakat setempat,",
+    "bidang": "SDA",
+    "bidangLabel": "Sumber Daya Air (SDA)",
+    "kategori": "Saluran Irigasi",
+    "prioritas": "TINGGI",
+    "status": "PENDING",
+    "langkahPenanganan": "Laporan ini telah diteruskan ke Command Center GPS-CC dan Tim Teknis *Bidang Sumber Daya Air (SDA) Dinas PUPR Kabupaten Garut* untuk dilakukan peninjauan serta survei verifikasi lapangan terkait batas sempadan irigasi dan fungsi teknis pengairan. Hasil verifikasi teknis lapangan tersebut akan menjadi acuan resmi penanganan serta penegakan aturan pendirian bangunan di atas saluran publik.",
+    "ringkasanBot": "🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\nSampurasun, *Pak Hedi Heryadi*! 🙏😊\n\nTerima kasih banyak telah melengkapi data rincian pengaduan secara terstruktur dan jelas. Informasi ini sangat berguna bagi tim kami dalam mencatat dan menindaklanjuti permasalahan ini secara tepat.\n\nLaporan pengaduan Bapak telah resmi terregistrasi dalam sistem *Command Center GPS-CC Dinas PUPR Kabupaten Garut*.\n\nBerikut rekapitulasi resmi laporan pengaduan Anda:\n\n*📋 Ringkasan Laporan Pengaduan:*\n- *Pelapor:* Hedi Heryadi\n- *Lokasi:* Jl. Pameungpeuk (Area Alun-alun), Desa Mandalakasih, Kecamatan Pameungpeuk, Kab. Garut\n- *Jenis Permasalahan:* Bangunan permanen di atas saluran irigasi tanpa izin\n- *Kategori Bidang:* Sumber Daya Air (SDA) & Penataan Ruang\n- *Tingkat Prioritas:* Tinggi (Potensi penyempitan dan penyumbatan aliran air)\n\n*Langkah Penanganan:* \nLaporan diteruskan ke Unit Reaksi Cepat / Tim Teknis *Bidang Sumber Daya Air (SDA)* serta *Bidang Penataan Ruang Dinas PUPR Kabupaten Garut* (beserta UPTD Wilayah Pameungpeuk) untuk verifikasi dan tindak lanjut peninjauan langsung di lapangan.\n\n*Penjelasan Prosedur Teknis:*\nTim teknis pengawas akan melakukan verifikasi batas *Garis Sempadan Irigasi (GSI)* dan *Garis Sempadan Bangunan (GSB)* serta memeriksa izin/rekomendasi teknis pemanfaatan ruang. Apabila terbukti terjadi pelanggaran yang berpotensi menyumbat saluran air, Dinas PUPR akan memberikan rekomendasi teknis serta berkoordinasi dengan pihak berwenang untuk langkah penertiban sesuai regulasi yang berlaku.\n\nHatur nuhun atas kepedulian dan kerja sama Pak Hedi demi menjaga keberlangsungan fungsi infrastruktur pengairan di Kabupaten Garut. \n\nApabila Bapak memerlukan informasi lebih lanjut, silakan hubungi *Hotline PURI 117* atau kirimkan pesan di sini kapan saja. Semoga Pak Hedi senantiasa diberikan kesehatan dan kelancaran! 🙏😊",
+    "assignedOperator": "OP-SEKRETARIAT-01",
+    "catatanPetugas": "Diteruskan otomatis dari Ringkasan Laporan AI PURI ke TRC Bidang.",
+    "createdAt": "2026-12-08T05:14:23.403Z",
+    "updatedAt": "2026-12-08T05:25:17.987Z",
+    "source": "WHATSAPP_BOT"
+  },
+  {
     "id": "tkt-1794476175690-576",
     "nomorTiket": "TKT-20261112-016",
     "conversationId": "conv-62951419551751@lid",
