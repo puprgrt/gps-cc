@@ -1,5 +1,201 @@
 [
   {
+    "id": "log-1796898719155",
+    "timestamp": "2026-12-10T10:31:59.155Z",
+    "event": "UNREPLIED_CATCHUP",
+    "details": "Worker membalas 1 pesan warga yang belum terjawab (ditemukan: 1)",
+    "level": "success"
+  },
+  {
+    "id": "log-1796898718416",
+    "timestamp": "2026-12-10T10:31:58.416Z",
+    "event": "UPT_FIELD_FOLLOWUP",
+    "details": "[TKT-20261210-024] Tindak lanjut PENGERJAAN (50%) oleh Bidang Bangunan Gedung (PBG, SLF & BGN) dicatat GPS -> Bidang: Skip/Gagal, Pelapor: Terkirim",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898710628",
+    "timestamp": "2026-12-10T10:31:50.628Z",
+    "event": "USER_INFO",
+    "details": "Masuk sebagai: puri117",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898710625",
+    "timestamp": "2026-12-10T10:31:50.625Z",
+    "event": "CONNECTED",
+    "details": "Terhubung ke jaringan Meta WhatsApp",
+    "level": "success"
+  },
+  {
+    "id": "log-1796898709056",
+    "timestamp": "2026-12-10T10:31:49.056Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898707957",
+    "timestamp": "2026-12-10T10:31:47.957Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 1.0 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898707954",
+    "timestamp": "2026-12-10T10:31:47.954Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 428). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796898552428",
+    "timestamp": "2026-12-10T10:29:12.428Z",
+    "event": "AI_GEMINI_REPLY",
+    "details": "Respon [GEMINI - gemini-3.6-flash] dikirim ke Mr.happy (19834ms, Conf: 96%)",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898552288",
+    "timestamp": "2026-12-10T10:29:12.288Z",
+    "event": "COMPLAINT_REGISTERED",
+    "details": "Pengaduan resmi [TKT-20261210-025] (KRITIS) tercatat untuk Mr.happy: Akses jalan terdampak bencana tanah longsor",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898531100",
+    "timestamp": "2026-12-10T10:28:51.100Z",
+    "event": "INBOUND_MESSAGE",
+    "details": "Pesan masuk dari Mr.happy [text]: \"Iya betul masih...\"",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898420394",
+    "timestamp": "2026-12-10T10:27:00.394Z",
+    "event": "UNREPLIED_CATCHUP",
+    "details": "Worker membalas 1 pesan warga yang belum terjawab (ditemukan: 2)",
+    "level": "success"
+  },
+  {
+    "id": "log-1796898419892",
+    "timestamp": "2026-12-10T10:26:59.892Z",
+    "event": "AI_GEMINI_REPLY",
+    "details": "Respon [GEMINI - gemini-3.6-flash] dikirim ke Mr.happy (13744ms, Conf: 96%)",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898419743",
+    "timestamp": "2026-12-10T10:26:59.743Z",
+    "event": "COMPLAINT_REGISTERED",
+    "details": "Pengaduan resmi [TKT-20261210-025] (KRITIS) tercatat untuk Mr.happy: Akses jalan terdampak bencana tanah longsor",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898412013",
+    "timestamp": "2026-12-10T10:26:52.013Z",
+    "event": "FORWARD_DISPATCH",
+    "details": "Disposisi DARURAT [TKT-20261210-025] sukses terkirim ke Bidang Bina Marga (Jalan & Jembatan) (6281211917543)",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898410971",
+    "timestamp": "2026-12-10T10:26:50.971Z",
+    "event": "AI_GEMINI_REPLY",
+    "details": "Respon [GEMINI - gemini-3.6-flash] dikirim ke Mr.happy (10657ms, Conf: 96%)",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898410844",
+    "timestamp": "2026-12-10T10:26:50.844Z",
+    "event": "COMPLAINT_REGISTERED",
+    "details": "Pengaduan resmi [TKT-20261210-025] (KRITIS) tercatat untuk Mr.happy: Akses jalan terdampak bencana tanah longsor",
+    "level": "info"
+  },
+  {
+    "id": "log-1796898397840",
+    "timestamp": "2026-12-10T10:26:37.840Z",
+    "event": "INBOUND_MESSAGE",
+    "details": "Pesan masuk dari Mr.happy [text]: \"https://www.instagram.com/reel/DgwVKb5J-l_/?knvt=M...\"",
+    "level": "info"
+  },
+  {
+    "id": "log-1796897805955",
+    "timestamp": "2026-12-10T10:16:45.955Z",
+    "event": "UNREPLIED_CATCHUP",
+    "details": "Worker membalas 1 pesan warga yang belum terjawab (ditemukan: 1)",
+    "level": "success"
+  },
+  {
+    "id": "log-1796897805249",
+    "timestamp": "2026-12-10T10:16:45.249Z",
+    "event": "UPT_FIELD_FOLLOWUP",
+    "details": "[TKT-20261210-024] Tindak lanjut PENGERJAAN (50%) oleh Bidang Bangunan Gedung (PBG, SLF & BGN) dicatat GPS -> Bidang: Skip/Gagal, Pelapor: Terkirim",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896605594",
+    "timestamp": "2026-12-10T09:56:45.594Z",
+    "event": "UNREPLIED_CATCHUP",
+    "details": "Worker membalas 1 pesan warga yang belum terjawab (ditemukan: 1)",
+    "level": "success"
+  },
+  {
+    "id": "log-1796896605081",
+    "timestamp": "2026-12-10T09:56:45.081Z",
+    "event": "UPT_FIELD_FOLLOWUP",
+    "details": "[TKT-20261210-024] Tindak lanjut PENGERJAAN (50%) oleh Bidang Bangunan Gedung (PBG, SLF & BGN) dicatat GPS -> Bidang: Terkirim, Pelapor: Terkirim",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896556153",
+    "timestamp": "2026-12-10T09:55:56.153Z",
+    "event": "UPT_FIELD_FOLLOWUP",
+    "details": "[TKT-20261210-024] Tindak lanjut PENGERJAAN (50%) oleh Bidang Bangunan Gedung (PBG, SLF & BGN) dicatat GPS -> Bidang: Terkirim, Pelapor: Terkirim",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896555137",
+    "timestamp": "2026-12-10T09:55:55.138Z",
+    "event": "INBOUND_MESSAGE",
+    "details": "Pesan masuk dari by.enjangwahyudin [text]: \"LAPOR TINDAK LANJUT\nNo. Tiket: TKT-20261210-024\nUn...\"",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896440196",
+    "timestamp": "2026-12-10T09:54:00.196Z",
+    "event": "FORWARD_DISPATCH",
+    "details": "Disposisi PENGADUAN [TKT-20261210-024] sukses terkirim ke Bidang Bangunan Gedung (PBG, SLF & BGN) (6285179790446)",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896439892",
+    "timestamp": "2026-12-10T09:53:59.892Z",
+    "event": "AI_GEMINI_REPLY",
+    "details": "Respon [GEMINI - gemini-3.6-flash] dikirim ke kang.jay (8877ms, Conf: 96%)",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896439517",
+    "timestamp": "2026-12-10T09:53:59.517Z",
+    "event": "COMPLAINT_REGISTERED",
+    "details": "Pengaduan resmi [TKT-20261210-024] (TINGGI) tercatat untuk kang.jay: Permohonan Penilaian Kerusakan Bangunan Gedung Sekolah Belum",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896428113",
+    "timestamp": "2026-12-10T09:53:48.113Z",
+    "event": "INBOUND_MESSAGE",
+    "details": "Pesan masuk dari kang.jay [text]: \"saya melaporkan untuk permohonan penilaian kerusak...\"",
+    "level": "info"
+  },
+  {
+    "id": "log-1796896313798",
+    "timestamp": "2026-12-10T09:51:53.798Z",
+    "event": "UNREPLIED_CATCHUP",
+    "details": "Worker membalas 1 pesan warga yang belum terjawab (ditemukan: 1)",
+    "level": "success"
+  },
+  {
     "id": "log-1796896102763",
     "timestamp": "2026-12-10T09:48:22.763Z",
     "event": "INBOUND_MESSAGE",
@@ -3302,201 +3498,5 @@
     "event": "DISCONNECTED",
     "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
     "level": "warn"
-  },
-  {
-    "id": "log-1796124037704",
-    "timestamp": "2026-12-01T11:20:37.704Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124017632",
-    "timestamp": "2026-12-01T11:20:17.632Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124017631",
-    "timestamp": "2026-12-01T11:20:17.631Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124012229",
-    "timestamp": "2026-12-01T11:20:12.229Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123992157",
-    "timestamp": "2026-12-01T11:19:52.157Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123992156",
-    "timestamp": "2026-12-01T11:19:52.156Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123989294",
-    "timestamp": "2026-12-01T11:19:49.294Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123969223",
-    "timestamp": "2026-12-01T11:19:29.223Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123969221",
-    "timestamp": "2026-12-01T11:19:29.221Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123967706",
-    "timestamp": "2026-12-01T11:19:27.706Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123947636",
-    "timestamp": "2026-12-01T11:19:07.636Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123947634",
-    "timestamp": "2026-12-01T11:19:07.634Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123943023",
-    "timestamp": "2026-12-01T11:19:03.023Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123922952",
-    "timestamp": "2026-12-01T11:18:42.952Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123922950",
-    "timestamp": "2026-12-01T11:18:42.950Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123922208",
-    "timestamp": "2026-12-01T11:18:42.208Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123902134",
-    "timestamp": "2026-12-01T11:18:22.134Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123902132",
-    "timestamp": "2026-12-01T11:18:22.132Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123897964",
-    "timestamp": "2026-12-01T11:18:17.964Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123877892",
-    "timestamp": "2026-12-01T11:17:57.892Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123877890",
-    "timestamp": "2026-12-01T11:17:57.890Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123872515",
-    "timestamp": "2026-12-01T11:17:52.515Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123852438",
-    "timestamp": "2026-12-01T11:17:32.438Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123852437",
-    "timestamp": "2026-12-01T11:17:32.437Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123848712",
-    "timestamp": "2026-12-01T11:17:28.712Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123828638",
-    "timestamp": "2026-12-01T11:17:08.638Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796123828637",
-    "timestamp": "2026-12-01T11:17:08.637Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796123827797",
-    "timestamp": "2026-12-01T11:17:07.797Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
   }
 ]

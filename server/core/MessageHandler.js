@@ -10,11 +10,21 @@ const bidangForwardingService = require('../services/bidangForwardingService');
 const operatorRelayService = require('../services/operatorRelayService');
 const fieldFollowUpService = require('../services/fieldFollowUpService');
 const followUpFormatService = require('../services/followUpFormatService');
+const { MessageBurstAggregator } = require('../services/messageBurstAggregator');
 
 class MessageHandler {
-  constructor(client) {
+  constructor(client, options = {}) {
     this.client = client;
     this.ai = null;
+    this.burstAggregator = new MessageBurstAggregator({
+      ...(options.burstOptions || {}),
+      presenceProvider: (jid) => this.client?.presenceCache?.get(jid),
+      onFlush: (bundle, flushMeta) =>
+        this.processBotReply({
+          ...bundle,
+          isSuperseded: flushMeta?.isSuperseded || null,
+        }),
+    });
   }
 
   getAiInstance() {
@@ -61,6 +71,8 @@ class MessageHandler {
   }
 
   async handleIncoming(messages) {
+    const enqueuePromises = [];
+
     for (const msg of messages) {
       if (!msg.message || msg.key.fromMe) continue;
 
@@ -151,7 +163,7 @@ class MessageHandler {
           console.warn('[MessageHandler] Non-blocking save inbound error:', err.message);
         });
         
-        await this.processBotReply({
+        const p = this.burstAggregator.enqueue({
           senderJid,
           text,
           type,
@@ -163,10 +175,15 @@ class MessageHandler {
           enrichedMetadata,
           mediaBuffer,
         });
+        enqueuePromises.push(p);
       } catch (msgError) {
         console.error('[MessageHandler] Uncaught error processing inbound message:', msgError);
         this.client.addLog('INBOUND_PROCESSING_ERROR', `Error memproses pesan: ${msgError.message}`, 'error');
       }
+    }
+
+    if (enqueuePromises.length > 0) {
+      await Promise.allSettled(enqueuePromises);
     }
   }
 
@@ -185,6 +202,10 @@ class MessageHandler {
     mediaBase64 = null,
     enrichedMetadata = {},
     mediaBuffer = null,
+    attachments = null,
+    mediaPayloads = null,
+    bundledCount = 1,
+    isSuperseded = null,
   }) {
     if (!senderJid) {
       return { handled: false, action: 'invalid_jid' };
@@ -339,36 +360,61 @@ class MessageHandler {
 
     // Priority 3: AI Orchestrator Reply (Check if is_active is enabled)
     const isValidText = text && text.length >= (botSettings.min_text_length || 2);
-    const isMediaMessage = (type === 'document' || type === 'image');
+    const hasBundledAttachments = Array.isArray(attachments) && attachments.length > 0;
+    const isMediaMessage = (type === 'document' || type === 'image' || hasBundledAttachments);
     if (isAiEnabled && (isValidText || isMediaMessage)) {
       const resolvedMime = enrichedMetadata?.mimetype || (type === 'image' ? 'image/jpeg' : 'application/pdf');
       const resolvedFileName = enrichedMetadata?.fileName || `lampiran.${type === 'image' ? 'jpg' : 'pdf'}`;
-      const mediaPayload = (isMediaMessage && mediaBase64) ? {
-        base64: mediaBase64,
-        mimetype: resolvedMime,
-        fileName: resolvedFileName,
-      } : null;
-      const inboundAttachment = isMediaMessage ? {
-        messageId: messageId || `att-${Date.now()}`,
-        type,
-        fileName: resolvedFileName,
-        mimetype: resolvedMime,
-        size: enrichedMetadata?.size || (mediaBuffer ? mediaBuffer.length : undefined),
-        storagePath: enrichedMetadata?.storagePath || null,
-        storageBucket: enrichedMetadata?.storageBucket || null,
-        buffer: mediaBuffer || null,
-        base64: mediaBase64 || null,
-        caption: text || '',
-        uploadedAt: new Date().toISOString(),
-      } : null;
+      const mediaPayload = (Array.isArray(mediaPayloads) && mediaPayloads.length > 0)
+        ? mediaPayloads[0]
+        : (isMediaMessage && mediaBase64)
+          ? {
+              base64: mediaBase64,
+              mimetype: resolvedMime,
+              fileName: resolvedFileName,
+            }
+          : null;
+      const resolvedMediaList = (Array.isArray(mediaPayloads) && mediaPayloads.length > 0)
+        ? mediaPayloads
+        : (mediaPayload ? [mediaPayload] : []);
+      const inboundAttachment = hasBundledAttachments
+        ? attachments[0]
+        : isMediaMessage
+          ? {
+              messageId: messageId || `att-${Date.now()}`,
+              type,
+              fileName: resolvedFileName,
+              mimetype: resolvedMime,
+              size: enrichedMetadata?.size || (mediaBuffer ? mediaBuffer.length : undefined),
+              storagePath: enrichedMetadata?.storagePath || null,
+              storageBucket: enrichedMetadata?.storageBucket || null,
+              buffer: mediaBuffer || null,
+              base64: mediaBase64 || null,
+              caption: text || '',
+              uploadedAt: new Date().toISOString(),
+            }
+          : null;
+      const inboundAttachments = hasBundledAttachments
+        ? attachments
+        : (inboundAttachment ? [inboundAttachment] : []);
+
       const aiResult = await this.handleGeminiAiReply(
         senderJid,
         text || `[Lampiran ${type}]`,
         pushName,
         botSettings,
         mediaPayload,
-        inboundAttachment
+        inboundAttachment,
+        {
+          inboundAttachments,
+          mediaList: resolvedMediaList,
+          bundledCount,
+          isSuperseded,
+        }
       );
+      if (aiResult?.superseded) {
+        return { handled: false, action: 'superseded', superseded: true };
+      }
       const aiHandled = Boolean(aiResult && (aiResult === true || aiResult.handled));
       return {
         handled: aiHandled,
@@ -458,32 +504,99 @@ class MessageHandler {
     return { text: '[Pesan Tipe Lain]', type: 'unknown', metadata: null };
   }
 
-  async handleGeminiAiReply(senderJid, messageText, pushName, botSettings = {}, mediaPayload = null, inboundAttachment = null) {
+  async handleGeminiAiReply(
+    senderJid,
+    messageText,
+    pushName,
+    botSettings = {},
+    mediaPayload = null,
+    inboundAttachment = null,
+    bundleOptions = {}
+  ) {
     try {
       const cleanPhone = '+' + senderJid.split('@')[0];
       const convId = `conv-${senderJid}`;
+      const inboundAttachments = Array.isArray(bundleOptions.inboundAttachments) && bundleOptions.inboundAttachments.length > 0
+        ? bundleOptions.inboundAttachments
+        : (inboundAttachment ? [inboundAttachment] : []);
+      const mediaList = Array.isArray(bundleOptions.mediaList) && bundleOptions.mediaList.length > 0
+        ? bundleOptions.mediaList
+        : (mediaPayload ? [mediaPayload] : []);
+      const bundledCount = bundleOptions.bundledCount || 1;
+      const isSuperseded = bundleOptions.isSuperseded || null;
 
-      // Fetch 10 previous messages for context
-      let conversationHistory = await supabaseService.getConversationHistory(convId, 10);
-      
-      // Remove the current message from history to prevent AI provider crash on duplicate user roles
-      if (conversationHistory && conversationHistory.length > 0) {
-        const lastMsg = conversationHistory[conversationHistory.length - 1];
-        if (lastMsg.sender_type === 'user' && lastMsg.text === messageText) {
-          conversationHistory.pop();
-        }
+      // Fetch previous messages for context & coalesce trailing un-replied user messages from the same session
+      let conversationHistory = (await supabaseService.getConversationHistory(convId, 12)) || [];
+      const trailingUserMsgs = [];
+      while (
+        conversationHistory.length > 0 &&
+        conversationHistory[conversationHistory.length - 1].sender_type === 'user'
+      ) {
+        trailingUserMsgs.unshift(conversationHistory.pop());
       }
+
+      const noiseTexts = new Set(['[gambar]', '[dokumen]', '[video]', '[pesan tipe lain]']);
+      const nowMs = Date.now();
+      const recentTrailingTexts = trailingUserMsgs
+        .filter((m) => {
+          const ts = m.timestamp ? new Date(m.timestamp).getTime() : nowMs;
+          const isRecentSameSession = nowMs - ts <= 5 * 60 * 1000;
+          const t = String(m.text || '').trim();
+          return isRecentSameSession && t && !noiseTexts.has(t.toLowerCase());
+        })
+        .map((m) => String(m.text).trim());
+
+      const normalizedCurrent = String(messageText || '').trim();
+      const missingEarlierParts = recentTrailingTexts.filter(
+        (t) => !normalizedCurrent.includes(t)
+      );
+      const effectiveMessageText =
+        missingEarlierParts.length > 0
+          ? `${missingEarlierParts.join('\n\n')}\n\n${normalizedCurrent}`.trim()
+          : normalizedCurrent;
+
+      const lastBotMsg =
+        conversationHistory.length > 0
+          ? conversationHistory[conversationHistory.length - 1]
+          : null;
+      const lastBotMs = lastBotMsg?.timestamp ? new Date(lastBotMsg.timestamp).getTime() : 0;
+      const isSameMinuteAfterBot = Boolean(lastBotMs && nowMs - lastBotMs <= 90 * 1000);
+      const isMultiBubble =
+        bundledCount > 1 || missingEarlierParts.length > 0 || isSameMinuteAfterBot;
+
+      const sameMinuteContextHint = isMultiBubble
+        ? [
+            'Pengguna mengirimkan beberapa pesan dan/atau lampiran dokumen/foto secara beruntun dalam satu sesi waktu yang berdekatan (menit yang sama).',
+            'Pahami seluruh rangkaian teks dan lampiran tersebut sebagai SATU kesatuan pertanyaan, pengaduan, atau pelaporan yang saling berhubungan.',
+            isSameMinuteAfterBot
+              ? 'Jangan mengulang sapaan atau jawaban yang baru saja Anda kirim dalam 1 menit terakhir; lanjutkan/lengkapi informasi secara ringkas, menyatu, dan terfokus.'
+              : 'Berikan SATU jawaban yang terpadu, terstruktur, dan langsung menjawab keseluruhan maksud pengguna.',
+          ].join(' ')
+        : undefined;
 
       // Call PURI Multi-Modal AI Orchestrator 2026 (Free Tier / Local Fallback + 6-Tier Routing)
       const orchestratorResult = await aiOrchestrator.processMessage({
         conversationId: convId,
         senderName: pushName,
-        userText: messageText,
+        userText: effectiveMessageText,
         mediaPayload: mediaPayload || undefined,
+        mediaList,
+        bundledCount: Math.max(bundledCount, 1 + missingEarlierParts.length),
+        sameMinuteContextHint,
         preferredModel: botSettings.model || 'auto',
         customSystemPrompt: botSettings.system_prompt || undefined,
         conversationHistory: conversationHistory,
       });
+
+      // Race-condition guard: if the user sent another follow-up message while AI was thinking,
+      // suppress sending this partial reply so BurstAggregator can merge & send ONE complete reply.
+      if (typeof isSuperseded === 'function' && isSuperseded()) {
+        this.client.addLog(
+          'AI_REPLY_SUPERSEDED',
+          `Pesan susulan masuk saat AI memproses pesan ${pushName}; menggabungkan konteks untuk 1 balasan terpadu.`
+        );
+        return { handled: false, superseded: true };
+      }
 
       const rawReply = orchestratorResult.text;
       
@@ -509,6 +622,7 @@ class MessageHandler {
               executionTimeMs: orchestratorResult.executionTimeMs,
               routingDecision: orchestratorResult.routingDecision,
               linkVerification: orchestratorResult.linkVerification,
+              bundledCount: Math.max(bundledCount, 1 + missingEarlierParts.length),
             },
           },
         };
@@ -519,13 +633,14 @@ class MessageHandler {
         // --- Otomatis Tangkap Ringkasan Laporan Pengaduan & Catat Tiket Pengaduan ---
         const complaintTicket = await complaintService.handleAutoIngest(
           replyText,
-          messageText,
+          effectiveMessageText,
           {
             name: pushName,
             phoneNumber: cleanPhone,
             senderJid,
             conversationId: convId,
             attachment: inboundAttachment,
+            attachments: inboundAttachments,
             linkVerification: orchestratorResult.linkVerification,
           },
           orchestratorResult.routingDecision,
@@ -628,9 +743,9 @@ class MessageHandler {
                 lokasi: 'Kabupaten Garut',
                 layanan: orchestratorResult.routingDecision.layanan || 'Layanan Publik PUPR',
                 judul: `Permohonan ${orchestratorResult.routingDecision.layanan || 'Teknis PUPR'}`,
-                deskripsi: messageText,
-                rawReportText: messageText,
-                attachments: inboundAttachment ? [inboundAttachment] : undefined,
+                deskripsi: effectiveMessageText,
+                rawReportText: effectiveMessageText,
+                attachments: inboundAttachments.length > 0 ? inboundAttachments : undefined,
                 prioritas: orchestratorResult.routingDecision.prioritas || 'NORMAL',
                 catatanDisposisi: `Diteruskan otomatis oleh AI PURI (Intent: ${orchestratorResult.routingDecision.intent}).`,
                 dispatchedBy: 'AI PURI Auto-Forward Engine'

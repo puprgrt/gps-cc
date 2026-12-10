@@ -82,6 +82,9 @@ class GeminiProvider extends AIProviderInterface {
     const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUPR Kabupaten Garut.';
     const userText = payload.userText || '';
     const media = payload.media;
+    const mediaList = Array.isArray(payload.mediaList) && payload.mediaList.length > 0
+      ? payload.mediaList.filter((m) => m && m.base64)
+      : (media && media.base64 ? [media] : []);
 
     const contentsPayload = [];
 
@@ -104,19 +107,20 @@ class GeminiProvider extends AIProviderInterface {
       }
     }
 
-    // Add the current message
-    if (media && media.base64) {
+    // Add the current message (supports 1 or multiple images/PDFs in the same burst)
+    if (mediaList.length > 0) {
+      const parts = [{ text: userText || '[Lampiran Media]' }];
+      for (const m of mediaList.slice(0, 6)) {
+        parts.push({
+          inlineData: {
+            data: m.base64,
+            mimeType: m.mimetype || 'application/octet-stream',
+          },
+        });
+      }
       contentsPayload.push({
         role: 'user',
-        parts: [
-          { text: userText || '[Lampiran Media]' },
-          {
-            inlineData: {
-              data: media.base64,
-              mimeType: media.mimetype || 'application/octet-stream',
-            },
-          },
-        ],
+        parts,
       });
     } else {
       contentsPayload.push({

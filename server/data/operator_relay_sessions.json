@@ -5,19 +5,17 @@
       "bidang": "BANGUNAN_GEDUNG",
       "namaBidang": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
       "picName": "Ir. Enjang Wahyudin, ST., MT.",
-      "citizenJid": "154481887080528@lid",
-      "citizenConvId": "conv-154481887080528@lid",
-      "citizenPhone": "154481887080528",
-      "citizenName": "by.enjangwahyudin",
-      "lastMessageText": "Untuk menanyakan hasil penilaian kerusakan bangunan gedung sekolah tersebut, mohon lengkapi data verifikasi berikut agar dapat kami teruskan ke Bidang Bangunan Gedung:\n- *Nama Sekolah:*\n- *NPSN:*\n- *Alamat:*\n- *Desa/Kelurahan:*\n- *Kecamatan:* Banyuresmi\n- *Nama Petugas Survey dari PUPR:*\n- *Tanggal Survey:*\nSetelah data lengkap, kami akan membantu mengkoordinasikan dengan bidang terkait.",
-      "ticketNumber": "TKT-20261210-023",
+      "citizenJid": "95288547082364@lid",
+      "citizenConvId": "conv-95288547082364@lid",
+      "citizenPhone": "95288547082364",
+      "citizenName": "Kang Jay",
+      "lastMessageText": "saya melaporkan untuk permohonan penilaian kerusakan sdn garut kota belum selesai saja",
+      "ticketNumber": "TKT-20261210-024",
       "source": "AUTO_FORWARD",
       "status": "ACTIVE",
-      "alertStatus": "RESPONDED",
-      "connectedAt": "2026-12-10T07:55:40.694Z",
-      "lastActivityAt": "2026-12-10T07:56:09.768Z",
-      "lastRespondedVia": "web",
-      "lastRespondedBy": "Ir. Enjang Wahyudin, ST., MT."
+      "alertStatus": "WAITING",
+      "connectedAt": "2026-12-10T09:54:00.198Z",
+      "lastActivityAt": "2026-12-10T09:54:00.198Z"
     },
     "6281211110001": {
       "picPhone": "6281211110001",
@@ -33,9 +31,26 @@
       "source": "AUTO_FORWARD",
       "status": "ACTIVE",
       "alertStatus": "WAITING",
-      "connectedAt": "2026-12-10T09:39:26.804Z",
-      "lastActivityAt": "2026-12-10T09:39:26.804Z"
+      "connectedAt": "2026-12-10T10:39:11.455Z",
+      "lastActivityAt": "2026-12-10T10:39:11.455Z"
+    },
+    "6281211917543": {
+      "picPhone": "6281211917543",
+      "bidang": "BINA_MARGA",
+      "namaBidang": "Bidang Bina Marga (Jalan & Jembatan)",
+      "picName": "Asep Kamal",
+      "citizenJid": "158879933534231@lid",
+      "citizenConvId": "conv-158879933534231@lid",
+      "citizenPhone": "158879933534231",
+      "citizenName": "Mr.happy",
+      "lastMessageText": "https://www.instagram.com/reel/DgwVKb5J-l_/?knvt=MTlnNmlsN2cyNjdsMg==",
+      "ticketNumber": "TKT-20261210-025",
+      "source": "AUTO_FORWARD",
+      "status": "ACTIVE",
+      "alertStatus": "WAITING",
+      "connectedAt": "2026-12-10T10:26:52.014Z",
+      "lastActivityAt": "2026-12-10T10:26:52.014Z"
     }
   },
-  "updatedAt": "2026-12-10T09:39:26.804Z"
+  "updatedAt": "2026-12-10T10:39:11.456Z"
 }

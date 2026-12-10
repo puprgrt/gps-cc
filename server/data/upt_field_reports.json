@@ -1,1 +1,188 @@
-[]
+[
+  {
+    "id": "rpt-1796898717944-373",
+    "ticketId": "tkt-1796896439330-720",
+    "nomorTiket": "TKT-20261210-024",
+    "uptId": "garut-kota",
+    "kecamatan": "Garut Kota",
+    "namaUpt": "UPT PUPR Kec. Garut Kota",
+    "bidang": "BANGUNAN_GEDUNG",
+    "pelaporName": "Kang Jay",
+    "pelaporPhone": "+95288547082364",
+    "judulTiket": "Permohonan Penilaian Kerusakan Bangunan Gedung Sekolah Belum Selesai / Menunggu Tindak Lanjut Tim Teknis",
+    "reporterRole": "BIDANG",
+    "reporterName": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)",
+    "reporterPhone": "6285179790446",
+    "unitPelapor": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
+    "tahap": "PENGERJAAN",
+    "ticketStatus": "DIPROSES",
+    "progresPersen": 50,
+    "lokasi": "SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota",
+    "uraianTindakan": "Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
+    "attachments": [],
+    "sourceChannel": "WHATSAPP_BIDANG",
+    "parsedBy": "FORMAT_BAKU",
+    "rawMessage": "LAPOR TINDAK LANJUT\nNo. Tiket: TKT-20261210-024\nUnit Pelapor: Bidang Bangunan Gedung (PBG, SLF & BGN)\nPetugas: *PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)\nStatus: PENGERJAAN\nProgres: 50%\nLokasi: SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota\nTindakan: Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.\nKendala: Tidak ada",
+    "forwardStatus": {
+      "gpsRecorded": true,
+      "picBidang": {
+        "attempted": false,
+        "sent": false
+      },
+      "pelapor": {
+        "attempted": true,
+        "sent": true,
+        "targetWa": "6285195999944",
+        "sentAt": "2026-12-10T10:31:58.414Z",
+        "targetName": "Kang Jay"
+      },
+      "picUpt": {
+        "attempted": false,
+        "sent": false
+      }
+    },
+    "createdAt": "2026-12-10T10:31:57.944Z",
+    "updatedAt": "2026-12-10T10:31:57.944Z"
+  },
+  {
+    "id": "rpt-1796897804763-503",
+    "ticketId": "tkt-1796896439330-720",
+    "nomorTiket": "TKT-20261210-024",
+    "uptId": "garut-kota",
+    "kecamatan": "Garut Kota",
+    "namaUpt": "UPT PUPR Kec. Garut Kota",
+    "bidang": "BANGUNAN_GEDUNG",
+    "pelaporName": "Kang Jay",
+    "pelaporPhone": "+95288547082364",
+    "judulTiket": "Permohonan Penilaian Kerusakan Bangunan Gedung Sekolah Belum Selesai / Menunggu Tindak Lanjut Tim Teknis",
+    "reporterRole": "BIDANG",
+    "reporterName": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)",
+    "reporterPhone": "6285179790446",
+    "unitPelapor": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
+    "tahap": "PENGERJAAN",
+    "ticketStatus": "DIPROSES",
+    "progresPersen": 50,
+    "lokasi": "SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota",
+    "uraianTindakan": "Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
+    "attachments": [],
+    "sourceChannel": "WHATSAPP_BIDANG",
+    "parsedBy": "FORMAT_BAKU",
+    "rawMessage": "LAPOR TINDAK LANJUT\nNo. Tiket: TKT-20261210-024\nUnit Pelapor: Bidang Bangunan Gedung (PBG, SLF & BGN)\nPetugas: *PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)\nStatus: PENGERJAAN\nProgres: 50%\nLokasi: SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota\nTindakan: Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.\nKendala: Tidak ada",
+    "forwardStatus": {
+      "gpsRecorded": true,
+      "picBidang": {
+        "attempted": false,
+        "sent": false
+      },
+      "pelapor": {
+        "attempted": true,
+        "sent": true,
+        "targetWa": "6285195999944",
+        "sentAt": "2026-12-10T10:16:45.247Z",
+        "targetName": "Kang Jay"
+      },
+      "picUpt": {
+        "attempted": false,
+        "sent": false
+      }
+    },
+    "createdAt": "2026-12-10T10:16:44.763Z",
+    "updatedAt": "2026-12-10T10:16:44.763Z"
+  },
+  {
+    "id": "rpt-1796896605058-672",
+    "ticketId": "tkt-1796896439330-720",
+    "nomorTiket": "TKT-20261210-024",
+    "uptId": "garut-kota",
+    "kecamatan": "Garut Kota",
+    "namaUpt": "UPT PUPR Kec. Garut Kota",
+    "bidang": "BANGUNAN_GEDUNG",
+    "pelaporName": "Kang Jay",
+    "pelaporPhone": "+95288547082364",
+    "judulTiket": "Permohonan Penilaian Kerusakan Bangunan Gedung Sekolah Belum Selesai / Menunggu Tindak Lanjut Tim Teknis",
+    "reporterRole": "UPT",
+    "reporterName": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)",
+    "reporterPhone": "6285179790446",
+    "unitPelapor": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
+    "tahap": "PENGERJAAN",
+    "ticketStatus": "DIPROSES",
+    "progresPersen": 50,
+    "lokasi": "SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota",
+    "uraianTindakan": "Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
+    "attachments": [],
+    "sourceChannel": "WHATSAPP_UPT",
+    "parsedBy": "FORMAT_BAKU",
+    "rawMessage": "LAPOR TINDAK LANJUT\nNo. Tiket: TKT-20261210-024\nUnit Pelapor: Bidang Bangunan Gedung (PBG, SLF & BGN)\nPetugas: *PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)\nStatus: PENGERJAAN\nProgres: 50%\nLokasi: SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota\nTindakan: Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.\nKendala: Tidak ada",
+    "forwardStatus": {
+      "gpsRecorded": true,
+      "picBidang": {
+        "attempted": true,
+        "sent": true,
+        "targetWa": "6285179790446",
+        "sentAt": "2026-12-10T09:56:45.069Z",
+        "targetName": "Ir. Enjang Wahyudin, ST., MT."
+      },
+      "pelapor": {
+        "attempted": true,
+        "sent": true,
+        "targetWa": "6285195999944",
+        "sentAt": "2026-12-10T09:56:45.078Z",
+        "targetName": "Kang Jay"
+      },
+      "picUpt": {
+        "attempted": false,
+        "sent": false
+      }
+    },
+    "createdAt": "2026-12-10T09:56:45.058Z",
+    "updatedAt": "2026-12-10T09:56:45.058Z"
+  },
+  {
+    "id": "rpt-1796896555646-610",
+    "ticketId": "tkt-1796896439330-720",
+    "nomorTiket": "TKT-20261210-024",
+    "uptId": "garut-kota",
+    "kecamatan": "Garut Kota",
+    "namaUpt": "UPT PUPR Kec. Garut Kota",
+    "bidang": "BANGUNAN_GEDUNG",
+    "pelaporName": "Kang Jay",
+    "pelaporPhone": "+95288547082364",
+    "judulTiket": "Permohonan Penilaian Kerusakan Bangunan Gedung Sekolah Belum Selesai / Menunggu Tindak Lanjut Tim Teknis",
+    "reporterRole": "UPT",
+    "reporterName": "PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)",
+    "reporterPhone": "6285179790446",
+    "unitPelapor": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
+    "tahap": "PENGERJAAN",
+    "ticketStatus": "DIPROSES",
+    "progresPersen": 50,
+    "lokasi": "SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota",
+    "uraianTindakan": "Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.",
+    "attachments": [],
+    "sourceChannel": "WHATSAPP_UPT",
+    "parsedBy": "FORMAT_BAKU",
+    "rawMessage": "LAPOR TINDAK LANJUT\nNo. Tiket: TKT-20261210-024\nUnit Pelapor: Bidang Bangunan Gedung (PBG, SLF & BGN)\nPetugas: *PIC UPT PUPR Kec. Garut Kota* (UPT PUPR Kec. Garut Kota)\nStatus: PENGERJAAN\nProgres: 50%\nLokasi: SDN Garut Kota, Kecamatan Garut Kota, Kec. Garut Kota\nTindakan: Tuliskan langkah survei/pengerjaan/penyelesaian lapangan.\nKendala: Tidak ada",
+    "forwardStatus": {
+      "gpsRecorded": true,
+      "picBidang": {
+        "attempted": true,
+        "sent": true,
+        "targetWa": "6285179790446",
+        "sentAt": "2026-12-10T09:55:55.672Z",
+        "targetName": "Ir. Enjang Wahyudin, ST., MT."
+      },
+      "pelapor": {
+        "attempted": true,
+        "sent": true,
+        "targetWa": "6285195999944",
+        "sentAt": "2026-12-10T09:55:56.151Z",
+        "targetName": "Kang Jay"
+      },
+      "picUpt": {
+        "attempted": false,
+        "sent": false
+      }
+    },
+    "createdAt": "2026-12-10T09:55:55.646Z",
+    "updatedAt": "2026-12-10T09:55:55.646Z"
+  }
+]

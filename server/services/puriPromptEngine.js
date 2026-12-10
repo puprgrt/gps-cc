@@ -624,6 +624,11 @@ function buildFullSystemPrompt(options = {}) {
     parts.push(buildConversationContext(conversationHistory, senderName));
   }
 
+  // === Same-Minute / Multi-Message Context Hint ===
+  if (options.sameMinuteContextHint) {
+    parts.push(`\n## ATURAN KONTEKS PESAN BERUNTUN / SATU KESATUAN SESI\n${options.sameMinuteContextHint}`);
+  }
+
   // === Contextual Metadata ===
   const timestamp = currentTime || new Date().toISOString();
   const senderGreeting = senderName ? `Pengguna saat ini bernama: ${senderName}.` : '';

@@ -206,7 +206,36 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
         continue;
       }
 
-      const messageText = (candidate.lastMessage.text || '').trim();
+      const trailingMessages =
+        Array.isArray(candidate.trailingUserMessages) && candidate.trailingUserMessages.length > 0
+          ? candidate.trailingUserMessages
+          : [candidate.lastMessage];
+
+      const noiseTexts = new Set(['[gambar]', '[dokumen]', '[video]', '[pesan tipe lain]']);
+      const bundledTextParts = [];
+      const seenParts = new Set();
+      const bundledAttachments = [];
+
+      for (const m of trailingMessages) {
+        const t = String(m?.text || '').trim();
+        if (t && !noiseTexts.has(t.toLowerCase()) && !seenParts.has(t)) {
+          seenParts.add(t);
+          bundledTextParts.push(t);
+        }
+        const resolvedT = resolveMessageType(m);
+        if (resolvedT === 'image' || resolvedT === 'document') {
+          bundledAttachments.push({
+            messageId: m.id,
+            type: resolvedT,
+            mimetype: m.media_type || (resolvedT === 'image' ? 'image/jpeg' : 'application/pdf'),
+            storagePath: m.media_url || null,
+            caption: t,
+            uploadedAt: m.timestamp || new Date().toISOString(),
+          });
+        }
+      }
+
+      const messageText = (bundledTextParts.join('\n\n') || candidate.lastMessage.text || '').trim();
       if (!messageText) {
         skippedCount += 1;
         items.push({
@@ -239,9 +268,11 @@ async function processUnrepliedMessages(options = {}, deps = {}) {
         const result = await client.messageHandler.processBotReply({
           senderJid: candidate.senderJid,
           text: messageText,
-          type: resolveMessageType(candidate.lastMessage),
+          type: bundledTextParts.length > 0 ? 'text' : resolveMessageType(candidate.lastMessage),
           pushName: candidate.pushName,
           cleanPhone: candidate.cleanPhone,
+          attachments: bundledAttachments.length > 0 ? bundledAttachments : undefined,
+          bundledCount: trailingMessages.length,
         });
 
         const returnedFallback = Boolean(result?.isFallback);

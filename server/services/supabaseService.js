@@ -689,10 +689,10 @@ async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48
       candidates.map(async (conv) => {
         const { data: latestMsgs, error: msgErr } = await supabase
           .from('wa_messages')
-          .select('id, conversation_id, sender_type, text, timestamp, media_type')
+          .select('id, conversation_id, sender_type, text, timestamp, media_url, media_type')
           .eq('conversation_id', conv.id)
           .order('timestamp', { ascending: false })
-          .limit(3);
+          .limit(10);
 
         if (msgErr || !latestMsgs || latestMsgs.length === 0) {
           return null;
@@ -702,9 +702,14 @@ async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48
         let targetUserMsg = null;
         let reason = 'unreplied_user_message';
         let fallbackMessage = null;
+        const trailingUserMsgs = [];
 
         if (latestMsg && latestMsg.sender_type === 'user') {
           targetUserMsg = latestMsg;
+          for (const m of latestMsgs) {
+            if (m.sender_type !== 'user') break;
+            trailingUserMsgs.unshift(m);
+          }
         } else if (
           includeFallbackRetries &&
           latestMsg &&
@@ -717,6 +722,10 @@ async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48
           targetUserMsg = latestMsgs[1];
           reason = 'fallback_bot_reply';
           fallbackMessage = latestMsg;
+          for (const m of latestMsgs.slice(1)) {
+            if (m.sender_type !== 'user') break;
+            trailingUserMsgs.unshift(m);
+          }
         } else {
           return null;
         }
@@ -741,7 +750,8 @@ async function getUnrepliedCandidateConversations({ limit = 25, maxAgeHours = 48
           reason,
           fallbackMessage,
           lastMessage: targetUserMsg,
-          recentUserMessageCount: latestMsgs.filter(m => m.sender_type === 'user').length,
+          trailingUserMessages: trailingUserMsgs,
+          recentUserMessageCount: trailingUserMsgs.length,
         };
       })
     );

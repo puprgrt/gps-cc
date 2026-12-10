@@ -632,7 +632,10 @@ class AIOrchestrator {
   async processMessage(request) {
     const startTime = Date.now();
     const userText = (request.userText || '').trim();
-    const media = request.mediaPayload;
+    const mediaList = Array.isArray(request.mediaList) && request.mediaList.length > 0
+      ? request.mediaList
+      : (request.mediaPayload ? [request.mediaPayload] : []);
+    const media = mediaList[0] || request.mediaPayload || null;
 
     // 1. Task Classification
     const taskCategory = request.forceCategory || this.classifyTaskCategory(userText, media);
@@ -663,11 +666,20 @@ class AIOrchestrator {
       fetchPreviewMedia: !media || !media.base64,
     });
     const effectiveMedia = (media && media.base64) ? media : linkInspection.previewMedia;
-    const enrichedUserText = linkInspection.enrichedText
-      ? `${userText}\n\n${linkInspection.enrichedText}`
-      : userText;
+    const effectiveMediaList = mediaList.some((m) => m && m.base64)
+      ? mediaList
+      : (effectiveMedia ? [effectiveMedia] : []);
+    const attachmentSummaryLines =
+      mediaList.length > 1
+        ? `\n[Lampiran pada sesi pesan ini (${mediaList.length} berkas): ${mediaList
+            .map((m, idx) => `${idx + 1}. ${m.fileName || 'Lampiran'} (${m.mimetype || m.type || 'file'})`)
+            .join(', ')}]`
+        : '';
+    const enrichedUserText = [userText, attachmentSummaryLines, linkInspection.enrichedText]
+      .filter(Boolean)
+      .join('\n\n');
 
-    // 2. Cache Engine Check (0 Token Cost, < 10ms) - Bypass cache if inspecting model or message contains URLs
+    // 2. Cache Engine Check (0 Token Cost, < 10ms) - Bypass cache if inspecting model, multi-message burst, media, or URLs
     const lowerUserText = userText.toLowerCase();
     const isModelInspectQuery =
       lowerUserText.includes('cek model') ||
@@ -675,7 +687,12 @@ class AIOrchestrator {
       lowerUserText.includes('ai apa') ||
       lowerUserText.includes('provider');
 
-    if (!linkInspection.summary.hasLinks && (!media || !media.base64) && !isModelInspectQuery) {
+    const isMultiPartSession =
+      (request.bundledCount && request.bundledCount > 1) ||
+      Boolean(request.sameMinuteContextHint) ||
+      effectiveMediaList.length > 0;
+
+    if (!isMultiPartSession && !linkInspection.summary.hasLinks && !isModelInspectQuery) {
       const cacheResult = cacheService.get(userText);
       if (cacheResult.hit && cacheResult.entry) {
         const executionTimeMs = Date.now() - startTime;
@@ -775,7 +792,8 @@ class AIOrchestrator {
       ragContext: ragContextForPrompt,
       supplementPrompts: supplementPrompts,
       spreadsheetContext: spreadsheetContext,
-      linkContext: linkInspection.promptContext
+      linkContext: linkInspection.promptContext,
+      sameMinuteContextHint: request.sameMinuteContextHint || undefined,
     });
 
     // 4. Circuit Breaker-Aware Fallback Execution (Dynamic AI Settings integrated)
@@ -841,8 +859,9 @@ class AIOrchestrator {
         const response = await provider.generateResponse(
           {
             systemPrompt: customSystemPrompt,
-            userText,
+            userText: attachmentSummaryLines ? `${userText}${attachmentSummaryLines}` : userText,
             media: effectiveMedia,
+            mediaList: effectiveMediaList,
             conversationHistory: sanitizedHistory, // Pass multi-turn history
           },
           { model: activeModel, temperature: activeTemperature }

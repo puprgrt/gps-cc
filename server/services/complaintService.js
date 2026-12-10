@@ -303,8 +303,12 @@ class ComplaintService {
       const key = this.getAttachmentKey(ctxAtt);
       if (key) attachmentMap.set(key, ctxAtt);
     }
-    if (senderInfo.attachment) {
-      const liveAtt = senderInfo.attachment;
+    const liveAttachments = [
+      ...(Array.isArray(senderInfo.attachments) ? senderInfo.attachments : []),
+      ...(senderInfo.attachment ? [senderInfo.attachment] : []),
+    ];
+    for (const liveAtt of liveAttachments) {
+      if (!liveAtt) continue;
       const key = this.getAttachmentKey(liveAtt);
       if (key) {
         const prev = attachmentMap.get(key) || {};
@@ -343,10 +347,21 @@ class ComplaintService {
       const phone = senderInfo.phoneNumber || (senderInfo.senderJid ? senderInfo.senderJid.split('@')[0] : '628xxxxxxxx');
       const twoHoursAgo = Date.now() - 2 * 3600 * 1000;
 
+      const incomingAttachments = [
+        ...(Array.isArray(senderInfo.attachments) ? senderInfo.attachments : []),
+        ...(senderInfo.attachment ? [senderInfo.attachment] : []),
+      ].filter(Boolean);
+      const uniqueIncomingMap = new Map();
+      for (const att of incomingAttachments) {
+        const k = this.getAttachmentKey(att);
+        if (k && !uniqueIncomingMap.has(k)) uniqueIncomingMap.set(k, att);
+      }
+      const uniqueIncoming = Array.from(uniqueIncomingMap.values());
+
       const extracted = this.extractComplaintFromBotReply(replyText, userMessageText, senderInfo, routingDecision);
       if (!extracted) {
         // Jika pelapor mengirim lampiran dokumen/foto susulan tepat setelah tiket pengaduan terbuka dibuat
-        if (senderInfo.attachment) {
+        if (uniqueIncoming.length > 0) {
           const openTicket = complaints.find(c => {
             const isRecent = new Date(c.createdAt).getTime() >= twoHoursAgo;
             const isOpen = c.status !== 'SELESAI';
@@ -356,9 +371,8 @@ class ComplaintService {
           });
 
           if (openTicket) {
-            const attKey = this.getAttachmentKey(senderInfo.attachment);
             const forwardedKeys = new Set(Array.isArray(openTicket.forwardedAttachmentKeys) ? openTicket.forwardedAttachmentKeys : []);
-            openTicket.buktiLampiran = this.mergeTicketAttachments(openTicket.buktiLampiran, [senderInfo.attachment]);
+            openTicket.buktiLampiran = this.mergeTicketAttachments(openTicket.buktiLampiran, uniqueIncoming);
             const followUpText = String(userMessageText || '').trim();
             if (followUpText && openTicket.pesanLaporan && !openTicket.pesanLaporan.includes(followUpText)) {
               openTicket.pesanLaporan = `${openTicket.pesanLaporan}\n\n${followUpText}`;
@@ -367,9 +381,15 @@ class ComplaintService {
             }
             openTicket.updatedAt = new Date().toISOString();
 
-            const alreadyForwarded = attKey && forwardedKeys.has(attKey);
-            if (!alreadyForwarded) {
-              if (attKey) forwardedKeys.add(attKey);
+            const unsentAttachments = uniqueIncoming.filter(att => {
+              const attKey = this.getAttachmentKey(att);
+              return !attKey || !forwardedKeys.has(attKey);
+            });
+            if (unsentAttachments.length > 0) {
+              for (const att of unsentAttachments) {
+                const attKey = this.getAttachmentKey(att);
+                if (attKey) forwardedKeys.add(attKey);
+              }
               openTicket.forwardedAttachmentKeys = Array.from(forwardedKeys);
               this.writeComplaints(complaints);
 
@@ -391,11 +411,11 @@ class ComplaintService {
                     judul: `${openTicket.judul} (Lampiran Susulan Pelapor)`,
                     deskripsi: openTicket.deskripsi,
                     rawReportText: followUpText || openTicket.pesanLaporan || openTicket.deskripsi,
-                    attachments: [senderInfo.attachment],
+                    attachments: unsentAttachments,
                     onlyProvidedAttachments: true,
                     prioritas: openTicket.prioritas,
                     langkahPenanganan: openTicket.langkahPenanganan,
-                    catatanDisposisi: `Lampiran dokumen/foto susulan dari pelapor untuk tiket ${openTicket.nomorTiket}.`,
+                    catatanDisposisi: `Lampiran dokumen/foto susulan (${unsentAttachments.length} berkas) dari pelapor untuk tiket ${openTicket.nomorTiket}.`,
                     dispatchedBy: 'AI PURI Auto-Forward Engine',
                     sendCitizenConfirmation: false,
                   }, whatsappClient).catch(e => console.error('[ComplaintService] Gagal auto-forward lampiran susulan:', e.message));
@@ -422,13 +442,17 @@ class ComplaintService {
         ? [fullReportText, sourceLinksReportBlock].filter(Boolean).join('\n\n')
         : fullReportText;
 
-      // Cek apakah sudah ada tiket aktif (PENDING/DIPROSES) pada percakapan & bidang yang sama dalam 2 jam terakhir (cegah spam forward berulang)
+      // Cek apakah sudah ada tiket aktif (PENDING/DIPROSES) pada percakapan & bidang yang sama dalam 2 jam terakhir
+      // atau percakapan yang sama dalam 5 menit terakhir (cegah tiket ganda saat pelapor melengkapi detail beruntun)
+      const fiveMinutesAgo = Date.now() - 5 * 60 * 1000;
       const existing = complaints.find(c => {
-        const isRecent = new Date(c.createdAt).getTime() >= twoHoursAgo;
+        const createdMs = new Date(c.createdAt).getTime();
+        const isRecent = createdMs >= twoHoursAgo;
         const isOpen = c.status !== 'SELESAI';
         const sameConvAndBidang = conversationId && c.conversationId === conversationId && c.bidang === extracted.bidang && isOpen && isRecent;
+        const sameConvSameBurst = conversationId && c.conversationId === conversationId && isOpen && createdMs >= fiveMinutesAgo;
         const samePhoneAndTitle = c.nomorKontak === phone && c.judul === extracted.judul && isRecent;
-        return sameConvAndBidang || samePhoneAndTitle;
+        return sameConvAndBidang || sameConvSameBurst || samePhoneAndTitle;
       });
 
       if (existing) {

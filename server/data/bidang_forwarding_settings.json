@@ -15,8 +15,8 @@
       "autoForwardPengaduan": true,
       "autoForwardPermohonan": true,
       "forwardEmergencyOnly": false,
-      "lastForwardedAt": "2026-10-12T01:56:45.265Z",
-      "totalForwardedCount": 2
+      "lastForwardedAt": "2026-12-10T10:26:52.020Z",
+      "totalForwardedCount": 3
     },
     "SDA": {
       "bidang": "SDA",
@@ -43,8 +43,8 @@
       "autoForwardPengaduan": true,
       "autoForwardPermohonan": true,
       "forwardEmergencyOnly": false,
-      "lastForwardedAt": "2026-12-10T07:55:40.701Z",
-      "totalForwardedCount": 2
+      "lastForwardedAt": "2026-12-10T09:54:00.206Z",
+      "totalForwardedCount": 3
     },
     "PENATAAN_RUANG": {
       "bidang": "PENATAAN_RUANG",
@@ -104,6 +104,36 @@
     }
   },
   "history": [
+    {
+      "id": "hist-1796898412020-992",
+      "ticketNumber": "TKT-20261210-025",
+      "type": "DARURAT",
+      "bidang": "BINA_MARGA",
+      "targetNomorWa": "6281211917543",
+      "targetName": "Asep Kamal",
+      "pelaporName": "Mr.happy",
+      "judul": "Akses jalan terdampak bencana tanah longsor",
+      "prioritas": "KRITIS",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "forwardedAttachmentsCount": 0,
+      "createdAt": "2026-12-10T10:26:52.020Z"
+    },
+    {
+      "id": "hist-1796896440206-742",
+      "ticketNumber": "TKT-20261210-024",
+      "type": "PENGADUAN",
+      "bidang": "BANGUNAN_GEDUNG",
+      "targetNomorWa": "6285179790446",
+      "targetName": "Ir. Enjang Wahyudin, ST., MT.",
+      "pelaporName": "Kang Jay",
+      "judul": "Permohonan Penilaian Kerusakan Bangunan Gedung Sekolah Belum Selesai / Menunggu Tindak Lanjut Tim Teknis",
+      "prioritas": "TINGGI",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "forwardedAttachmentsCount": 0,
+      "createdAt": "2026-12-10T09:54:00.206Z"
+    },
     {
       "id": "hist-1796889340701-204",
       "ticketNumber": "TKT-20261210-023",
