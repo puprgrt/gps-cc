@@ -24,10 +24,16 @@ router.get('/complaints/:id', baileysController.handleGetComplaintDetail);
 router.patch('/complaints/:id', baileysController.handleUpdateComplaintStatus);
 router.post('/complaints/:id/resolve', baileysController.handleRecordComplaintResolution);
 
-// Pengaturan Nomor WA Bidang & Forwarding Disposisi
+// Pengaturan Nomor WA Bidang, UPT Kecamatan & Forwarding Disposisi
 router.get('/bidang-contacts', baileysController.handleGetBidangContacts);
 router.post('/bidang-contacts', baileysController.handleUpdateBidangContacts);
 router.post('/forward-bidang', baileysController.handleForwardBidang);
+router.get('/upt-contacts', baileysController.handleGetUptContacts);
+router.post('/upt-contacts', baileysController.handleUpdateUptContacts);
+router.post('/forward-upt', baileysController.handleForwardUpt);
+router.get('/upt-field-reports', baileysController.handleGetUptFieldReports);
+router.post('/upt-field-reports', baileysController.handleCreateUptFieldReport);
+router.post('/follow-up-format/broadcast', baileysController.handleBroadcastFollowUpFormat);
 
 // Scan & Balas Otomatis Pesan Warga yang Belum Dibalas
 router.get('/unreplied', baileysController.handleGetUnreplied);

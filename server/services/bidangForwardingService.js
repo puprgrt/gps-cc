@@ -18,6 +18,8 @@ const fs = require('fs');
 const path = require('path');
 const supabaseService = require('./supabaseService');
 const operatorRelayService = require('./operatorRelayService');
+const uptForwardingService = require('./uptForwardingService');
+const followUpFormatService = require('./followUpFormatService');
 
 const LOCAL_FILE_PATH = path.join(__dirname, '../data/bidang_forwarding_settings.json');
 
@@ -407,6 +409,18 @@ class BidangForwardingService {
       extraSections.push(`📎 *Lampiran dari Pelapor (${attachments.length} berkas, dikirim di bawah ini):*\n${fileLines}`);
     }
 
+    if (isPengaduan) {
+      extraSections.push(
+        `────────────────────────\n${followUpFormatService.buildFormatInstructionBlock({
+          ticketNumber: replacements['{{nomorTiket}}'],
+          unitPelapor: contact.namaBidang || input.bidang,
+          petugas: contact.namaPejabat || `Tim ${input.bidang}`,
+          lokasi: `${replacements['{{lokasi}}']}, Kec. ${replacements['{{kecamatan}}']}`,
+          recipientRole: 'BIDANG',
+        })}`
+      );
+    }
+
     if (extraSections.length > 0) {
       result = `${result}\n\n${extraSections.join('\n\n')}`;
     }
@@ -704,6 +718,19 @@ class BidangForwardingService {
         .catch(() => {});
     }
 
+    let uptForwardResult = null;
+    if (!input.skipUptForward) {
+      try {
+        uptForwardResult = await uptForwardingService.dispatchForwardToUpt(
+          input,
+          activeClient,
+          reportContext
+        );
+      } catch (uptErr) {
+        console.warn('[BidangForwardingService] Gagal meneruskan ke PIC UPT Kecamatan:', uptErr.message);
+      }
+    }
+
     return {
       success: isSuccess,
       messageId,
@@ -715,6 +742,7 @@ class BidangForwardingService {
       citizenNotified,
       forwardedAttachmentsCount: forwardedAttachments.length,
       forwardedAttachments,
+      uptForwardResult,
       error: errorMessage || undefined
     };
   }

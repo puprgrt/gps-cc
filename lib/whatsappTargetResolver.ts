@@ -10,7 +10,14 @@ export interface ResolvedWhatsAppTarget {
 
 function getDefaultAuthDir(): string {
   const configured = (process.env.BAILEYS_SESSION_PATH || './baileys_auth_garut').trim();
-  return path.isAbsolute(configured) ? configured : path.resolve(process.cwd(), configured);
+  const resolved = path.isAbsolute(configured)
+    ? configured
+    : path.resolve(process.cwd(), configured);
+  if (fs.existsSync(resolved)) {
+    return resolved;
+  }
+  const localFallback = path.resolve(process.cwd(), 'baileys_auth_garut');
+  return fs.existsSync(localFallback) ? localFallback : resolved;
 }
 
 function normalizeIndonesianDigits(rawDigits: string): string {
@@ -75,6 +82,16 @@ export function resolveWhatsAppTarget(
         wasLidResolved: true,
       };
     }
+  }
+
+  // Keep native @lid JID when reverse PN mapping does not exist yet
+  if (isExplicitLid) {
+    return {
+      originalConversationId,
+      targetJid: rawJid,
+      resolvedPhone: null,
+      wasLidResolved: false,
+    };
   }
 
   const normalized = normalizeIndonesianDigits(rawLeft);

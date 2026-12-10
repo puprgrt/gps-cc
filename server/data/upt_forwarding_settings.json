@@ -1,0 +1,727 @@
+{
+  "isEnabled": true,
+  "targetBidangs": [
+    "BINA_MARGA",
+    "SDA",
+    "AMPL"
+  ],
+  "contacts": {
+    "banjarwangi": {
+      "uptId": "banjarwangi",
+      "kecamatan": "Banjarwangi",
+      "namaUpt": "UPT PUPR Kec. Banjarwangi",
+      "email": "upt.banjarwangi@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Banjarwangi",
+      "jabatan": "Koordinator UPT PUPR Kec. Banjarwangi",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "banyuresmi": {
+      "uptId": "banyuresmi",
+      "kecamatan": "Banyuresmi",
+      "namaUpt": "UPT PUPR Kec. Banyuresmi",
+      "email": "upt.banyuresmi@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Banyuresmi",
+      "jabatan": "Koordinator UPT PUPR Kec. Banyuresmi",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "bayongbong": {
+      "uptId": "bayongbong",
+      "kecamatan": "Bayongbong",
+      "namaUpt": "UPT PUPR Kec. Bayongbong",
+      "email": "upt.bayongbong@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Bayongbong",
+      "jabatan": "Koordinator UPT PUPR Kec. Bayongbong",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "balubur-limbangan": {
+      "uptId": "balubur-limbangan",
+      "kecamatan": "Balubur Limbangan",
+      "namaUpt": "UPT PUPR Kec. Balubur Limbangan",
+      "email": "upt.baluburlimbangan@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Balubur Limbangan",
+      "jabatan": "Koordinator UPT PUPR Kec. Balubur Limbangan",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "bungbulang": {
+      "uptId": "bungbulang",
+      "kecamatan": "Bungbulang",
+      "namaUpt": "UPT PUPR Kec. Bungbulang",
+      "email": "upt.bungbulang@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Bungbulang",
+      "jabatan": "Koordinator UPT PUPR Kec. Bungbulang",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "caringin": {
+      "uptId": "caringin",
+      "kecamatan": "Caringin",
+      "namaUpt": "UPT PUPR Kec. Caringin",
+      "email": "upt.caringin@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Caringin",
+      "jabatan": "Koordinator UPT PUPR Kec. Caringin",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cibalong": {
+      "uptId": "cibalong",
+      "kecamatan": "Cibalong",
+      "namaUpt": "UPT PUPR Kec. Cibalong",
+      "email": "upt.cibalong@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cibalong",
+      "jabatan": "Koordinator UPT PUPR Kec. Cibalong",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cibatu": {
+      "uptId": "cibatu",
+      "kecamatan": "Cibatu",
+      "namaUpt": "UPT PUPR Kec. Cibatu",
+      "email": "upt.cibatu@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cibatu",
+      "jabatan": "Koordinator UPT PUPR Kec. Cibatu",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cibiuk": {
+      "uptId": "cibiuk",
+      "kecamatan": "Cibiuk",
+      "namaUpt": "UPT PUPR Kec. Cibiuk",
+      "email": "upt.cibiuk@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cibiuk",
+      "jabatan": "Koordinator UPT PUPR Kec. Cibiuk",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cigedug": {
+      "uptId": "cigedug",
+      "kecamatan": "Cigedug",
+      "namaUpt": "UPT PUPR Kec. Cigedug",
+      "email": "upt.cigedug@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cigedug",
+      "jabatan": "Koordinator UPT PUPR Kec. Cigedug",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cihurip": {
+      "uptId": "cihurip",
+      "kecamatan": "Cihurip",
+      "namaUpt": "UPT PUPR Kec. Cihurip",
+      "email": "upt.cihurip@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cihurip",
+      "jabatan": "Koordinator UPT PUPR Kec. Cihurip",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cikajang": {
+      "uptId": "cikajang",
+      "kecamatan": "Cikajang",
+      "namaUpt": "UPT PUPR Kec. Cikajang",
+      "email": "upt.cikajang@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cikajang",
+      "jabatan": "Koordinator UPT PUPR Kec. Cikajang",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cikelet": {
+      "uptId": "cikelet",
+      "kecamatan": "Cikelet",
+      "namaUpt": "UPT PUPR Kec. Cikelet",
+      "email": "upt.cikelet@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cikelet",
+      "jabatan": "Koordinator UPT PUPR Kec. Cikelet",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cilawu": {
+      "uptId": "cilawu",
+      "kecamatan": "Cilawu",
+      "namaUpt": "UPT PUPR Kec. Cilawu",
+      "email": "upt.cilawu@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cilawu",
+      "jabatan": "Koordinator UPT PUPR Kec. Cilawu",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cisewu": {
+      "uptId": "cisewu",
+      "kecamatan": "Cisewu",
+      "namaUpt": "UPT PUPR Kec. Cisewu",
+      "email": "upt.cisewu@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cisewu",
+      "jabatan": "Koordinator UPT PUPR Kec. Cisewu",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cisompet": {
+      "uptId": "cisompet",
+      "kecamatan": "Cisompet",
+      "namaUpt": "UPT PUPR Kec. Cisompet",
+      "email": "upt.cisompet@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cisompet",
+      "jabatan": "Koordinator UPT PUPR Kec. Cisompet",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "cisurupan": {
+      "uptId": "cisurupan",
+      "kecamatan": "Cisurupan",
+      "namaUpt": "UPT PUPR Kec. Cisurupan",
+      "email": "upt.cisurupan@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Cisurupan",
+      "jabatan": "Koordinator UPT PUPR Kec. Cisurupan",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "garut-kota": {
+      "uptId": "garut-kota",
+      "kecamatan": "Garut Kota",
+      "namaUpt": "UPT PUPR Kec. Garut Kota",
+      "email": "upt.garutkota@gps.cc",
+      "nomorWa": "6285179790446",
+      "namaPejabat": "PIC UPT PUPR Kec. Garut Kota",
+      "jabatan": "Koordinator UPT PUPR Kec. Garut Kota",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "kadungora": {
+      "uptId": "kadungora",
+      "kecamatan": "Kadungora",
+      "namaUpt": "UPT PUPR Kec. Kadungora",
+      "email": "upt.kadungora@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Kadungora",
+      "jabatan": "Koordinator UPT PUPR Kec. Kadungora",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "karangpawitan": {
+      "uptId": "karangpawitan",
+      "kecamatan": "Karangpawitan",
+      "namaUpt": "UPT PUPR Kec. Karangpawitan",
+      "email": "upt.karangpawitan@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Karangpawitan",
+      "jabatan": "Koordinator UPT PUPR Kec. Karangpawitan",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "karangtengah": {
+      "uptId": "karangtengah",
+      "kecamatan": "Karangtengah",
+      "namaUpt": "UPT PUPR Kec. Karangtengah",
+      "email": "upt.karangtengah@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Karangtengah",
+      "jabatan": "Koordinator UPT PUPR Kec. Karangtengah",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "kersamanah": {
+      "uptId": "kersamanah",
+      "kecamatan": "Kersamanah",
+      "namaUpt": "UPT PUPR Kec. Kersamanah",
+      "email": "upt.kersamanah@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Kersamanah",
+      "jabatan": "Koordinator UPT PUPR Kec. Kersamanah",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "leles": {
+      "uptId": "leles",
+      "kecamatan": "Leles",
+      "namaUpt": "UPT PUPR Kec. Leles",
+      "email": "upt.leles@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Leles",
+      "jabatan": "Koordinator UPT PUPR Kec. Leles",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "leuwigoong": {
+      "uptId": "leuwigoong",
+      "kecamatan": "Leuwigoong",
+      "namaUpt": "UPT PUPR Kec. Leuwigoong",
+      "email": "upt.leuwigoong@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Leuwigoong",
+      "jabatan": "Koordinator UPT PUPR Kec. Leuwigoong",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "malangbong": {
+      "uptId": "malangbong",
+      "kecamatan": "Malangbong",
+      "namaUpt": "UPT PUPR Kec. Malangbong",
+      "email": "upt.malangbong@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Malangbong",
+      "jabatan": "Koordinator UPT PUPR Kec. Malangbong",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "mekarmukti": {
+      "uptId": "mekarmukti",
+      "kecamatan": "Mekarmukti",
+      "namaUpt": "UPT PUPR Kec. Mekarmukti",
+      "email": "upt.mekarmukti@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Mekarmukti",
+      "jabatan": "Koordinator UPT PUPR Kec. Mekarmukti",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "pakenjeng": {
+      "uptId": "pakenjeng",
+      "kecamatan": "Pakenjeng",
+      "namaUpt": "UPT PUPR Kec. Pakenjeng",
+      "email": "upt.pakenjeng@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Pakenjeng",
+      "jabatan": "Koordinator UPT PUPR Kec. Pakenjeng",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "pameungpeuk": {
+      "uptId": "pameungpeuk",
+      "kecamatan": "Pameungpeuk",
+      "namaUpt": "UPT PUPR Kec. Pameungpeuk",
+      "email": "upt.pameungpeuk@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Pameungpeuk",
+      "jabatan": "Koordinator UPT PUPR Kec. Pameungpeuk",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "pamulihan": {
+      "uptId": "pamulihan",
+      "kecamatan": "Pamulihan",
+      "namaUpt": "UPT PUPR Kec. Pamulihan",
+      "email": "upt.pamulihan@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Pamulihan",
+      "jabatan": "Koordinator UPT PUPR Kec. Pamulihan",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "pangatikan": {
+      "uptId": "pangatikan",
+      "kecamatan": "Pangatikan",
+      "namaUpt": "UPT PUPR Kec. Pangatikan",
+      "email": "upt.pangatikan@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Pangatikan",
+      "jabatan": "Koordinator UPT PUPR Kec. Pangatikan",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "pasirwangi": {
+      "uptId": "pasirwangi",
+      "kecamatan": "Pasirwangi",
+      "namaUpt": "UPT PUPR Kec. Pasirwangi",
+      "email": "upt.pasirwangi@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Pasirwangi",
+      "jabatan": "Koordinator UPT PUPR Kec. Pasirwangi",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "peundeuy": {
+      "uptId": "peundeuy",
+      "kecamatan": "Peundeuy",
+      "namaUpt": "UPT PUPR Kec. Peundeuy",
+      "email": "upt.peundeuy@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Peundeuy",
+      "jabatan": "Koordinator UPT PUPR Kec. Peundeuy",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "samarang": {
+      "uptId": "samarang",
+      "kecamatan": "Samarang",
+      "namaUpt": "UPT PUPR Kec. Samarang",
+      "email": "upt.samarang@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Samarang",
+      "jabatan": "Koordinator UPT PUPR Kec. Samarang",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "selaawi": {
+      "uptId": "selaawi",
+      "kecamatan": "Selaawi",
+      "namaUpt": "UPT PUPR Kec. Selaawi",
+      "email": "upt.selaawi@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Selaawi",
+      "jabatan": "Koordinator UPT PUPR Kec. Selaawi",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "singajaya": {
+      "uptId": "singajaya",
+      "kecamatan": "Singajaya",
+      "namaUpt": "UPT PUPR Kec. Singajaya",
+      "email": "upt.singajaya@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Singajaya",
+      "jabatan": "Koordinator UPT PUPR Kec. Singajaya",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "sucinaraja": {
+      "uptId": "sucinaraja",
+      "kecamatan": "Sucinaraja",
+      "namaUpt": "UPT PUPR Kec. Sucinaraja",
+      "email": "upt.sucinaraja@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Sucinaraja",
+      "jabatan": "Koordinator UPT PUPR Kec. Sucinaraja",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "sukaresmi": {
+      "uptId": "sukaresmi",
+      "kecamatan": "Sukaresmi",
+      "namaUpt": "UPT PUPR Kec. Sukaresmi",
+      "email": "upt.sukaresmi@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Sukaresmi",
+      "jabatan": "Koordinator UPT PUPR Kec. Sukaresmi",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "sukawening": {
+      "uptId": "sukawening",
+      "kecamatan": "Sukawening",
+      "namaUpt": "UPT PUPR Kec. Sukawening",
+      "email": "upt.sukawening@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Sukawening",
+      "jabatan": "Koordinator UPT PUPR Kec. Sukawening",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "talegong": {
+      "uptId": "talegong",
+      "kecamatan": "Talegong",
+      "namaUpt": "UPT PUPR Kec. Talegong",
+      "email": "upt.talegong@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Talegong",
+      "jabatan": "Koordinator UPT PUPR Kec. Talegong",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "tarogong-kaler": {
+      "uptId": "tarogong-kaler",
+      "kecamatan": "Tarogong Kaler",
+      "namaUpt": "UPT PUPR Kec. Tarogong Kaler",
+      "email": "upt.tarogongkaler@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Tarogong Kaler",
+      "jabatan": "Koordinator UPT PUPR Kec. Tarogong Kaler",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "tarogong-kidul": {
+      "uptId": "tarogong-kidul",
+      "kecamatan": "Tarogong Kidul",
+      "namaUpt": "UPT PUPR Kec. Tarogong Kidul",
+      "email": "upt.tarogongkidul@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Tarogong Kidul",
+      "jabatan": "Koordinator UPT PUPR Kec. Tarogong Kidul",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    },
+    "wanaraja": {
+      "uptId": "wanaraja",
+      "kecamatan": "Wanaraja",
+      "namaUpt": "UPT PUPR Kec. Wanaraja",
+      "email": "upt.wanaraja@gps.cc",
+      "nomorWa": "",
+      "namaPejabat": "PIC UPT PUPR Kec. Wanaraja",
+      "jabatan": "Koordinator UPT PUPR Kec. Wanaraja",
+      "isActive": true,
+      "autoForwardBidangs": [
+        "BINA_MARGA",
+        "SDA",
+        "AMPL"
+      ],
+      "totalForwardedCount": 0,
+      "lastForwardedAt": null
+    }
+  },
+  "history": [],
+  "updatedAt": "2026-12-10T08:59:08.295Z",
+  "updatedBy": "PIC UPT PUPR Kec. Garut Kota"
+}

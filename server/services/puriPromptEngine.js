@@ -324,6 +324,30 @@ Apabila menerima pengaduan dari masyarakat, lakukan langkah berikut:
 `.trim();
 
 // ============================================================================
+// 11B. FORMAT BAKU TINDAK LANJUT LAPANGAN (UPT & TIM BIDANG)
+// ============================================================================
+const SECTION_FORMAT_TINDAK_LANJUT = `
+## FORMAT BAKU TINDAK LANJUT LAPANGAN (UPT & TIM BIDANG)
+Jika petugas UPT Kecamatan atau Tim Bidang menanyakan format pelaporan pengerjaan/tindak lanjut lapangan di WhatsApp, berikan format baku resmi berikut agar mudah dikenali sistem GPS-CC & AI:
+
+LAPOR TINDAK LANJUT
+No. Tiket: TKT-YYYYMMDD-001
+Unit Pelapor: UPT PUPR Kec. [Nama Kecamatan] / Bidang [Nama Bidang]
+Petugas: [Nama Petugas Lapangan]
+Status: [SURVEI | PENGERJAAN | KENDALA | SELESAI]
+Progres: [0-100]%
+Lokasi: [Lokasi Pengerjaan]
+Tindakan: [Uraian pengerjaan atau hasil survei lapangan]
+Kendala: [Tidak ada / catatan kendala & kebutuhan dukungan]
+
+Penjelasan Status Baku:
+- SURVEI: Peninjauan/pengukuran awal di lokasi (progres ±20%)
+- PENGERJAAN: Pekerjaan perbaikan sedang berlangsung (progres ±50%)
+- KENDALA: Membutuhkan dukungan alat/material atau koordinasi Bidang
+- SELESAI: Penanganan selesai 100% (otomatis menutup tiket & memberi kabar pelapor)
+`.trim();
+
+// ============================================================================
 // 12. PELACAKAN SIMBG / PBG / SLF
 // ============================================================================
 const SECTION_PELACAKAN = `
@@ -551,6 +575,7 @@ function buildFullSystemPrompt(options = {}) {
 
   // === Specific Procedures ===
   parts.push(SECTION_PENGADUAN);
+  parts.push(SECTION_FORMAT_TINDAK_LANJUT);
   parts.push(SECTION_PELACAKAN);
 
   // === Guardrails ===
@@ -715,6 +740,7 @@ module.exports = {
     SECTION_GAYA_KOMUNIKASI,
     SECTION_FORMAT_JAWABAN,
     SECTION_PENGADUAN,
+    SECTION_FORMAT_TINDAK_LANJUT,
     SECTION_PELACAKAN,
     SECTION_ETIKA,
     SECTION_KEAMANAN,

@@ -83,8 +83,8 @@ export const BidangService = {
   }> {
     const qs = bidang ? `?bidang=${encodeURIComponent(bidang)}` : '';
     const res = await fetch(`/api/bidang/chat${qs}`, { cache: 'no-store' });
-    return res.json() as Promise<{
-      success: boolean;
+    const parsed = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
       data?: {
         bidang: BidangPUPR;
         namaBidang: string;
@@ -92,7 +92,14 @@ export const BidangService = {
         threads: BidangChatThread[];
       };
       error?: string;
-    }>;
+    };
+    if (!res.ok) {
+      return {
+        success: false,
+        error: parsed.error || `Gagal memuat Ruang Chat Bidang (HTTP ${res.status}).`,
+      };
+    }
+    return { success: Boolean(parsed.success), data: parsed.data, error: parsed.error };
   },
 
   async sendBidangChatReply(payload: {
@@ -110,11 +117,23 @@ export const BidangService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    return res.json() as Promise<{
-      success: boolean;
+    const parsed = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
       data?: BidangChatMessage;
       message?: string;
       error?: string;
-    }>;
+    };
+    if (!res.ok) {
+      return {
+        success: false,
+        error: parsed.error || `Gagal mengirim pesan WhatsApp (HTTP ${res.status}).`,
+      };
+    }
+    return {
+      success: Boolean(parsed.success),
+      data: parsed.data,
+      message: parsed.message,
+      error: parsed.error,
+    };
   },
 };

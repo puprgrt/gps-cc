@@ -26,7 +26,20 @@ export interface ComplaintResolution {
   nomorKontakPetugas?: string;
   waktuSelesai: string;
   buktiLampiran?: ComplaintAttachment[];
-  channel?: 'WHATSAPP_BOT' | 'COMMAND_CENTER';
+  channel?: 'WHATSAPP_BOT' | 'COMMAND_CENTER' | 'WHATSAPP_UPT' | 'WEB_PORTAL_UPT';
+}
+
+export interface ComplaintFollowUpLog {
+  id: string;
+  tahap: 'SURVEI' | 'PENGERJAAN' | 'KENDALA' | 'SELESAI' | 'DITOLAK';
+  progresPersen: number;
+  uraianTindakan: string;
+  kendala?: string;
+  namaPetugas: string;
+  unitPelapor: string;
+  reporterRole: 'UPT' | 'BIDANG' | 'OPERATOR';
+  sourceChannel: 'WHATSAPP_UPT' | 'WHATSAPP_BIDANG' | 'WEB_PORTAL_UPT' | 'COMMAND_CENTER';
+  createdAt: string;
 }
 
 export interface ComplaintSourceLink {
@@ -63,6 +76,7 @@ export interface ComplaintTicket {
   assignedOperator?: string;
   catatanPetugas?: string;
   tindakLanjut?: ComplaintResolution;
+  riwayatTindakLanjut?: ComplaintFollowUpLog[];
   buktiLampiran?: ComplaintAttachment[];
   sourceLinks?: ComplaintSourceLink[];
   createdAt: string;

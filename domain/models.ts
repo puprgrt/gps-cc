@@ -30,6 +30,7 @@ export type UserRole =
   | 'kepala_dinas'
   | 'sekretaris_dinas'
   | 'bidang'
+  | 'upt'
   | 'operator'
   | 'viewer';
 
@@ -39,6 +40,8 @@ export interface User {
   displayName: string;
   role: UserRole;
   bidang?: string;               // Bidang di Dinas PUPR
+  kecamatan?: string;            // Kecamatan untuk akun UPT PUPR
+  uptId?: string;                // Slug UPT Kecamatan
   jabatan?: string;
   phoneNumber?: string;
   avatarUrl?: string;
@@ -53,5 +56,6 @@ export * from './aiOrchestrator';
 export * from './whatsappIntegration';
 export * from './complaint';
 export * from './bidang';
+export * from './upt';
 export * from './pimpinan';
 

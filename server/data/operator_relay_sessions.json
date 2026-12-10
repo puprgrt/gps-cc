@@ -1,0 +1,41 @@
+{
+  "activeByPic": {
+    "6285179790446": {
+      "picPhone": "6285179790446",
+      "bidang": "BANGUNAN_GEDUNG",
+      "namaBidang": "Bidang Bangunan Gedung (PBG, SLF & BGN)",
+      "picName": "Ir. Enjang Wahyudin, ST., MT.",
+      "citizenJid": "154481887080528@lid",
+      "citizenConvId": "conv-154481887080528@lid",
+      "citizenPhone": "154481887080528",
+      "citizenName": "by.enjangwahyudin",
+      "lastMessageText": "Untuk menanyakan hasil penilaian kerusakan bangunan gedung sekolah tersebut, mohon lengkapi data verifikasi berikut agar dapat kami teruskan ke Bidang Bangunan Gedung:\n- *Nama Sekolah:*\n- *NPSN:*\n- *Alamat:*\n- *Desa/Kelurahan:*\n- *Kecamatan:* Banyuresmi\n- *Nama Petugas Survey dari PUPR:*\n- *Tanggal Survey:*\nSetelah data lengkap, kami akan membantu mengkoordinasikan dengan bidang terkait.",
+      "ticketNumber": "TKT-20261210-023",
+      "source": "AUTO_FORWARD",
+      "status": "ACTIVE",
+      "alertStatus": "RESPONDED",
+      "connectedAt": "2026-12-10T07:55:40.694Z",
+      "lastActivityAt": "2026-12-10T07:56:09.768Z",
+      "lastRespondedVia": "web",
+      "lastRespondedBy": "Ir. Enjang Wahyudin, ST., MT."
+    },
+    "6281211110001": {
+      "picPhone": "6281211110001",
+      "bidang": "BINA_MARGA",
+      "namaBidang": "Bidang Bina Marga (Jalan & Jembatan)",
+      "picName": "Ir. Asep Rustandi, S.T. / Koordinator TRC",
+      "citizenJid": "628771234567@s.whatsapp.net",
+      "citizenConvId": "conv-628771234567@s.whatsapp.net",
+      "citizenPhone": "628771234567",
+      "citizenName": "Warga Tarogong",
+      "lastMessageText": "Jalan rusak parah dekat Simpang Lima Tarogong Kidul.",
+      "ticketNumber": "TKT-DUAL-01",
+      "source": "AUTO_FORWARD",
+      "status": "ACTIVE",
+      "alertStatus": "WAITING",
+      "connectedAt": "2026-12-10T09:39:26.804Z",
+      "lastActivityAt": "2026-12-10T09:39:26.804Z"
+    }
+  },
+  "updatedAt": "2026-12-10T09:39:26.804Z"
+}

@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const supabaseService = require('./supabaseService');
+const { findUptByKecamatanOrLocation } = require('./uptCatalog');
 
 const DATA_DIR = path.join(__dirname, '../data');
 const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
@@ -64,21 +65,8 @@ class ComplaintService {
   }
 
   extractKecamatan(locationText = '') {
-    const listKecamatan = [
-      'Garut Kota', 'Tarogong Kidul', 'Tarogong Kaler', 'Samarang', 'Pasirwangi',
-      'Bayongbong', 'Cilawu', 'Cikajang', 'Banyuresmi', 'Leles', 'Kadungora',
-      'Cibatu', 'Kersamanah', 'Malangbong', 'Karangpawitan', 'Wanaraja', 'Pangatikan',
-      'Sucinaraja', 'Cisurupan', 'Sukaresmi', 'Cigedug', 'Banjarwangi', 'Singajaya',
-      'Peundeuy', 'Cihurip', 'Cikamat', 'Pakenjeng', 'Pamulihan', 'Bungbulang',
-      'Mekarmukti', 'Carengceng', 'Talegong', 'Cisewu', 'Caringin', 'Cibalong',
-      'Pameungpeuk', 'Cikelet'
-    ];
-    for (const kec of listKecamatan) {
-      if (new RegExp(`\\b${kec}\\b`, 'i').test(locationText)) {
-        return kec;
-      }
-    }
-    return 'Garut Kota';
+    const matched = findUptByKecamatanOrLocation(null, locationText);
+    return matched ? matched.kecamatan : 'Garut Kota';
   }
 
   /**
@@ -574,14 +562,15 @@ class ComplaintService {
         );
       }
 
-      // Auto-Forward ke WhatsApp Resmi Bidang Terkait jika diaktifkan
+      // Auto-Forward ke WhatsApp Resmi Bidang Terkait & PIC UPT Kecamatan jika diaktifkan
       try {
         const bidangForwardingService = require('./bidangForwardingService');
+        const uptForwardingService = require('./uptForwardingService');
         const forwardSettings = await bidangForwardingService.getSettings();
         const contact = forwardSettings.contacts ? forwardSettings.contacts[newTicket.bidang] : null;
+        const isEmergency = newTicket.prioritas === 'KRITIS' || routingDecision?.isEmergency === true;
 
         if (forwardSettings.isEnabled && contact && contact.isActive && contact.autoForwardPengaduan) {
-          const isEmergency = newTicket.prioritas === 'KRITIS' || routingDecision?.isEmergency === true;
           const shouldForward = !contact.forwardEmergencyOnly || isEmergency;
           if (shouldForward) {
             console.log(`[ComplaintService] 🚀 Mem-forward otomatis pengaduan [${newTicket.nomorTiket}] ke WA ${contact.namaBidang} (${contact.nomorWa})`);
@@ -604,7 +593,39 @@ class ComplaintService {
               catatanDisposisi: 'Disposisi otomatis oleh AI PURI dari chat WhatsApp warga.',
               dispatchedBy: 'AI PURI Auto-Forward Engine'
             }, whatsappClient).catch(e => console.error('[ComplaintService] Gagal auto-forward ke bidang:', e.message));
+          } else {
+            uptForwardingService.dispatchForwardToUpt({
+              type: isEmergency ? 'DARURAT' : 'PENGADUAN',
+              bidang: newTicket.bidang,
+              ticketNumber: newTicket.nomorTiket,
+              pelaporName: newTicket.pelapor,
+              pelaporPhone: newTicket.nomorKontak,
+              lokasi: newTicket.lokasi,
+              kecamatan: newTicket.kecamatan,
+              judul: newTicket.judul,
+              deskripsi: newTicket.deskripsi,
+              rawReportText: newTicket.pesanLaporan,
+              prioritas: newTicket.prioritas,
+              langkahPenanganan: newTicket.langkahPenanganan,
+              dispatchedBy: 'AI PURI UPT Auto-Forward',
+            }, whatsappClient, { rawReportText: newTicket.pesanLaporan, attachments }).catch(() => {});
           }
+        } else {
+          uptForwardingService.dispatchForwardToUpt({
+            type: isEmergency ? 'DARURAT' : 'PENGADUAN',
+            bidang: newTicket.bidang,
+            ticketNumber: newTicket.nomorTiket,
+            pelaporName: newTicket.pelapor,
+            pelaporPhone: newTicket.nomorKontak,
+            lokasi: newTicket.lokasi,
+            kecamatan: newTicket.kecamatan,
+            judul: newTicket.judul,
+            deskripsi: newTicket.deskripsi,
+            rawReportText: newTicket.pesanLaporan,
+            prioritas: newTicket.prioritas,
+            langkahPenanganan: newTicket.langkahPenanganan,
+            dispatchedBy: 'AI PURI UPT Auto-Forward',
+          }, whatsappClient, { rawReportText: newTicket.pesanLaporan, attachments }).catch(() => {});
         }
       } catch (fwdErr) {
         console.warn('[ComplaintService] Warning auto-forward:', fwdErr.message);
@@ -721,6 +742,85 @@ class ComplaintService {
 
     this.writeComplaints(list);
     console.log(`[ComplaintService] ✅ Tindak lanjut staf berhasil dicatat: [${item.nomorTiket}] (${item.status}) oleh ${staffName}`);
+    return item;
+  }
+
+  /**
+   * Catat progres / penyelesaian tindak lanjut lapangan terstruktur (dari UPT maupun Tim Bidang)
+   */
+  recordFieldFollowUp(ticketQuery, {
+    tahap = 'PENGERJAAN',
+    ticketStatus = 'DIPROSES',
+    progresPersen = 50,
+    uraianTindakan = '',
+    kendala = '',
+    staffName = 'Petugas Lapangan PUPR',
+    staffPhone = '',
+    unitPelapor = 'UPT PUPR Garut',
+    reporterRole = 'UPT',
+    attachments = [],
+    channel = 'WHATSAPP_UPT',
+  }) {
+    const list = this.readComplaints();
+    const item = this.findComplaintByAnyNumber(ticketQuery, list);
+    if (!item) return null;
+
+    const normalizedStatus = String(ticketStatus || 'DIPROSES').toUpperCase();
+    item.status = normalizedStatus;
+    item.assignedOperator = staffName || item.assignedOperator;
+    if (uraianTindakan) {
+      item.catatanPetugas = `[${tahap} ${progresPersen}% - ${unitPelapor}] ${uraianTindakan}${kendala ? ` | Kendala: ${kendala}` : ''}`;
+    }
+    item.updatedAt = new Date().toISOString();
+
+    const cleanAttachments = Array.isArray(attachments) ? attachments.filter(Boolean) : [];
+    if (cleanAttachments.length > 0) {
+      item.buktiLampiran = this.mergeTicketAttachments(item.buktiLampiran, cleanAttachments);
+    }
+
+    const existingTlAttachments = Array.isArray(item.tindakLanjut?.buktiLampiran)
+      ? item.tindakLanjut.buktiLampiran
+      : [];
+    const mergedTlAttachments = cleanAttachments.length > 0
+      ? this.mergeTicketAttachments(existingTlAttachments, cleanAttachments)
+      : existingTlAttachments;
+
+    item.tindakLanjut = {
+      jawabanPetugas:
+        uraianTindakan ||
+        item.tindakLanjut?.jawabanPetugas ||
+        item.catatanPetugas ||
+        'Laporan tindak lanjut lapangan telah dicatat.',
+      namaPetugas: `${staffName} (${unitPelapor})`,
+      nomorKontakPetugas: staffPhone || item.tindakLanjut?.nomorKontakPetugas || '',
+      waktuSelesai: new Date().toISOString(),
+      buktiLampiran: mergedTlAttachments,
+      channel,
+    };
+
+    if (!Array.isArray(item.riwayatTindakLanjut)) {
+      item.riwayatTindakLanjut = [];
+    }
+    item.riwayatTindakLanjut.unshift({
+      id: `flw-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      tahap,
+      progresPersen,
+      uraianTindakan,
+      kendala: kendala || undefined,
+      namaPetugas: staffName,
+      unitPelapor,
+      reporterRole,
+      sourceChannel: channel,
+      createdAt: new Date().toISOString(),
+    });
+    if (item.riwayatTindakLanjut.length > 50) {
+      item.riwayatTindakLanjut = item.riwayatTindakLanjut.slice(0, 50);
+    }
+
+    this.writeComplaints(list);
+    console.log(
+      `[ComplaintService] ✅ Tindak lanjut lapangan dicatat: [${item.nomorTiket}] ${tahap} (${progresPersen}%) oleh ${unitPelapor}`
+    );
     return item;
   }
 

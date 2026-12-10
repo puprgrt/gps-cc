@@ -7,6 +7,7 @@ import { LogIn, AlertCircle, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { useAuth, getActiveBrowserUrl } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { BIDANG_LIST_ORDER, BIDANG_META_MAP } from '@/constants/bidangCatalog';
+import { findUptByEmail } from '@/constants/uptCatalog';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -37,9 +38,12 @@ export default function LoginPage() {
     const isBidangEmail = BIDANG_LIST_ORDER.some(
       (b) => BIDANG_META_MAP[b].defaultEmail.toLowerCase() === lowerEmail
     );
+    const isUptEmail = Boolean(findUptByEmail(lowerEmail));
 
     if (role === 'kepala_dinas' || role === 'sekretaris_dinas' || isPimpinanEmail) {
       navigateOnActiveOrigin('/pimpinan');
+    } else if (role === 'upt' || isUptEmail) {
+      navigateOnActiveOrigin('/upt');
     } else if (role === 'bidang' || isBidangEmail) {
       navigateOnActiveOrigin('/bidang');
     } else {

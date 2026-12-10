@@ -52,8 +52,8 @@ exports.handleSendMessage = async (req, res) => {
     }
 
     let targetJid = String(to || '').trim();
-    if (targetJid.includes('@g.us')) {
-      // Group JID, keep as is
+    if (targetJid.includes('@g.us') || targetJid.endsWith('@lid')) {
+      // Group or native @lid JID, keep as is
     } else {
       let cleanDigits = targetJid.split('@')[0].replace(/\D/g, '');
       if (cleanDigits.startsWith('0')) {
@@ -252,9 +252,11 @@ exports.handleRecordComplaintResolution = (req, res) => {
 };
 
 // ============================================================================
-// BIDANG WHATSAPP CONTACTS & FORWARDING CONTROLLER
+// BIDANG & UPT WHATSAPP CONTACTS & FORWARDING CONTROLLER
 // ============================================================================
 const bidangForwardingService = require('../services/bidangForwardingService');
+const uptForwardingService = require('../services/uptForwardingService');
+const fieldFollowUpService = require('../services/fieldFollowUpService');
 
 exports.handleGetBidangContacts = async (req, res) => {
   try {
@@ -283,6 +285,88 @@ exports.handleForwardBidang = async (req, res) => {
     }
     const result = await bidangForwardingService.dispatchForward(dispatchInput, whatsappClient);
     res.json(result);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.handleGetUptContacts = async (req, res) => {
+  try {
+    const settings = await uptForwardingService.getSettings();
+    res.json({ success: true, data: settings });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.handleUpdateUptContacts = async (req, res) => {
+  try {
+    const { settings, updatedBy } = req.body;
+    const updated = await uptForwardingService.saveSettings(settings, updatedBy || 'Admin Command Center');
+    res.json({ success: true, message: 'Pengaturan nomor WhatsApp UPT Kecamatan berhasil disimpan.', data: updated });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.handleForwardUpt = async (req, res) => {
+  try {
+    const result = await uptForwardingService.dispatchForwardToUpt(req.body || {}, whatsappClient);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.handleGetUptFieldReports = (req, res) => {
+  try {
+    const reports = fieldFollowUpService.readReports({
+      uptId: req.query.uptId,
+      bidang: req.query.bidang,
+      ticketNumber: req.query.ticketNumber,
+      tahap: req.query.tahap,
+    });
+    res.json({ success: true, total: reports.length, data: reports });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.handleCreateUptFieldReport = async (req, res) => {
+  try {
+    const body = req.body || {};
+    if ((!body.ticketId && !body.ticketNumber) || !body.uraianTindakan) {
+      return res.status(400).json({
+        success: false,
+        error: 'ticketId/ticketNumber dan uraianTindakan wajib diisi.',
+      });
+    }
+    const result = await fieldFollowUpService.processFieldFollowUp(
+      {
+        ...body,
+        sourceChannel: body.sourceChannel || 'WEB_PORTAL_UPT',
+        parsedBy: body.parsedBy || 'WEB_FORM',
+      },
+      whatsappClient
+    );
+    res.status(result.success ? 200 : 404).json(result);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+exports.handleBroadcastFollowUpFormat = async (req, res) => {
+  try {
+    const body = req.body || {};
+    const result = await fieldFollowUpService.sendFormatGuide(
+      {
+        mode: body.mode || 'SINGLE_UPT',
+        uptId: body.uptId || '',
+        bidang: body.bidang || '',
+      },
+      whatsappClient
+    );
+    res.status(result.success ? 200 : 400).json(result);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

@@ -164,7 +164,7 @@ export async function GET(req: NextRequest) {
     const role = sessionUser.role || 'viewer';
     const userBidang = normalizeBidang(sessionUser.bidang) || 'SEKRETARIAT';
 
-    if (role === 'viewer') {
+    if (role === 'viewer' || role === 'upt') {
       return NextResponse.json(
         { success: false, error: 'Akses ditolak. Akun Anda tidak memiliki kewenangan Portal Bidang.' },
         { status: 403 }
@@ -300,7 +300,7 @@ export async function PATCH(req: NextRequest) {
     const role = sessionUser.role || 'viewer';
     const userBidang = normalizeBidang(sessionUser.bidang) || 'SEKRETARIAT';
 
-    if (role === 'viewer') {
+    if (role === 'viewer' || role === 'upt') {
       return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
 

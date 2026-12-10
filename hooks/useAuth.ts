@@ -8,6 +8,8 @@ interface SessionUserInfo {
   image?: string | null;
   role?: UserRole;
   bidang?: string;
+  kecamatan?: string;
+  uptId?: string;
   jabatan?: string;
 }
 

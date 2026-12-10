@@ -32,6 +32,7 @@ const puriPromptEngine = require('../services/puriPromptEngine');
 const spreadsheetService = require('../services/spreadsheetService');
 const adminAlertService = require('../services/adminAlertService');
 const trustedLinkService = require('../services/trustedLinkService');
+const followUpFormatService = require('../services/followUpFormatService');
 
 class AIOrchestrator {
   constructor() {
@@ -89,7 +90,8 @@ class AIOrchestrator {
       'pbg', 'slf', 'imb', 'simbg', 'krk', 'pkkpr', 'rdtr', 'rtrw', 'zonasi', 'siteplan', 'gsb', 'kdb', 'klb',
       'spam', 'sanitasi', 'air bersih', 'air minum', 'tangki septik', 'limbah domestik', 'pamsimas',
       'bujk', 'sertifikasi konstruksi', 'kontraktor', 'tenaga ahli konstruksi',
-      'cecep syarifudin', 'lapor', 'pengaduan', 'aduan', 'keluhan', 'musrenbang', 'ppid'
+      'cecep syarifudin', 'lapor', 'pengaduan', 'aduan', 'keluhan', 'musrenbang', 'ppid',
+      'lapor tindak lanjut', 'format tindak lanjut', 'tindak lanjut', 'progres pengerjaan', 'upt pupr'
     ];
 
     const hasPuprContext = puprKeywords.some(kw => lower.includes(kw));
@@ -1883,6 +1885,84 @@ class AIOrchestrator {
     const metric = this.metricsMap[providerKey];
     if (!metric || metric.totalRequests === 0) return 100;
     return Math.round((metric.successCount / metric.totalRequests) * 100);
+  }
+
+  /**
+   * Ekstraksi cerdas laporan tindak lanjut lapangan UPT / Tim Bidang:
+   * 1. Jalankan parser deterministik Format Baku terlebih dahulu (0 token).
+   * 2. Jika pesan berasal dari nomor resmi UPT/Bidang dalam bahasa alami (non-baku)
+   *    dan provider AI tersedia, gunakan AI untuk mengekstrak JSON terstruktur.
+   * 3. Selalu memiliki fallback deterministik yang aman bila AI offline.
+   */
+  async extractFieldFollowUpReport(text = '', context = {}) {
+    const base = followUpFormatService.parseFollowUpMessage(text, {
+      hasMedia: Boolean(context.hasMedia),
+      senderRole: context.senderRole || null,
+    });
+
+    if (!base.isFollowUpCandidate || !base.needsAiEnrichment) {
+      return base;
+    }
+
+    const extractionPrompt = [
+      'Anda adalah parser terstruktur laporan tindak lanjut lapangan Dinas PUPR Garut.',
+      'Ekstrak pesan petugas UPT / Tim Bidang menjadi JSON valid TANPA markdown dengan field:',
+      '{"tahap":"SURVEI|PENGERJAAN|KENDALA|SELESAI","progresPersen":number,"lokasi":"string","petugas":"string","uraianTindakan":"string","kendala":"string"}',
+      'Jika kendala tidak ada, isi string kosong "". Pastikan progresPersen antara 0-100 dan SELESAI = 100.',
+    ].join('\n');
+
+    for (const providerKey of ['GEMINI', 'NVIDIA', 'KIMI']) {
+      const provider = this.providers[providerKey];
+      if (!provider || !provider.isConfigured() || provider.isCircuitOpen()) continue;
+      try {
+        const res = await provider.generateResponse(
+          {
+            systemPrompt: extractionPrompt,
+            userText: String(text || ''),
+            conversationHistory: [],
+          },
+          { model: provider.defaultModel, temperature: 0.1 }
+        );
+        const rawJson = String(res?.text || '').trim().replace(/^```json\s*|```$/gi, '');
+        const match = rawJson.match(/\{[\s\S]*\}/);
+        if (!match) continue;
+        const parsed = JSON.parse(match[0]);
+        const stageInfo = followUpFormatService.normalizeStage(
+          parsed.tahap || base.tahap,
+          parsed.uraianTindakan || text
+        );
+        const progres =
+          stageInfo.tahap === 'SELESAI'
+            ? 100
+            : typeof parsed.progresPersen === 'number' && !Number.isNaN(parsed.progresPersen)
+              ? Math.max(0, Math.min(100, Math.round(parsed.progresPersen)))
+              : base.progresPersen;
+
+        return {
+          ...base,
+          parsedBy: 'AI_EXTRACTOR',
+          tahap: stageInfo.tahap,
+          stageLabel: stageInfo.label,
+          ticketStatus: stageInfo.ticketStatus,
+          progresPersen: progres,
+          lokasi: (typeof parsed.lokasi === 'string' && parsed.lokasi.trim()) || base.lokasi,
+          petugas: (typeof parsed.petugas === 'string' && parsed.petugas.trim()) || base.petugas,
+          uraianTindakan:
+            (typeof parsed.uraianTindakan === 'string' && parsed.uraianTindakan.trim()) ||
+            base.uraianTindakan,
+          kendala:
+            typeof parsed.kendala === 'string' &&
+            parsed.kendala.trim() &&
+            !/^(-|tidak ada|nihil|none)$/i.test(parsed.kendala.trim())
+              ? parsed.kendala.trim()
+              : base.kendala,
+        };
+      } catch {
+        // Continue to next provider or deterministic fallback
+      }
+    }
+
+    return base;
   }
 }
 

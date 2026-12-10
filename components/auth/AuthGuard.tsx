@@ -30,6 +30,8 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
     if (isAuthenticated && pathname === '/login') {
       if (user?.role === 'kepala_dinas' || user?.role === 'sekretaris_dinas') {
         router.replace('/pimpinan');
+      } else if (user?.role === 'upt') {
+        router.replace('/upt');
       } else if (user?.role === 'bidang') {
         router.replace('/bidang');
       } else {
@@ -38,11 +40,16 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
       return;
     }
 
+    // Akun role 'upt' hanya mengakses Portal Dashboard UPT (/upt)
+    if (isAuthenticated && user?.role === 'upt' && !pathname.startsWith('/upt')) {
+      router.replace('/upt');
+      return;
+    }
+
     // Pengecekan Role (RBAC)
     if (isAuthenticated && user && allowedRoles && allowedRoles.length > 0) {
       if (!user.role || !allowedRoles.includes(user.role)) {
-        // Redirect ke unauthorized page atau dashboard utama (/)
-        router.push('/'); 
+        router.push(user.role === 'upt' ? '/upt' : '/');
       }
     }
   }, [isInitialized, isAuthenticated, user, router, pathname, allowedRoles]);

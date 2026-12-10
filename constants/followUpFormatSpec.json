@@ -1,0 +1,62 @@
+{
+  "headerKeyword": "LAPOR TINDAK LANJUT",
+  "headerAliases": [
+    "LAPOR TINDAK LANJUT",
+    "FORMAT TINDAK LANJUT",
+    "TINDAK LANJUT LAPANGAN",
+    "LAPORAN PENGERJAAN",
+    "LAPORAN TINDAK LANJUT",
+    "UPDATE PENGERJAAN"
+  ],
+  "formatRequestKeywords": [
+    "FORMAT",
+    "FORMAT LAPOR",
+    "FORMAT TINDAK LANJUT",
+    "FORMAT UPT",
+    "FORMAT BIDANG",
+    "CONTOH LAPOR",
+    "PANDUAN LAPOR"
+  ],
+  "stages": {
+    "SURVEI": {
+      "label": "Survei / Peninjauan Lapangan",
+      "ticketStatus": "DIPROSES",
+      "defaultProgress": 20,
+      "aliases": ["SURVEI", "SURVEY", "TINJAU", "PENINJAUAN", "CEK LOKASI", "DIJADWALKAN"]
+    },
+    "PENGERJAAN": {
+      "label": "Sedang Dikerjakan",
+      "ticketStatus": "DIPROSES",
+      "defaultProgress": 50,
+      "aliases": ["PENGERJAAN", "PROGRES", "PROGRESS", "PROSES", "DIPROSES", "DIKERJAKAN", "PENANGANAN", "BERJALAN", "ON PROGRESS"]
+    },
+    "KENDALA": {
+      "label": "Kendala / Butuh Dukungan Bidang",
+      "ticketStatus": "DIPROSES",
+      "defaultProgress": 35,
+      "aliases": ["KENDALA", "BUTUH_ESKALASI", "BUTUH ESKALASI", "ESKALASI", "TERKENDALA", "BUTUH BANTUAN", "BUTUH ALAT"]
+    },
+    "SELESAI": {
+      "label": "Selesai Dikerjakan",
+      "ticketStatus": "SELESAI",
+      "defaultProgress": 100,
+      "aliases": ["SELESAI", "DONE", "RAMPUNG", "TUNTAS", "RESOLVED", "FINISHED", "SUDAH SELESAI"]
+    },
+    "DITOLAK": {
+      "label": "Ditolak / Tidak Valid",
+      "ticketStatus": "DITOLAK",
+      "defaultProgress": 0,
+      "aliases": ["DITOLAK", "TIDAK VALID", "BUKAN KEWENANGAN"]
+    }
+  },
+  "fields": [
+    { "key": "No. Tiket", "example": "TKT-20260923-001", "required": true },
+    { "key": "Unit Pelapor", "example": "UPT Kec. Cikajang", "required": false },
+    { "key": "Petugas", "example": "Nama Petugas Lapangan", "required": false },
+    { "key": "Status", "example": "SURVEI | PENGERJAAN | KENDALA | SELESAI", "required": true },
+    { "key": "Progres", "example": "50%", "required": false },
+    { "key": "Lokasi", "example": "Jl. Raya Cikajang KM 4", "required": false },
+    { "key": "Tindakan", "example": "Penambalan lubang jalan dengan aspal hotmix dan pembersihan bahu jalan.", "required": true },
+    { "key": "Kendala", "example": "Tidak ada", "required": false }
+  ]
+}

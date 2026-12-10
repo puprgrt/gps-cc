@@ -5,7 +5,8 @@ import fs from "fs";
 import path from "path";
 import { createClient } from "@supabase/supabase-js";
 import { authRequestOriginStorage } from "@/lib/authOriginContext";
-import type { UserRole, BidangPUPR } from "@/domain/models";
+import { findUptByEmail, findUptByKecamatanOrLocation } from "@/constants/uptCatalog";
+import type { UserRole, BidangPUPR, UptForwardingSettings, UptWhatsAppContact } from "@/domain/models";
 import type { BidangForwardingSettings, BidangWhatsAppContact } from "@/domain/whatsappIntegration";
 
 interface AuthenticatedAppUser {
@@ -14,6 +15,8 @@ interface AuthenticatedAppUser {
   email: string;
   role: UserRole;
   bidang: string;
+  kecamatan?: string;
+  uptId?: string;
   jabatan: string;
 }
 
@@ -119,6 +122,15 @@ export function normalizeAppRole(rawRole?: unknown): UserRole {
     return "bidang";
   }
   if (
+    normalized === "upt" ||
+    normalized === "upt pupr" ||
+    normalized === "admin upt" ||
+    normalized === "pic upt" ||
+    normalized.startsWith("upt ")
+  ) {
+    return "upt";
+  }
+  if (
     normalized === "operator" ||
     normalized === "kasi" ||
     normalized === "subkoordinator" ||
@@ -147,6 +159,45 @@ function findBidangContactByEmail(email: string): BidangWhatsAppContact | null {
     // Ignore read/parse errors and continue with Supabase profile metadata
   }
   return null;
+}
+
+function findUptContactByEmailOrDept(
+  email: string,
+  dept?: unknown
+): { uptId: string; kecamatan: string; namaUpt: string; namaPejabat: string; jabatan: string } | null {
+  const targetEmail = email.trim().toLowerCase();
+  try {
+    const settingsPath = path.join(process.cwd(), "server/data/upt_forwarding_settings.json");
+    if (fs.existsSync(settingsPath)) {
+      const parsed = JSON.parse(fs.readFileSync(settingsPath, "utf8")) as UptForwardingSettings;
+      const contacts = Object.values(parsed?.contacts || {}) as UptWhatsAppContact[];
+      const byEmail = contacts.find((c) => c?.email && c.email.trim().toLowerCase() === targetEmail);
+      if (byEmail) {
+        return {
+          uptId: byEmail.uptId,
+          kecamatan: byEmail.kecamatan,
+          namaUpt: byEmail.namaUpt,
+          namaPejabat: byEmail.namaPejabat,
+          jabatan: byEmail.jabatan,
+        };
+      }
+    }
+  } catch {
+    // Fallback to static UPT catalog below
+  }
+
+  const meta =
+    findUptByEmail(targetEmail) ||
+    (typeof dept === "string" && dept.trim() ? findUptByKecamatanOrLocation(dept, dept) : null);
+
+  if (!meta) return null;
+  return {
+    uptId: meta.uptId,
+    kecamatan: meta.kecamatan,
+    namaUpt: meta.namaUpt,
+    namaPejabat: `PIC ${meta.namaUpt}`,
+    jabatan: `Koordinator Lapangan ${meta.namaUpt}`,
+  };
 }
 
 function normalizeBidangCode(rawBidang?: unknown): BidangPUPR {
@@ -185,6 +236,7 @@ async function authenticateWithSupabase(
 
   const authUser = data.user;
   const bidangContact = findBidangContactByEmail(email);
+  const uptByEmail = findUptContactByEmailOrDept(email);
 
   let profileRole: unknown = authUser.app_metadata?.role ?? authUser.user_metadata?.role;
   let fullName: string =
@@ -196,12 +248,18 @@ async function authenticateWithSupabase(
     authUser.app_metadata?.bidang ||
     authUser.user_metadata?.bidang ||
     "SEKRETARIAT";
+  let rawDept: unknown =
+    authUser.app_metadata?.kecamatan ||
+    authUser.user_metadata?.kecamatan ||
+    "";
   let rawRoleLabel =
     typeof profileRole === "string"
       ? profileRole
       : bidangContact
         ? "Bidang"
-        : "Pengguna Terdaftar";
+        : uptByEmail
+          ? "UPT"
+          : "Pengguna Terdaftar";
 
   const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (serviceRoleKey) {
@@ -225,22 +283,31 @@ async function authenticateWithSupabase(
       if (profile.full_name) {
         fullName = String(profile.full_name);
       }
-      if (profile.department && !bidangContact) {
-        bidang = String(profile.department);
+      if (profile.department) {
+        rawDept = String(profile.department);
+        if (!bidangContact && !uptByEmail) {
+          bidang = String(profile.department);
+        }
       }
     }
   }
 
   let mappedRole = normalizeAppRole(profileRole);
+  const uptContact = uptByEmail || (mappedRole === "upt" ? findUptContactByEmailOrDept(email, rawDept) : null);
+
   if (bidangContact && mappedRole !== "super_admin" && mappedRole !== "admin") {
     mappedRole = "bidang";
+  } else if (uptContact && mappedRole !== "super_admin" && mappedRole !== "admin") {
+    mappedRole = "upt";
   }
 
-  const resolvedBidang = normalizeBidangCode(bidang);
+  const resolvedBidang = mappedRole === "upt" ? "UPT" : normalizeBidangCode(bidang);
   const resolvedName =
     fullName ||
     bidangContact?.namaPejabat ||
     bidangContact?.namaBidang ||
+    uptContact?.namaPejabat ||
+    uptContact?.namaUpt ||
     (mappedRole === "super_admin" ? "Super Admin PUPR Garut" : authUser.email || "User PUPR");
 
   return {
@@ -249,7 +316,9 @@ async function authenticateWithSupabase(
     email: authUser.email || email,
     role: mappedRole,
     bidang: resolvedBidang,
-    jabatan: bidangContact?.jabatan || rawRoleLabel,
+    kecamatan: uptContact?.kecamatan || undefined,
+    uptId: uptContact?.uptId || undefined,
+    jabatan: bidangContact?.jabatan || uptContact?.jabatan || rawRoleLabel,
   };
 }
 
@@ -312,6 +381,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id;
         token.role = appUser.role || "viewer";
         token.bidang = appUser.bidang || "SEKRETARIAT";
+        token.kecamatan = appUser.kecamatan || "";
+        token.uptId = appUser.uptId || "";
         token.jabatan = appUser.jabatan || "";
       }
       if (account) {
@@ -325,6 +396,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const sessionUser = session.user as unknown as Record<string, unknown>;
         sessionUser.role = (token.role as UserRole) || "viewer";
         sessionUser.bidang = (token.bidang as string) || "SEKRETARIAT";
+        sessionUser.kecamatan = (token.kecamatan as string) || "";
+        sessionUser.uptId = (token.uptId as string) || "";
         sessionUser.jabatan = (token.jabatan as string) || "";
         (session as unknown as Record<string, unknown>).accessToken = token.accessToken;
       }

@@ -240,6 +240,18 @@ export async function POST(req: NextRequest) {
 
     updateLocalHistoryAndCounter(historyItem);
 
+    // 6. Fallback forward ke PIC UPT Kecamatan bila Baileys /api/forward-bidang sebelumnya offline/404
+    if (isSuccess && !(input as ForwardDispatchInput & { skipUptForward?: boolean }).skipUptForward) {
+      await fetch(`${BAILEYS_URL}/api/forward-upt`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-baileys-api-key': BAILEYS_API_KEY,
+        },
+        body: JSON.stringify(input),
+      }).catch(() => {});
+    }
+
     const result: ForwardDispatchResult = {
       success: isSuccess,
       messageId,

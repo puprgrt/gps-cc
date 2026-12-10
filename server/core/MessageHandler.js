@@ -8,6 +8,8 @@ const aiOrchestrator = require('./AIOrchestrator');
 const complaintService = require('../services/complaintService');
 const bidangForwardingService = require('../services/bidangForwardingService');
 const operatorRelayService = require('../services/operatorRelayService');
+const fieldFollowUpService = require('../services/fieldFollowUpService');
+const followUpFormatService = require('../services/followUpFormatService');
 
 class MessageHandler {
   constructor(client) {
@@ -210,7 +212,7 @@ class MessageHandler {
 
     const cleanInput = (text || '').trim().toLowerCase();
 
-    // Priority -1: Jawaban & Bukti Penanganan Pengaduan oleh Staf PUPR (via Chat / Foto WhatsApp)
+    // Priority -1: Pelaporan Tindak Lanjut Lapangan oleh UPT / Tim Bidang (Format Baku / AI)
     const isStaffResolutionHandled = await this.tryHandleStaffComplaintResolution(
       senderJid,
       text,
@@ -219,7 +221,8 @@ class MessageHandler {
       type,
       mediaBase64,
       enrichedMetadata,
-      mediaBuffer
+      mediaBuffer,
+      msgKey
     );
     if (isStaffResolutionHandled) {
       return { handled: true, action: 'staff_resolution' };
@@ -896,161 +899,202 @@ class MessageHandler {
   }
 
   /**
-   * Flow Staf / TRC PUPR Menjawab Laporan Pengaduan & Melampirkan Bukti Penanganan via WA Bot
-   * Format: JAWAB #TKT-xxxx [penjelasan], RESPON #TKT-xxxx, atau kirim FOTO bukti dengan caption nomor tiket
+   * Flow Tindak Lanjut Lapangan UPT & Tim Bidang via WhatsApp:
+   * - Mengenali Format Baku (`LAPOR TINDAK LANJUT ...`) maupun pesan alami dari nomor WA resmi UPT / Bidang
+   * - Alur UPT: UPT mengirim pesan -> GPS mencatat -> Forward ke PIC Bidang & Pelapor/Pengadu
+   * - Mendukung permintaan format (`FORMAT` / `FORMAT TINDAK LANJUT`) & fallback perintah staf (`JAWAB #TKT-...`)
    */
-  async tryHandleStaffComplaintResolution(senderJid, text, pushName, cleanPhone, type, mediaBase64, enrichedMetadata, mediaBuffer) {
+  async tryHandleStaffComplaintResolution(
+    senderJid,
+    text,
+    pushName,
+    cleanPhone,
+    type,
+    mediaBase64,
+    enrichedMetadata,
+    mediaBuffer,
+    msgKey = null
+  ) {
     if (!text && type !== 'image' && type !== 'document') return false;
 
     const rawText = String(text || '').trim();
-    
-    // Pola nomor tiket pengaduan Garut: TKT-..., REG-..., PURI-...
-    // Contoh: #TKT-PUPR-2026-0001, TKT-2026-0001, TKT-PUPR-0001, PURI-2024-0514
-    const ticketRegex = /#?\b((?:TKT|REG|PURI)[-_A-Za-z0-9]+)\b/i;
-    const match = rawText.match(ticketRegex);
-    if (!match) return false;
+    const hasMediaProof = Boolean((type === 'image' || type === 'document') && mediaBuffer);
+    const senderCtx = await fieldFollowUpService.identifySenderContext({
+      senderJid,
+      cleanPhone,
+      msgKey,
+    });
 
-    const candidateTicket = match[1];
-    const ticket = complaintService.findComplaintByAnyNumber(candidateTicket);
-    if (!ticket) return false;
+    const parsed = await aiOrchestrator.extractFieldFollowUpReport(rawText, {
+      hasMedia: hasMediaProof,
+      senderRole: senderCtx?.role || null,
+    });
 
-    // Cek apakah pesan ini adalah jawaban / tindak lanjut atau sekadar tanya status
-    const isExplicitCommand = /^(?:JAWAB|RESPON|SELESAI|SELESAIKAN|TINDAK\s*LANJUT|BUKTI|UPDATE|LAPORAN\s*LAPANGAN|HASIL|PENANGANAN)\b/i.test(rawText);
-    const hasMediaProof = (type === 'image' || type === 'document') && mediaBuffer;
-    const hasActionWords = /(?:telah|sudah|selesai|rampung|ditangani|diperbaiki|dibersihkan|pengaspalan|penambalan|normal kembali|alat berat|hotmix|drainase)/i.test(rawText);
-    
-    // Jangan tangkap jika hanya bertanya "cek status", "status tiket", "lacak", dsb.
-    const isJustAskingStatus = /^(?:cek|lacak|status|info|tanya|bagaimana)\b/i.test(rawText) && !isExplicitCommand && !hasMediaProof;
-    if (isJustAskingStatus) return false;
-
-    // Jika memenuhi salah satu kriteria tindak lanjut:
-    if (isExplicitCommand || hasMediaProof || hasActionWords || rawText.length > 25) {
-      // Bersihkan teks jawaban dari prefix perintah dan nomor tiket
-      let cleanJawaban = rawText
-        .replace(/^(?:JAWAB|RESPON|SELESAI|SELESAIKAN|TINDAK\s*LANJUT|BUKTI|UPDATE|LAPORAN\s*LAPANGAN|PENANGANAN)\s*[:#-]?\s*/i, '')
-        .replace(new RegExp(`#?` + candidateTicket.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + `\\s*[:#-]?\\s*`, 'i'), '')
-        .trim();
-
-      if (!cleanJawaban) {
-        cleanJawaban = hasMediaProof 
-          ? 'Telah dilakukan penanganan dan perbaikan di lokasi pengaduan (bukti foto terlampir).'
-          : 'Laporan pengaduan telah ditindaklanjuti dan diselesaikan oleh tim lapangan.';
-      }
-
-      // Simpan file bukti fisik ke direktori public Next.js agar bisa diakses langsung di dashboard
-      let mediaUrl = '';
-      if (mediaBuffer) {
-        try {
-          const uploadDir = path.resolve(process.cwd(), 'public/uploads/complaints');
-          if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-          }
-          const ext = type === 'image' 
-            ? (enrichedMetadata?.mimetype === 'image/png' ? 'png' : 'jpg') 
-            : 'pdf';
-          const fileName = `bukti-${ticket.nomorTiket.replace(/[^a-zA-Z0-9]/g, '_')}-${Date.now()}.${ext}`;
-          const filePath = path.join(uploadDir, fileName);
-          fs.writeFileSync(filePath, mediaBuffer);
-          mediaUrl = `/uploads/complaints/${fileName}`;
-        } catch (fsErr) {
-          console.warn('[MessageHandler] Gagal menyimpan file bukti lokal:', fsErr.message);
-        }
-      }
-
-      // 1. Simpan tindak lanjut ke Complaint Service
-      complaintService.recordStaffResolution(ticket.nomorTiket, {
-        jawaban: cleanJawaban,
-        staffName: pushName || 'Staf / TRC Lapangan PUPR',
-        staffPhone: cleanPhone,
-        media: mediaBuffer ? {
-          type,
-          url: mediaUrl,
-          fileName: enrichedMetadata?.fileName || `Bukti_Penanganan_${ticket.nomorTiket}.${type === 'image' ? 'jpg' : 'pdf'}`,
-          mimetype: enrichedMetadata?.mimetype || (type === 'image' ? 'image/jpeg' : 'application/pdf'),
-          size: mediaBuffer.length,
-          base64: mediaBase64
-        } : null,
-        status: 'SELESAI',
-        channel: 'WHATSAPP_BOT'
-      });
-
-      // 2. Kirim Notifikasi Resmi & Bukti ke WhatsApp Warga Pelapor
-      let citizenJid = '';
-      if (ticket.conversationId && ticket.conversationId.startsWith('conv-')) {
-        const candidate = ticket.conversationId.replace(/^conv-/, '');
-        if (candidate.includes('@')) {
-          citizenJid = candidate;
-        }
-      }
-      if (!citizenJid && ticket.nomorKontak) {
-        if (ticket.nomorKontak.includes('@')) {
-          citizenJid = ticket.nomorKontak;
-        } else {
-          let cleanCitizenPhone = ticket.nomorKontak.replace(/\D/g, '');
-          if (cleanCitizenPhone.startsWith('0')) cleanCitizenPhone = '62' + cleanCitizenPhone.substring(1);
-          else if (cleanCitizenPhone.startsWith('8')) cleanCitizenPhone = '62' + cleanCitizenPhone;
-          if (cleanCitizenPhone.length >= 9) {
-            citizenJid = cleanCitizenPhone + '@s.whatsapp.net';
-          }
-        }
-      }
-
-      if (citizenJid) {
-
-        const citizenMsg = 
-          `🏛️ *DINAS PEKERJAAN UMUM & PENATAAN RUANG KAB. GARUT*\n` +
-          `────────────────────────\n` +
-          `Yth. Bapak/Ibu *${ticket.pelapor}*,\n\n` +
-          `Laporan Pengaduan Anda dengan No. Tiket *${ticket.nomorTiket}* perihal:\n` +
-          `"_${ticket.judul}_" (Lokasi: ${ticket.lokasi})\n\n` +
-          `Telah resmi dinyatakan *SELESAI DITINDAKLANJUTI* oleh tim teknis lapangan Dinas PUPR Kabupaten Garut.\n\n` +
-          `📋 *Keterangan Hasil Penanganan:*\n` +
-          `"${cleanJawaban}"\n\n` +
-          `👷 *Petugas / Satgas Lapangan:* ${pushName} (${ticket.bidangLabel || ticket.bidang})\n` +
-          `⏱️ *Waktu Selesai:* ${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB\n` +
-          `────────────────────────\n` +
-          `${mediaBuffer ? '📸 _Foto bukti fisik penyelesaian pekerjaan terlampir berikut ini._\n\n' : ''}` +
-          `Terima kasih atas partisipasi aktif Bapak/Ibu dalam mengawal infrastruktur Kabupaten Garut. 🙏`;
-
-        try {
-          await this.client.sendMessageReliable(citizenJid, { text: citizenMsg });
-          if (type === 'image' && mediaBuffer) {
-            await this.client.sendMessageReliable(citizenJid, {
-              image: mediaBuffer,
-              caption: `📸 *Bukti Penyelesaian Lapangan Tiket #${ticket.nomorTiket}*`
-            });
-          }
-        } catch (citizenSendErr) {
-          console.warn('[MessageHandler] Gagal mengirim notifikasi ke warga:', citizenSendErr.message);
-        }
-      }
-
-      // 3. Kirim Konfirmasi Balik ke Staf PUPR yang Menjawab
-      const staffReply = 
-        `✅ *TINDAK LANJUT PENGADUAN BERHASIL DICATAT*\n` +
+    if (parsed.isFormatRequest && senderCtx) {
+      const unitName =
+        senderCtx.role === 'UPT' ? senderCtx.namaUpt : senderCtx.namaBidang;
+      const formatReply =
+        `🏛️ *FORMAT BAKU TINDAK LANJUT LAPANGAN — DINAS PUPR GARUT*\n` +
         `────────────────────────\n` +
-        `📋 *Nomor Tiket:* ${ticket.nomorTiket}\n` +
-        `📍 *Lokasi:* ${ticket.lokasi} (${ticket.kecamatan || 'Garut'})\n` +
-        `👤 *Warga Pelapor:* ${ticket.pelapor} (${ticket.nomorKontak})\n` +
-        `⚡ *Status Tiket:* *SELESAI (RESOLVED)*\n\n` +
-        `📝 *Keterangan Jawaban:*\n"${cleanJawaban}"\n\n` +
-        `📸 *Lampiran Bukti:* ${mediaBuffer ? 'Foto/Dokumen Berhasil Disimpan & Diteruskan ke Warga' : 'Tanpa Lampiran'}\n` +
-        `────────────────────────\n` +
-        `🔔 Notifikasi penyelesaian & foto bukti telah otomatis terkirim ke WhatsApp warga pelapor.\n` +
-        `📊 Dashboard Command Center GPS-CC telah diperbarui secara real-time.\n\n` +
-        `_Terima kasih atas dedikasi dan kerja cepat rekan-rekan tim teknis Dinas PUPR Garut!_ 👷‍♂️✨`;
-
-      await this.sendPuriReply(senderJid, staffReply, false);
-
-      this.client.addLog(
-        'STAFF_RESOLUTION_PROCESSED',
-        `Tiket ${ticket.nomorTiket} dijawab & diselesaikan oleh staf ${pushName} (${cleanPhone})${mediaBuffer ? ' dengan lampiran foto bukti' : ''}`
-      );
-
+        `Yth. *${senderCtx.namaPejabat || pushName}* (${unitName}),\n\n` +
+        `${followUpFormatService.buildFormatInstructionBlock({
+          ticketNumber: 'TKT-YYYYMMDD-001',
+          unitPelapor: unitName,
+          petugas: senderCtx.namaPejabat || pushName,
+          lokasi: senderCtx.role === 'UPT' ? `Kec. ${senderCtx.kecamatan}` : 'Lokasi Kejadian',
+          recipientRole: senderCtx.role,
+        })}`;
+      await this.sendPuriReply(senderJid, formatReply, false);
+      this.client.addLog('FORMAT_BAKU_SENT', `Format baku dikirim ke ${unitName} (${senderCtx.phone})`);
       return true;
     }
 
-    return false;
+    if (!parsed.isFollowUpCandidate) {
+      return false;
+    }
+
+    const ticket = parsed.ticketNumber
+      ? complaintService.findComplaintByAnyNumber(parsed.ticketNumber)
+      : null;
+
+    if (!ticket) {
+      if (senderCtx?.role === 'UPT' || parsed.hasStandardHeader) {
+        const unitLabel =
+          senderCtx?.role === 'UPT'
+            ? senderCtx.namaUpt
+            : senderCtx?.namaBidang || 'Petugas Lapangan';
+        const openTickets = complaintService
+          .getAllComplaints({})
+          .filter((c) => {
+            if (c.status === 'SELESAI' || c.status === 'DITOLAK') return false;
+            if (senderCtx?.role === 'UPT' && senderCtx.kecamatan) {
+              return (
+                String(c.kecamatan || '').toLowerCase().includes(senderCtx.kecamatan.toLowerCase()) ||
+                String(c.lokasi || '').toLowerCase().includes(senderCtx.kecamatan.toLowerCase())
+              );
+            }
+            return true;
+          })
+          .slice(0, 5);
+
+        const listBlock =
+          openTickets.length > 0
+            ? `\n\n📋 *Daftar Tiket Aktif Terkait:*\n${openTickets
+                .map((t) => `• *${t.nomorTiket}* — ${t.judul} (${t.lokasi})`)
+                .join('\n')}`
+            : '';
+
+        const guideMsg =
+          `⚠️ *NOMOR TIKET BELUM DITEMUKAN / BELUM TERCANTUM*\n` +
+          `────────────────────────\n` +
+          `Yth. *${senderCtx?.namaPejabat || pushName}* (${unitLabel}),\n` +
+          `${parsed.ticketNumber ? `Tiket *${parsed.ticketNumber}* belum ditemukan di sistem GPS-CC.` : 'Pesan tindak lanjut belum mencantumkan Nomor Tiket yang valid.'}` +
+          `${listBlock}\n\n` +
+          `${followUpFormatService.buildFormatInstructionBlock({
+            ticketNumber: openTickets[0]?.nomorTiket || 'TKT-YYYYMMDD-001',
+            unitPelapor: unitLabel,
+            petugas: senderCtx?.namaPejabat || pushName,
+            lokasi: openTickets[0]?.lokasi || 'Lokasi Kejadian',
+            recipientRole: senderCtx?.role || 'UPT',
+          })}`;
+
+        await this.sendPuriReply(senderJid, guideMsg, false);
+        return true;
+      }
+      return false;
+    }
+
+    const attachments = hasMediaProof
+      ? [
+          {
+            type: type === 'document' ? 'document' : 'image',
+            buffer: mediaBuffer,
+            base64: mediaBase64 || mediaBuffer.toString('base64'),
+            fileName:
+              enrichedMetadata?.fileName ||
+              `Bukti_${ticket.nomorTiket}.${type === 'image' ? 'jpg' : 'pdf'}`,
+            mimetype:
+              enrichedMetadata?.mimetype ||
+              (type === 'image' ? 'image/jpeg' : 'application/pdf'),
+            size: mediaBuffer.length,
+          },
+        ]
+      : [];
+
+    const reporterRole = senderCtx?.role === 'BIDANG' ? 'BIDANG' : 'UPT';
+    const unitPelapor =
+      parsed.unitPelapor ||
+      (senderCtx?.role === 'UPT'
+        ? senderCtx.namaUpt
+        : senderCtx?.role === 'BIDANG'
+          ? senderCtx.namaBidang
+          : 'Tim Lapangan PUPR');
+    const reporterName =
+      parsed.petugas || senderCtx?.namaPejabat || pushName || 'Petugas Lapangan PUPR';
+
+    const result = await fieldFollowUpService.processFieldFollowUp(
+      {
+        ticketNumber: ticket.nomorTiket,
+        uptId: senderCtx?.role === 'UPT' ? senderCtx.uptId : undefined,
+        kecamatan: senderCtx?.role === 'UPT' ? senderCtx.kecamatan : ticket.kecamatan,
+        namaUpt: senderCtx?.role === 'UPT' ? senderCtx.namaUpt : undefined,
+        reporterRole,
+        reporterName,
+        reporterPhone: senderCtx?.phone || cleanPhone,
+        unitPelapor,
+        tahap: parsed.tahap,
+        progresPersen: parsed.progresPersen,
+        lokasi: parsed.lokasi || ticket.lokasi,
+        uraianTindakan: parsed.uraianTindakan,
+        kendala: parsed.kendala,
+        attachments,
+        sourceChannel: reporterRole === 'BIDANG' ? 'WHATSAPP_BIDANG' : 'WHATSAPP_UPT',
+        parsedBy: parsed.parsedBy || 'FORMAT_BAKU',
+        rawMessage: rawText,
+        forwardToBidang: reporterRole === 'UPT',
+        forwardToPelapor: true,
+      },
+      this.client
+    );
+
+    if (!result.success) {
+      return false;
+    }
+
+    const rpt = result.report;
+    const bidangStatusLine =
+      reporterRole === 'UPT'
+        ? rpt.forwardStatus.picBidang.sent
+          ? `✅ Terkirim ke *${rpt.forwardStatus.picBidang.targetName || ticket.bidang}* (+${rpt.forwardStatus.picBidang.targetWa})`
+          : `⚠️ Tidak terkirim (${rpt.forwardStatus.picBidang.error || 'Nomor WA Bidang belum diatur'})`
+        : rpt.forwardStatus.picUpt?.sent
+          ? `✅ Koordinasi terkirim ke *${rpt.forwardStatus.picUpt.targetName}*`
+          : 'ℹ️ Laporan berasal dari Tim Bidang';
+
+    const pelaporStatusLine = rpt.forwardStatus.pelapor.sent
+      ? `✅ Terkirim ke *${ticket.pelapor}* (+${rpt.forwardStatus.pelapor.targetWa})`
+      : `⚠️ Tidak terkirim (${rpt.forwardStatus.pelapor.error || 'Kontak pelapor tidak tersedia'})`;
+
+    const staffReply =
+      `✅ *LAPORAN TINDAK LANJUT BERHASIL DICATAT GPS-CC*\n` +
+      `────────────────────────\n` +
+      `📋 *Nomor Tiket:* ${ticket.nomorTiket}\n` +
+      `🏢 *Unit Pelapor:* ${rpt.unitPelapor}\n` +
+      `👷 *Petugas:* ${rpt.reporterName}\n` +
+      `⚡ *Tahap / Status:* *${rpt.tahap}* (${rpt.progresPersen}% → Tiket *${rpt.ticketStatus}*)\n` +
+      `📍 *Lokasi:* ${rpt.lokasi}\n\n` +
+      `📝 *Uraian Tindakan:*\n"${rpt.uraianTindakan}"\n` +
+      `${rpt.kendala ? `⚠️ *Kendala:* ${rpt.kendala}\n` : ''}` +
+      `📸 *Lampiran Bukti:* ${rpt.attachments.length > 0 ? 'Foto/Dokumen Tersimpan & Ikut Diteruskan' : 'Tanpa Lampiran'}\n` +
+      `────────────────────────\n` +
+      `📡 *Status Auto-Workflow:*\n` +
+      `• GPS Command Center: ✅ Tercatat\n` +
+      `• Forward PIC Bidang: ${bidangStatusLine}\n` +
+      `• Forward Pelapor: ${pelaporStatusLine}\n\n` +
+      `_Terima kasih atas pelaporan cepat rekan-rekan lapangan Dinas PUPR Garut._ 👷‍♂️✨`;
+
+    await this.sendPuriReply(senderJid, staffReply, false);
+    return true;
   }
 }
 

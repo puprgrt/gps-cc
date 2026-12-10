@@ -43,8 +43,8 @@
       "autoForwardPengaduan": true,
       "autoForwardPermohonan": true,
       "forwardEmergencyOnly": false,
-      "lastForwardedAt": "2026-10-21T00:54:08.219Z",
-      "totalForwardedCount": 1
+      "lastForwardedAt": "2026-12-10T07:55:40.701Z",
+      "totalForwardedCount": 2
     },
     "PENATAAN_RUANG": {
       "bidang": "PENATAAN_RUANG",
@@ -104,6 +104,21 @@
     }
   },
   "history": [
+    {
+      "id": "hist-1796889340701-204",
+      "ticketNumber": "TKT-20261210-023",
+      "type": "PENGADUAN",
+      "bidang": "BANGUNAN_GEDUNG",
+      "targetNomorWa": "6285179790446",
+      "targetName": "Ir. Enjang Wahyudin, ST., MT.",
+      "pelaporName": "by.enjangwahyudin",
+      "judul": "Untuk menanyakan hasil penilaian kerusakan bangunan gedung sekolah tersebut, mohon lengkapi data ver",
+      "prioritas": "TINGGI",
+      "dispatchedBy": "AI PURI Auto-Forward Engine",
+      "status": "SUCCESS",
+      "forwardedAttachmentsCount": 10,
+      "createdAt": "2026-12-10T07:55:40.701Z"
+    },
     {
       "id": "hist-1796869204529-164",
       "ticketNumber": "TKT-20261210-022",

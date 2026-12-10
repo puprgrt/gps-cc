@@ -12,6 +12,7 @@ import { PrivateMediaUrl } from './PrivateMediaUrl';
 import { ForwardToBidangModal } from './ForwardToBidangModal';
 import { BidangForwardingTab } from './integrasi/BidangForwardingTab';
 import { WhatsAppBotSettingsModal } from './WhatsAppBotSettingsModal';
+import { ChatFormattingToolbar } from '@/components/chat/ChatFormattingToolbar';
 import type { BidangPUPR } from '@/domain/aiRouting';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -204,6 +205,7 @@ export function WhatsAppDashboard() {
   };
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const replyTextareaRef = React.useRef<HTMLTextAreaElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1036,7 +1038,7 @@ export function WhatsAppDashboard() {
                   </div>
 
                   <span className="text-[10px] text-slate-500 hidden sm:inline">
-                    Tekan <strong>Enter</strong> untuk kirim
+                    <strong>Enter</strong> = Baris baru • <strong>Ctrl+Enter</strong> untuk kirim
                   </span>
                 </div>
 
@@ -1082,18 +1084,24 @@ export function WhatsAppDashboard() {
                         </div>
                       </div>
                     )}
+                    <ChatFormattingToolbar
+                      value={messageText}
+                      onChange={setMessageText}
+                      textareaRef={replyTextareaRef}
+                    />
                     <textarea
+                      ref={replyTextareaRef}
                       value={messageText}
                       onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setMessageText(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
+                        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                           e.preventDefault();
                           handleSendMessage(e);
                         }
                       }}
-                      placeholder="Ketik balasan resmi untuk pengadu / pemohon..."
-                      rows={2}
-                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0F4C81] focus:ring-2 focus:ring-[#0F4C81]/15 transition-all resize-none leading-relaxed"
+                      placeholder="Ketik balasan resmi untuk pengadu / pemohon... (Enter untuk baris baru)"
+                      rows={3}
+                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0F4C81] focus:ring-2 focus:ring-[#0F4C81]/15 transition-all resize-y min-h-[72px] leading-relaxed"
                     />
                     <div className="flex items-center justify-between pt-0.5">
                       <div className="flex items-center gap-2 text-slate-600">

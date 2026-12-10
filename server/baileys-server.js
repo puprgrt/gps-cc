@@ -14,12 +14,14 @@ const unrepliedReplyWorker = require('./workers/unrepliedReplyWorker');
 const supabaseKeepAliveWorker = require('./workers/supabaseKeepAliveWorker');
 const adminAlertService = require('./services/adminAlertService');
 const bidangForwardingService = require('./services/bidangForwardingService');
+const uptForwardingService = require('./services/uptForwardingService');
 
 // Inject WhatsApp sender & client into backend services
 adminAlertService.setWhatsAppSender(async (jid, content) => {
   return whatsappClient.sendMessage(jid, content);
 });
 bidangForwardingService.setWhatsAppClient(whatsappClient);
+uptForwardingService.setWhatsAppClient(whatsappClient);
 
 const app = express();
 

@@ -27,7 +27,7 @@ async function resolveScopedBidang(requestedRaw: string | null) {
   const role = user.role || 'viewer';
   const userBidang = normalizeBidangCode(user.bidang) || 'SEKRETARIAT';
 
-  if (role === 'viewer') {
+  if (role === 'viewer' || role === 'upt') {
     return {
       ok: false as const,
       status: 403,
@@ -113,8 +113,8 @@ export async function POST(req: NextRequest) {
     const alerts = readOperatorAlertsForBidang(targetBidang);
     const threads = await loadBidangChatThreads(targetBidang, complaints, alerts);
 
-    const isOwnedThread = threads.some((t) => t.id === conversationId);
-    if (!isOwnedThread && role === 'bidang') {
+    const ownedThread = threads.find((t) => t.id === conversationId);
+    if (!ownedThread && role === 'bidang') {
       return NextResponse.json(
         {
           success: false,
@@ -132,6 +132,7 @@ export async function POST(req: NextRequest) {
       conversationId,
       text,
       operatorName,
+      fallbackPhone: ownedThread?.contactPhone,
     });
 
     if (!sendRes.ok) {

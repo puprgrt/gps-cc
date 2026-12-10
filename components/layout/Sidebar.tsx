@@ -21,6 +21,7 @@ import {
   Video,
   ClipboardCheck,
   Building2,
+  MapPin,
   Calculator,
   LogOut,
   Layers,
@@ -50,6 +51,8 @@ export function Sidebar() {
     { icon: Home, label: 'Dashboard Utama', href: '/', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
     { icon: Crown, label: user?.role === 'kepala_dinas' ? 'Dashboard Kadis' : user?.role === 'sekretaris_dinas' ? 'Dashboard Sekdis' : 'Dashboard Pimpinan', href: '/pimpinan', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas'] },
     { icon: Layers, label: user?.role === 'bidang' ? `Portal ${bidangLabel}` : 'Portal 7 Bidang', href: '/bidang', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
+    { icon: MapPin, label: user?.role === 'upt' ? `Portal UPT ${user.kecamatan || ''}`.trim() : 'Portal UPT Kecamatan', href: '/upt', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'upt'] },
+    { icon: ClipboardCheck, label: 'Pelaporan Lapangan UPT', href: '/upt/pelaporan', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'upt'] },
     { icon: MessageCircle, label: user?.role === 'bidang' ? 'Ruang Chat WA' : 'Ruang Chat Bidang', href: '/bidang/chat', roles: ['bidang', 'super_admin', 'admin', 'operator'] },
     { icon: AlertTriangle, label: 'Pengaduan Warga', href: '/pengaduan', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
     { icon: MessageCircle, label: 'WhatsApp Center', href: '/whatsapp', roles: ['super_admin', 'admin', 'operator'] },
@@ -71,7 +74,9 @@ export function Sidebar() {
   ];
 
   const activeRole = user?.role || 'super_admin';
-  const menuItems = activeRole === 'bidang'
+  const menuItems = activeRole === 'upt'
+    ? allMenuItems.filter((item) => item.roles.includes('upt'))
+    : activeRole === 'bidang'
     ? allMenuItems
         .filter((item) => item.roles.includes('bidang'))
         .sort((a, b) => {

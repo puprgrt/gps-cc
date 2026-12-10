@@ -223,7 +223,8 @@ export async function loadBidangChatThreads(
         const belongsToBidang =
           convBidang === targetBidang ||
           Boolean(matchedAlert) ||
-          (Boolean(matchedComplaint) && (!convBidang || convBidang === targetBidang));
+          (Boolean(matchedComplaint) &&
+            (!convBidang || convBidang === 'SEKRETARIAT' || convBidang === targetBidang));
 
         if (!belongsToBidang) continue;
 
@@ -347,79 +348,103 @@ export async function loadBidangChatThreads(
   });
 }
 
+async function postToBaileysSendMessage(
+  baileysUrl: string,
+  apiKey: string,
+  payload: Record<string, unknown>,
+  maxRetries = 2
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown>; error?: string }> {
+  for (let i = 1; i <= maxRetries; i++) {
+    try {
+      const res = await fetch(`${baileysUrl}/api/send-message`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-baileys-api-key': apiKey,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const resData = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (res.ok) {
+        return { ok: true, status: res.status, data: resData };
+      }
+
+      const errMsg = String(resData.error || 'WhatsApp gateway gagal mengirim pesan.');
+      const isConnectionErr =
+        res.status >= 500 ||
+        errMsg.toLowerCase().includes('connection closed') ||
+        errMsg.toLowerCase().includes('closed') ||
+        errMsg.toLowerCase().includes('timeout');
+
+      if (i < maxRetries && isConnectionErr) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+
+      return { ok: false, status: isConnectionErr ? 503 : res.status, data: resData, error: errMsg };
+    } catch {
+      if (i < maxRetries) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      return {
+        ok: false,
+        status: 503,
+        data: {},
+        error: 'Server WhatsApp Baileys tidak dapat dihubungi. Pastikan gateway WA aktif.',
+      };
+    }
+  }
+  return { ok: false, status: 503, data: {}, error: 'Server WhatsApp Baileys gagal mengirim pesan.' };
+}
+
 export async function sendBidangReplyViaBaileys(params: {
   targetBidang: BidangPUPR;
   conversationId: string;
   text: string;
   operatorName: string;
+  fallbackPhone?: string;
 }): Promise<{ ok: boolean; status: number; message?: BidangChatMessage; error?: string }> {
-  const { targetBidang, conversationId, text, operatorName } = params;
-  const resolved = resolveWhatsAppTarget(conversationId);
+  const { targetBidang, conversationId, text, operatorName, fallbackPhone } = params;
+  let resolved = resolveWhatsAppTarget(conversationId);
+
+  // If @lid lacked reverse mapping and we have a real Indonesian phone fallback, prefer it
+  const lidRawLeft = conversationId.replace(/^conv-/, '').split('@')[0].replace(/\D/g, '');
+  const fallbackDigits = normalizeDigits(fallbackPhone);
+  if (
+    resolved.targetJid.endsWith('@lid') &&
+    fallbackDigits.length >= 9 &&
+    fallbackDigits !== lidRawLeft &&
+    fallbackDigits.startsWith('62')
+  ) {
+    resolved = resolveWhatsAppTarget(fallbackDigits);
+  }
+
   const { url: baileysUrl, apiKey } = getBaileysServerConfig();
+  const sendRes = await postToBaileysSendMessage(baileysUrl, apiKey, {
+    to: resolved.targetJid,
+    text,
+    sender: 'operator',
+  });
 
-  let baileysData: Record<string, unknown> = {};
-  try {
-    const res = await fetch(`${baileysUrl}/api/send-message`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-baileys-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        to: resolved.targetJid,
-        text,
-        sender: 'operator',
-      }),
-    });
-
-    baileysData = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!res.ok) {
-      return {
-        ok: false,
-        status: res.status >= 500 ? 503 : res.status,
-        error: String(baileysData.error || 'WhatsApp gateway gagal mengirim pesan.'),
-      };
-    }
-  } catch {
+  if (!sendRes.ok) {
     return {
       ok: false,
-      status: 503,
-      error: 'Server WhatsApp Baileys tidak dapat dihubungi. Pastikan gateway WA aktif.',
+      status: sendRes.status,
+      error: sendRes.error || 'WhatsApp gateway gagal mengirim pesan.',
     };
   }
 
+  const baileysData = sendRes.data;
   const nowIso = new Date().toISOString();
   const savedPayload = (baileysData.saved as Record<string, unknown> | undefined) || {};
   const msgId = String(savedPayload.id || `msg-bidang-${Date.now()}`);
   const msgTimestamp = String(savedPayload.timestamp || nowIso);
 
   if (hasRealSupabaseConfig()) {
-    const supabase = getSupabaseAdmin();
-    await supabase
-      .from('wa_conversations')
-      .update({
-        last_message: text,
-        status: 'active',
-        unread_count: 0,
-        bidang: targetBidang,
-        assigned_operator: operatorName,
-        updated_at: msgTimestamp,
-      })
-      .eq('id', conversationId);
-
-    await supabase.from('wa_messages').upsert(
-      {
-        id: msgId,
-        conversation_id: conversationId,
-        sender_type: 'operator',
-        text,
-        status: 'sent',
-        timestamp: msgTimestamp,
-      },
-      { onConflict: 'id', ignoreDuplicates: true }
-    );
-
-    if (resolved.wasLidResolved) {
+    try {
+      const supabase = getSupabaseAdmin();
       await supabase
         .from('wa_conversations')
         .update({
@@ -430,16 +455,21 @@ export async function sendBidangReplyViaBaileys(params: {
           assigned_operator: operatorName,
           updated_at: msgTimestamp,
         })
-        .eq('id', resolved.originalConversationId);
+        .eq('id', conversationId);
 
-      await supabase.from('wa_messages').insert({
-        id: `${msgId}-lid`,
-        conversation_id: resolved.originalConversationId,
-        sender_type: 'operator',
-        text,
-        status: 'sent',
-        timestamp: msgTimestamp,
-      });
+      await supabase.from('wa_messages').upsert(
+        {
+          id: msgId,
+          conversation_id: conversationId,
+          sender_type: 'operator',
+          text,
+          status: 'sent',
+          timestamp: msgTimestamp,
+        },
+        { onConflict: 'id', ignoreDuplicates: true }
+      );
+    } catch (dbErr) {
+      console.warn('[BidangChatServer] WA terkirim namun gagal sinkron Supabase:', dbErr);
     }
   }
 

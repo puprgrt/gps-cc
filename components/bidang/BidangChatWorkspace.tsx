@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   MessageSquare,
   Search,
@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useBidangChat } from '@/hooks/useBidangChat';
+import { ChatFormattingToolbar } from '@/components/chat/ChatFormattingToolbar';
 import type { BidangPUPR } from '@/domain/models';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +42,7 @@ export function BidangChatWorkspace({ bidang, namaBidang }: BidangChatWorkspaceP
   const [filterMode, setFilterMode] = useState<'all' | 'pic'>('all');
   const [replyText, setReplyText] = useState('');
   const [showMobileChat, setShowMobileChat] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     void loadChat(bidang);
@@ -315,28 +317,42 @@ export function BidangChatWorkspace({ bidang, namaBidang }: BidangChatWorkspaceP
                 </div>
               )}
 
-              <form onSubmit={handleSubmitReply} className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
-                <textarea
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      void handleSubmitReply(e);
-                    }
-                  }}
-                  rows={2}
-                  placeholder={`Ketik balasan resmi ${namaBidang} ke WhatsApp pengadu...`}
-                  className="flex-1 bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0F4C81] resize-none"
-                />
-                <button
-                  type="submit"
-                  disabled={!replyText.trim() || isSending}
-                  className="px-4 py-2.5 bg-[#0F4C81] hover:bg-[#0B3B65] disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  {isSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-                  <span>{isSending ? 'Mengirim...' : 'Kirim ke WA'}</span>
-                </button>
+              <form onSubmit={handleSubmitReply} className="space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <ChatFormattingToolbar
+                    value={replyText}
+                    onChange={setReplyText}
+                    textareaRef={textareaRef}
+                  />
+                  <span className="text-[10px] text-slate-500 hidden sm:inline">
+                    <strong>Enter</strong> = Baris baru • <strong>Ctrl+Enter</strong> untuk kirim
+                  </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+                  <textarea
+                    ref={textareaRef}
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        void handleSubmitReply(e);
+                      }
+                    }}
+                    rows={3}
+                    placeholder={`Ketik balasan resmi ${namaBidang} ke WhatsApp pengadu... (Enter untuk baris baru)`}
+                    className="flex-1 bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0F4C81] resize-y min-h-[72px]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!replyText.trim() || isSending}
+                    className="px-4 py-2.5 bg-[#0F4C81] hover:bg-[#0B3B65] disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    {isSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                    <span>{isSending ? 'Mengirim...' : 'Kirim ke WA'}</span>
+                  </button>
+                </div>
               </form>
             </div>
           </>

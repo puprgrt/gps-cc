@@ -7,9 +7,10 @@ import {
   Building2, Phone, Save, RefreshCw, Send, CheckCircle2, 
   AlertTriangle, ShieldAlert, Sparkles, MessageSquare, 
   ToggleLeft, ToggleRight, Clock, User, Check, Copy, 
-  ChevronDown, ChevronUp, Play, Layers, ExternalLink, HelpCircle
+  ChevronDown, ChevronUp, Play, Layers, ExternalLink, HelpCircle, MapPin
 } from 'lucide-react';
 import { WhatsAppService } from '@/services/whatsappService';
+import { UptForwardingSubTab } from './UptForwardingSubTab';
 import type { BidangPUPR } from '@/domain/aiRouting';
 import type { 
   BidangWhatsAppContact, 
@@ -100,7 +101,7 @@ export function BidangForwardingTab() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Template Editing View
-  const [activeSubView, setActiveSubView] = useState<'contacts' | 'templates' | 'simulator' | 'history'>('contacts');
+  const [activeSubView, setActiveSubView] = useState<'contacts' | 'upt' | 'templates' | 'simulator' | 'history'>('contacts');
 
   // Test Simulator State
   const [simBidang, setSimBidang] = useState<BidangPUPR>('BINA_MARGA');
@@ -407,6 +408,18 @@ export function BidangForwardingTab() {
         </button>
 
         <button
+          onClick={() => setActiveSubView('upt')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+            activeSubView === 'upt'
+              ? 'bg-blue-600 text-white shadow-md'
+              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <MapPin className="w-4 h-4" />
+          <span>Nomor WA 42 UPT Kecamatan</span>
+        </button>
+
+        <button
           onClick={() => setActiveSubView('templates')}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeSubView === 'templates'
@@ -642,6 +655,9 @@ export function BidangForwardingTab() {
           })}
         </div>
       )}
+
+      {/* VIEW 1B: 42 UPT KECAMATAN CONTACTS */}
+      {activeSubView === 'upt' && <UptForwardingSubTab />}
 
       {/* VIEW 2: TEMPLATE SETTINGS */}
       {activeSubView === 'templates' && (

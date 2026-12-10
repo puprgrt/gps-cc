@@ -4,6 +4,7 @@ import type {
   ForwardDispatchInput, 
   ForwardDispatchResult 
 } from '../domain/whatsappIntegration';
+import type { UptForwardingSettings } from '../domain/upt';
 import { supabase } from '../lib/supabase';
 
 export class WhatsAppService {
@@ -849,6 +850,89 @@ export class WhatsAppService {
         formattedMessage: '',
         dispatchedAt: new Date().toISOString(),
         error: message
+      };
+    }
+  }
+
+  static async getUptContacts(): Promise<{
+    success: boolean;
+    data?: UptForwardingSettings;
+    error?: string;
+  }> {
+    try {
+      const res = await fetch('/api/whatsapp/upt-contacts', { cache: 'no-store' });
+      const body = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        data?: UptForwardingSettings;
+        error?: string;
+      };
+      if (res.ok && body.success) {
+        return { success: true, data: body.data };
+      }
+      return {
+        success: false,
+        error: body.error || `Gagal memuat pengaturan WA UPT Kecamatan (HTTP ${res.status}).`,
+      };
+    } catch (e: unknown) {
+      return {
+        success: false,
+        error: e instanceof Error ? e.message : 'Koneksi server gagal.',
+      };
+    }
+  }
+
+  static async saveUptContacts(
+    settings: UptForwardingSettings,
+    updatedBy?: string
+  ): Promise<{ success: boolean; data?: UptForwardingSettings; message?: string; error?: string }> {
+    try {
+      const res = await fetch('/api/whatsapp/upt-contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings, updatedBy }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        data?: UptForwardingSettings;
+        message?: string;
+        error?: string;
+      };
+      if (res.ok && body.success) {
+        return { success: true, data: body.data, message: body.message };
+      }
+      return {
+        success: false,
+        error: body.error || `Gagal menyimpan pengaturan WA UPT (HTTP ${res.status}).`,
+      };
+    } catch (e: unknown) {
+      return {
+        success: false,
+        error: e instanceof Error ? e.message : 'Koneksi server gagal.',
+      };
+    }
+  }
+
+  static async testForwardToUpt(params: {
+    targetUptId: string;
+    targetUptNomorWa: string;
+    kecamatan: string;
+    bidang?: string;
+  }): Promise<{ success: boolean; error?: string }> {
+    try {
+      const res = await fetch('/api/whatsapp/upt-contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'TEST_FORWARD',
+          ...params,
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
+      return { success: Boolean(res.ok && body.success), error: body.error };
+    } catch (e: unknown) {
+      return {
+        success: false,
+        error: e instanceof Error ? e.message : 'Gagal mengirim pesan uji coba UPT.',
       };
     }
   }
