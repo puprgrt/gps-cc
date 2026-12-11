@@ -207,7 +207,7 @@ export default function OperationsHub({ mode }: { mode: Mode }) {
   const pageTitle = mode === 'pengaduan' ? 'Pusat Pengaduan & Ruang Koordinasi' : mode === 'server' ? 'Pusat Operasional Server' : 'Pusat CCTV & Pengawasan';
   const pageDescription = mode === 'pengaduan' ? 'Kelola antrean laporan, tindak lanjut, disposisi, dan komunikasi per tiket.' : mode === 'server' ? 'Pantau ketersediaan layanan, resource host, latensi, dan waktu aktif.' : 'Pantau inventaris kamera, lokasi, status koneksi, dan tayangan yang tersedia.';
 
-  return <div className="min-h-screen bg-[#0B1120] text-[#F8FAFC]">
+  return <div className="command-center-theme min-h-screen bg-[#0B1120] text-[#F8FAFC]">
     <Header mode={mode} refreshing={refreshing} onRefresh={() => void load()} updatedAt={updatedAt}/>
     <main className="mx-auto max-w-[2200px] space-y-5 px-4 py-5 sm:px-6 sm:py-7 2xl:px-10">
       <section className="relative overflow-hidden rounded-2xl border border-[#283548] bg-gradient-to-br from-[#162033] via-[#162033] to-[#1D3461]/50 p-5 sm:p-7">
