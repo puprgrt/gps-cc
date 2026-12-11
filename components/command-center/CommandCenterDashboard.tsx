@@ -27,9 +27,9 @@ type MonitorPayload = {
 type LoadState = 'loading' | 'ready' | 'partial' | 'error';
 
 const C = {
-  blue: '#0F4C81', navy: '#0B3A63', green: '#2E7D32', gold: '#F4B400',
-  red: '#DC2626', ink: '#13263A', muted: '#64748B', line: '#E2E8F0',
-  canvas: '#F3F6FA',
+  blue: '#38BDF8', navy: '#1D3461', green: '#10B981', gold: '#F5B800',
+  red: '#EF4444', ink: '#F8FAFC', muted: '#94A3B8', line: '#283548',
+  canvas: '#0B1120',
 };
 const screens: { id: ScreenId; title: string; subtitle: string; short: string }[] = [
   { id: 'executive', title: 'Ringkasan Eksekutif', subtitle: 'Kinerja pengaduan dan isu prioritas untuk pengambilan keputusan pimpinan.', short: 'Eksekutif' },
@@ -64,8 +64,8 @@ function MetricCard({ label, value, helper, tone, icon }: {
   const toneMap = {
     blue: { stripe: 'bg-[#1D3461]', icon: 'bg-sky-500/10 text-[#F5B800]', tag: 'text-[#F5B800]' },
     green: { stripe: 'bg-[#2E7D32]', icon: 'bg-emerald-500/10 text-[#10B981]', tag: 'text-[#10B981]' },
-    gold: { stripe: 'bg-[#F5B800]', icon: 'bg-amber-500/10 text-amber-700', tag: 'text-amber-700' },
-    red: { stripe: 'bg-[#DC2626]', icon: 'bg-red-500/10 text-red-600', tag: 'text-red-600' },
+    gold: { stripe: 'bg-[#F5B800]', icon: 'bg-amber-500/10 text-amber-300', tag: 'text-amber-300' },
+    red: { stripe: 'bg-[#DC2626]', icon: 'bg-red-500/10 text-red-300', tag: 'text-red-300' },
   }[tone];
   return (
     <article className="relative min-w-0 overflow-hidden rounded-2xl border border-[#283548] bg-[#162033] p-4 shadow-[0_2px_10px_rgba(15,23,42,.035)] sm:p-5">
@@ -259,7 +259,7 @@ export default function CommandCenterDashboard() {
                 {statusLabel}
               </span>
               <button type="button" onClick={() => void loadData()} aria-label="Segarkan data" title="Segarkan data" className="rounded-lg border border-white/15 bg-[#162033]/10 p-2.5 text-white transition hover:bg-[#162033]/20"><RefreshCw className="h-4 w-4" /></button>
-              <button type="button" onClick={() => void toggleFullscreen()} className="inline-flex items-center gap-2 rounded-lg bg-[#F4B400] px-3 py-2.5 text-xs font-bold text-[#F8FAFC] transition hover:bg-amber-300">
+              <button type="button" onClick={() => void toggleFullscreen()} className="inline-flex items-center gap-2 rounded-lg bg-[#F4B400] px-3 py-2.5 text-xs font-bold text-[#0B1120] transition hover:bg-[#D9A300]">
                 {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 <span className="hidden sm:inline">{fullscreen ? 'Keluar fullscreen' : 'Mode fullscreen'}</span>
               </button>
@@ -329,14 +329,14 @@ export default function CommandCenterDashboard() {
                       <ProgressRow label="Selesai" value={stats?.selesai || 0} total={stats?.total || 0} color={C.green} />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-xl border border-red-100 bg-red-500/10 p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-red-600">Prioritas kritis</p><p className="mt-1 text-2xl font-extrabold text-[#F8FAFC]">{fmt(stats?.kritis)}</p></div>
-                      <div className="rounded-xl border border-amber-100 bg-amber-500/10 p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-amber-700">Prioritas tinggi</p><p className="mt-1 text-2xl font-extrabold text-[#F8FAFC]">{fmt(stats?.tinggi)}</p></div>
+                      <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-red-600">Prioritas kritis</p><p className="mt-1 text-2xl font-extrabold text-[#F8FAFC]">{fmt(stats?.kritis)}</p></div>
+                      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-amber-700">Prioritas tinggi</p><p className="mt-1 text-2xl font-extrabold text-[#F8FAFC]">{fmt(stats?.tinggi)}</p></div>
                       <div className="col-span-2 rounded-xl bg-[#1E293B] p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-[#94A3B8]">Prioritas normal</p><p className="mt-1 text-xl font-extrabold text-[#F8FAFC]">{fmt(stats?.normal)}</p></div>
                     </div>
                   </div>
                 </Panel>
                 <Panel title="Pengaduan terbaru" description="Lima tiket terbaru dari endpoint pengaduan." className="xl:col-span-2">
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-[#283548]">
                     {complaints.slice(0, 5).map((item, index) => (
                       <div key={item.id || item.nomorTiket || index} className="py-2.5 first:pt-0 last:pb-0">
                         <div className="flex items-center justify-between gap-2"><span className="font-mono text-[10px] font-bold text-[#F5B800]">{item.nomorTiket || 'Tiket'}</span><span className="text-[9px] text-[#64748B]">{clockText(item.createdAt)}</span></div>
@@ -442,7 +442,7 @@ export default function CommandCenterDashboard() {
                 </Panel>
                 <Panel title="Sumber dan tata kelola data" description="Transparansi asal data dan batas cakupan dashboard.">
                   <div className="space-y-3 text-[11px]">
-                    <div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" /><span className="text-[#94A3B8]">Pengaduan: endpoint GPS-CC <code className="rounded bg-[#283548] px-1">/api/pengaduan</code>.</span></div>
+                    <div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" /><span className="text-[#94A3B8]">Pengaduan: endpoint GPS-CC <code className="rounded bg-[#283548] px-1">/api/pengaduan</code>.</span></div>
                     <div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" /><span className="text-[#94A3B8]">Monitoring: <code className="rounded bg-[#283548] px-1">/api/monitoring/status</code>.</span></div>
                     <div className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><span className="text-[#94A3B8]">Proyek, GIS, PURI AI, dan SLA menunggu integrasi sumber resmi.</span></div>
                   </div>

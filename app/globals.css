@@ -140,3 +140,33 @@ body {
   fill: #64748B;
   font-size: 10px;
 }
+
+
+/* GPS-CC Command Center design tokens */
+.command-center-theme {
+  --bg-canvas: #0B1120;
+  --bg-sidebar: #0F172A;
+  --bg-card: #162033;
+  --bg-card-elevated: #1E293B;
+  --border-subtle: #283548;
+  --brand-navy: #1D3461;
+  --brand-gold: #F5B800;
+  --brand-gold-hover: #D9A300;
+  --text-on-gold: #0B1120;
+  --status-success: #10B981;
+  --status-warning: #F59E0B;
+  --status-danger: #EF4444;
+  --status-info: #38BDF8;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  color-scheme: dark;
+}
+.command-center-theme :focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+.command-center-theme ::selection {
+  color: var(--text-on-gold);
+  background: var(--brand-gold);
+}
