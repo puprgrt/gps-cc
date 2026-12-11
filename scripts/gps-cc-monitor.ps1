@@ -7,10 +7,16 @@ Add-Type -AssemblyName System.Drawing
 
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
-# Single-instance check using named Mutex
+# Single-instance check using session-local named Mutex
 $createdNew = $false
-$mutex = New-Object System.Threading.Mutex($true, 'Global\GPSCC_Desktop_Server_Monitor', [ref]$createdNew)
+$mutex = $null
+try {
+  $mutex = New-Object System.Threading.Mutex($true, 'Local\GPSCC_Desktop_Server_Monitor', [ref]$createdNew)
+} catch [System.UnauthorizedAccessException] {
+  $createdNew = $false
+}
 if (-not $createdNew) {
+  if ($mutex) { $mutex.Dispose() }
   [System.Windows.Forms.MessageBox]::Show(
     'GPS-CC Server Monitor sudah berjalan. Periksa System Tray di pojok kanan bawah.',
     'GPS-CC Monitor',
@@ -517,5 +523,7 @@ $Form.Add_Shown({
 
 $Timer.Stop()
 $TrayIcon.Dispose()
-$mutex.ReleaseMutex()
-$mutex.Dispose()
+if ($mutex) {
+  try { $mutex.ReleaseMutex() } catch {}
+  $mutex.Dispose()
+}
