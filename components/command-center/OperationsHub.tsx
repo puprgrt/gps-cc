@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   Activity, AlertCircle, AlertTriangle, ArrowUpRight, Building2, Camera,
@@ -77,7 +77,7 @@ function Header({ mode, refreshing, onRefresh, updatedAt }: { mode: Mode; refres
   </header>;
 }
 
-function Metric({ label, value, note, icon, tone = 'gold' }: { label: string; value: string | number; note: string; icon: React.ReactNode; tone?: 'gold' | 'blue' | 'green' | 'red' }) {
+function Metric({ label, value, note, icon, tone = 'gold' }: { label: string; value: string | number; note: string; icon: ReactNode; tone?: 'gold' | 'blue' | 'green' | 'red' }) {
   const styles = { gold: 'bg-[#F5B800]/10 text-[#F5B800]', blue: 'bg-sky-400/10 text-sky-300', green: 'bg-emerald-400/10 text-emerald-300', red: 'bg-red-400/10 text-red-300' };
   return <article className={panel + ' p-4 sm:p-5'}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#94A3B8]">{label}</p><p className="mt-2 text-3xl font-extrabold tracking-tight text-[#F8FAFC] tabular-nums">{value}</p><p className="mt-1 text-[10px] leading-relaxed text-[#64748B]">{note}</p></div><span className={'grid h-10 w-10 shrink-0 place-items-center rounded-xl ' + styles[tone]}>{icon}</span></div></article>;
 }
@@ -294,7 +294,12 @@ export default function OperationsHub({ mode }: { mode: Mode }) {
         {!latestHeartbeats.length ? <section className={panel + ' grid min-h-[360px] place-items-center p-8 text-center'}><div className="max-w-lg"><ShieldAlert className="mx-auto mb-4 text-amber-300" size={38}/><h3 className="text-lg font-bold">Belum ada heartbeat server</h3><p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">Panel monitoring siap menerima telemetri, tetapi belum ada agent yang mengirim CPU, memori, disk, uptime, dan latensi. Status server tidak akan diasumsikan online tanpa heartbeat.</p></div></section> :
           <section className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{latestHeartbeats.map(h => <article key={h.service_name} className={panel + ' p-5'}>
             <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-400/10 text-sky-300"><Server size={19}/></span><div className="min-w-0"><h3 className="truncate text-sm font-bold">{h.service_name}</h3><p className="mt-1 text-[10px] text-[#64748B]">{h.environment || 'Environment tidak dicantumkan'}</p></div></div><Status value={h.status}/></div>
-            <div className="mt-5 grid grid-cols-2 gap-3">{[['CPU',h.cpu_percent],['Memori',h.memory_percent],['Disk',h.disk_percent],['Latensi',h.latency_ms]].map(([label,value]) => <div key={String(label)} className="rounded-xl border border-[#283548] bg-[#0F172A] p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-[#64748B]">{label}</p><p className="mt-1 text-xl font-extrabold tabular-nums">{value == null ? '—' : value}{value == null ? '' : label === 'Latensi' ? ' ms' : '%'}</p>{typeof value === 'number' && label !== 'Latensi' && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#283548]"><div className={'h-full rounded-full ' + (value >= 90 ? 'bg-red-400' : value >= 75 ? 'bg-amber-400' : 'bg-emerald-400')} style={{width: Math.min(100,Math.max(0,value)) + '%'}}/></div>}</div>)}</div>
+            <div className="mt-5 grid grid-cols-2 gap-3">{[
+              {label:'CPU',value:h.cpu_percent,unit:'%'},
+              {label:'Memori',value:h.memory_percent,unit:'%'},
+              {label:'Disk',value:h.disk_percent,unit:'%'},
+              {label:'Latensi',value:h.latency_ms,unit:'ms'},
+            ].map(({label,value,unit}) => <div key={label} className="rounded-xl border border-[#283548] bg-[#0F172A] p-3"><p className="text-[9px] font-bold uppercase tracking-wide text-[#64748B]">{label}</p><p className="mt-1 text-xl font-extrabold tabular-nums">{value == null ? '—' : value}{value == null ? '' : ' ' + unit}</p>{typeof value === 'number' && unit === '%' && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#283548]"><div className={'h-full rounded-full ' + (value >= 90 ? 'bg-red-400' : value >= 75 ? 'bg-amber-400' : 'bg-emerald-400')} style={{width: Math.min(100,Math.max(0,value)) + '%'}}/></div>}</div>)}</div>
             <div className="mt-4 flex items-center justify-between border-t border-[#283548] pt-3 text-[10px] text-[#64748B]"><span>Uptime {h.uptime_seconds == null ? '—' : Math.floor(h.uptime_seconds / 86400) + ' hari'}</span><span>{dateTime(h.observed_at)}</span></div>
           </article>)}</section>}
         {!!data.integrations.length && <section className={panel + ' p-5'}><h3 className="font-bold">Status integrasi</h3><div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">{data.integrations.map(i => <div key={i.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#283548] bg-[#0F172A] p-3"><div><p className="text-xs font-bold">{i.display_name}</p><p className="mt-1 text-[10px] text-[#64748B]">{i.provider}</p></div><Status value={i.status}/></div>)}</div></section>}
