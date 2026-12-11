@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Node 22 · type-check and Next.js build
+    name: Node 22 · lint, type-check and build
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Lint Command Center
+        run: npx eslint app/command-center/page.tsx components/command-center/CommandCenterDashboard.tsx
       - name: Type check
         run: npm run type-check
       - name: Build Next.js
