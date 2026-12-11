@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, AlertCircle, AlertTriangle, ArrowLeft, ArrowRight, Building2,
@@ -120,6 +121,7 @@ function EmptyState({ icon, title, description, tag }: { icon: React.ReactNode; 
 }
 
 export default function CommandCenterDashboard() {
+  const pathname = usePathname();
   const [screen, setScreen] = useState<ScreenId>('executive');
   const [rotation, setRotation] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
@@ -295,32 +297,46 @@ export default function CommandCenterDashboard() {
           </div>
         </header>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#283548] bg-[#162033] px-4 py-3 sm:px-6 2xl:px-10">
-          <nav aria-label="Navigasi layar Command Center" className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-            {screens.map((item, index) => (
-              <button key={item.id} type="button" onClick={() => { setRotation(false); setScreen(item.id); }}
-                aria-current={screen === item.id ? 'page' : undefined}
-                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-bold transition sm:px-4 sm:text-xs ${screen === item.id ? 'bg-[#1D3461] text-white shadow-sm' : 'text-[#94A3B8] hover:bg-[#283548] hover:text-[#0B3A63]'}`}>
-                <span className={`flex h-5 w-5 items-center justify-center rounded-md text-[9px] ${screen === item.id ? 'bg-[#162033]/15 text-white' : 'bg-[#283548] text-[#94A3B8]'}`}>0{index + 1}</span>
-                {item.short}
+        <div className="border-b border-[#283548] bg-[#162033] px-4 py-3 sm:px-6 2xl:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label="Menu utama Command Center" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {screens.map((item, index) => (
+                  <button key={item.id} type="button" onClick={() => { setRotation(false); setScreen(item.id); }}
+                    aria-current={screen === item.id ? 'page' : undefined}
+                    className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-bold transition sm:px-3.5 sm:text-xs ${screen === item.id ? 'bg-[#1D3461] text-white shadow-sm' : 'text-[#94A3B8] hover:bg-[#283548] hover:text-white'}`}>
+                    <span className={`flex h-5 w-5 items-center justify-center rounded-md text-[9px] ${screen === item.id ? 'bg-white/15 text-white' : 'bg-[#283548] text-[#94A3B8]'}`}>0{index + 1}</span>
+                    {item.short}
+                  </button>
+                ))}
+              </div>
+              <span aria-hidden="true" className="mx-1 hidden h-7 w-px bg-[#3A4960] lg:block" />
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { href: '/command-center/pusat-pengaduan', label: 'Pusat Pengaduan & Chat' },
+                  { href: '/command-center/pusat-infrastruktur', label: 'Pusat Infrastruktur' },
+                  { href: '/command-center/operasional-server', label: 'Operasional Server' },
+                  { href: '/command-center/pusat-cctv', label: 'Pusat CCTV' },
+                ].map((item) => {
+                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  return (
+                    <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}
+                      className={`rounded-lg border px-3 py-2 text-[10px] font-semibold transition sm:text-[11px] ${active ? 'border-[#F5B800]/60 bg-[#F5B800]/10 text-[#F5B800]' : 'border-transparent text-[#94A3B8] hover:border-[#3A4960] hover:bg-[#1E293B] hover:text-white'}`}>
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </nav>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="hidden font-mono text-[10px] text-[#94A3B8] sm:inline">{String(activeIndex + 1).padStart(2, '0')} / 03</span>
+              <button type="button" onClick={() => setRotation((value) => !value)} aria-label={rotation ? 'Jeda rotasi layar' : 'Mulai rotasi layar'} className="inline-flex items-center gap-1.5 rounded-lg border border-[#3A4960] px-3 py-2 text-[10px] font-bold text-[#F8FAFC] transition hover:bg-[#1E293B] sm:text-xs">
+                {rotation ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{rotation ? 'Jeda rotasi' : 'Putar otomatis'}
               </button>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <span className="hidden font-mono text-[10px] text-[#64748B] sm:inline">{String(activeIndex + 1).padStart(2, '0')} / 03</span>
-            <button type="button" onClick={() => setRotation((value) => !value)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#283548] px-3 py-2 text-[10px] font-bold text-[#94A3B8] transition hover:bg-[#1E293B] sm:text-xs">
-              {rotation ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{rotation ? 'Jeda rotasi' : 'Putar otomatis'}
-            </button>
-            <button type="button" onClick={() => goTo(-1)} aria-label="Layar sebelumnya" className="rounded-lg border border-[#283548] p-2 text-[#94A3B8] hover:bg-[#1E293B]"><ArrowLeft className="h-3.5 w-3.5" /></button>
-            <button type="button" onClick={() => goTo(1)} aria-label="Layar berikutnya" className="rounded-lg border border-[#283548] p-2 text-[#94A3B8] hover:bg-[#1E293B]"><ArrowRight className="h-3.5 w-3.5" /></button>
+              <button type="button" onClick={() => goTo(-1)} aria-label="Layar sebelumnya" title="Layar sebelumnya" className="rounded-lg border border-[#3A4960] p-2 text-[#94A3B8] hover:bg-[#1E293B] hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /></button>
+              <button type="button" onClick={() => goTo(1)} aria-label="Layar berikutnya" title="Layar berikutnya" className="rounded-lg border border-[#3A4960] p-2 text-[#94A3B8] hover:bg-[#1E293B] hover:text-white"><ArrowRight className="h-3.5 w-3.5" /></button>
+            </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2 border-b border-[#283548] bg-[#0F172A] px-4 py-3 sm:px-6 2xl:px-10">
-          <Link href="/command-center/pusat-pengaduan" className="rounded-lg border border-[#283548] bg-[#162033] px-3 py-2 text-[10px] font-bold text-[#94A3B8] hover:border-[#F5B800] hover:text-[#F5B800]">Pusat Pengaduan & Chat</Link>
-          <Link href="/command-center/pusat-infrastruktur" className="rounded-lg border border-[#283548] bg-[#162033] px-3 py-2 text-[10px] font-bold text-[#94A3B8] hover:border-[#F5B800] hover:text-[#F5B800]">Pusat Infrastruktur</Link>
-          <Link href="/command-center/operasional-server" className="rounded-lg border border-[#283548] bg-[#162033] px-3 py-2 text-[10px] font-bold text-[#94A3B8] hover:border-[#F5B800] hover:text-[#F5B800]">Operasional Server</Link>
-          <Link href="/command-center/pusat-cctv" className="rounded-lg border border-[#283548] bg-[#162033] px-3 py-2 text-[10px] font-bold text-[#94A3B8] hover:border-[#F5B800] hover:text-[#F5B800]">Pusat CCTV</Link>
         </div>
         <div className="flex-1 px-4 py-5 sm:px-6 sm:py-6 2xl:px-10 2xl:py-8">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
