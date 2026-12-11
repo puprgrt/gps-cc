@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, AlertTriangle, ArrowLeft, ArrowRight, Building2, CheckCircle2,
-  Clock3, Expand, Gauge, Layers3, MapPinned, Maximize2, MessageCircle,
-  Minimize2, Pause, Play, RefreshCw, Server, ShieldCheck, Signal, WifiOff,
+  AlertTriangle, ArrowLeft, ArrowRight, Building2, CheckCircle2,
+  Layers3, MapPinned, Maximize2, MessageCircle, Minimize2, Pause, Play,
+  RefreshCw, Server, Signal,
 } from 'lucide-react';
 
 type ScreenId = 'executive' | 'infrastructure' | 'operations';
