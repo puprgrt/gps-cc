@@ -16,8 +16,9 @@ IF EXIST "%VS_NODE%" (
 
 REM Tunggu sebentar jika dipanggil saat auto-start agar jaringan/disk siap
 if /I "%~1"=="--auto" (
-    ping -n 6 127.0.0.1 >nul
+    ping -n 8 127.0.0.1 >nul
 )
 
-REM Jalankan Desktop GUI Server Monitor yang otomatis menyalakan & memantau kedua server (Port 3001 & 3000)
-start "" powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "%~dp0scripts\gps-cc-monitor.ps1" -AutoStartServers
+echo Membuka GPS-CC Server Monitor & Command Center...
+REM Jalankan Desktop GUI Server Monitor secara visible (Normal window) dengan auto-start server
+start "" powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Normal -STA -File "%~dp0scripts\gps-cc-monitor.ps1" -AutoStartServers

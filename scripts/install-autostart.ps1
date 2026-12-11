@@ -16,12 +16,12 @@ if (-not (Test-Path $BatchPath)) {
 
 if ($AtBoot) {
   $Action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"$BatchPath`" --auto" -WorkingDirectory $ProjectRoot
-  $Trigger = New-ScheduledTaskTrigger -AtStartup
-  $Principal = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+  $Trigger = New-ScheduledTaskTrigger -AtLogOn
+  $Principal = New-ScheduledTaskPrincipal -UserId "$env:USERNAME" -LogonType InteractiveToken -RunLevel Highest
   $Settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
 
   Register-ScheduledTask -TaskName $TaskName -Action $Action -Trigger $Trigger -Principal $Principal -Settings $Settings -Force | Out-Null
-  Write-Output "Task Scheduler '$TaskName' (AtStartup / SYSTEM) berhasil didaftarkan."
+  Write-Output "Task Scheduler '$TaskName' (AtLogOn / Interactive) berhasil didaftarkan dengan GUI Monitor."
   exit 0
 }
 
@@ -30,11 +30,11 @@ $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = $BatchPath
 $Shortcut.Arguments = '--auto'
 $Shortcut.WorkingDirectory = $ProjectRoot
-$Shortcut.WindowStyle = 7
-$Shortcut.Description = 'Auto-start GPS-CC + GUI Monitor (Baileys WA Server + Next.js Web App)'
+$Shortcut.WindowStyle = 1
+$Shortcut.Description = 'Auto-start GPS-CC + Comprehensive GUI Monitor (Baileys WA Server + Next.js Web App)'
 if (Test-Path (Join-Path $ProjectRoot 'app\favicon.ico')) {
   $Shortcut.IconLocation = (Join-Path $ProjectRoot 'app\favicon.ico')
 }
 $Shortcut.Save()
 
-Write-Output "Shortcut Startup berhasil dibuat: $ShortcutPath"
+Write-Output "Shortcut Startup berhasil dibuat dengan jendela Normal (Visible GUI): $ShortcutPath"
