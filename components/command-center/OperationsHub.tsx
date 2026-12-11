@@ -96,6 +96,11 @@ export default function OperationsHub({ mode }: { mode: Mode }) {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
   const [cameraQuery, setCameraQuery] = useState('');
+  const [dispositionDepartment, setDispositionDepartment] = useState('');
+  const [dispositionUpt, setDispositionUpt] = useState('');
+  const [dispositionDueAt, setDispositionDueAt] = useState('');
+  const [dispositionInstruction, setDispositionInstruction] = useState('');
+  const [dispatching, setDispatching] = useState(false);
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -155,6 +160,32 @@ export default function OperationsHub({ mode }: { mode: Mode }) {
     return [...grouped.values()].sort((a, b) => a.service_name.localeCompare(b.service_name));
   }, [data.heartbeats]);
   const cameras = useMemo(() => data.cameras.filter(c => !cameraQuery || [c.name, c.address, c.district, c.provider].some(v => (v || '').toLowerCase().includes(cameraQuery.toLowerCase()))), [data.cameras, cameraQuery]);
+
+  async function createDisposition() {
+    if (!selected || !dispositionDepartment.trim() || !dispositionInstruction.trim()) return;
+    setDispatching(true);
+    try {
+      const r = await fetch('/api/command-center', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          incident_id: selected,
+          department: dispositionDepartment.trim().toUpperCase(),
+          upt_code: dispositionUpt.trim() || null,
+          due_at: dispositionDueAt ? new Date(dispositionDueAt).toISOString() : null,
+          instruction: dispositionInstruction.trim(),
+        }),
+      });
+      const p = await r.json();
+      if (!r.ok || !p.success) throw new Error(p.error || 'Disposisi gagal dibuat');
+      setDispositionInstruction('');
+      setDispositionUpt('');
+      setDispositionDueAt('');
+      await Promise.all([load(), loadMessages(selected)]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Disposisi gagal dibuat');
+    } finally { setDispatching(false); }
+  }
 
   async function send() {
     if (!draft.trim() || !selected) return;
@@ -226,6 +257,24 @@ export default function OperationsHub({ mode }: { mode: Mode }) {
               {!selected && <div className="grid min-h-[220px] place-items-center text-center text-xs text-[#64748B]">Pilih salah satu tiket di antrean.</div>}
             </div>
             <div className="border-t border-[#283548] bg-[#0F172A]/70 p-4">
+              <details className="mb-3 overflow-hidden rounded-xl border border-[#F5B800]/25 bg-[#F5B800]/[.045]">
+                <summary className="cursor-pointer list-none px-3 py-3 text-xs font-extrabold text-[#F5B800]">+ Buat disposisi resmi ke Bidang / UPT</summary>
+                <div className="grid gap-2 border-t border-[#F5B800]/15 p-3 sm:grid-cols-2">
+                  <label className="text-[10px] font-semibold text-[#94A3B8]">Bidang tujuan *
+                    <input value={dispositionDepartment} onChange={e => setDispositionDepartment(e.target.value)} placeholder="Contoh: BINA MARGA" maxLength={120} className="mt-1 w-full rounded-lg border border-[#283548] bg-[#0B1120] px-3 py-2 text-xs text-[#F8FAFC] outline-none focus:border-[#F5B800]"/>
+                  </label>
+                  <label className="text-[10px] font-semibold text-[#94A3B8]">Kode UPT (opsional)
+                    <input value={dispositionUpt} onChange={e => setDispositionUpt(e.target.value)} placeholder="Kode UPT / wilayah" maxLength={80} className="mt-1 w-full rounded-lg border border-[#283548] bg-[#0B1120] px-3 py-2 text-xs text-[#F8FAFC] outline-none focus:border-[#F5B800]"/>
+                  </label>
+                  <label className="text-[10px] font-semibold text-[#94A3B8] sm:col-span-2">Batas waktu (opsional)
+                    <input type="datetime-local" value={dispositionDueAt} onChange={e => setDispositionDueAt(e.target.value)} className="mt-1 w-full rounded-lg border border-[#283548] bg-[#0B1120] px-3 py-2 text-xs text-[#F8FAFC] outline-none focus:border-[#F5B800]"/>
+                  </label>
+                  <label className="text-[10px] font-semibold text-[#94A3B8] sm:col-span-2">Instruksi / arahan tindak lanjut *
+                    <textarea value={dispositionInstruction} onChange={e => setDispositionInstruction(e.target.value)} rows={3} maxLength={5000} placeholder="Tuliskan instruksi, output yang diminta, dan tindak lanjut lapangan…" className="mt-1 w-full rounded-lg border border-[#283548] bg-[#0B1120] p-3 text-xs text-[#F8FAFC] outline-none focus:border-[#F5B800]"/>
+                  </label>
+                  <div className="flex items-center justify-between gap-2 sm:col-span-2"><span className="text-[9px] text-[#64748B]">Disposisi tersimpan sebagai penugasan dan catatan audit.</span><button type="button" disabled={dispatching || !selected || !dispositionDepartment.trim() || !dispositionInstruction.trim()} onClick={() => void createDisposition()} className="rounded-lg bg-[#F5B800] px-3 py-2 text-[10px] font-extrabold text-[#0B1120] hover:bg-[#D9A300] disabled:opacity-40">{dispatching ? 'Menyimpan…' : 'Simpan disposisi'}</button></div>
+                </div>
+              </details>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><label htmlFor="message-audience" className="text-[10px] font-bold uppercase tracking-wide text-[#94A3B8]">Tujuan pesan</label><select id="message-audience" value={audience} onChange={e => setAudience(e.target.value)} className="rounded-lg border border-[#283548] bg-[#0B1120] px-3 py-2 text-[10px] text-[#F8FAFC]"><option value="INTERNAL">Tim internal / Bidang / UPT</option><option value="REPORTER">Pelapor (catatan tersimpan, notifikasi belum aktif)</option></select></div>
               {audience === 'REPORTER' && <p className="mb-2 rounded-lg border border-amber-500/20 bg-amber-500/10 p-2 text-[10px] text-amber-200">Pesan ber-audiens pelapor disimpan sebagai catatan. Kanal notifikasi pelapor belum terhubung.</p>}
               <textarea value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void send(); }} rows={3} maxLength={5000} placeholder="Tulis arahan, disposisi, atau pembaruan tindak lanjut… (Ctrl + Enter untuk kirim)" className="w-full resize-y rounded-xl border border-[#283548] bg-[#0B1120] p-3 text-xs leading-relaxed text-[#F8FAFC] outline-none transition placeholder:text-[#64748B] focus:border-[#F5B800]"/>

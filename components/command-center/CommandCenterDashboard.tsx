@@ -233,7 +233,7 @@ export default function CommandCenterDashboard() {
   const updatedAt = lastUpdated ? lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-[#0B1120] text-[#F8FAFC]">
+    <main className="command-center-theme min-h-screen w-full overflow-x-hidden bg-[#0B1120] text-[#F8FAFC]">
       <div className="mx-auto flex min-h-screen w-full max-w-[2400px] flex-col">
         <header className="relative overflow-hidden bg-[#0F172A] px-4 py-4 text-white sm:px-6 2xl:px-10 2xl:py-5">
           <div className="pointer-events-none absolute -right-20 -top-32 h-72 w-72 rounded-full border-[36px] border-white/[.035]" />
