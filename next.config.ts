@@ -3,6 +3,11 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  allowedDevOrigins: [
+    'ais-dev-jp5kll2oalpvsurc5y6ded-532625066177.asia-east1.run.app',
+    'ais-pre-jp5kll2oalpvsurc5y6ded-532625066177.asia-east1.run.app',
+    '*.asia-east1.run.app',
+  ],
   experimental: {
     workerThreads: false,
     cpus: 1,

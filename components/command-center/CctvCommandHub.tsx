@@ -36,10 +36,10 @@ const GRID_CLASS: Record<GridDensity, string> = {
 };
 
 function CameraViewport({ camera }: { camera: CommandCenterCameraRecord }) {
-  const url = (camera.playback_url || '').trim();
+  const rawUrl = (camera.playback_url || '').trim();
   const streamType = (camera.stream_type || 'HLS').toUpperCase();
 
-  if (!url) {
+  if (!rawUrl) {
     return (
       <div className="flex aspect-video w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-4 text-center text-xs text-[var(--cc-text-muted)]">
         <Video size={22} className="mb-1.5 text-[var(--cc-text-faint)]" />
@@ -48,12 +48,16 @@ function CameraViewport({ camera }: { camera: CommandCenterCameraRecord }) {
     );
   }
 
+  const proxiedUrl = rawUrl.startsWith('http')
+    ? `/api/command-center/cctv-proxy?url=${encodeURIComponent(rawUrl)}`
+    : rawUrl;
+
   if (streamType === 'MJPEG' || streamType === 'SNAPSHOT') {
     return (
       <div className="aspect-video w-full overflow-hidden rounded-lg border border-[var(--cc-border)] bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={url}
+          src={proxiedUrl}
           alt={camera.name}
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover"
@@ -65,7 +69,7 @@ function CameraViewport({ camera }: { camera: CommandCenterCameraRecord }) {
   return (
     <div className="aspect-video w-full overflow-hidden rounded-lg border border-[var(--cc-border)] bg-black">
       <video
-        src={url}
+        src={proxiedUrl}
         controls
         muted
         playsInline
@@ -418,6 +422,7 @@ export default function CctvCommandHub() {
                   className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
                 >
                   <option value="HLS">HLS (.m3u8 / video)</option>
+                  <option value="MP4">MP4 (Stream Langsung)</option>
                   <option value="MJPEG">MJPEG</option>
                   <option value="SNAPSHOT">SNAPSHOT GAMBAR</option>
                 </select>
