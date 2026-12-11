@@ -10,8 +10,6 @@ import {
   MessageCircle,
   Share2,
   PieChart,
-  Map,
-  AlertTriangle,
   Activity,
   Settings,
   Bot,
