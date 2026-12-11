@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Lint Command Center
-        run: npx eslint app/command-center/page.tsx components/command-center/CommandCenterDashboard.tsx
+        run: npx eslint app/command-center components/command-center
       - name: Type check
         run: npm run type-check
       - name: Build Next.js
