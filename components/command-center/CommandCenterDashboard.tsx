@@ -18,7 +18,6 @@ type ComplaintStats = {
   total: number; kritis: number; tinggi: number; normal: number;
   pending: number; diproses: number; selesai: number;
 };
-type ComplaintPayload = { success?: boolean; stats?: ComplaintStats; data?: Complaint[]; error?: string };
 type MonitorPayload = {
   bothOnline?: boolean;
   web?: { online?: boolean; uptimeSeconds?: number; rssMb?: number; checkedAt?: string };
@@ -138,21 +137,46 @@ export default function CommandCenterDashboard() {
 
   const loadData = useCallback(async () => {
     const [complaintResult, monitorResult] = await Promise.allSettled([
-      fetch('/api/pengaduan?limit=12', { cache: 'no-store' }),
+      fetch('/api/command-center', { cache: 'no-store' }),
       fetch('/api/monitoring/status', { cache: 'no-store' }),
     ]);
     let gotAnyData = false;
     const errors: string[] = [];
     if (complaintResult.status === 'fulfilled' && complaintResult.value.ok) {
       try {
-        const payload = await complaintResult.value.json() as ComplaintPayload;
-        if (payload.success && payload.stats) {
-          setStats(payload.stats);
-          setComplaints(Array.isArray(payload.data) ? payload.data : []);
+        const payload = await complaintResult.value.json() as {
+          success?: boolean;
+          data?: { incidents?: Array<Record<string, unknown>> };
+          error?: string;
+        };
+        if (payload.success && Array.isArray(payload.data?.incidents)) {
+          const rows = payload.data.incidents;
+          const normalized: Complaint[] = rows.map((row) => ({
+            id: String(row.id || ''),
+            nomorTiket: String(row.ticket_number || ''),
+            judul: String(row.title || ''),
+            lokasi: String(row.address || ''),
+            kecamatan: String(row.district || ''),
+            kategori: String(row.category || 'UMUM'),
+            bidangLabel: String(row.department || ''),
+            status: String(row.status || ''),
+            prioritas: String(row.priority || ''),
+            createdAt: String(row.created_at || ''),
+          }));
+          setComplaints(normalized.slice(0, 12));
+          setStats({
+            total: rows.length,
+            kritis: rows.filter((row) => row.priority === 'KRITIS').length,
+            tinggi: rows.filter((row) => row.priority === 'TINGGI').length,
+            normal: rows.filter((row) => ['NORMAL', 'RENDAH'].includes(String(row.priority))).length,
+            pending: rows.filter((row) => ['PENDING', 'VERIFIKASI'].includes(String(row.status))).length,
+            diproses: rows.filter((row) => ['DIDISPOSISIKAN', 'DIPROSES'].includes(String(row.status))).length,
+            selesai: rows.filter((row) => row.status === 'SELESAI').length,
+          });
           gotAnyData = true;
         } else errors.push(payload.error || 'Data pengaduan tidak dapat dibaca.');
-      } catch { errors.push('Respons data pengaduan tidak valid.'); }
-    } else errors.push('Endpoint pengaduan tidak dapat dijangkau.');
+      } catch { errors.push('Respons data Command Center tidak valid.'); }
+    } else errors.push('Endpoint data Command Center tidak dapat dijangkau.');
     if (monitorResult.status === 'fulfilled' && monitorResult.value.ok) {
       try {
         const payload = await monitorResult.value.json() as { success?: boolean; data?: MonitorPayload; error?: string };
