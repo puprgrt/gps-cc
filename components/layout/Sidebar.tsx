@@ -49,6 +49,7 @@ export function Sidebar() {
 
   const allMenuItems = [
     { icon: Home, label: 'Dashboard Utama', href: '/', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
+    { icon: Activity, label: 'Command Center Terpadu', href: '/command-center', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
     { icon: Crown, label: user?.role === 'kepala_dinas' ? 'Dashboard Kadis' : user?.role === 'sekretaris_dinas' ? 'Dashboard Sekdis' : 'Dashboard Pimpinan', href: '/pimpinan', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas'] },
     { icon: Layers, label: user?.role === 'bidang' ? `Portal ${bidangLabel}` : 'Portal 7 Bidang', href: '/bidang', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
     { icon: MapPin, label: user?.role === 'upt' ? `Portal UPT ${user.kecamatan || ''}`.trim() : 'Portal UPT Kecamatan', href: '/upt', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'upt'] },
