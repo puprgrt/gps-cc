@@ -1,170 +1,60 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { createClient } from '@supabase/supabase-js';
 import { auth } from '@/auth';
-import type { ComplaintTicket, ComplaintStats } from '@/domain/models';
+import type { ComplaintTicket, ComplaintStats } from '@/domain/complaint';
 
-const DATA_DIR = path.resolve(process.cwd(), 'server/data');
-const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
-
-function getComplaintsFromFile(): ComplaintTicket[] {
-  try {
-    if (!fs.existsSync(COMPLAINTS_FILE)) {
-      return [];
-    }
-    const content = fs.readFileSync(COMPLAINTS_FILE, 'utf8');
-    return JSON.parse(content) as ComplaintTicket[];
-  } catch (error) {
-    console.error('[API Pengaduan] Gagal membaca data dari file lokal:', error);
-    return [];
-  }
+export const dynamic = 'force-dynamic';
+const allowedRoles = ['super_admin','admin','kepala_dinas','sekretaris_dinas','operator','bidang','upt'];
+type Actor = {id?:string;name?:string;email?:string;role?:string;bidang?:string;kecamatan?:string};
+function db(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw new Error('Supabase service role is not configured');return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})}
+async function actor():Promise<Actor|null>{const s=await auth();const u=s?.user as Actor|undefined;return u?.id&&allowedRoles.includes(String(u.role||''))?u:null}
+function toLegacy(row:Record<string,any>):ComplaintTicket {
+ const p=(row.legacy_payload&&typeof row.legacy_payload==='object'?row.legacy_payload:{}) as Record<string,any>;
+ const status=['PENDING','DIPROSES','SELESAI','DITOLAK'].includes(p.status)?p.status:
+  row.status==='SELESAI'?'SELESAI':row.status==='DITOLAK'?'DITOLAK':row.status==='PENDING'||row.status==='VERIFIKASI'?'PENDING':'DIPROSES';
+ return {...p,id:row.legacy_id||row.id,nomorTiket:row.ticket_number,pelapor:row.reporter_name,nomorKontak:row.reporter_phone||'',
+ lokasi:row.address,kecamatan:row.district||p.kecamatan||'',judul:row.title,deskripsi:row.description,bidang:row.department,
+ bidangLabel:p.bidangLabel||row.department,kategori:row.category,prioritas:row.priority,status,
+ createdAt:row.created_at,updatedAt:row.updated_at,source:row.source||p.source||'MANUAL'} as ComplaintTicket;
 }
-
-function writeComplaintsToFile(data: ComplaintTicket[]): boolean {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(COMPLAINTS_FILE, JSON.stringify(data, null, 2), 'utf8');
-    return true;
-  } catch (error) {
-    console.error('[API Pengaduan] Gagal menulis data ke file lokal:', error);
-    return false;
-  }
+export async function GET(req:NextRequest){
+ const user=await actor();if(!user)return NextResponse.json({success:false,error:'Unauthorized'},{status:401});
+ try{
+  const params=new URL(req.url).searchParams,status=params.get('status'),bidang=params.get('bidang'),prioritas=params.get('prioritas'),search=(params.get('search')||'').toLowerCase();
+  const requestedLimit=Number(params.get('limit')||1000);const limit=Number.isFinite(requestedLimit)?Math.min(Math.max(requestedLimit,1),1000):1000;
+  const client=db();let query=client.from('cc_incidents').select('*').order('created_at',{ascending:false}).limit(1000);
+  if(user.role==='bidang')query=query.eq('department',String(user.bidang||'').trim().toUpperCase());
+  if(user.role==='upt')query=query.eq('district',String(user.kecamatan||'').trim());
+  const {data,error}=await query;if(error)throw error;
+  const all=(data||[]).map(row=>toLegacy(row as Record<string,any>));
+  const stats:ComplaintStats={total:all.length,kritis:all.filter(x=>x.prioritas==='KRITIS').length,tinggi:all.filter(x=>x.prioritas==='TINGGI').length,normal:all.filter(x=>['NORMAL','RENDAH'].includes(x.prioritas)).length,pending:all.filter(x=>x.status==='PENDING').length,diproses:all.filter(x=>x.status==='DIPROSES').length,selesai:all.filter(x=>x.status==='SELESAI').length,byBidang:{}};
+  all.forEach(x=>{const key=x.bidang||'UMUM';stats.byBidang[key]=(stats.byBidang[key]||0)+1});
+  let filtered=all;
+  if(status&&status!=='SEMUA')filtered=filtered.filter(x=>x.status.toLowerCase()===status.toLowerCase());
+  if(bidang&&bidang!=='SEMUA')filtered=filtered.filter(x=>x.bidang.toUpperCase()===bidang.toUpperCase());
+  if(prioritas&&prioritas!=='SEMUA')filtered=filtered.filter(x=>x.prioritas.toUpperCase()===prioritas.toUpperCase());
+  if(search)filtered=filtered.filter(x=>[x.nomorTiket,x.pelapor,x.lokasi,x.judul,x.nomorKontak].some(v=>String(v||'').toLowerCase().includes(search)));
+  return NextResponse.json({success:true,total:filtered.length,stats,data:filtered.slice(0,limit)},{headers:{'Cache-Control':'private, no-store, max-age=0'}});
+ }catch(e){console.error('[API Pengaduan] GET',e);return NextResponse.json({success:false,error:'Gagal mengambil data pengaduan dari database.'},{status:503})}
 }
-
-export async function GET(req: NextRequest) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const status = searchParams.get('status');
-    const bidang = searchParams.get('bidang');
-    const prioritas = searchParams.get('prioritas');
-    const search = searchParams.get('search');
-    const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : undefined;
-
-    let complaints = getComplaintsFromFile();
-
-    // Jika login dengan role 'bidang', otomatis batasi ke tiket bidang miliknya
-    const session = await auth();
-    const sessionUser = session?.user as unknown as { role?: string; bidang?: string } | undefined;
-    const isBidangRole = sessionUser?.role === 'bidang' && Boolean(sessionUser?.bidang);
-    const scopedBidang = isBidangRole ? String(sessionUser?.bidang).trim().toUpperCase() : null;
-
-    if (scopedBidang) {
-      complaints = complaints.filter((c) => (c.bidang || 'SEKRETARIAT').toUpperCase() === scopedBidang);
-    }
-
-    // Hitung statistik lengkap
-    const stats: ComplaintStats = {
-      total: complaints.length,
-      kritis: complaints.filter((c) => c.prioritas === 'KRITIS').length,
-      tinggi: complaints.filter((c) => c.prioritas === 'TINGGI').length,
-      normal: complaints.filter((c) => c.prioritas === 'NORMAL' || c.prioritas === 'RENDAH').length,
-      pending: complaints.filter((c) => c.status === 'PENDING').length,
-      diproses: complaints.filter((c) => c.status === 'DIPROSES').length,
-      selesai: complaints.filter((c) => c.status === 'SELESAI').length,
-      byBidang: {},
-    };
-
-    complaints.forEach((c) => {
-      const b = c.bidang || 'UMUM';
-      stats.byBidang[b] = (stats.byBidang[b] || 0) + 1;
-    });
-
-    // Terapkan filter
-    if (status && status !== 'SEMUA') {
-      complaints = complaints.filter((c) => c.status.toLowerCase() === status.toLowerCase());
-    }
-    if (bidang && bidang !== 'SEMUA') {
-      complaints = complaints.filter((c) => c.bidang.toUpperCase() === bidang.toUpperCase());
-    }
-    if (prioritas && prioritas !== 'SEMUA') {
-      complaints = complaints.filter((c) => c.prioritas.toUpperCase() === prioritas.toUpperCase());
-    }
-    if (search) {
-      const q = search.toLowerCase();
-      complaints = complaints.filter(
-        (c) =>
-          c.nomorTiket.toLowerCase().includes(q) ||
-          c.pelapor.toLowerCase().includes(q) ||
-          c.lokasi.toLowerCase().includes(q) ||
-          c.judul.toLowerCase().includes(q) ||
-          (c.nomorKontak && c.nomorKontak.includes(q))
-      );
-    }
-
-    // Urutkan dari yang terbaru
-    complaints.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
-    if (limit && limit > 0) {
-      complaints = complaints.slice(0, limit);
-    }
-
-    return NextResponse.json({
-      success: true,
-      total: complaints.length,
-      stats,
-      data: complaints,
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Terjadi kesalahan internal.';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
-  }
-}
-
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    if (!body.pelapor || !body.judul || !body.lokasi) {
-      return NextResponse.json(
-        { success: false, error: 'Data pelapor, judul, dan lokasi wajib diisi.' },
-        { status: 400 }
-      );
-    }
-
-    const complaints = getComplaintsFromFile();
-    const now = new Date();
-    const seq = complaints.length + 1;
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    const nomorTiket = `TKT-${yyyy}${mm}${dd}-${String(seq).padStart(3, '0')}`;
-
-    const newTicket: ComplaintTicket = {
-      id: `tkt-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      nomorTiket,
-      pelapor: body.pelapor,
-      nomorKontak: body.nomorKontak || '',
-      lokasi: body.lokasi,
-      kecamatan: body.kecamatan || 'Garut Kota',
-      judul: body.judul,
-      deskripsi: body.deskripsi || body.judul,
-      pesanLaporan: body.pesanLaporan || undefined,
-      bidang: body.bidang || 'SEKRETARIAT',
-      bidangLabel: body.bidangLabel || body.bidang || 'Sekretariat',
-      kategori: body.kategori || 'Pengaduan Layanan',
-      prioritas: body.prioritas || 'NORMAL',
-      status: 'PENDING',
-      langkahPenanganan: body.langkahPenanganan || 'Menunggu verifikasi operator bidang.',
-      ringkasanBot: body.ringkasanBot || undefined,
-      assignedOperator: body.assignedOperator || 'Operator Command Center',
-      catatanPetugas: body.catatanPetugas || 'Tiket dibuat secara manual oleh operator.',
-      sourceLinks: Array.isArray(body.sourceLinks) && body.sourceLinks.length > 0 ? body.sourceLinks : undefined,
-      createdAt: now.toISOString(),
-      updatedAt: now.toISOString(),
-      source: body.source || 'MANUAL',
-    };
-
-    complaints.unshift(newTicket);
-    writeComplaintsToFile(complaints);
-
-    return NextResponse.json({
-      success: true,
-      message: 'Tiket pengaduan berhasil didaftarkan.',
-      data: newTicket,
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Terjadi kesalahan internal.';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
-  }
+export async function POST(req:NextRequest){
+ try{
+  const body=await req.json() as Partial<ComplaintTicket>;
+  if(!body.pelapor||!body.judul||!body.lokasi)return NextResponse.json({success:false,error:'Data pelapor, judul, dan lokasi wajib diisi.'},{status:400});
+  const now=new Date().toISOString();const ticket=body.nomorTiket||'TKT-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Date.now().toString().slice(-8);
+  const legacyId=body.id||'tkt-'+Date.now()+'-'+Math.floor(Math.random()*1000);
+  const department=String(body.bidang||'SEKRETARIAT').toUpperCase();
+  const source=body.source||'MANUAL';
+  const payload={...body,id:legacyId,nomorTiket:ticket,createdAt:body.createdAt||now,updatedAt:now,status:'PENDING'};
+  const client=db();
+  const {data,error}=await client.from('cc_incidents').insert({
+   legacy_id:legacyId,legacy_payload:payload,ticket_number:ticket,reporter_name:body.pelapor,
+   reporter_phone:body.nomorKontak||null,title:body.judul,description:body.deskripsi||body.pesanLaporan||body.judul,
+   category:body.kategori||'Pengaduan Layanan',department,priority:['RENDAH','NORMAL','TINGGI','KRITIS'].includes(String(body.prioritas))?body.prioritas:'NORMAL',
+   status:'PENDING',address:body.lokasi,district:body.kecamatan||null,source,created_at:body.createdAt||now,updated_at:now
+  }).select('*').single();
+  if(error)throw error;
+  const result=toLegacy(data as Record<string,any>);
+  return NextResponse.json({success:true,message:'Tiket pengaduan berhasil didaftarkan.',data:result},{status:201});
+ }catch(e){console.error('[API Pengaduan] POST',e);return NextResponse.json({success:false,error:'Tiket gagal disimpan ke database.'},{status:503})}
 }

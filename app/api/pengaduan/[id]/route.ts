@@ -1,188 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { createClient } from '@supabase/supabase-js';
 import { auth } from '@/auth';
-import type { ComplaintTicket, ComplaintStatus } from '@/domain/models';
 import { resolveWhatsAppTarget } from '@/lib/whatsappTargetResolver';
-
-const DATA_DIR = path.resolve(process.cwd(), 'server/data');
-const COMPLAINTS_FILE = path.join(DATA_DIR, 'puri_complaints.json');
-
-function getComplaintsFromFile(): ComplaintTicket[] {
-  try {
-    if (!fs.existsSync(COMPLAINTS_FILE)) return [];
-    return JSON.parse(fs.readFileSync(COMPLAINTS_FILE, 'utf8')) as ComplaintTicket[];
-  } catch {
-    return [];
-  }
+export const dynamic='force-dynamic';
+const roles=['super_admin','admin','kepala_dinas','sekretaris_dinas','operator','bidang','upt'];
+type User={id?:string;name?:string;email?:string;role?:string;bidang?:string;kecamatan?:string};
+function db(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw new Error('Supabase service role is not configured');return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})}
+async function actor(){const s=await auth();const u=s?.user as User|undefined;return u?.id&&roles.includes(String(u.role||''))?u:null}
+function legacy(row:Record<string,unknown>){const p=(row.legacy_payload&&typeof row.legacy_payload==='object'?row.legacy_payload:{}) as Record<string,unknown>;return {...p,id:row.legacy_id||row.id,nomorTiket:row.ticket_number,pelapor:row.reporter_name,nomorKontak:row.reporter_phone||'',lokasi:row.address,kecamatan:row.district||p.kecamatan||'',judul:row.title,deskripsi:row.description,bidang:row.department,kategori:row.category,prioritas:row.priority,status:row.status==='SELESAI'?'SELESAI':row.status==='DITOLAK'?'DITOLAK':row.status==='PENDING'||row.status==='VERIFIKASI'?'PENDING':'DIPROSES',createdAt:row.created_at,updatedAt:row.updated_at,source:row.source||p.source||'MANUAL'};}
+async function findTicket(id:string){
+ const client=db();
+ let result=await client.from('cc_incidents').select('*').eq('legacy_id',id).maybeSingle();
+ if(!result.data&&!result.error)result=await client.from('cc_incidents').select('*').eq('ticket_number',id).maybeSingle();
+ if(!result.data&&!result.error&&/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id))result=await client.from('cc_incidents').select('*').eq('id',id).maybeSingle();
+ return result;
 }
-
-function writeComplaintsToFile(data: ComplaintTicket[]): boolean {
-  try {
-    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(COMPLAINTS_FILE, JSON.stringify(data, null, 2), 'utf8');
-    return true;
-  } catch {
-    return false;
-  }
+export async function GET(_req:NextRequest,{params}:{params:Promise<{id:string}>}){
+ const user=await actor();if(!user)return NextResponse.json({success:false,error:'Unauthorized'},{status:401});
+ try{const {id}=await params;const {data,error}=await findTicket(id);if(error)throw error;if(!data)return NextResponse.json({success:false,error:'Tiket pengaduan tidak ditemukan.'},{status:404});
+ if(user.role==='bidang'&&data.department!==String(user.bidang||'').toUpperCase())return NextResponse.json({success:false,error:'Forbidden'},{status:403});
+ if(user.role==='upt'&&data.district!==String(user.kecamatan||''))return NextResponse.json({success:false,error:'Forbidden'},{status:403});
+ return NextResponse.json({success:true,data:legacy(data as Record<string,unknown>)},{headers:{'Cache-Control':'private, no-store'}})
+ }catch(e){console.error('[API Pengaduan] GET detail',e);return NextResponse.json({success:false,error:'Gagal mengambil detail tiket.'},{status:503})}
 }
-
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const complaints = getComplaintsFromFile();
-    const item = complaints.find((c) => c.id === id || c.nomorTiket === id);
-
-    if (!item) {
-      return NextResponse.json(
-        { success: false, error: 'Tiket pengaduan tidak ditemukan.' },
-        { status: 404 }
-      );
-    }
-
-    return NextResponse.json({ success: true, data: item });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Terjadi kesalahan internal.';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}){
+ const user=await actor();if(!user)return NextResponse.json({success:false,error:'Unauthorized'},{status:401});
+ try{
+  const {id}=await params;const body=await req.json() as Record<string,unknown>;const {data:ticket,error:lookupError}=await findTicket(id);
+  if(lookupError)throw lookupError;if(!ticket)return NextResponse.json({success:false,error:'Tiket pengaduan tidak ditemukan.'},{status:404});
+  if(user.role==='bidang'&&ticket.department!==String(user.bidang||'').toUpperCase())return NextResponse.json({success:false,error:'Anda hanya dapat memperbarui tiket bidang Anda.'},{status:403});
+  if(user.role==='upt'&&ticket.district!==String(user.kecamatan||''))return NextResponse.json({success:false,error:'Anda hanya dapat memperbarui tiket wilayah Anda.'},{status:403});
+  const allowed=['PENDING','VERIFIKASI','DIDISPOSISIKAN','DIPROSES','SELESAI','DITOLAK'];
+  const status=body.status?String(body.status).toUpperCase():String(ticket.status);
+  if(!allowed.includes(status))return NextResponse.json({success:false,error:'Status tiket tidak valid.'},{status:400});
+  const payload=(ticket.legacy_payload&&typeof ticket.legacy_payload==='object'?ticket.legacy_payload:{}) as Record<string,unknown>;
+  const now=new Date().toISOString();const note=body.catatanPetugas===undefined?payload.catatanPetugas:String(body.catatanPetugas);
+  const updatedPayload={...payload,status:status==='DIDISPOSISIKAN'?'DIPROSES':status==='VERIFIKASI'?'PENDING':status,catatanPetugas:note,updatedAt:now,
+   ...(body.assignedOperator!==undefined?{assignedOperator:body.assignedOperator}:{}),
+   ...(body.tindakLanjut?{tindakLanjut:body.tindakLanjut}:{}),
+   ...(Array.isArray(body.buktiLampiran)?{buktiLampiran:[...(Array.isArray(payload.buktiLampiran)?payload.buktiLampiran:[]),...body.buktiLampiran as unknown[]]}:{})};
+  const client=db();const {data:updated,error}=await client.from('cc_incidents').update({status,legacy_payload:updatedPayload,updated_at:now,resolved_at:status==='SELESAI'?now:null}).eq('id',ticket.id).select('*').single();
+  if(error)throw error;
+  if(note){const {error:msgError}=await client.from('cc_incident_messages').insert({incident_id:ticket.id,sender_user_id:user.id,sender_name:user.name||user.email||'Petugas',sender_role:user.role||'operator',audience:'INTERNAL',message_type:'STATUS',body:String(note)});if(msgError)throw msgError}
+  await client.from('cc_audit_events').insert({actor_user_id:user.id,actor_name:user.name||user.email,action:'UPDATE_INCIDENT_STATUS',entity_type:'incident',entity_id:String(ticket.id),before_data:{status:ticket.status},after_data:{status,catatanPetugas:note}});
+  if(body.notifyCitizen&&ticket.reporter_phone){
+   const base=process.env.BAILEYS_API_URL;const key=process.env.BAILEYS_API_KEY;
+   if(base&&key){const item=legacy(updated as Record<string,unknown>);const target=resolveWhatsAppTarget(String(payload.conversationId||ticket.reporter_phone));const to=target.resolvedPhone||target.targetJid;
+    const labels:Record<string,string>={SELESAI:'SELESAI',DIPROSES:'SEDANG DIPROSES',DIDISPOSISIKAN:'DITERUSKAN KE TIM',DITOLAK:'DITOLAK',PENDING:'MENUNGGU VERIFIKASI',VERIFIKASI:'DALAM VERIFIKASI'};
+    const textMessage='PURI PUPR Garut\nNomor tiket: '+String(ticket.ticket_number)+'\nStatus: '+(labels[status]||status)+'\n'+(note?'Catatan: '+String(note):'');
+    try{await fetch(base.replace(/\/$/,'')+'/api/send-message',{method:'POST',headers:{'Content-Type':'application/json','x-baileys-api-key':key},body:JSON.stringify({to,text:textMessage,sender:'operator'})})}catch(sendError){console.error('[API Pengaduan] WhatsApp notification failed',sendError)}
+   }
   }
-}
-
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const body = await req.json();
-    const complaints = getComplaintsFromFile();
-    const index = complaints.findIndex((c) => c.id === id || c.nomorTiket === id);
-
-    if (index === -1) {
-      return NextResponse.json(
-        { success: false, error: 'Tiket pengaduan tidak ditemukan.' },
-        { status: 404 }
-      );
-    }
-
-    const item = complaints[index];
-
-    const session = await auth();
-    const sessionUser = session?.user as unknown as { name?: string; role?: string; bidang?: string } | undefined;
-    if (sessionUser?.role === 'bidang') {
-      const userBidang = String(sessionUser.bidang || 'SEKRETARIAT').trim().toUpperCase();
-      const ticketBidang = String(item.bidang || 'SEKRETARIAT').trim().toUpperCase();
-      if (ticketBidang !== userBidang) {
-        return NextResponse.json(
-          { success: false, error: 'Anda hanya dapat menjawab dan memperbarui pengaduan milik bidang Anda sendiri.' },
-          { status: 403 }
-        );
-      }
-    }
-
-    if (body.status) {
-      item.status = body.status.toUpperCase() as ComplaintStatus;
-    }
-    if (body.catatanPetugas !== undefined) {
-      item.catatanPetugas = body.catatanPetugas;
-    }
-    if (body.assignedOperator !== undefined) {
-      item.assignedOperator = body.assignedOperator;
-    }
-    if (body.tindakLanjut) {
-      item.tindakLanjut = {
-        jawabanPetugas: body.tindakLanjut.jawabanPetugas || body.catatanPetugas || 'Laporan telah ditindaklanjuti dan diselesaikan.',
-        namaPetugas: body.tindakLanjut.namaPetugas || body.assignedOperator || 'Staf Dinas PUPR',
-        nomorKontakPetugas: body.tindakLanjut.nomorKontakPetugas || '',
-        waktuSelesai: body.tindakLanjut.waktuSelesai || new Date().toISOString(),
-        buktiLampiran: body.tindakLanjut.buktiLampiran || body.buktiLampiran || [],
-        channel: body.tindakLanjut.channel || 'COMMAND_CENTER'
-      };
-      if (body.tindakLanjut.buktiLampiran && Array.isArray(body.tindakLanjut.buktiLampiran)) {
-        item.buktiLampiran = [...(item.buktiLampiran || []), ...body.tindakLanjut.buktiLampiran];
-      }
-    } else if (body.buktiLampiran && Array.isArray(body.buktiLampiran)) {
-      item.buktiLampiran = [...(item.buktiLampiran || []), ...body.buktiLampiran];
-    }
-    item.updatedAt = new Date().toISOString();
-
-    complaints[index] = item;
-    writeComplaintsToFile(complaints);
-
-    // Kirim notifikasi otomatis ke WhatsApp pelapor jika diminta
-    if (body.notifyCitizen && item.nomorKontak) {
-      try {
-        const baileysUrl = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
-        const apiKey = String(process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026').replace(/^["']|["']$/g, '').trim();
-        
-        const statusMap: Record<string, string> = {
-          SELESAI: '✅ SELESAI',
-          DIPROSES: '🔄 SEDANG DIPROSES',
-          DITOLAK: '❌ DITOLAK',
-          PENDING: '⏳ MENUNGGU VERIFIKASI',
-        };
-        const statusLabel = statusMap[item.status] || item.status;
-
-        const notifText = `🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\nKpd. Yth. *${item.pelapor}*\n\nBerikut perkembangan status laporan pengaduan Anda:\n📋 *Nomor Tiket:* ${item.nomorTiket}\n📍 *Lokasi:* ${item.lokasi}\n⚡ *Status:* *${statusLabel}*\n${item.catatanPetugas ? `📝 *Catatan Petugas:* ${item.catatanPetugas}\n` : ''}\nTerima kasih atas kepedulian Anda dalam menjaga fasilitas dan infrastruktur Kabupaten Garut. Laporan Anda ditangani oleh *${item.assignedOperator || 'Tim Teknis Dinas PUPR Garut'}*. 🙏`;
-
-        // Format nomor telepon / resolve LID jika berasal dari WhatsApp v7
-        const resolvedWa = resolveWhatsAppTarget(item.conversationId || item.nomorKontak);
-        const targetTo = resolvedWa.resolvedPhone || resolvedWa.targetJid;
-        const firstNewImage = Array.isArray(body.tindakLanjut?.buktiLampiran)
-          ? body.tindakLanjut.buktiLampiran.find(
-              (att: { type?: string; base64?: string; url?: string; fileName?: string }) =>
-                att && att.type === 'image' && (att.base64 || att.url)
-            )
-          : null;
-
-        if (firstNewImage) {
-          await fetch(`${baileysUrl}/api/send-media`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-baileys-api-key': apiKey,
-            },
-            body: JSON.stringify({
-              to: targetTo,
-              mediaType: 'image',
-              mediaData: firstNewImage.base64 || firstNewImage.url,
-              caption: notifText,
-              fileName: firstNewImage.fileName || `Bukti_${item.nomorTiket}.jpg`,
-              sender: 'operator',
-            }),
-          }).catch((err) => {
-            console.warn('[API Pengaduan] Gagal mengirim media notifikasi WA:', err.message);
-          });
-        } else {
-          await fetch(`${baileysUrl}/api/send-message`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-baileys-api-key': apiKey,
-            },
-            body: JSON.stringify({
-              to: targetTo,
-              text: notifText,
-              sender: 'operator',
-            }),
-          }).catch((err) => {
-            console.warn('[API Pengaduan] Gagal mengirim pesan notifikasi WA:', err.message);
-          });
-        }
-      } catch (notifErr: any) {
-        console.warn('[API Pengaduan] Exception saat memicu notifikasi WA:', notifErr.message);
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Status tiket pengaduan berhasil diperbarui.',
-      data: item,
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Terjadi kesalahan internal.';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
-  }
+  return NextResponse.json({success:true,message:'Status tiket berhasil diperbarui.',data:legacy(updated as Record<string,unknown>)});
+ }catch(e){console.error('[API Pengaduan] PATCH',e);return NextResponse.json({success:false,error:'Gagal memperbarui tiket di database.'},{status:503})}
 }
