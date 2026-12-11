@@ -1,3 +1,9 @@
-import OperationsHub from '@/components/command-center/OperationsHub';
-export const metadata={title:'Pusat CCTV | GPS-CC'};
-export default function Page(){return <OperationsHub mode="cctv"/>;}
+import CctvCommandHub from '@/components/command-center/CctvCommandHub';
+
+export const metadata = {
+  title: 'Pusat CCTV & Pengawasan | PUPR Command Center',
+};
+
+export default function PusatCctvPage() {
+  return <CctvCommandHub />;
+}

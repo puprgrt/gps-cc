@@ -142,31 +142,91 @@ body {
 }
 
 
-/* GPS-CC Command Center design tokens */
+/* GPS-CC Official PUPR Command Center Design Tokens (NOC Dark Default + PUPR Day Light) */
 .command-center-theme {
-  --bg-canvas: #0B1120;
-  --bg-sidebar: #0F172A;
-  --bg-card: #162033;
-  --bg-card-elevated: #1E293B;
-  --border-subtle: #283548;
-  --brand-navy: #1D3461;
-  --brand-gold: #F5B800;
-  --brand-gold-hover: #D9A300;
-  --text-on-gold: #0B1120;
-  --status-success: #10B981;
-  --status-warning: #F59E0B;
-  --status-danger: #EF4444;
-  --status-info: #38BDF8;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --cc-canvas: #070D19;
+  --cc-header: #0B162B;
+  --cc-surface: #0F1C33;
+  --cc-surface-2: #162744;
+  --cc-surface-hover: #1C3154;
+  --cc-border: #223759;
+  --cc-border-strong: #2F4B78;
+
+  --cc-pupr-blue: #0F4C81;
+  --cc-pupr-navy: #0B3A63;
+  --cc-pupr-gold: #F4B400;
+  --cc-pupr-gold-hover: #D99F00;
+  --cc-pupr-sky: #38BDF8;
+  --cc-pupr-green: #10B981;
+  --cc-pupr-red: #EF4444;
+  --cc-pupr-amber: #F59E0B;
+
+  --cc-text: #F8FAFC;
+  --cc-text-secondary: #CBD5E1;
+  --cc-text-muted: #94A3B8;
+  --cc-text-faint: #64748B;
+  --cc-on-gold: #071326;
+  --cc-chart-grid: rgba(148, 163, 184, 0.14);
+  --cc-chart-tick: #94A3B8;
+
+  font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--cc-canvas);
+  color: var(--cc-text);
   color-scheme: dark;
 }
+
+.command-center-theme[data-cc-theme="light"] {
+  --cc-canvas: #F4F6F9;
+  --cc-header: #0B3A63;
+  --cc-surface: #FFFFFF;
+  --cc-surface-2: #F8FAFC;
+  --cc-surface-hover: #EEF3F8;
+  --cc-border: #DCE4EE;
+  --cc-border-strong: #C2D0E0;
+
+  --cc-pupr-blue: #0F4C81;
+  --cc-pupr-navy: #0B3A63;
+  --cc-pupr-gold: #F4B400;
+  --cc-pupr-gold-hover: #D99F00;
+  --cc-pupr-sky: #0284C7;
+  --cc-pupr-green: #15803D;
+  --cc-pupr-red: #DC2626;
+  --cc-pupr-amber: #B45309;
+
+  --cc-text: #0F172A;
+  --cc-text-secondary: #334155;
+  --cc-text-muted: #475569;
+  --cc-text-faint: #64748B;
+  --cc-on-gold: #071326;
+  --cc-chart-grid: rgba(15, 23, 42, 0.08);
+  --cc-chart-tick: #475569;
+
+  color-scheme: light;
+}
+
+.command-center-theme .font-mono,
+.command-center-theme .tabular-nums {
+  font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 .command-center-theme :focus-visible {
-  outline: 2px solid var(--brand-gold);
+  outline: 2px solid var(--cc-pupr-gold);
   outline-offset: 2px;
 }
+
 .command-center-theme ::selection {
-  color: var(--text-on-gold);
-  background: var(--brand-gold);
+  color: var(--cc-on-gold);
+  background: var(--cc-pupr-gold);
 }
+
+.command-center-theme.cc-kiosk-active {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+

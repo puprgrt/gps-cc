@@ -40,8 +40,13 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
       return;
     }
 
-    // Akun role 'upt' hanya mengakses Portal Dashboard UPT (/upt)
-    if (isAuthenticated && user?.role === 'upt' && !pathname.startsWith('/upt')) {
+    // Akun role 'upt' hanya mengakses Portal Dashboard UPT (/upt) atau Command Center (/command-center)
+    if (
+      isAuthenticated &&
+      user?.role === 'upt' &&
+      !pathname.startsWith('/upt') &&
+      !pathname.startsWith('/command-center')
+    ) {
       router.replace('/upt');
       return;
     }

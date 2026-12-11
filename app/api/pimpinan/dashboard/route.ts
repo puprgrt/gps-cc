@@ -4,9 +4,13 @@ import path from 'path';
 import { auth } from '@/auth';
 import { PSICService } from '@/services/psicService';
 import { BIDANG_LIST_ORDER, BIDANG_META_MAP } from '@/constants/bidangCatalog';
+import {
+  getCanonicalComplaintsAsLegacy,
+  getCommandCenterActor,
+  updateCanonicalIncident,
+} from '@/lib/commandCenterServer';
 import type {
   BidangPUPR,
-  ComplaintTicket,
   PimpinanDashboardData,
   PimpinanBidangPerformanceRow,
   PimpinanKecamatanHotspot,
@@ -17,7 +21,6 @@ import type { BidangForwardingSettings } from '@/domain/whatsappIntegration';
 
 const DATA_DIR = path.join(process.cwd(), 'server/data');
 const FORWARDING_SETTINGS_PATH = path.join(DATA_DIR, 'bidang_forwarding_settings.json');
-const COMPLAINTS_PATH = path.join(DATA_DIR, 'puri_complaints.json');
 
 const BAILEYS_URL = (process.env.BAILEYS_API_URL || 'http://localhost:3001').replace(/\/$/, '');
 const BAILEYS_API_KEY = String(process.env.BAILEYS_API_KEY || 'pupr-garut-baileys-key-2026')
@@ -49,28 +52,6 @@ function readForwardingSettings(): BidangForwardingSettings {
     history: [],
     updatedAt: new Date().toISOString(),
   };
-}
-
-function readComplaints(): ComplaintTicket[] {
-  try {
-    if (fs.existsSync(COMPLAINTS_PATH)) {
-      return JSON.parse(fs.readFileSync(COMPLAINTS_PATH, 'utf8')) as ComplaintTicket[];
-    }
-  } catch (err) {
-    console.warn('[API /pimpinan/dashboard] Error reading complaints:', err);
-  }
-  return [];
-}
-
-function writeComplaints(list: ComplaintTicket[]): boolean {
-  try {
-    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(COMPLAINTS_PATH, JSON.stringify(list, null, 2), 'utf8');
-    return true;
-  } catch (err) {
-    console.warn('[API /pimpinan/dashboard] Error writing complaints:', err);
-    return false;
-  }
 }
 
 export async function GET(req: NextRequest) {
@@ -110,9 +91,7 @@ export async function GET(req: NextRequest) {
     }
 
     const settings = readForwardingSettings();
-    const complaints = readComplaints().sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    const complaints = await getCanonicalComplaintsAsLegacy();
     const allOmnichannel = await PSICService.fetchConversations({ channelType: 'ALL' }).catch(() => []);
     const history = Array.isArray(settings.history) ? settings.history : [];
 
@@ -282,13 +261,11 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const complaints = readComplaints();
-    const idx = complaints.findIndex((c) => c.id === ticketId || c.nomorTiket === ticketId);
-    if (idx === -1) {
-      return NextResponse.json({ success: false, error: 'Tiket pengaduan tidak ditemukan.' }, { status: 404 });
+    const actor = await getCommandCenterActor();
+    if (!actor) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    const item = complaints[idx];
     const actorLabel =
       role === 'sekretaris_dinas'
         ? 'Sekretaris Dinas PUPR'
@@ -296,17 +273,18 @@ export async function PATCH(req: NextRequest) {
           ? 'Kepala Dinas PUPR'
           : sessionUser.name || 'Pimpinan PUPR';
 
-    if (body.targetStatus) {
-      item.status = String(body.targetStatus).toUpperCase() as ComplaintTicket['status'];
+    const note = `[Arahan ${actorLabel} — ${new Date().toLocaleString('id-ID')}]\n${arahanPimpinan}`;
+    const updated = await updateCanonicalIncident({
+      idOrTicket: ticketId,
+      actor,
+      status: body.targetStatus ? String(body.targetStatus) : undefined,
+      priority: body.targetPrioritas ? String(body.targetPrioritas) : undefined,
+      catatanPetugas: note,
+    });
+    if (!updated) {
+      return NextResponse.json({ success: false, error: 'Tiket pengaduan tidak ditemukan.' }, { status: 404 });
     }
-    if (body.targetPrioritas) {
-      item.prioritas = String(body.targetPrioritas).toUpperCase() as ComplaintTicket['prioritas'];
-    }
-    item.catatanPetugas = `[Arahan ${actorLabel} — ${new Date().toLocaleString('id-ID')}]\n${arahanPimpinan}`;
-    item.updatedAt = new Date().toISOString();
-
-    complaints[idx] = item;
-    writeComplaints(complaints);
+    const item = updated.ticket;
 
     let waDispatched = false;
     if (body.dispatchToWaBidang) {

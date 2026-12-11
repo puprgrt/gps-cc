@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { getCanonicalComplaintsAsLegacy } from '@/lib/commandCenterServer';
 import { createClient } from '@supabase/supabase-js';
 import {
   UPT_KECAMATAN_LIST,
@@ -307,7 +308,7 @@ export async function buildUptWorkspaceData(params: {
   const meta = UPT_META_MAP[params.targetUptId] || UPT_KECAMATAN_LIST[0];
   const contact = settings.contacts[meta.uptId];
 
-  const allComplaints = readAllComplaints();
+  const allComplaints = await getCanonicalComplaintsAsLegacy();
   const uptComplaints = allComplaints
     .filter((c) => ticketMatchesUpt(c, meta.uptId))
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());

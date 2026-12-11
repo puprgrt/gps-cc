@@ -33,9 +33,9 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
           </main>
         ) : isCommandCenter ? (
           <AuthGuard>
-            <main className="w-full min-h-screen overflow-hidden bg-[#071525] text-slate-100">
+            <div className="w-full min-h-screen bg-[#070D19] text-slate-100">
               {children}
-            </main>
+            </div>
           </AuthGuard>
         ) : (
           <main className="w-full h-screen bg-slate-950 text-white overflow-hidden">

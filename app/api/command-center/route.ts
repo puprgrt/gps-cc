@@ -1,80 +1,284 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-import { auth } from '@/auth';
+import {
+  canManageCommandCenter,
+  createCanonicalDisposition,
+  createCanonicalIncident,
+  findCanonicalIncident,
+  getCommandCenterActor,
+  readCommandCenterOverview,
+  recordCanonicalHeartbeat,
+  updateCanonicalIncident,
+  upsertCanonicalAsset,
+  upsertCanonicalCamera,
+} from '@/lib/commandCenterServer';
+import { normalizeBidangCode } from '@/lib/commandCenterAnalytics';
 
 export const dynamic = 'force-dynamic';
-const allowedRoles = ['super_admin','admin','kepala_dinas','sekretaris_dinas','operator','bidang','upt'];
-function getDb() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error('Supabase server credentials are not configured.');
-  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
-}
-async function getActor() {
-  const session = await auth();
-  const user = session?.user as {id?:string;name?:string;email?:string;role?:string;bidang?:string;kecamatan?:string}|undefined;
-  if (!user?.id || !allowedRoles.includes(String(user.role || ''))) return null;
-  return user;
-}
+
 export async function GET() {
-  const user = await getActor();
-  if (!user) return NextResponse.json({success:false,error:'Unauthorized'},{status:401});
+  const actor = await getCommandCenterActor();
+  if (!actor) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const db = getDb();
-    let q = db.from('cc_incidents').select('*').order('created_at',{ascending:false}).limit(100);
-    if (user.role === 'bidang') q = q.eq('department',String(user.bidang || '').toUpperCase());
-    if (user.role === 'upt') q = q.eq('district',String(user.kecamatan || ''));
-    const results = await Promise.all([
-      q,
-      db.from('cc_infrastructure_assets').select('*').order('updated_at',{ascending:false}).limit(1000),
-      db.from('cc_cctv_cameras').select('id,external_id,name,provider,stream_type,playback_url,address,district,latitude,longitude,status,last_seen_at,last_checked_at,metadata').order('name').limit(500),
-      db.from('cc_server_heartbeats').select('*').order('observed_at',{ascending:false}).limit(100),
-      db.from('cc_integrations').select('id,provider,integration_key,display_name,status,last_success_at,last_error,updated_at').order('display_name')
-    ]);
-    const failure = results.find(x => x.error);
-    if (failure?.error) throw failure.error;
-    const incidents = results[0].data || [];
-    return NextResponse.json({success:true,data:{
-      incidents,assets:results[1].data || [],cameras:results[2].data || [],
-      heartbeats:results[3].data || [],integrations:results[4].data || [],
-      stats:{total:incidents.length,pending:incidents.filter(x=>['PENDING','VERIFIKASI'].includes(x.status)).length,
-      active:incidents.filter(x=>['DIDISPOSISIKAN','DIPROSES'].includes(x.status)).length,
-      resolved:incidents.filter(x=>x.status==='SELESAI').length,critical:incidents.filter(x=>x.priority==='KRITIS').length}
-    }},{headers:{'Cache-Control':'private, no-store, max-age=0'}});
+    const overview = await readCommandCenterOverview(actor);
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          ...overview,
+          actor: {
+            id: actor.id,
+            name: actor.name,
+            role: actor.role,
+            bidang: actor.bidang,
+            kecamatan: actor.kecamatan,
+            canManage: canManageCommandCenter(actor.role),
+          },
+        },
+      },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+    );
   } catch (error) {
-    console.error('[command-center] GET',error);
-    return NextResponse.json({success:false,error:'Gagal mengambil data Command Center.'},{status:503});
+    console.error('[command-center] GET error:', error);
+    return NextResponse.json(
+      { success: false, error: 'Gagal mengambil data Command Center.' },
+      { status: 503 }
+    );
   }
 }
-export async function POST(request:NextRequest) {
-  const user = await getActor();
-  if (!user) return NextResponse.json({success:false,error:'Unauthorized'},{status:401});
-  if (!['super_admin','admin','kepala_dinas','sekretaris_dinas','operator'].includes(String(user.role))) return NextResponse.json({success:false,error:'Role tidak memiliki izin membuat disposisi.'},{status:403});
+
+export async function POST(request: NextRequest) {
+  const actor = await getCommandCenterActor();
+  if (!actor) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const body = await request.json();
-    const incidentId = String(body.incident_id || '');
+    const body = (await request.json()) as Record<string, unknown>;
+    const action = String(body.action || 'DISPOSITION').trim().toUpperCase();
+
+    if (action === 'CREATE_INCIDENT') {
+      const pelapor = String(body.pelapor || '').trim();
+      const judul = String(body.judul || '').trim();
+      const lokasi = String(body.lokasi || '').trim();
+      if (!pelapor || !judul || !lokasi) {
+        return NextResponse.json(
+          { success: false, error: 'Pelapor, judul laporan, dan lokasi wajib diisi.' },
+          { status: 400 }
+        );
+      }
+      const lat = body.latitude !== undefined && body.latitude !== '' ? Number(body.latitude) : null;
+      const lng = body.longitude !== undefined && body.longitude !== '' ? Number(body.longitude) : null;
+      const ticket = await createCanonicalIncident(
+        {
+          pelapor,
+          nomorKontak: String(body.nomorKontak || '').trim(),
+          judul,
+          deskripsi: String(body.deskripsi || judul).trim(),
+          lokasi,
+          kecamatan: body.kecamatan ? String(body.kecamatan).trim() : '',
+          bidang: normalizeBidangCode(body.bidang ? String(body.bidang) : 'SEKRETARIAT'),
+          kategori: String(body.kategori || 'Pengaduan Layanan').trim(),
+          prioritas: (String(body.prioritas || 'NORMAL').toUpperCase() as
+            | 'RENDAH'
+            | 'NORMAL'
+            | 'TINGGI'
+            | 'KRITIS'),
+          source: 'MANUAL',
+          latitude: lat !== null && Number.isFinite(lat) ? lat : null,
+          longitude: lng !== null && Number.isFinite(lng) ? lng : null,
+        },
+        actor
+      );
+      return NextResponse.json({ success: true, data: ticket }, { status: 201 });
+    }
+
+    if (action === 'UPDATE_STATUS') {
+      const idOrTicket = String(body.incident_id || body.ticket_id || '').trim();
+      if (!idOrTicket) {
+        return NextResponse.json(
+          { success: false, error: 'ID atau nomor tiket wajib disertakan.' },
+          { status: 400 }
+        );
+      }
+
+      const existing = await findCanonicalIncident(idOrTicket);
+      if (!existing) {
+        return NextResponse.json({ success: false, error: 'Tiket tidak ditemukan.' }, { status: 404 });
+      }
+      if (
+        actor.role === 'bidang' &&
+        normalizeBidangCode(existing.department) !== normalizeBidangCode(actor.bidang)
+      ) {
+        return NextResponse.json(
+          { success: false, error: 'Anda hanya dapat memperbarui tiket bidang Anda.' },
+          { status: 403 }
+        );
+      }
+      if (
+        actor.role === 'upt' &&
+        actor.kecamatan &&
+        !String(existing.district || '').toLowerCase().includes(actor.kecamatan.toLowerCase())
+      ) {
+        return NextResponse.json(
+          { success: false, error: 'Anda hanya dapat memperbarui tiket wilayah Anda.' },
+          { status: 403 }
+        );
+      }
+
+      const updated = await updateCanonicalIncident({
+        idOrTicket: existing.id,
+        actor,
+        status: body.status ? String(body.status) : undefined,
+        priority: body.priority ? String(body.priority) : undefined,
+        department: body.department ? String(body.department) : undefined,
+        catatanPetugas: body.note !== undefined ? String(body.note) : undefined,
+        notifyCitizen: Boolean(body.notifyCitizen),
+      });
+
+      if (!updated) {
+        return NextResponse.json({ success: false, error: 'Gagal memperbarui tiket.' }, { status: 500 });
+      }
+      return NextResponse.json({ success: true, data: updated.record });
+    }
+
+    if (action === 'UPSERT_ASSET') {
+      if (!canManageCommandCenter(actor.role) && actor.role !== 'bidang' && actor.role !== 'upt') {
+        return NextResponse.json(
+          { success: false, error: 'Role tidak memiliki izin mengelola aset GIS.' },
+          { status: 403 }
+        );
+      }
+      const name = String(body.name || '').trim();
+      const assetType = String(body.asset_type || '').trim();
+      const latitude = Number(body.latitude);
+      const longitude = Number(body.longitude);
+      if (!name || !assetType || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        return NextResponse.json(
+          { success: false, error: 'Nama aset, jenis aset, latitude, dan longitude wajib valid.' },
+          { status: 400 }
+        );
+      }
+      if (latitude < -11 || latitude > 6 || longitude < 95 || longitude > 142) {
+        return NextResponse.json(
+          { success: false, error: 'Koordinat berada di luar batas geografis Indonesia.' },
+          { status: 400 }
+        );
+      }
+
+      const asset = await upsertCanonicalAsset(
+        {
+          id: body.id ? String(body.id) : undefined,
+          asset_code: body.asset_code ? String(body.asset_code) : undefined,
+          name,
+          asset_type: assetType,
+          description: body.description ? String(body.description) : null,
+          address: body.address ? String(body.address) : null,
+          district: body.district ? String(body.district) : null,
+          latitude,
+          longitude,
+          condition: body.condition ? String(body.condition) : 'GOOD',
+          source: 'COMMAND_CENTER_UI',
+        },
+        actor
+      );
+      return NextResponse.json({ success: true, data: asset }, { status: 201 });
+    }
+
+    if (action === 'UPSERT_CAMERA') {
+      if (!canManageCommandCenter(actor.role)) {
+        return NextResponse.json(
+          { success: false, error: 'Hanya admin/pimpinan/operator yang dapat mendaftarkan kamera CCTV.' },
+          { status: 403 }
+        );
+      }
+      const name = String(body.name || '').trim();
+      if (!name) {
+        return NextResponse.json({ success: false, error: 'Nama kamera wajib diisi.' }, { status: 400 });
+      }
+      const lat = body.latitude !== undefined && body.latitude !== '' ? Number(body.latitude) : null;
+      const lng = body.longitude !== undefined && body.longitude !== '' ? Number(body.longitude) : null;
+      const camera = await upsertCanonicalCamera(
+        {
+          id: body.id ? String(body.id) : undefined,
+          external_id: body.external_id ? String(body.external_id) : undefined,
+          name,
+          provider: body.provider ? String(body.provider) : 'DISHUB',
+          stream_type: body.stream_type ? String(body.stream_type) : 'HLS',
+          playback_url: body.playback_url ? String(body.playback_url).trim() : null,
+          address: body.address ? String(body.address) : null,
+          district: body.district ? String(body.district) : null,
+          latitude: lat !== null && Number.isFinite(lat) ? lat : null,
+          longitude: lng !== null && Number.isFinite(lng) ? lng : null,
+          status: body.status ? String(body.status) : undefined,
+        },
+        actor
+      );
+      return NextResponse.json({ success: true, data: camera }, { status: 201 });
+    }
+
+    if (action === 'RECORD_HEARTBEAT') {
+      if (!canManageCommandCenter(actor.role)) {
+        return NextResponse.json(
+          { success: false, error: 'Role tidak memiliki izin merekam snapshot server.' },
+          { status: 403 }
+        );
+      }
+      const hb = await recordCanonicalHeartbeat(actor, {
+        service_name: body.service_name ? String(body.service_name) : 'gps-cc-web',
+        status: body.status ? String(body.status) : 'ONLINE',
+        latency_ms: body.latency_ms !== undefined ? Number(body.latency_ms) : undefined,
+        cpu_percent: body.cpu_percent !== undefined ? Number(body.cpu_percent) : undefined,
+        memory_percent: body.memory_percent !== undefined ? Number(body.memory_percent) : undefined,
+        disk_percent: body.disk_percent !== undefined ? Number(body.disk_percent) : undefined,
+      });
+      return NextResponse.json({ success: true, data: hb }, { status: 201 });
+    }
+
+    // Default: DISPOSITION
+    if (!canManageCommandCenter(actor.role)) {
+      return NextResponse.json(
+        { success: false, error: 'Role tidak memiliki izin membuat disposisi.' },
+        { status: 403 }
+      );
+    }
+
+    const incidentId = String(body.incident_id || '').trim();
     const instruction = String(body.instruction || '').trim();
     const department = String(body.department || '').trim().toUpperCase();
-    if (!incidentId || !instruction || !department) return NextResponse.json({success:false,error:'Tiket, bidang, dan arahan wajib diisi.'},{status:400});
-    if (instruction.length > 5000) return NextResponse.json({success:false,error:'Arahan maksimal 5.000 karakter.'},{status:400});
-    const db = getDb();
-    const {data:ticket,error:ticketError} = await db.from('cc_incidents').select('id,ticket_number').eq('id',incidentId).single();
-    if (ticketError || !ticket) return NextResponse.json({success:false,error:'Tiket tidak ditemukan.'},{status:404});
-    const {data:assignment,error:assignmentError} = await db.from('cc_incident_assignments').insert({
-      incident_id:incidentId,assigned_by:user.id,department,upt_code:body.upt_code || null,
-      instruction,assigned_to:body.assigned_to || null,due_at:body.due_at || null
-    }).select().single();
-    if (assignmentError) throw assignmentError;
-    const {error:messageError} = await db.from('cc_incident_messages').insert({
-      incident_id:incidentId,sender_user_id:user.id,sender_name:user.name || user.email || 'Operator',
-      sender_role:user.role || 'operator',audience:'INTERNAL',message_type:'DISPOSITION',body:instruction
+    if (!incidentId || !instruction || !department) {
+      return NextResponse.json(
+        { success: false, error: 'Tiket, bidang, dan arahan wajib diisi.' },
+        { status: 400 }
+      );
+    }
+    if (instruction.length > 5000) {
+      return NextResponse.json(
+        { success: false, error: 'Arahan maksimal 5.000 karakter.' },
+        { status: 400 }
+      );
+    }
+
+    const assignment = await createCanonicalDisposition({
+      incidentId,
+      actor,
+      department,
+      instruction,
+      upt_code: body.upt_code ? String(body.upt_code) : null,
+      assigned_to: body.assigned_to ? String(body.assigned_to) : null,
+      due_at: body.due_at ? String(body.due_at) : null,
     });
-    if (messageError) throw messageError;
-    await db.from('cc_incidents').update({department,status:'DIDISPOSISIKAN',updated_at:new Date().toISOString()}).eq('id',incidentId);
-    await db.from('cc_audit_events').insert({actor_user_id:user.id,actor_name:user.name || user.email,action:'CREATE_DISPOSITION',entity_type:'incident',entity_id:incidentId,after_data:{department,instruction,assignment_id:assignment.id}});
-    return NextResponse.json({success:true,data:assignment},{status:201});
-  } catch(error) {
-    console.error('[command-center] POST',error);
-    return NextResponse.json({success:false,error:'Disposisi gagal disimpan.'},{status:503});
+    return NextResponse.json({ success: true, data: assignment }, { status: 201 });
+  } catch (error) {
+    if (error instanceof Error && error.message === 'NOT_FOUND') {
+      return NextResponse.json({ success: false, error: 'Tiket tidak ditemukan.' }, { status: 404 });
+    }
+    console.error('[command-center] POST error:', error);
+    return NextResponse.json(
+      { success: false, error: 'Operasi Command Center gagal disimpan.' },
+      { status: 503 }
+    );
   }
 }

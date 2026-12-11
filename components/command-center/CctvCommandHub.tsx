@@ -1,0 +1,513 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import {
+  Camera,
+  CheckCircle2,
+  Grid2x2,
+  Grid3x3,
+  LayoutGrid,
+  Maximize2,
+  Plus,
+  Search,
+  Video,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import { UPT_KECAMATAN_LIST } from '@/constants/uptCatalog';
+import type { CommandCenterCameraRecord } from '@/lib/commandCenterAnalytics';
+import { CommandCenterShell } from '@/components/command-center/CommandCenterShell';
+import {
+  CcEmptyState,
+  CcMetricCard,
+  CcPanel,
+  CcStatusBadge,
+  formatDateTime,
+  formatNumber,
+} from '@/components/command-center/CommandCenterPrimitives';
+import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
+
+type GridDensity = '2x' | '3x' | '4x';
+
+const GRID_CLASS: Record<GridDensity, string> = {
+  '2x': 'grid-cols-1 md:grid-cols-2',
+  '3x': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
+  '4x': 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4',
+};
+
+function CameraViewport({ camera }: { camera: CommandCenterCameraRecord }) {
+  const url = (camera.playback_url || '').trim();
+  const streamType = (camera.stream_type || 'HLS').toUpperCase();
+
+  if (!url) {
+    return (
+      <div className="flex aspect-video w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-4 text-center text-xs text-[var(--cc-text-muted)]">
+        <Video size={22} className="mb-1.5 text-[var(--cc-text-faint)]" />
+        <span>URL stream belum dikonfigurasi</span>
+      </div>
+    );
+  }
+
+  if (streamType === 'MJPEG' || streamType === 'SNAPSHOT') {
+    return (
+      <div className="aspect-video w-full overflow-hidden rounded-lg border border-[var(--cc-border)] bg-black">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={url}
+          alt={camera.name}
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="aspect-video w-full overflow-hidden rounded-lg border border-[var(--cc-border)] bg-black">
+      <video
+        src={url}
+        controls
+        muted
+        playsInline
+        preload="metadata"
+        className="h-full w-full object-cover"
+      />
+    </div>
+  );
+}
+
+export default function CctvCommandHub() {
+  const { data, error, refreshing, lastUpdated, reload, setError } = useCommandCenterData({
+    refreshIntervalMs: 30000,
+  });
+
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [gridDensity, setGridDensity] = useState<GridDensity>('3x');
+  const [focusCamera, setFocusCamera] = useState<CommandCenterCameraRecord | null>(null);
+
+  // Camera registration modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [camName, setCamName] = useState('');
+  const [camProvider, setCamProvider] = useState('DISHUB');
+  const [camStreamType, setCamStreamType] = useState('HLS');
+  const [camStatus, setCamStatus] = useState('ONLINE');
+  const [camDistrict, setCamDistrict] = useState('');
+  const [camAddress, setCamAddress] = useState('');
+  const [camPlaybackUrl, setCamPlaybackUrl] = useState('');
+  const [camLat, setCamLat] = useState('');
+  const [camLng, setCamLng] = useState('');
+  const [savingCamera, setSavingCamera] = useState(false);
+
+  const filteredCameras = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return data.cameras.filter((cam) => {
+      if (statusFilter !== 'ALL' && cam.status.toUpperCase() !== statusFilter) return false;
+      if (!q) return true;
+      return [cam.name, cam.provider, cam.district, cam.address, cam.status]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q));
+    });
+  }, [data.cameras, query, statusFilter]);
+
+  const onlineCount = data.cameras.filter((c) => c.status.toUpperCase() === 'ONLINE').length;
+  const offlineCount = data.cameras.filter((c) => c.status.toUpperCase() !== 'ONLINE').length;
+  const streamReadyCount = data.cameras.filter((c) => Boolean(c.playback_url?.trim())).length;
+
+  async function handleSaveCamera(e: React.FormEvent) {
+    e.preventDefault();
+    if (!camName.trim()) return;
+    setSavingCamera(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/command-center', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'UPSERT_CAMERA',
+          name: camName.trim(),
+          provider: camProvider,
+          stream_type: camStreamType,
+          status: camStatus,
+          district: camDistrict || null,
+          address: camAddress.trim() || null,
+          playback_url: camPlaybackUrl.trim() || null,
+          latitude: camLat ? Number(camLat) : undefined,
+          longitude: camLng ? Number(camLng) : undefined,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Gagal mendaftarkan kamera CCTV.');
+      }
+      setShowAddModal(false);
+      setCamName('');
+      setCamAddress('');
+      setCamPlaybackUrl('');
+      setCamLat('');
+      setCamLng('');
+      await reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menyimpan kamera.');
+    } finally {
+      setSavingCamera(false);
+    }
+  }
+
+  return (
+    <CommandCenterShell
+      title="Pusat CCTV & Pengawasan Ruas Infrastruktur"
+      subtitle="Dinding pantau multi-kamera (2x/3x/4x), mode fokus layar penuh, dan registrasi feed CCTV terintegrasi WebGIS Garut."
+      dataSource={data.dataSource}
+      lastUpdated={lastUpdated}
+      refreshing={refreshing}
+      onRefresh={() => void reload()}
+    >
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <CcMetricCard
+            label="Total Kamera"
+            value={formatNumber(data.cameras.length)}
+            helper="Terdaftar di basis data Command Center"
+            tone="blue"
+            icon={<Camera size={18} />}
+          />
+          <CcMetricCard
+            label="Kamera Online"
+            value={formatNumber(onlineCount)}
+            helper="Status aktif memancarkan feed"
+            tone="green"
+            icon={<CheckCircle2 size={18} />}
+          />
+          <CcMetricCard
+            label="Offline / Pemeliharaan"
+            value={formatNumber(offlineCount)}
+            helper="Memerlukan pengecekan jaringan"
+            tone="red"
+            icon={<WifiOff size={18} />}
+          />
+          <CcMetricCard
+            label="Stream Terkonfigurasi"
+            value={formatNumber(streamReadyCount)}
+            helper="Feed HLS / MJPEG / Snapshot siap putar"
+            tone="gold"
+            icon={<Video size={18} />}
+          />
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-red)]"
+          >
+            {error}
+          </div>
+        )}
+
+        <CcPanel
+          title="Dinding Pantau CCTV"
+          description="Menampilkan feed aktual kamera terdaftar; tidak memakai video rekaman statis palsu."
+          action={
+            <button
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              data-testid="cc-add-camera-btn"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00]"
+            >
+              <Plus size={14} /> Daftarkan Kamera
+            </button>
+          }
+        >
+          {/* Toolbar */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5">
+                <Search size={14} className="text-[var(--cc-text-faint)]" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Cari nama kamera atau kecamatan…"
+                  className="w-52 bg-transparent text-xs text-[var(--cc-text)] outline-none placeholder:text-[var(--cc-text-faint)]"
+                />
+              </label>
+
+              <select
+                aria-label="Filter status kamera"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 text-xs text-[var(--cc-text)] outline-none"
+              >
+                <option value="ALL">Semua Status</option>
+                <option value="ONLINE">ONLINE</option>
+                <option value="OFFLINE">OFFLINE</option>
+                <option value="MAINTENANCE">MAINTENANCE</option>
+              </select>
+            </div>
+
+            <div className="flex items-center gap-1 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-1">
+              {(
+                [
+                  { id: '2x', label: '2x', icon: Grid2x2 },
+                  { id: '3x', label: '3x', icon: Grid3x3 },
+                  { id: '4x', label: '4x', icon: LayoutGrid },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                const active = gridDensity === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setGridDensity(item.id)}
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold transition ${
+                      active
+                        ? 'bg-[#0F4C81] text-white'
+                        : 'text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]'
+                    }`}
+                  >
+                    <Icon size={13} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {filteredCameras.length > 0 ? (
+            <div className={`grid gap-4 ${GRID_CLASS[gridDensity]}`}>
+              {filteredCameras.map((cam) => (
+                <article
+                  key={cam.id}
+                  className="rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-3"
+                >
+                  <CameraViewport camera={cam} />
+                  <div className="mt-3 flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-extrabold text-[var(--cc-text)]">
+                        {cam.name}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] text-[var(--cc-text-muted)]">
+                        {cam.provider} · {cam.district || 'Kab. Garut'}
+                        {cam.stream_type ? ` · ${cam.stream_type}` : ''}
+                      </p>
+                    </div>
+                    <CcStatusBadge status={cam.status} />
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--cc-border)] pt-2 text-[11px] text-[var(--cc-text-faint)]">
+                    <span className="truncate">{cam.address || 'Koordinat / lokasi umum'}</span>
+                    <button
+                      type="button"
+                      onClick={() => setFocusCamera(cam)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2 py-1 text-[11px] font-bold text-[#F4B400] hover:border-[#F4B400]"
+                    >
+                      <Maximize2 size={11} /> Fokus
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <CcEmptyState
+              icon={<Camera size={22} />}
+              title="Belum ada feed CCTV terdaftar"
+              description="Daftarkan endpoint stream resmi (HLS / MJPEG / Snapshot) dari Dishub, Dinas PUPR, atau CCTV ruas jalan agar tampil di dinding pantau."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] hover:bg-[#D99F00]"
+                >
+                  <Plus size={14} /> Daftarkan Kamera Pertama
+                </button>
+              }
+            />
+          )}
+        </CcPanel>
+      </div>
+
+      {/* Camera Focus Lightbox Modal */}
+      {focusCamera && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Fokus Kamera ${focusCamera.name}`}
+          className="fixed inset-0 z-[1000] grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-[900px] rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-5 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-[var(--cc-text)]">
+                  {focusCamera.name}
+                </h3>
+                <p className="text-xs text-[var(--cc-text-muted)]">
+                  {focusCamera.provider} · {focusCamera.district || 'Garut'} · Terakhir diperiksa{' '}
+                  {formatDateTime(focusCamera.last_checked_at)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <CcStatusBadge status={focusCamera.status} />
+                <button
+                  type="button"
+                  onClick={() => setFocusCamera(null)}
+                  aria-label="Tutup tampilan fokus"
+                  className="rounded-lg border border-[var(--cc-border)] p-1.5 text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+            <CameraViewport camera={focusCamera} />
+          </div>
+        </div>
+      )}
+
+      {/* Camera Registration Modal */}
+      {showAddModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Daftarkan Kamera CCTV"
+          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+        >
+          <form
+            onSubmit={(e) => void handleSaveCamera(e)}
+            className="w-full max-w-[540px] rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-5 shadow-2xl"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[var(--cc-text)]">
+                Daftarkan Kamera CCTV
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                aria-label="Tutup form kamera"
+                className="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)] sm:col-span-2">
+                Nama Titik Kamera *
+                <input
+                  required
+                  value={camName}
+                  onChange={(e) => setCamName(e.target.value)}
+                  placeholder="Contoh: Simpang Lima Tarogong"
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
+                />
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
+                Sumber / Provider
+                <select
+                  value={camProvider}
+                  onChange={(e) => setCamProvider(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
+                >
+                  <option value="DISHUB">DISHUB KAB. GARUT</option>
+                  <option value="PUPR">PUPR GARUT</option>
+                  <option value="DISKOMINFO">DISKOMINFO GARUT</option>
+                  <option value="BALAI">BALAI / KEMENTERIAN PU</option>
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
+                Tipe Stream
+                <select
+                  value={camStreamType}
+                  onChange={(e) => setCamStreamType(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
+                >
+                  <option value="HLS">HLS (.m3u8 / video)</option>
+                  <option value="MJPEG">MJPEG</option>
+                  <option value="SNAPSHOT">SNAPSHOT GAMBAR</option>
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
+                Status Kamera
+                <select
+                  value={camStatus}
+                  onChange={(e) => setCamStatus(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
+                >
+                  <option value="ONLINE">ONLINE</option>
+                  <option value="OFFLINE">OFFLINE</option>
+                  <option value="MAINTENANCE">MAINTENANCE</option>
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
+                Kecamatan
+                <select
+                  value={camDistrict}
+                  onChange={(e) => setCamDistrict(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
+                >
+                  <option value="">-- Pilih Kecamatan --</option>
+                  {UPT_KECAMATAN_LIST.map((u) => (
+                    <option key={u.uptId} value={u.kecamatan}>
+                      {u.kecamatan}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)] sm:col-span-2">
+                URL Stream / Playback (Opsional)
+                <input
+                  value={camPlaybackUrl}
+                  onChange={(e) => setCamPlaybackUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 font-mono text-xs text-[var(--cc-text)] outline-none"
+                />
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)] sm:col-span-2">
+                Alamat / Patokan Lokasi
+                <input
+                  value={camAddress}
+                  onChange={(e) => setCamAddress(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
+                />
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
+                Latitude (Opsional)
+                <input
+                  type="number"
+                  step="any"
+                  value={camLat}
+                  onChange={(e) => setCamLat(e.target.value)}
+                  placeholder="-7.214"
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 font-mono text-xs text-[var(--cc-text)] outline-none"
+                />
+              </label>
+              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
+                Longitude (Opsional)
+                <input
+                  type="number"
+                  step="any"
+                  value={camLng}
+                  onChange={(e) => setCamLng(e.target.value)}
+                  placeholder="107.906"
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 font-mono text-xs text-[var(--cc-text)] outline-none"
+                />
+              </label>
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="rounded-lg border border-[var(--cc-border)] px-3.5 py-2 text-xs font-bold text-[var(--cc-text-muted)]"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={savingCamera}
+                className="rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] hover:bg-[#D99F00] disabled:opacity-50"
+              >
+                {savingCamera ? 'Menyimpan…' : 'Simpan Kamera'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </CommandCenterShell>
+  );
+}
