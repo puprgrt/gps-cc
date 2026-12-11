@@ -16,8 +16,9 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const isLoginPage = pathname === '/login' || pathname.startsWith('/login/');
   const isGuestMeeting = pathname.startsWith('/puri-meet/guest/');
   const isPublicSurvey = pathname === '/spms/survei' || pathname.startsWith('/spms/survei/');
+  const isCommandCenter = pathname === '/command-center' || pathname.startsWith('/command-center/');
 
-  if (isLoginPage || isGuestMeeting || isPublicSurvey) {
+  if (isLoginPage || isGuestMeeting || isPublicSurvey || isCommandCenter) {
     return (
       <SessionProvider>
         {isLoginPage ? (
@@ -30,6 +31,12 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
           <main className="w-full min-h-screen dashboard-bg text-slate-900 flex flex-col py-10 px-4 md:px-8 overflow-y-auto">
             {children}
           </main>
+        ) : isCommandCenter ? (
+          <AuthGuard>
+            <main className="w-full min-h-screen overflow-hidden bg-[#071525] text-slate-100">
+              {children}
+            </main>
+          </AuthGuard>
         ) : (
           <main className="w-full h-screen bg-slate-950 text-white overflow-hidden">
             {children}
