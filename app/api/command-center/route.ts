@@ -206,7 +206,7 @@ export async function POST(request: NextRequest) {
           external_id: body.external_id ? String(body.external_id) : undefined,
           name,
           provider: body.provider ? String(body.provider) : 'DISHUB',
-          stream_type: body.stream_type ? String(body.stream_type) : 'HLS',
+          stream_type: body.stream_type ? String(body.stream_type) : undefined,
           playback_url: body.playback_url ? String(body.playback_url).trim() : null,
           address: body.address ? String(body.address) : null,
           district: body.district ? String(body.district) : null,

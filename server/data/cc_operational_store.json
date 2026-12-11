@@ -1,0 +1,28 @@
+{
+  "assets": [],
+  "cameras": [
+    {
+      "id": "cam-shinobi-garut-suci",
+      "external_id": "shinobi-garut-suci",
+      "name": "CCTV Simpang Suci (Shinobi Garut)",
+      "provider": "DISKOMINFO",
+      "stream_type": "MP4",
+      "playback_url": "https://shinobi.garutkab.go.id/DiDBfpnNM5aXISsEM5ZD4nrdEC8tav/mp4/garut/suci/s.mp4",
+      "address": "Kawasan Suci / Jl. Raya Garut-Wanaraja",
+      "district": "Karangpawitan",
+      "latitude": null,
+      "longitude": null,
+      "status": "ONLINE",
+      "last_seen_at": "2026-12-11T07:00:00.000Z",
+      "last_checked_at": "2026-12-11T07:00:00.000Z",
+      "metadata": {
+        "source": "shinobi.garutkab.go.id",
+        "format": "mp4"
+      }
+    }
+  ],
+  "heartbeats": [],
+  "messages": [],
+  "assignments": [],
+  "audit_events": []
+}

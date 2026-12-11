@@ -11,6 +11,17 @@ export type CanonicalIncidentStatus =
 
 export type CanonicalPriority = 'RENDAH' | 'NORMAL' | 'TINGGI' | 'KRITIS';
 
+export type CanonicalCctvStreamType =
+  | 'HLS'
+  | 'MP4'
+  | 'RTSP'
+  | 'DASH'
+  | 'MJPEG'
+  | 'SNAPSHOT'
+  | 'UNKNOWN';
+
+export type CanonicalCctvStatus = 'ONLINE' | 'OFFLINE' | 'DEGRADED' | 'MAINTENANCE' | 'UNKNOWN';
+
 export interface CommandCenterIncidentRecord {
   id: string;
   legacy_id?: string | null;
@@ -168,6 +179,63 @@ export function normalizeBidangCode(raw?: string | null): BidangPUPR {
   if (upper.includes('AMPL') || upper.includes('MINUM') || upper.includes('SANITASI')) return 'AMPL';
   if (upper.includes('JAKON') || upper.includes('KONSTRUKSI')) return 'JASA_KONSTRUKSI';
   return 'SEKRETARIAT';
+}
+
+const VALID_CCTV_STREAM_TYPES = new Set<CanonicalCctvStreamType>([
+  'HLS',
+  'MP4',
+  'RTSP',
+  'DASH',
+  'MJPEG',
+  'SNAPSHOT',
+  'UNKNOWN',
+]);
+
+export function inferCctvStreamTypeFromUrl(playbackUrl?: string | null): CanonicalCctvStreamType | null {
+  const raw = String(playbackUrl || '').trim().toLowerCase();
+  if (!raw) return null;
+  if (raw.startsWith('rtsp://')) return 'RTSP';
+  const pathOnly = raw.split('?')[0].split('#')[0];
+  if (pathOnly.endsWith('.mp4') || pathOnly.includes('/mp4/')) return 'MP4';
+  if (pathOnly.endsWith('.m3u8') || pathOnly.includes('/hls/')) return 'HLS';
+  if (pathOnly.endsWith('.mpd')) return 'DASH';
+  if (pathOnly.endsWith('.mjpg') || pathOnly.endsWith('.mjpeg') || pathOnly.includes('/mjpeg')) {
+    return 'MJPEG';
+  }
+  if (
+    pathOnly.endsWith('.jpg') ||
+    pathOnly.endsWith('.jpeg') ||
+    pathOnly.endsWith('.png') ||
+    pathOnly.includes('/jpeg') ||
+    pathOnly.includes('snapshot')
+  ) {
+    return 'SNAPSHOT';
+  }
+  return null;
+}
+
+export function normalizeCctvStreamType(
+  streamType?: string | null,
+  playbackUrl?: string | null
+): CanonicalCctvStreamType {
+  const explicit = String(streamType || '').trim().toUpperCase() as CanonicalCctvStreamType;
+  if (explicit && explicit !== 'UNKNOWN' && VALID_CCTV_STREAM_TYPES.has(explicit)) {
+    return explicit;
+  }
+  const inferred = inferCctvStreamTypeFromUrl(playbackUrl);
+  if (inferred) return inferred;
+  return String(playbackUrl || '').trim() ? 'HLS' : 'UNKNOWN';
+}
+
+export function normalizeCctvStatus(
+  status?: string | null,
+  playbackUrl?: string | null
+): CanonicalCctvStatus {
+  const s = String(status || '').trim().toUpperCase();
+  if (s === 'ONLINE' || s === 'OFFLINE' || s === 'DEGRADED' || s === 'MAINTENANCE') {
+    return s;
+  }
+  return String(playbackUrl || '').trim() ? 'ONLINE' : 'UNKNOWN';
 }
 
 export function computeCommandCenterStats(

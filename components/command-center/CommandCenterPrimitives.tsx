@@ -121,9 +121,9 @@ export function CcMetricCard({
     <div
       className={`rounded-xl border border-[var(--cc-border)] border-t-[3px] ${styles.accent} bg-[var(--cc-surface)] p-4 shadow-sm`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--cc-text-muted)]">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-bold uppercase leading-snug tracking-wide text-[var(--cc-text-muted)] sm:text-[11px] sm:tracking-wider">
             {label}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-extrabold tracking-tight text-[var(--cc-text)] tabular-nums sm:text-[28px]">
@@ -132,7 +132,7 @@ export function CcMetricCard({
         </div>
         {icon && (
           <span
-            className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${styles.iconBg} ${styles.iconText}`}
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg sm:h-9 sm:w-9 ${styles.iconBg} ${styles.iconText}`}
           >
             {icon}
           </span>

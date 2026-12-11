@@ -6,6 +6,8 @@ import { BIDANG_META_MAP } from '@/constants/bidangCatalog';
 import {
   computeCommandCenterStats,
   normalizeBidangCode,
+  normalizeCctvStatus,
+  normalizeCctvStreamType,
   normalizeTicketPriority,
   normalizeTicketStatus,
   type CommandCenterAssetRecord,
@@ -232,11 +234,37 @@ function buildDefaultIntegrations(): CommandCenterIntegrationRecord[] {
   ];
 }
 
+const DEFAULT_REGISTERED_CAMERAS: CommandCenterCameraRecord[] = [
+  {
+    id: 'cam-shinobi-garut-suci',
+    external_id: 'shinobi-garut-suci',
+    name: 'CCTV Simpang Suci (Shinobi Garut)',
+    provider: 'DISKOMINFO',
+    stream_type: 'MP4',
+    playback_url:
+      'https://shinobi.garutkab.go.id/DiDBfpnNM5aXISsEM5ZD4nrdEC8tav/mp4/garut/suci/s.mp4',
+    address: 'Kawasan Suci / Jl. Raya Garut-Wanaraja',
+    district: 'Karangpawitan',
+    latitude: null,
+    longitude: null,
+    status: 'ONLINE',
+    last_seen_at: '2026-12-11T07:00:00.000Z',
+    last_checked_at: '2026-12-11T07:00:00.000Z',
+    metadata: { source: 'shinobi.garutkab.go.id', format: 'mp4' },
+  },
+];
+
 function readLocalOperationalStore(): LocalOperationalStore {
+  const fileExists = fs.existsSync(LOCAL_STORE_PATH);
   const store = readJsonFile<Partial<LocalOperationalStore>>(LOCAL_STORE_PATH, {});
+  const cameras = Array.isArray(store.cameras)
+    ? store.cameras
+    : !fileExists
+      ? DEFAULT_REGISTERED_CAMERAS
+      : [];
   return {
     assets: Array.isArray(store.assets) ? store.assets : [],
-    cameras: Array.isArray(store.cameras) ? store.cameras : [],
+    cameras,
     heartbeats: Array.isArray(store.heartbeats) ? store.heartbeats : [],
     integrations:
       Array.isArray(store.integrations) && store.integrations.length > 0
@@ -1088,18 +1116,8 @@ export async function upsertCanonicalCamera(
 ): Promise<CommandCenterCameraRecord> {
   const now = new Date().toISOString();
   const externalId = input.external_id || `cam-${Date.now().toString().slice(-6)}`;
-  const streamType = ['HLS', 'RTSP', 'DASH', 'MJPEG', 'UNKNOWN'].includes(
-    String(input.stream_type || '').toUpperCase()
-  )
-    ? String(input.stream_type).toUpperCase()
-    : 'HLS';
-  const status = ['ONLINE', 'OFFLINE', 'DEGRADED', 'UNKNOWN'].includes(
-    String(input.status || '').toUpperCase()
-  )
-    ? String(input.status).toUpperCase()
-    : input.playback_url
-      ? 'ONLINE'
-      : 'UNKNOWN';
+  const streamType = normalizeCctvStreamType(input.stream_type, input.playback_url);
+  const status = normalizeCctvStatus(input.status, input.playback_url);
 
   const db = getCommandCenterDb();
   if (db) {

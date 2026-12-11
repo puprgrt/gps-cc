@@ -11,6 +11,8 @@ import {
   filterMapPoints,
   getLatestHeartbeats,
   normalizeBidangCode,
+  normalizeCctvStatus,
+  normalizeCctvStreamType,
   normalizeTicketPriority,
   normalizeTicketStatus,
   prioritizeEscalations,
@@ -167,4 +169,20 @@ test('deduplicates latest heartbeats per service and matches PUPR service portfo
   assert.equal(portfolio.length, 8);
   assert.equal(portfolio.find((p) => p.key === 'SLF')?.matchedTickets, 1);
   assert.equal(portfolio.find((p) => p.key === 'IRIGASI')?.matchedTickets, 1);
+});
+
+test('normalizes CCTV stream types including Shinobi .mp4 streams and statuses', () => {
+  assert.equal(
+    normalizeCctvStreamType(
+      undefined,
+      'https://shinobi.garutkab.go.id/DiDBfpnNM5aXISsEM5ZD4nrdEC8tav/mp4/garut/suci/s.mp4'
+    ),
+    'MP4'
+  );
+  assert.equal(normalizeCctvStreamType('MP4', 'https://example.com/live'), 'MP4');
+  assert.equal(normalizeCctvStreamType(null, 'https://example.com/stream/index.m3u8'), 'HLS');
+  assert.equal(normalizeCctvStreamType(null, 'https://example.com/cam.mjpeg'), 'MJPEG');
+  assert.equal(normalizeCctvStreamType('SNAPSHOT', 'https://example.com/snap.jpg'), 'SNAPSHOT');
+  assert.equal(normalizeCctvStatus('MAINTENANCE', 'https://example.com/s.mp4'), 'MAINTENANCE');
+  assert.equal(normalizeCctvStatus(undefined, 'https://example.com/s.mp4'), 'ONLINE');
 });
