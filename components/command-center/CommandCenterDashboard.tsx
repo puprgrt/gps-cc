@@ -169,10 +169,16 @@ export default function CommandCenterDashboard() {
   }, []);
 
   useEffect(() => {
-    void loadData();
+    // Defer the initial request to the task queue so this effect only schedules
+    // external work; loadData updates React state after the request completes.
+    const initialTimer = window.setTimeout(() => void loadData(), 0);
     const dataTimer = window.setInterval(() => void loadData(), 30000);
     const clockTimer = window.setInterval(() => setClock(new Date()), 1000);
-    return () => { window.clearInterval(dataTimer); window.clearInterval(clockTimer); };
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(dataTimer);
+      window.clearInterval(clockTimer);
+    };
   }, [loadData]);
 
   useEffect(() => {
