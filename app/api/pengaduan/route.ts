@@ -8,8 +8,8 @@ const allowedRoles = ['super_admin','admin','kepala_dinas','sekretaris_dinas','o
 type Actor = {id?:string;name?:string;email?:string;role?:string;bidang?:string;kecamatan?:string};
 function db(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw new Error('Supabase service role is not configured');return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})}
 async function actor():Promise<Actor|null>{const s=await auth();const u=s?.user as Actor|undefined;return u?.id&&allowedRoles.includes(String(u.role||''))?u:null}
-function toLegacy(row:Record<string,any>):ComplaintTicket {
- const p=(row.legacy_payload&&typeof row.legacy_payload==='object'?row.legacy_payload:{}) as Record<string,any>;
+function toLegacy(row:Record<string,unknown>):ComplaintTicket {
+ const p=(row.legacy_payload&&typeof row.legacy_payload==='object'?row.legacy_payload:{}) as Record<string,unknown>;
  const status=['PENDING','DIPROSES','SELESAI','DITOLAK'].includes(p.status)?p.status:
   row.status==='SELESAI'?'SELESAI':row.status==='DITOLAK'?'DITOLAK':row.status==='PENDING'||row.status==='VERIFIKASI'?'PENDING':'DIPROSES';
  return {...p,id:row.legacy_id||row.id,nomorTiket:row.ticket_number,pelapor:row.reporter_name,nomorKontak:row.reporter_phone||'',
@@ -26,7 +26,7 @@ export async function GET(req:NextRequest){
   if(user.role==='bidang')query=query.eq('department',String(user.bidang||'').trim().toUpperCase());
   if(user.role==='upt')query=query.eq('district',String(user.kecamatan||'').trim());
   const {data,error}=await query;if(error)throw error;
-  const all=(data||[]).map(row=>toLegacy(row as Record<string,any>));
+  const all=(data||[]).map(row=>toLegacy(row as Record<string,unknown>));
   const stats:ComplaintStats={total:all.length,kritis:all.filter(x=>x.prioritas==='KRITIS').length,tinggi:all.filter(x=>x.prioritas==='TINGGI').length,normal:all.filter(x=>['NORMAL','RENDAH'].includes(x.prioritas)).length,pending:all.filter(x=>x.status==='PENDING').length,diproses:all.filter(x=>x.status==='DIPROSES').length,selesai:all.filter(x=>x.status==='SELESAI').length,byBidang:{}};
   all.forEach(x=>{const key=x.bidang||'UMUM';stats.byBidang[key]=(stats.byBidang[key]||0)+1});
   let filtered=all;
@@ -54,7 +54,7 @@ export async function POST(req:NextRequest){
    status:'PENDING',address:body.lokasi,district:body.kecamatan||null,source,created_at:body.createdAt||now,updated_at:now
   }).select('*').single();
   if(error)throw error;
-  const result=toLegacy(data as Record<string,any>);
+  const result=toLegacy(data as Record<string,unknown>);
   return NextResponse.json({success:true,message:'Tiket pengaduan berhasil didaftarkan.',data:result},{status:201});
  }catch(e){console.error('[API Pengaduan] POST',e);return NextResponse.json({success:false,error:'Tiket gagal disimpan ke database.'},{status:503})}
 }
