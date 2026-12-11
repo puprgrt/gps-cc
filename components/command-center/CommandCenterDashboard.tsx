@@ -23,7 +23,7 @@ type MonitorPayload = {
   web?: { online?: boolean; uptimeSeconds?: number; rssMb?: number; checkedAt?: string };
   baileys?: { online?: boolean; latencyMs?: number; waConnectionState?: string; error?: string | null };
 };
-type LoadState = 'loading' | 'ready' | 'error';
+type LoadState = 'loading' | 'ready' | 'partial' | 'error';
 
 const C = {
   blue: '#0F4C81', navy: '#0B3A63', green: '#2E7D32', gold: '#F4B400',
@@ -163,7 +163,7 @@ export default function CommandCenterDashboard() {
       } catch { setMonitorError('Respons monitoring tidak valid.'); }
     } else setMonitorError('Endpoint monitoring tidak dapat dijangkau.');
     setError(errors.length ? errors.join(' ') : null);
-    setLoadState(gotAnyData ? (errors.length ? 'ready' : 'ready') : 'error');
+    setLoadState(!gotAnyData ? 'error' : errors.length ? 'partial' : 'ready');
     setLastUpdated(new Date());
   }, []);
 
@@ -222,7 +222,7 @@ export default function CommandCenterDashboard() {
   const webOnline = monitor?.web?.online;
   const waOnline = monitor?.baileys?.online;
   const connectedCount = [webOnline, waOnline].filter((value) => value === true).length;
-  const statusLabel = loadState === 'loading' ? 'MENGHUBUNGKAN' : loadState === 'error' ? 'DATA TERGANGGU' : 'DATA DIPERBARUI';
+  const statusLabel = loadState === 'loading' ? 'MENGHUBUNGKAN' : loadState === 'error' ? 'DATA TERGANGGU' : loadState === 'partial' ? 'DATA SEBAGIAN TERSEDIA' : 'DATA DIPERBARUI';
   const updatedAt = lastUpdated ? lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
 
   return (
@@ -248,7 +248,7 @@ export default function CommandCenterDashboard() {
                 <p className="text-[10px] text-blue-100/70">{dateText(clock)}</p>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[9px] font-bold tracking-wide text-blue-50 sm:text-[10px]">
-                <span className={`h-1.5 w-1.5 rounded-full ${loadState === 'error' ? 'bg-red-400' : loadState === 'loading' ? 'bg-amber-300' : 'bg-emerald-400'}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${loadState === 'error' ? 'bg-red-400' : loadState === 'loading' || loadState === 'partial' ? 'bg-amber-300' : 'bg-emerald-400'}`} />
                 {statusLabel}
               </span>
               <button type="button" onClick={() => void loadData()} aria-label="Segarkan data" title="Segarkan data" className="rounded-lg border border-white/15 bg-white/10 p-2.5 text-white transition hover:bg-white/20"><RefreshCw className="h-4 w-4" /></button>
