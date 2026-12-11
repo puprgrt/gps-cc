@@ -31,7 +31,10 @@ $Shortcut.TargetPath = $BatchPath
 $Shortcut.Arguments = '--auto'
 $Shortcut.WorkingDirectory = $ProjectRoot
 $Shortcut.WindowStyle = 7
-$Shortcut.Description = 'Auto-start GPS-CC (Baileys WA Server + Next.js Web App)'
+$Shortcut.Description = 'Auto-start GPS-CC + GUI Monitor (Baileys WA Server + Next.js Web App)'
+if (Test-Path (Join-Path $ProjectRoot 'app\favicon.ico')) {
+  $Shortcut.IconLocation = (Join-Path $ProjectRoot 'app\favicon.ico')
+}
 $Shortcut.Save()
 
 Write-Output "Shortcut Startup berhasil dibuat: $ShortcutPath"

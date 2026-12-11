@@ -1,5 +1,649 @@
 [
   {
+    "id": "log-1796950645811",
+    "timestamp": "2026-12-11T00:57:25.811Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950644397",
+    "timestamp": "2026-12-11T00:57:24.397Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950627967",
+    "timestamp": "2026-12-11T00:57:07.967Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 16.3 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950627963",
+    "timestamp": "2026-12-11T00:57:07.963Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796950603195",
+    "timestamp": "2026-12-11T00:56:43.195Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950583179",
+    "timestamp": "2026-12-11T00:56:23.179Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950563167",
+    "timestamp": "2026-12-11T00:56:03.167Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950543128",
+    "timestamp": "2026-12-11T00:55:43.128Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950523113",
+    "timestamp": "2026-12-11T00:55:23.113Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950510638",
+    "timestamp": "2026-12-11T00:55:10.638Z",
+    "event": "ENSURE_CONNECTED",
+    "details": "Sesi tidak aktif saat pengiriman pesan. Menunggu / memulai koneksi ulang...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796950497294",
+    "timestamp": "2026-12-11T00:54:57.294Z",
+    "event": "ENSURE_CONNECTED",
+    "details": "Sesi tidak aktif saat pengiriman pesan. Menunggu / memulai koneksi ulang...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796950484029",
+    "timestamp": "2026-12-11T00:54:44.029Z",
+    "event": "ENSURE_CONNECTED",
+    "details": "Sesi tidak aktif saat pengiriman pesan. Menunggu / memulai koneksi ulang...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796950469203",
+    "timestamp": "2026-12-11T00:54:29.203Z",
+    "event": "ENSURE_CONNECTED",
+    "details": "Sesi tidak aktif saat pengiriman pesan. Menunggu / memulai koneksi ulang...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796950463081",
+    "timestamp": "2026-12-11T00:54:23.081Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950462264",
+    "timestamp": "2026-12-11T00:54:22.264Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950456164",
+    "timestamp": "2026-12-11T00:54:16.164Z",
+    "event": "ENSURE_CONNECTED",
+    "details": "Sesi tidak aktif saat pengiriman pesan. Menunggu / memulai koneksi ulang...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796950449596",
+    "timestamp": "2026-12-11T00:54:09.596Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 12.6 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796950449594",
+    "timestamp": "2026-12-11T00:54:09.594Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796950444643",
+    "timestamp": "2026-12-11T00:54:04.643Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796902045891",
+    "timestamp": "2026-12-10T11:27:25.891Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796902028077",
+    "timestamp": "2026-12-10T11:27:08.077Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796902025880",
+    "timestamp": "2026-12-10T11:27:05.880Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796902005866",
+    "timestamp": "2026-12-10T11:26:45.866Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901968047",
+    "timestamp": "2026-12-10T11:26:08.047Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901967206",
+    "timestamp": "2026-12-10T11:26:07.206Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901945854",
+    "timestamp": "2026-12-10T11:25:45.854Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901944950",
+    "timestamp": "2026-12-10T11:25:44.950Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901935209",
+    "timestamp": "2026-12-10T11:25:35.209Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 9.7 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901935207",
+    "timestamp": "2026-12-10T11:25:35.207Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796901914819",
+    "timestamp": "2026-12-10T11:25:14.819Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901894805",
+    "timestamp": "2026-12-10T11:24:54.805Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901874773",
+    "timestamp": "2026-12-10T11:24:34.773Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901854759",
+    "timestamp": "2026-12-10T11:24:14.759Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901834745",
+    "timestamp": "2026-12-10T11:23:54.745Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901774728",
+    "timestamp": "2026-12-10T11:22:54.728Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901773779",
+    "timestamp": "2026-12-10T11:22:53.779Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901766264",
+    "timestamp": "2026-12-10T11:22:46.264Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 7.4 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901766259",
+    "timestamp": "2026-12-10T11:22:46.259Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796901745916",
+    "timestamp": "2026-12-10T11:22:25.916Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901725900",
+    "timestamp": "2026-12-10T11:22:05.900Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901705872",
+    "timestamp": "2026-12-10T11:21:45.872Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901685855",
+    "timestamp": "2026-12-10T11:21:25.855Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901665823",
+    "timestamp": "2026-12-10T11:21:05.823Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901605811",
+    "timestamp": "2026-12-10T11:20:05.811Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901604971",
+    "timestamp": "2026-12-10T11:20:04.971Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901599146",
+    "timestamp": "2026-12-10T11:19:59.146Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 5.7 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901599137",
+    "timestamp": "2026-12-10T11:19:59.137Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796901578786",
+    "timestamp": "2026-12-10T11:19:38.786Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901558771",
+    "timestamp": "2026-12-10T11:19:18.771Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901538759",
+    "timestamp": "2026-12-10T11:18:58.759Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901518730",
+    "timestamp": "2026-12-10T11:18:38.730Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901498712",
+    "timestamp": "2026-12-10T11:18:18.712Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901438694",
+    "timestamp": "2026-12-10T11:17:18.694Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901437614",
+    "timestamp": "2026-12-10T11:17:17.614Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901433102",
+    "timestamp": "2026-12-10T11:17:13.102Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 4.4 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901433096",
+    "timestamp": "2026-12-10T11:17:13.096Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796901412661",
+    "timestamp": "2026-12-10T11:16:52.661Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901392638",
+    "timestamp": "2026-12-10T11:16:32.638Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901372626",
+    "timestamp": "2026-12-10T11:16:12.626Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901352613",
+    "timestamp": "2026-12-10T11:15:52.613Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901332601",
+    "timestamp": "2026-12-10T11:15:32.601Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901272588",
+    "timestamp": "2026-12-10T11:14:32.588Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901271174",
+    "timestamp": "2026-12-10T11:14:31.174Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901267700",
+    "timestamp": "2026-12-10T11:14:27.700Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 3.4 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901267698",
+    "timestamp": "2026-12-10T11:14:27.698Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796901247346",
+    "timestamp": "2026-12-10T11:14:07.346Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901227330",
+    "timestamp": "2026-12-10T11:13:47.330Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901207313",
+    "timestamp": "2026-12-10T11:13:27.313Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901187300",
+    "timestamp": "2026-12-10T11:13:07.300Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901167264",
+    "timestamp": "2026-12-10T11:12:47.264Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901117107",
+    "timestamp": "2026-12-10T11:11:57.107Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901116112",
+    "timestamp": "2026-12-10T11:11:56.112Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901107247",
+    "timestamp": "2026-12-10T11:11:47.247Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901105979",
+    "timestamp": "2026-12-10T11:11:45.979Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901103282",
+    "timestamp": "2026-12-10T11:11:43.282Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 2.6 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901103274",
+    "timestamp": "2026-12-10T11:11:43.274Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796901082918",
+    "timestamp": "2026-12-10T11:11:22.918Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901062900",
+    "timestamp": "2026-12-10T11:11:02.900Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901042886",
+    "timestamp": "2026-12-10T11:10:42.886Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901022868",
+    "timestamp": "2026-12-10T11:10:22.868Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796901002852",
+    "timestamp": "2026-12-10T11:10:02.852Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900942837",
+    "timestamp": "2026-12-10T11:09:02.837Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900941959",
+    "timestamp": "2026-12-10T11:09:01.959Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900939315",
+    "timestamp": "2026-12-10T11:08:59.315Z",
+    "event": "RECONNECT_SCHEDULED",
+    "details": "Penyambungan kembali otomatis dijadwalkan dalam 2.0 detik.",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900939312",
+    "timestamp": "2026-12-10T11:08:59.312Z",
+    "event": "DISCONNECTED",
+    "details": "Koneksi tertutup sementara (Kode: 408). Reconnect otomatis dengan sesi tersimpan...",
+    "level": "warn"
+  },
+  {
+    "id": "log-1796900918876",
+    "timestamp": "2026-12-10T11:08:38.876Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900898857",
+    "timestamp": "2026-12-10T11:08:18.857Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900878840",
+    "timestamp": "2026-12-10T11:07:58.840Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900858826",
+    "timestamp": "2026-12-10T11:07:38.826Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900838803",
+    "timestamp": "2026-12-10T11:07:18.803Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900778772",
+    "timestamp": "2026-12-10T11:06:18.772Z",
+    "event": "QR_RECEIVED",
+    "details": "QR Code autentikasi baru diterima dari Meta WhatsApp",
+    "level": "info"
+  },
+  {
+    "id": "log-1796900777795",
+    "timestamp": "2026-12-10T11:06:17.795Z",
+    "event": "SOCKET_INITIALIZING",
+    "details": "Memulai engine Baileys MD v2.3000.1058029178 | Sesi tersimpan: Tidak",
+    "level": "info"
+  },
+  {
     "id": "log-1796900478561",
     "timestamp": "2026-12-10T11:01:18.561Z",
     "event": "USER_INFO",
@@ -2854,649 +3498,5 @@
     "event": "ESCALATION_TRIGGERED",
     "details": "Warga Reren meminta terhubung dengan Operator Manusia",
     "level": "info"
-  },
-  {
-    "id": "log-1796609057545",
-    "timestamp": "2026-12-07T02:04:17.545Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Reren [text]: \"Operator...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796609040625",
-    "timestamp": "2026-12-07T02:04:00.625Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Reren (6193ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796609030582",
-    "timestamp": "2026-12-07T02:03:50.582Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Reren [text]: \"Dan memang perlu konsultan apakah dugarut ada pt t...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796609028270",
-    "timestamp": "2026-12-07T02:03:48.270Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Reren (6550ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796609017950",
-    "timestamp": "2026-12-07T02:03:37.950Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Reren [text]: \"Izin menanyakan digarut pembuatan pbg dan slf apak...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796608988520",
-    "timestamp": "2026-12-07T02:03:08.520Z",
-    "event": "CALL_REJECTED",
-    "details": "Panggilan Suara dari 43061828706380@lid ditolak secara otomatis",
-    "level": "info"
-  },
-  {
-    "id": "log-1796608988084",
-    "timestamp": "2026-12-07T02:03:08.084Z",
-    "event": "CALL_INCOMING",
-    "details": "Panggilan Suara masuk dari 43061828706380@lid",
-    "level": "info"
-  },
-  {
-    "id": "log-1796608987750",
-    "timestamp": "2026-12-07T02:03:07.750Z",
-    "event": "USER_INFO",
-    "details": "Masuk sebagai: puri117",
-    "level": "info"
-  },
-  {
-    "id": "log-1796608987748",
-    "timestamp": "2026-12-07T02:03:07.748Z",
-    "event": "CONNECTED",
-    "details": "Terhubung ke jaringan Meta WhatsApp",
-    "level": "success"
-  },
-  {
-    "id": "log-1796608984906",
-    "timestamp": "2026-12-07T02:03:04.906Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1057620564 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382222438",
-    "timestamp": "2026-12-04T11:03:42.438Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke emmsm (3007ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382218256",
-    "timestamp": "2026-12-04T11:03:38.256Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari emmsm [text]: \"Halo, PURI. Saya membutuhkan informasi mengenai me...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382218051",
-    "timestamp": "2026-12-04T11:03:38.051Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Warga PUPR (3916ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382217243",
-    "timestamp": "2026-12-04T11:03:37.243Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Warga PUPR (3389ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382212221",
-    "timestamp": "2026-12-04T11:03:32.221Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Warga PUPR [text]: \"Halo, PURI. Saya membutuhkan informasi mengenai me...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382212128",
-    "timestamp": "2026-12-04T11:03:32.128Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Warga PUPR [text]: \"Apakah disini bisa menanyakan gedung yang sudah me...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382212075",
-    "timestamp": "2026-12-04T11:03:32.075Z",
-    "event": "USER_INFO",
-    "details": "Masuk sebagai: puri117",
-    "level": "info"
-  },
-  {
-    "id": "log-1796382212073",
-    "timestamp": "2026-12-04T11:03:32.073Z",
-    "event": "CONNECTED",
-    "details": "Terhubung ke jaringan Meta WhatsApp",
-    "level": "success"
-  },
-  {
-    "id": "log-1796382209831",
-    "timestamp": "2026-12-04T11:03:29.831Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1056491763 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796202301939",
-    "timestamp": "2026-12-02T09:05:01.939Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke by.enjangwahyudin (3619ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796202295860",
-    "timestamp": "2026-12-02T09:04:55.860Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari by.enjangwahyudin [text]: \"cek apakah sudah aktif?...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796202201778",
-    "timestamp": "2026-12-02T09:03:21.778Z",
-    "event": "USER_INFO",
-    "details": "Masuk sebagai: puri117",
-    "level": "info"
-  },
-  {
-    "id": "log-1796202201776",
-    "timestamp": "2026-12-02T09:03:21.776Z",
-    "event": "CONNECTED",
-    "details": "Terhubung ke jaringan Meta WhatsApp",
-    "level": "success"
-  },
-  {
-    "id": "log-1796202199491",
-    "timestamp": "2026-12-02T09:03:19.492Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1056491763 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796200649480",
-    "timestamp": "2026-12-02T08:37:29.480Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Ruli Oktavian (1824ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796200645045",
-    "timestamp": "2026-12-02T08:37:25.045Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Ruli Oktavian [text]: \"bapak ibu ini kok bolak balik terus ya sudah 4kali...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796187605991",
-    "timestamp": "2026-12-02T05:00:05.991Z",
-    "event": "USER_INFO",
-    "details": "Masuk sebagai: puri117",
-    "level": "info"
-  },
-  {
-    "id": "log-1796187605987",
-    "timestamp": "2026-12-02T05:00:05.987Z",
-    "event": "CONNECTED",
-    "details": "Terhubung ke jaringan Meta WhatsApp",
-    "level": "success"
-  },
-  {
-    "id": "log-1796187604037",
-    "timestamp": "2026-12-02T05:00:04.037Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1056491763 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796187602953",
-    "timestamp": "2026-12-02T05:00:02.953Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 1.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796187602951",
-    "timestamp": "2026-12-02T05:00:02.951Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 428). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796176470858",
-    "timestamp": "2026-12-02T01:54:30.858Z",
-    "event": "ESCALATION_TRIGGERED",
-    "details": "Warga Mr.happy meminta terhubung dengan Operator Manusia",
-    "level": "info"
-  },
-  {
-    "id": "log-1796176469194",
-    "timestamp": "2026-12-02T01:54:29.194Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"OPERATOR...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796176369334",
-    "timestamp": "2026-12-02T01:52:49.334Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Mr.happy (1388ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796176366393",
-    "timestamp": "2026-12-02T01:52:46.393Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"https://www.instagram.com/reel/DgaE2lVvUPM/?avpt=a...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796176251008",
-    "timestamp": "2026-12-02T01:50:51.008Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Mr.happy (5004ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796176244089",
-    "timestamp": "2026-12-02T01:50:44.089Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"Pak punten...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175780494",
-    "timestamp": "2026-12-02T01:43:00.494Z",
-    "event": "ESCALATION_TRIGGERED",
-    "details": "Warga Mr.happy meminta terhubung dengan Operator Manusia",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175779718",
-    "timestamp": "2026-12-02T01:42:59.718Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"OPERATOR...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175751087",
-    "timestamp": "2026-12-02T01:42:31.087Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Mr.happy (4367ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175744486",
-    "timestamp": "2026-12-02T01:42:24.486Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"DARURAT...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175716196",
-    "timestamp": "2026-12-02T01:41:56.196Z",
-    "event": "KEYWORD_REPLY",
-    "details": "Respon Kata Kunci [halo] dikirim ke Mr.happy",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175715240",
-    "timestamp": "2026-12-02T01:41:55.240Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"Halo kak?...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175524768",
-    "timestamp": "2026-12-02T01:38:44.768Z",
-    "event": "ESCALATION_TRIGGERED",
-    "details": "Warga Mr.happy meminta terhubung dengan Operator Manusia",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175523398",
-    "timestamp": "2026-12-02T01:38:43.398Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"OPERATOR...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175488574",
-    "timestamp": "2026-12-02T01:38:08.574Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Mr.happy (3561ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175483270",
-    "timestamp": "2026-12-02T01:38:03.270Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"JALAN...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175470924",
-    "timestamp": "2026-12-02T01:37:50.924Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Mr.happy (4440ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175468921",
-    "timestamp": "2026-12-02T01:37:48.921Z",
-    "event": "AI_LOCAL_REPLY",
-    "details": "Respon [LOCAL - puri-smart-knowledge-fallback] dikirim ke Mr.happy (5544ms, Conf: 85%)",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175465122",
-    "timestamp": "2026-12-02T01:37:45.122Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"Punten...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175462002",
-    "timestamp": "2026-12-02T01:37:42.002Z",
-    "event": "INBOUND_MESSAGE",
-    "details": "Pesan masuk dari Mr.happy [text]: \"Pak...\"",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175362430",
-    "timestamp": "2026-12-02T01:36:02.430Z",
-    "event": "CALL_ERROR",
-    "details": "Error saat menolak panggilan: localDb.saveMessage is not a function",
-    "level": "error"
-  },
-  {
-    "id": "log-1796175361726",
-    "timestamp": "2026-12-02T01:36:01.726Z",
-    "event": "CALL_REJECTED",
-    "details": "Panggilan Suara dari 158879933534231@lid ditolak secara otomatis",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175361381",
-    "timestamp": "2026-12-02T01:36:01.381Z",
-    "event": "CALL_INCOMING",
-    "details": "Panggilan Suara masuk dari 158879933534231@lid",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175361153",
-    "timestamp": "2026-12-02T01:36:01.153Z",
-    "event": "USER_INFO",
-    "details": "Masuk sebagai: puri117",
-    "level": "info"
-  },
-  {
-    "id": "log-1796175361150",
-    "timestamp": "2026-12-02T01:36:01.150Z",
-    "event": "CONNECTED",
-    "details": "Terhubung ke jaringan Meta WhatsApp",
-    "level": "success"
-  },
-  {
-    "id": "log-1796175358998",
-    "timestamp": "2026-12-02T01:35:58.998Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1056491763 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124560974",
-    "timestamp": "2026-12-01T11:29:20.974Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124560972",
-    "timestamp": "2026-12-01T11:29:20.972Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124555972",
-    "timestamp": "2026-12-01T11:29:15.972Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124535880",
-    "timestamp": "2026-12-01T11:28:55.880Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124535878",
-    "timestamp": "2026-12-01T11:28:55.878Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124530263",
-    "timestamp": "2026-12-01T11:28:50.263Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124510192",
-    "timestamp": "2026-12-01T11:28:30.192Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124510191",
-    "timestamp": "2026-12-01T11:28:30.191Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124505646",
-    "timestamp": "2026-12-01T11:28:25.646Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124485578",
-    "timestamp": "2026-12-01T11:28:05.578Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124485576",
-    "timestamp": "2026-12-01T11:28:05.576Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124482341",
-    "timestamp": "2026-12-01T11:28:02.341Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124462269",
-    "timestamp": "2026-12-01T11:27:42.269Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124462267",
-    "timestamp": "2026-12-01T11:27:42.267Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124458527",
-    "timestamp": "2026-12-01T11:27:38.527Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124438457",
-    "timestamp": "2026-12-01T11:27:18.457Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124438456",
-    "timestamp": "2026-12-01T11:27:18.456Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124433178",
-    "timestamp": "2026-12-01T11:27:13.178Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124413105",
-    "timestamp": "2026-12-01T11:26:53.105Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124413104",
-    "timestamp": "2026-12-01T11:26:53.104Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124412237",
-    "timestamp": "2026-12-01T11:26:52.237Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124392166",
-    "timestamp": "2026-12-01T11:26:32.166Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124392164",
-    "timestamp": "2026-12-01T11:26:32.164Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124389175",
-    "timestamp": "2026-12-01T11:26:29.175Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124369105",
-    "timestamp": "2026-12-01T11:26:09.105Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124369102",
-    "timestamp": "2026-12-01T11:26:09.102Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124366608",
-    "timestamp": "2026-12-01T11:26:06.608Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124346538",
-    "timestamp": "2026-12-01T11:25:46.538Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124346536",
-    "timestamp": "2026-12-01T11:25:46.536Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124345618",
-    "timestamp": "2026-12-01T11:25:45.618Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124325511",
-    "timestamp": "2026-12-01T11:25:25.511Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124325510",
-    "timestamp": "2026-12-01T11:25:25.510Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
-  },
-  {
-    "id": "log-1796124323126",
-    "timestamp": "2026-12-01T11:25:23.126Z",
-    "event": "SOCKET_INITIALIZING",
-    "details": "Memulai engine Baileys MD v2.3000.1043857760 | Sesi tersimpan: Tidak",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124303051",
-    "timestamp": "2026-12-01T11:25:03.051Z",
-    "event": "RECONNECT_SCHEDULED",
-    "details": "Penyambungan kembali otomatis dijadwalkan dalam 20.0 detik.",
-    "level": "info"
-  },
-  {
-    "id": "log-1796124303050",
-    "timestamp": "2026-12-01T11:25:03.050Z",
-    "event": "DISCONNECTED",
-    "details": "Koneksi tertutup sementara (Kode: 405). Reconnect otomatis dengan sesi tersimpan...",
-    "level": "warn"
   }
 ]
