@@ -2,12 +2,23 @@ export type AssetGroup = 'SDA' | 'BINA_MARGA' | 'AMPL' | 'GEDUNG_NEGARA';
 
 export type AssetCondition = 'GOOD' | 'MINOR' | 'MODERATE' | 'HEAVY' | 'CRITICAL' | 'UNKNOWN';
 
-export type AssetOperationalStatus = 'OPERATIONAL' | 'PARTIAL' | 'NON_OPERATIONAL' | 'UNDER_REPAIR' | 'DECOMMISSIONED';
+export type AssetOperationalStatus =
+  | 'OPERATIONAL'
+  | 'PARTIAL'
+  | 'NON_OPERATIONAL'
+  | 'UNDER_REPAIR'
+  | 'DECOMMISSIONED';
 
-export type AssetGeometryType = 'Point' | 'LineString' | 'Polygon' | 'MultiPoint' | 'MultiLineString' | 'MultiPolygon';
+export type AssetGeometryType =
+  | 'Point'
+  | 'LineString'
+  | 'Polygon'
+  | 'MultiPoint'
+  | 'MultiLineString'
+  | 'MultiPolygon';
 
 export interface GeoJsonGeometry {
-  type: AssetGeometryType;
+  type: AssetGeometryType | string;
   coordinates: unknown;
 }
 
@@ -21,98 +32,204 @@ export interface TechnicalFieldSpec {
 }
 
 export interface AssetReferenceItem {
-  code: string;
-  group: AssetGroup;
-  category: string;
-  name: string;
-  defaultBidang: string;
-  allowedGeometryTypes: AssetGeometryType[];
-  technicalFields: TechnicalFieldSpec[];
-  version: number;
+  id: string;
+  asset_group: AssetGroup;
+  subgroup: string;
+  asset_type_code: string;
+  asset_type_label: string;
+  default_bidang: string;
+  allowed_geometries: AssetGeometryType[];
+  technical_schema: TechnicalFieldSpec[];
+  is_active: boolean;
+  sort_order: number;
 }
 
 export interface SimasetAssetRecord {
   id: string;
-  code: string;
+  asset_code: string;
   name: string;
-  group: AssetGroup;
-  category: string;
+  asset_group: AssetGroup;
+  subgroup: string;
+  asset_type: string;
+  asset_type_label?: string;
+  description?: string | null;
+  owner_name: string;
+  manager_name: string;
   bidang: string;
+  upt_code?: string | null;
+  operational_status: AssetOperationalStatus;
+  built_year?: number;
+  funding_source?: string | null;
+  register_number?: string | null;
+  address?: string | null;
+  district?: string | null;
+  village?: string | null;
+  latitude: number;
+  longitude: number;
+  geometry_type: AssetGeometryType | string;
+  geojson: GeoJsonGeometry;
+  length_m?: number;
+  area_m2?: number;
   condition: AssetCondition;
-  operationalStatus: AssetOperationalStatus;
-  geometry: GeoJsonGeometry;
-  technicalData: Record<string, unknown>;
-  address?: string;
-  kecamatan?: string;
-  desa?: string;
-  lat?: number;
-  lng?: number;
-  photoUrl?: string;
-  lastInspectedAt?: string;
-  lastCondition?: AssetCondition;
-  createdAt?: string;
-  updatedAt?: string;
+  technical_attributes: Record<string, unknown>;
+  aliases?: string[];
+  qr_token?: string;
+  source?: string;
+  is_uninspected?: boolean;
+  last_inspected_at?: string | null;
+  last_validated_at?: string | null;
+  last_validated_by?: string | null;
+  observed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface SimasetInspectionRecord {
   id: string;
-  assetId: string;
-  inspectorName: string;
-  inspectorPhone?: string;
-  condition: AssetCondition;
-  notes: string;
-  photoUrl?: string;
-  lat?: number;
-  lng?: number;
-  createdAt: string;
+  asset_id: string;
+  asset_code?: string;
+  asset_name?: string;
+  inspector_name: string;
+  inspector_phone?: string | null;
+  overall_condition: AssetCondition;
+  notes?: string | null;
+  recommendation?: string | null;
+  urgency?: string;
+  inspection_latitude?: number | null;
+  inspection_longitude?: number | null;
+  inspection_location_text?: string | null;
+  source_channel: string;
+  wa_report_id?: string | null;
+  media_urls?: string[];
+  validation_status: 'PENDING_VALIDATION' | 'VALIDATED' | 'REJECTED';
+  inspected_at: string;
+  created_at: string;
 }
 
 export interface SimasetMaintenanceRecord {
   id: string;
-  assetId: string;
+  asset_id: string;
+  asset_code?: string;
+  asset_name?: string;
   title: string;
-  description: string;
-  budgetRupiah: number;
-  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-  contractor?: string;
-  startDate?: string;
-  targetCompletionDate?: string;
-  createdAt: string;
+  description?: string | null;
+  status: 'TERJADWAL' | 'DALAM_PENGERJAAN' | 'SELESAI' | 'DIBATALKAN' | string;
+  budget_rupiah?: number;
+  contractor?: string | null;
+  scheduled_at?: string | null;
+  completed_at?: string | null;
+  created_at: string;
+}
+
+export interface SimasetDocumentRecord {
+  id: string;
+  asset_id: string;
+  doc_category: string;
+  file_name: string;
+  mime_type: string;
+  url: string;
+  caption?: string | null;
+  wa_message_id?: string | null;
+  created_at: string;
+}
+
+export interface SimasetWaExtraction {
+  asset_code?: string | null;
+  asset_group?: AssetGroup | string | null;
+  asset_name?: string | null;
+  district?: string | null;
+  village?: string | null;
+  location_text?: string | null;
+  condition_claim?: string | null;
+  damage_description: string;
+  follow_up_recommendation?: string | null;
+  urgency?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface SimasetWaReportRecord {
   id: string;
-  senderPhone: string;
-  senderName: string;
-  textMessage: string;
-  matchedAssetId?: string;
-  verifiedStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
-  createdAt: string;
+  wa_message_id: string;
+  conversation_id?: string | null;
+  sender_jid?: string | null;
+  sender_phone: string;
+  sender_name: string;
+  is_authorized_sender?: boolean;
+  authorization_source?: string | null;
+  raw_text: string;
+  media_url?: string | null;
+  media_type?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  reported_at: string;
+  ai_extraction: SimasetWaExtraction;
+  ai_confidence?: number;
+  ai_model?: string;
+  ai_latency_ms?: number;
+  matching_tier?: string | null;
+  matching_certainty?: 'CERTAIN' | 'AMBIGUOUS' | 'UNMATCHED' | string;
+  matching_candidates: Array<{ asset_id: string; asset_code: string; name: string; score: number }>;
+  matched_asset_id?: string | null;
+  matched_asset_code?: string | null;
+  matched_asset_name?: string | null;
+  inspection_id?: string | null;
+  verification_status: 'PENDING_VERIFICATION' | 'AUTO_LINKED' | 'VERIFIED' | 'CONFIRMED' | 'REJECTED';
+  verified_by?: string | null;
+  verified_by_name?: string | null;
+  verified_at?: string | null;
+  verification_note?: string | null;
+  reply_sent_at?: string | null;
+  reply_message?: string | null;
+  created_at: string;
 }
 
 export interface SimasetDashboardSummary {
   totalAssets: number;
-  goodCount: number;
-  minorCount: number;
-  moderateCount: number;
-  heavyCount: number;
+  byGroup: Record<AssetGroup, number>;
+  byCondition: Record<AssetCondition, number>;
+  byDistrict: Array<{
+    district: string;
+    total: number;
+    critical: number;
+    heavy: number;
+    uninspected: number;
+  }>;
+  uninspectedCount: number;
   criticalCount: number;
-  unknownCount: number;
-  groupSummary: Record<AssetGroup, { total: number; critical: number; good: number }>;
+  heavyCount: number;
+  waReportsTotal: number;
+  waVerificationQueueCount: number;
+  maintenanceActiveCount: number;
+  maintenanceCompletedCount: number;
+  pendingInspectionsCount: number;
+  damageTrend: Array<{
+    period: string;
+    label: string;
+    criticalOrHeavy: number;
+    moderateOrMinor: number;
+    good: number;
+    waReports: number;
+  }>;
   priorityHandling: Array<{
-    assetId: string;
-    assetName: string;
-    group: AssetGroup;
+    asset_id: string;
+    asset_code: string;
+    name: string;
+    asset_group: AssetGroup;
+    district: string;
     condition: AssetCondition;
-    bidang: string;
-    recommendation: string;
+    score: number;
+    reason: string;
   }>;
 }
 
 export interface SimasetProximityAlert {
-  id: string;
-  assetId: string;
-  assetName: string;
-  distanceMeters: number;
-  message: string;
+  incident_id: string;
+  asset_id: string;
+  ticket_number: string;
+  asset_code: string;
+  asset_name: string;
+  incident_title: string;
+  distance_m: number;
 }

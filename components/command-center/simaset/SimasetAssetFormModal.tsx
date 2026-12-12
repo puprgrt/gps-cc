@@ -1,8 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { X, Save } from 'lucide-react';
-import type { SimasetAssetRecord, AssetReferenceItem, GeoJsonGeometry } from '@/domain/simaset';
+import type {
+  AssetGeometryType,
+  AssetReferenceItem,
+  GeoJsonGeometry,
+  SimasetAssetRecord,
+} from '@/domain/simaset';
 
 interface SimasetAssetFormModalProps {
   open: boolean;
@@ -10,9 +15,14 @@ interface SimasetAssetFormModalProps {
   editingAsset?: SimasetAssetRecord | null;
   references?: AssetReferenceItem[];
   drawnGeoJson?: GeoJsonGeometry | null;
-  onStartMapDraw?: (mode: string) => void;
+  onStartMapDraw?: (mode: AssetGeometryType, currentGeo?: GeoJsonGeometry | null) => void;
   onClose: () => void;
-  onSaved: (saved: { asset_code: string; name: string; latitude: number; longitude: number }) => void;
+  onSaved: (saved: {
+    asset_code: string;
+    name: string;
+    latitude: number;
+    longitude: number;
+  }) => void;
 }
 
 export function SimasetAssetFormModal({
@@ -22,6 +32,9 @@ export function SimasetAssetFormModal({
   onClose,
   onSaved,
 }: SimasetAssetFormModalProps) {
+  const [name, setName] = useState(editingAsset?.name || '');
+  const [district, setDistrict] = useState(editingAsset?.district || 'Tarogong Kaler');
+
   if (!open || minimized) return null;
 
   return (
@@ -43,17 +56,19 @@ export function SimasetAssetFormModal({
             <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Aset</label>
             <input
               type="text"
-              defaultValue={editingAsset?.name || ''}
+              value={name || editingAsset?.name || ''}
+              onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Bendung Cimanuk Hulu"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Kecamatan</label>
             <input
               type="text"
-              defaultValue={editingAsset?.kecamatan || 'Tarogong Kaler'}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
           </div>
         </div>
@@ -69,10 +84,12 @@ export function SimasetAssetFormModal({
             type="button"
             onClick={() => {
               onSaved({
-                asset_code: editingAsset?.code || 'AST-' + Math.floor(Math.random() * 900 + 100),
-                name: editingAsset?.name || 'Aset Baru',
-                latitude: editingAsset?.lat || -7.227,
-                longitude: editingAsset?.lng || 107.915,
+                asset_code:
+                  editingAsset?.asset_code ||
+                  `PUPR-GRT-AST-${Math.floor(Math.random() * 900 + 100)}`,
+                name: name.trim() || editingAsset?.name || 'Aset Baru',
+                latitude: editingAsset?.latitude ?? -7.227,
+                longitude: editingAsset?.longitude ?? 107.915,
               });
               onClose();
             }}
