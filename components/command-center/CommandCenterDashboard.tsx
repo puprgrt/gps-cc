@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Activity,
   AlertTriangle,
@@ -53,6 +54,9 @@ import {
   formatNumber,
 } from '@/components/command-center/CommandCenterPrimitives';
 import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
+import { useSimasetData } from '@/components/command-center/simaset/useSimasetData';
+import { SimasetOverviewWidgets } from '@/components/command-center/simaset/SimasetOverviewWidgets';
+import type { CommandCenterAssetRecord } from '@/lib/commandCenterAnalytics';
 
 const InfrastructureLeafletMap = dynamic(
   () => import('@/components/command-center/InfrastructureLeafletMap'),
@@ -90,8 +94,12 @@ const SCREENS: Array<{ id: ScreenId; code: string; label: string; subtitle: stri
 ];
 
 export default function CommandCenterDashboard() {
+  const router = useRouter();
   const { data, monitor, error, monitorError, refreshing, lastUpdated, reload } =
     useCommandCenterData({ includeMonitor: true, refreshIntervalMs: 30000 });
+  const { data: simasetData, reload: reloadSimaset } = useSimasetData({
+    refreshIntervalMs: 45000,
+  });
 
   const [screen, setScreen] = useState<ScreenId>('executive');
   const [rotation, setRotation] = useState(true);
@@ -131,6 +139,35 @@ export default function CommandCenterDashboard() {
   const waOnline = monitor?.baileys?.online;
   const stats = data.stats;
 
+  const simasetMapAssets: CommandCenterAssetRecord[] = useMemo(
+    () =>
+      simasetData.assets.map((a) => ({
+        id: a.id,
+        asset_code: a.asset_code,
+        asset_group: a.asset_group,
+        subgroup: a.subgroup,
+        asset_type: a.asset_type,
+        name: a.name,
+        description: a.description,
+        bidang: a.bidang,
+        address: a.address,
+        district: a.district,
+        village: a.village,
+        latitude: a.latitude,
+        longitude: a.longitude,
+        geometry_type: a.geometry_type,
+        geojson: a.geojson,
+        length_m: a.length_m,
+        area_m2: a.area_m2,
+        condition: a.condition,
+        is_uninspected: a.is_uninspected,
+        source: a.source || 'SIMASET',
+        observed_at: a.observed_at || a.updated_at,
+        updated_at: a.updated_at,
+      })),
+    [simasetData.assets]
+  );
+
   const shiftSlide = (delta: -1 | 1) => {
     setRotation(false);
     setScreen(SCREENS[(activeIndex + delta + SCREENS.length) % SCREENS.length].id);
@@ -143,7 +180,10 @@ export default function CommandCenterDashboard() {
       dataSource={data.dataSource}
       lastUpdated={lastUpdated}
       refreshing={refreshing}
-      onRefresh={() => void reload()}
+      onRefresh={() => {
+        void reload();
+        void reloadSimaset();
+      }}
     >
       {/* Responsive Slide Switcher Bar */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] px-3 py-2.5 sm:px-4">
@@ -475,6 +515,12 @@ export default function CommandCenterDashboard() {
               </div>
             </CcPanel>
           </div>
+          {/* Row 4: Integrated Real-DB SIMASET Summary */}
+          <SimasetOverviewWidgets
+            summary={simasetData.summary}
+            proximityAlerts={simasetData.proximityAlerts}
+            onSelectAssetId={() => router.push('/command-center/pusat-infrastruktur')}
+          />
         </div>
       )}
 
@@ -482,31 +528,33 @@ export default function CommandCenterDashboard() {
         <div className="grid gap-4 xl:grid-cols-12">
           <CcPanel
             title="Peta Operasional Infrastruktur & Pengaduan"
-            description="Menampilkan aset infrastruktur, tiket berkoordinat, dan titik kamera yang telah terdaftar."
+            description="Menampilkan aset infrastruktur SIMASET (Point/Line/Polygon), tiket berkoordinat, kedekatan laporan, dan titik kamera."
             className="xl:col-span-8"
             action={
               <Link
                 href="/command-center/pusat-infrastruktur"
                 className="inline-flex items-center gap-1 rounded-lg bg-[#0F4C81] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0B3A63]"
               >
-                Kelola WebGIS <ArrowUpRight size={13} />
+                Kelola WebGIS SIMASET <ArrowUpRight size={13} />
               </Link>
             }
           >
             <InfrastructureLeafletMap
-              assets={data.assets}
+              assets={simasetMapAssets.length > 0 ? simasetMapAssets : data.assets}
               incidents={data.incidents}
               cameras={data.cameras}
+              proximityAlerts={simasetData.proximityAlerts}
               heightClass="h-[460px]"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cc-text-muted)]">
               <span>
-                {formatNumber(data.assets.length)} aset · {formatNumber(stats.geotaggedCount)} tiket
-                berkoordinat · {formatNumber(data.cameras.length)} kamera
+                {formatNumber(simasetData.summary.totalAssets || data.assets.length)} aset SIMASET ·{' '}
+                {formatNumber(stats.geotaggedCount)} tiket berkoordinat ·{' '}
+                {formatNumber(data.cameras.length)} kamera
               </span>
               {stats.geotaggedCount === 0 && data.assets.length === 0 && (
                 <span className="text-[var(--cc-pupr-amber)]">
-                  Peta siap menerima koordinat resmi melalui modul WebGIS & Aset.
+                  Peta siap menerima koordinat resmi melalui modul WebGIS &amp; Aset.
                 </span>
               )}
             </div>

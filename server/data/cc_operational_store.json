@@ -1,5 +1,42 @@
 {
-  "assets": [],
+  "assets": [
+    {
+      "id": "789c2561-2515-420a-b56b-8435f32b78e0",
+      "asset_code": "PUPR-GRT-BM-261212-03S4",
+      "asset_group": "BINA_MARGA",
+      "subgroup": "Jaringan Jalan",
+      "asset_type": "BM_JALAN_KABUPATEN",
+      "name": "Ruas Jalan Cikajang E2E Test",
+      "description": null,
+      "bidang": "BINA_MARGA",
+      "address": null,
+      "district": "Cikajang",
+      "village": "Cikajang",
+      "latitude": -7.214754,
+      "longitude": 107.931061,
+      "geometry_type": "LineString",
+      "geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            107.821198,
+            -7.187505
+          ],
+          [
+            107.931061,
+            -7.214754
+          ]
+        ]
+      },
+      "length_m": 12492.85,
+      "area_m2": 0,
+      "condition": "UNKNOWN",
+      "is_uninspected": true,
+      "source": "SIMASET_WEBGIS",
+      "observed_at": "2026-12-12T05:11:59.056Z",
+      "updated_at": "2026-12-12T05:11:59.056Z"
+    }
+  ],
   "cameras": [
     {
       "id": "cam-shinobi-garut-suci",
@@ -22,7 +59,58 @@
     }
   ],
   "heartbeats": [],
+  "integrations": [
+    {
+      "id": "int-supabase",
+      "provider": "SUPABASE",
+      "integration_key": "supabase_core",
+      "display_name": "Database Supabase & Realtime",
+      "status": "NOT_CONFIGURED",
+      "endpoint_url": null,
+      "last_success_at": null,
+      "last_error": "Menggunakan sinkronisasi JSON lokal (server/data).",
+      "updated_at": "2026-12-12T05:11:59.058Z"
+    },
+    {
+      "id": "int-baileys",
+      "provider": "WHATSAPP",
+      "integration_key": "baileys_gateway",
+      "display_name": "WhatsApp Gateway Baileys (PURI)",
+      "status": "NOT_CONFIGURED",
+      "endpoint_url": null,
+      "last_success_at": null,
+      "last_error": "BAILEYS_API_URL belum dikonfigurasi.",
+      "updated_at": "2026-12-12T05:11:59.058Z"
+    },
+    {
+      "id": "int-dishub-cctv",
+      "provider": "DISHUB",
+      "integration_key": "dishub_cctv",
+      "display_name": "CCTV Dishub Kabupaten Garut",
+      "status": "NOT_CONFIGURED",
+      "endpoint_url": null,
+      "last_success_at": null,
+      "last_error": null,
+      "updated_at": "2026-12-12T05:11:59.058Z"
+    }
+  ],
   "messages": [],
   "assignments": [],
-  "audit_events": []
+  "audit_events": [
+    {
+      "id": 1797052319058,
+      "actor_user_id": "usr-admin-01",
+      "actor_name": "Super Admin PUPR Garut",
+      "action": "CREATE_SIMASET_ASSET",
+      "entity_type": "asset",
+      "entity_id": "789c2561-2515-420a-b56b-8435f32b78e0",
+      "before_data": null,
+      "after_data": {
+        "asset_code": "PUPR-GRT-BM-261212-03S4",
+        "group": "BINA_MARGA",
+        "geometry_type": "LineString"
+      },
+      "created_at": "2026-12-12T05:11:59.058Z"
+    }
+  ]
 }

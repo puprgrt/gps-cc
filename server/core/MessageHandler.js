@@ -11,6 +11,7 @@ const operatorRelayService = require('../services/operatorRelayService');
 const fieldFollowUpService = require('../services/fieldFollowUpService');
 const followUpFormatService = require('../services/followUpFormatService');
 const { MessageBurstAggregator } = require('../services/messageBurstAggregator');
+const { tryIngestAssetReportFromBaileys } = require('../services/simasetWaBridge');
 
 class MessageHandler {
   constructor(client, options = {}) {
@@ -247,6 +248,22 @@ class MessageHandler {
     );
     if (isStaffResolutionHandled) {
       return { handled: true, action: 'staff_resolution' };
+    }
+
+    // Priority -0.75: Laporan Kondisi Aset Infrastruktur SIMASET (#aset / kode aset / QR / lokasi)
+    const isSimasetAssetHandled = await tryIngestAssetReportFromBaileys({
+      client: this.client,
+      senderJid,
+      cleanPhone: resolvedPhone,
+      pushName,
+      messageId,
+      text,
+      type,
+      enrichedMetadata,
+      mediaBase64,
+    });
+    if (isSimasetAssetHandled) {
+      return { handled: true, action: 'simaset_asset_report' };
     }
 
     // Priority -0.5: Balasan Langsung PIC Bidang via WA ke Pelapor Terakhir yang Tersambung

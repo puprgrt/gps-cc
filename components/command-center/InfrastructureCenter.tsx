@@ -1,26 +1,55 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
+  AlertTriangle,
   Building2,
-  Camera,
-  CheckCircle2,
+  ClipboardCheck,
+  Download,
+  FileUp,
   Layers3,
   MapPin,
+  MessageSquare,
   Plus,
   Search,
+  Sparkles,
+  Wrench,
   X,
 } from 'lucide-react';
+import type {
+  AssetCondition,
+  AssetGeometryType,
+  AssetGroup,
+  GeoJsonGeometry,
+  SimasetAssetRecord,
+} from '@/domain/simaset';
+import {
+  ASSET_CONDITION_META,
+  ASSET_GROUP_META,
+  ASSET_GROUP_ORDER,
+  CONDITION_ORDER,
+  canValidateInspections,
+  filterSimasetAssets,
+} from '@/lib/simasetCore';
+import type { CommandCenterAssetRecord } from '@/lib/commandCenterAnalytics';
+import { BIDANG_LIST_ORDER, BIDANG_META_MAP } from '@/constants/bidangCatalog';
 import { UPT_KECAMATAN_LIST } from '@/constants/uptCatalog';
-import { filterMapPoints } from '@/lib/commandCenterAnalytics';
 import { CommandCenterShell } from '@/components/command-center/CommandCenterShell';
 import {
+  CcEmptyState,
   CcMetricCard,
   CcPanel,
+  formatDateTime,
   formatNumber,
 } from '@/components/command-center/CommandCenterPrimitives';
-import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
+import { useSimasetData } from '@/components/command-center/simaset/useSimasetData';
+import { SimasetAssetFormModal } from '@/components/command-center/simaset/SimasetAssetFormModal';
+import { SimasetGeoImportModal } from '@/components/command-center/simaset/SimasetGeoImportModal';
+import { SimasetReferenceModal } from '@/components/command-center/simaset/SimasetReferenceModal';
+import { SimasetAssetDetailDrawer } from '@/components/command-center/simaset/SimasetAssetDetailDrawer';
+import { SimasetWaVerificationPanel } from '@/components/command-center/simaset/SimasetWaVerificationPanel';
+import { SimasetMaintenancePanel } from '@/components/command-center/simaset/SimasetMaintenancePanel';
 
 const InfrastructureLeafletMap = dynamic(
   () => import('@/components/command-center/InfrastructureLeafletMap'),
@@ -28,241 +57,371 @@ const InfrastructureLeafletMap = dynamic(
     ssr: false,
     loading: () => (
       <div className="grid h-[580px] place-items-center bg-[var(--cc-surface-2)] text-xs text-[var(--cc-text-muted)]">
-        Menyiapkan peta satelit operasional…
+        Menyiapkan peta WebGIS SIMASET Kabupaten Garut…
       </div>
     ),
   }
 );
 
+type WorkspaceTab = 'webgis' | 'inspeksi' | 'whatsapp' | 'pemeliharaan' | 'kedekatan';
+
+function toMapAssetRecord(a: SimasetAssetRecord): CommandCenterAssetRecord {
+  return {
+    id: a.id,
+    asset_code: a.asset_code,
+    asset_group: a.asset_group,
+    subgroup: a.subgroup,
+    asset_type: a.asset_type,
+    name: a.name,
+    description: a.description,
+    bidang: a.bidang,
+    address: a.address,
+    district: a.district,
+    village: a.village,
+    latitude: a.latitude,
+    longitude: a.longitude,
+    geometry_type: a.geometry_type,
+    geojson: a.geojson,
+    length_m: a.length_m,
+    area_m2: a.area_m2,
+    condition: a.condition,
+    is_uninspected: a.is_uninspected,
+    source: a.source || 'SIMASET_WEBGIS',
+    observed_at: a.observed_at || a.updated_at,
+    updated_at: a.updated_at,
+  };
+}
+
 export default function InfrastructureCenter() {
-  const { data, error, refreshing, lastUpdated, reload, setError } = useCommandCenterData({
-    refreshIntervalMs: 30000,
+  const { data, error, refreshing, lastUpdated, reload, setError } = useSimasetData({
+    refreshIntervalMs: 45000,
   });
+
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('webgis');
+  const [groupFilter, setGroupFilter] = useState<AssetGroup | 'ALL'>('ALL');
+  const [assetTypeFilter, setAssetTypeFilter] = useState('ALL');
+  const [conditionFilter, setConditionFilter] = useState<AssetCondition | 'ALL'>('ALL');
+  const [districtFilter, setDistrictFilter] = useState('ALL');
+  const [villageFilter, setVillageFilter] = useState('');
+  const [bidangFilter, setBidangFilter] = useState('ALL');
+  const [uninspectedOnly, setUninspectedOnly] = useState(false);
+  const [query, setQuery] = useState('');
 
   const [showAssets, setShowAssets] = useState(true);
   const [showIncidents, setShowIncidents] = useState(true);
   const [showCameras, setShowCameras] = useState(true);
-  const [query, setQuery] = useState('');
+  const [showBoundaries, setShowBoundaries] = useState(false);
   const [flyTarget, setFlyTarget] = useState<{ lat: number; lng: number; zoom?: number } | null>(
     null
   );
 
-  // Asset registration modal
   const [showAssetModal, setShowAssetModal] = useState(false);
-  const [assetName, setAssetName] = useState('');
-  const [assetType, setAssetType] = useState('JALAN');
-  const [assetCondition, setAssetCondition] = useState('GOOD');
-  const [assetDistrict, setAssetDistrict] = useState('');
-  const [assetAddress, setAssetAddress] = useState('');
-  const [assetLat, setAssetLat] = useState('');
-  const [assetLng, setAssetLng] = useState('');
-  const [savingAsset, setSavingAsset] = useState(false);
+  const [editingAsset, setEditingAsset] = useState<SimasetAssetRecord | null>(null);
+  const [isDrawingGeometry, setIsDrawingGeometry] = useState(false);
+  const [drawingMode, setDrawingMode] = useState<AssetGeometryType | null>(null);
+  const [draftGeo, setDraftGeo] = useState<GeoJsonGeometry | null>(null);
 
-  const filtered = useMemo(
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [showRefModal, setShowRefModal] = useState(false);
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [preselectedMaintAssetId, setPreselectedMaintAssetId] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const filteredAssets = useMemo(
     () =>
-      filterMapPoints({
-        assets: data.assets,
-        incidents: data.incidents,
-        cameras: data.cameras,
+      filterSimasetAssets(data.assets, {
+        group: groupFilter,
+        assetType: assetTypeFilter,
+        condition: conditionFilter,
+        district: districtFilter,
+        village: villageFilter,
+        bidang: bidangFilter,
+        uninspectedOnly,
         query,
-        showAssets,
-        showIncidents,
-        showCameras,
       }),
-    [data.assets, data.incidents, data.cameras, query, showAssets, showIncidents, showCameras]
+    [
+      data.assets,
+      groupFilter,
+      assetTypeFilter,
+      conditionFilter,
+      districtFilter,
+      villageFilter,
+      bidangFilter,
+      uninspectedOnly,
+      query,
+    ]
   );
 
-  const activeLayers = Number(showAssets) + Number(showIncidents) + Number(showCameras);
+  const mapAssets = useMemo(() => filteredAssets.map(toMapAssetRecord), [filteredAssets]);
 
-  async function handleSaveAsset(e: React.FormEvent) {
-    e.preventDefault();
-    const lat = Number(assetLat);
-    const lng = Number(assetLng);
-    if (!assetName.trim() || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  const filteredTypes = useMemo(() => {
+    if (groupFilter === 'ALL') return data.references;
+    return data.references.filter((r) => r.asset_group === groupFilter);
+  }, [data.references, groupFilter]);
 
-    setSavingAsset(true);
+  const actorRole = data.actor?.role || 'viewer';
+  const canManage =
+    data.actor?.canManage || actorRole === 'bidang' || actorRole === 'upt';
+  const canValidate = canValidateInspections(actorRole);
+
+  const exportUrl = useMemo(() => {
+    const sp = new URLSearchParams();
+    if (groupFilter !== 'ALL') sp.set('group', groupFilter);
+    if (districtFilter !== 'ALL') sp.set('district', districtFilter);
+    if (conditionFilter !== 'ALL') sp.set('condition', conditionFilter);
+    if (bidangFilter !== 'ALL') sp.set('bidang', bidangFilter);
+    if (query.trim()) sp.set('q', query.trim());
+    const qs = sp.toString();
+    return `/api/command-center/assets/export${qs ? `?${qs}` : ''}`;
+  }, [groupFilter, districtFilter, conditionFilter, bidangFilter, query]);
+
+  const handleOpenCreateModal = () => {
+    setEditingAsset(null);
+    setDraftGeo(null);
+    setIsDrawingGeometry(false);
+    setDrawingMode(null);
+    setShowAssetModal(true);
+  };
+
+  const handleStartMapDraw = (geometryType: AssetGeometryType, currentGeo?: GeoJsonGeometry | null) => {
+    setActiveTab('webgis');
+    setDraftGeo(currentGeo || null);
+    setDrawingMode(geometryType);
+    setIsDrawingGeometry(true);
+  };
+
+  const handleCompleteMapDraw = (geojson: GeoJsonGeometry) => {
+    setDraftGeo(geojson);
+    setIsDrawingGeometry(false);
+    setDrawingMode(null);
+  };
+
+  async function handleValidatePendingInspection(
+    assetId: string,
+    inspectionId: string,
+    decision: 'VALIDATED' | 'REJECTED'
+  ) {
     setError(null);
     try {
-      const res = await fetch('/api/command-center', {
-        method: 'POST',
+      const res = await fetch(`/api/command-center/assets/${encodeURIComponent(assetId)}/inspections`, {
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'UPSERT_ASSET',
-          name: assetName.trim(),
-          asset_type: assetType,
-          condition: assetCondition,
-          district: assetDistrict || null,
-          address: assetAddress.trim() || null,
-          latitude: lat,
-          longitude: lng,
-        }),
+        body: JSON.stringify({ inspection_id: inspectionId, decision }),
       });
-      const json = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || 'Gagal menyimpan aset infrastruktur.');
-      }
-      setShowAssetModal(false);
-      setAssetName('');
-      setAssetAddress('');
-      setAssetLat('');
-      setAssetLng('');
-      setFlyTarget({ lat, lng, zoom: 15 });
+      const json = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) throw new Error(json.error || 'Gagal memvalidasi inspeksi.');
+      setNotice(
+        decision === 'VALIDATED'
+          ? 'Inspeksi disetujui dan kondisi resmi aset diperbarui.'
+          : 'Inspeksi ditolak.'
+      );
       await reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan aset.');
-    } finally {
-      setSavingAsset(false);
+      setError(err instanceof Error ? err.message : 'Gagal memvalidasi inspeksi.');
     }
   }
 
   return (
     <CommandCenterShell
-      title="Pusat Infrastruktur & WebGIS Kabupaten Garut"
-      subtitle="Peta satelit interaktif aset jalan, jembatan, irigasi, titik pengaduan berkoordinat, serta titik CCTV terintegrasi."
+      title="SIMASET PUPR Garut · Pusat Infrastruktur & WebGIS"
+      subtitle="Inventaris aset spasial (SDA, Bina Marga, AMPL, Gedung Negara), inspeksi kondisi tervalidasi, integrasi WhatsApp AI, dan manajemen pemeliharaan."
       dataSource={data.dataSource}
       lastUpdated={lastUpdated}
       refreshing={refreshing}
       onRefresh={() => void reload()}
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           <CcMetricCard
-            label="Aset Terdaftar"
-            value={formatNumber(data.assets.length)}
-            helper="Infrastruktur berkoordinat valid"
+            label="Total Aset SIMASET"
+            value={formatNumber(data.summary.totalAssets)}
+            helper={`SDA ${data.summary.byGroup.SDA} · BM ${data.summary.byGroup.BINA_MARGA} · AMPL ${data.summary.byGroup.AMPL} · GN ${data.summary.byGroup.GEDUNG_NEGARA}`}
             tone="blue"
             icon={<Building2 size={18} />}
           />
           <CcMetricCard
-            label="Tiket Berkoordinat"
-            value={formatNumber(data.stats.geotaggedCount)}
-            helper="Pengaduan dengan lintang/bujur"
+            label="Aset Kritis / Berat"
+            value={formatNumber(data.summary.criticalCount + data.summary.heavyCount)}
+            helper={`${data.summary.criticalCount} kritis · ${data.summary.heavyCount} berat`}
             tone="red"
-            icon={<MapPin size={18} />}
+            icon={<AlertTriangle size={18} />}
           />
           <CcMetricCard
-            label="Kamera Berkoordinat"
-            value={formatNumber(
-              data.cameras.filter(
-                (c) => typeof c.latitude === 'number' && typeof c.longitude === 'number'
-              ).length
-            )}
-            helper="Titik pengawasan CCTV"
+            label="Belum Diperiksa"
+            value={formatNumber(data.summary.uninspectedCount)}
+            helper={`${data.summary.pendingInspectionsCount} inspeksi tunggu validasi`}
             tone="gold"
-            icon={<Camera size={18} />}
+            icon={<ClipboardCheck size={18} />}
           />
           <CcMetricCard
-            label="Layer Aktif"
-            value={`${activeLayers} / 3`}
-            helper="Aset · Pengaduan · CCTV"
+            label="Antrean Verifikasi WA"
+            value={formatNumber(data.summary.waVerificationQueueCount)}
+            helper={`${data.summary.waReportsTotal} total laporan WhatsApp`}
+            tone="gold"
+            icon={<MessageSquare size={18} />}
+          />
+          <CcMetricCard
+            label="Pemeliharaan Aktif"
+            value={formatNumber(data.summary.maintenanceActiveCount)}
+            helper={`${data.summary.maintenanceCompletedCount} pekerjaan selesai`}
             tone="green"
-            icon={<Layers3 size={18} />}
+            icon={<Wrench size={18} />}
           />
         </div>
 
-        {error && (
+        {(error || notice) && (
           <div
             role="alert"
-            className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-red)]"
+            className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
+              error
+                ? 'border-red-500/40 bg-red-500/10 text-red-300'
+                : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+            }`}
           >
-            {error}
+            <span>{error || notice}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setNotice(null);
+              }}
+              className="text-[11px] font-bold underline"
+            >
+              Tutup
+            </button>
           </div>
         )}
 
-        <div className="grid gap-4 xl:grid-cols-12">
-          <CcPanel
-            title="Peta Operasional WebGIS"
-            description={`${formatNumber(filtered.assets.length)} aset · ${formatNumber(
-              filtered.incidents.length
-            )} pengaduan · ${formatNumber(filtered.cameras.length)} kamera tampil`}
-            className="xl:col-span-8"
-            action={
-              <button
-                type="button"
-                onClick={() => setShowAssetModal(true)}
-                data-testid="cc-add-asset-btn"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00]"
-              >
-                <Plus size={14} /> Daftarkan Aset
-              </button>
-            }
-          >
-            <div className="overflow-hidden rounded-xl border border-[var(--cc-border)]">
-              <InfrastructureLeafletMap
-                assets={filtered.assets}
-                incidents={filtered.incidents}
-                cameras={filtered.cameras}
-                showAssets={showAssets}
-                showIncidents={showIncidents}
-                showCameras={showCameras}
-                heightClass="h-[580px]"
-                flyTarget={flyTarget}
-              />
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[var(--cc-text-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-full bg-sky-400" /> Aset Baik
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-full bg-[#F4B400]" /> Aset Peringatan
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-full bg-red-500" /> Kritis / Rusak
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Tiket Normal
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-full bg-purple-500" /> CCTV
-              </span>
-            </div>
-          </CcPanel>
-
-          <div className="space-y-4 xl:col-span-4">
-            <CcPanel title="Kontrol Layer" description="Aktifkan atau sembunyikan overlay peta.">
-              <div className="space-y-2.5 text-xs">
-                <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2.5">
-                  <span className="font-semibold text-[var(--cc-text)]">Aset Infrastruktur</span>
-                  <input
-                    type="checkbox"
-                    checked={showAssets}
-                    onChange={(e) => setShowAssets(e.target.checked)}
-                    className="h-4 w-4 accent-[#F4B400]"
-                  />
-                </label>
-                <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2.5">
-                  <span className="font-semibold text-[var(--cc-text)]">Pengaduan Berkoordinat</span>
-                  <input
-                    type="checkbox"
-                    checked={showIncidents}
-                    onChange={(e) => setShowIncidents(e.target.checked)}
-                    className="h-4 w-4 accent-[#F4B400]"
-                  />
-                </label>
-                <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2.5">
-                  <span className="font-semibold text-[var(--cc-text)]">Titik Kamera CCTV</span>
-                  <input
-                    type="checkbox"
-                    checked={showCameras}
-                    onChange={(e) => setShowCameras(e.target.checked)}
-                    className="h-4 w-4 accent-[#F4B400]"
-                  />
-                </label>
-              </div>
-            </CcPanel>
-
-            <CcPanel
-              title="Pencarian & Daftar Titik"
-              description="Klik salah satu item untuk mengarahkan peta ke koordinat."
+        {/* Group Selector & Global Action Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setGroupFilter('ALL');
+                setAssetTypeFilter('ALL');
+              }}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                groupFilter === 'ALL'
+                  ? 'bg-[#0F4C81] text-white'
+                  : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)]'
+              }`}
             >
-              <label className="flex items-center gap-2 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2">
+              Semua ({data.summary.totalAssets})
+            </button>
+            {ASSET_GROUP_ORDER.map((g) => (
+              <button
+                key={g}
+                type="button"
+                data-testid={`simaset-group-${g}`}
+                onClick={() => {
+                  setGroupFilter(g);
+                  setAssetTypeFilter('ALL');
+                }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  groupFilter === g
+                    ? 'bg-[#0F4C81] text-white'
+                    : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)]'
+                }`}
+              >
+                {ASSET_GROUP_META[g].shortLabel} ({data.summary.byGroup[g] || 0})
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {canManage && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleOpenCreateModal}
+                  data-testid="cc-add-asset-btn"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00]"
+                >
+                  <Plus size={14} /> Daftarkan Aset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowImportModal(true)}
+                  data-testid="simaset-import-geo-btn"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--cc-text)] hover:border-[#F4B400]/60"
+                >
+                  <FileUp size={13} /> Impor Spasial
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRefModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--cc-text)] hover:border-[#F4B400]/60"
+                >
+                  <Sparkles size={13} /> + Klasifikasi
+                </button>
+              </>
+            )}
+            <a
+              href={exportUrl}
+              download="simaset-pupr-garut.geojson"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-sky-300 hover:border-sky-400/60"
+            >
+              <Download size={13} /> Ekspor GeoJSON
+            </a>
+          </div>
+        </div>
+
+        {/* Workspace 5-Tab Switcher */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--cc-border)] pb-2">
+          {(
+            [
+              ['webgis', `Peta & Inventaris (${filteredAssets.length})`, <Layers3 key="t1" size={14} />],
+              [
+                'inspeksi',
+                `Inspeksi Kondisi (${data.summary.pendingInspectionsCount} Pending)`,
+                <ClipboardCheck key="t2" size={14} />,
+              ],
+              [
+                'whatsapp',
+                `Verifikasi WhatsApp (${data.summary.waVerificationQueueCount})`,
+                <MessageSquare key="t3" size={14} />,
+              ],
+              [
+                'pemeliharaan',
+                `Pemeliharaan (${data.summary.maintenanceActiveCount})`,
+                <Wrench key="t4" size={14} />,
+              ],
+              [
+                'kedekatan',
+                `Kedekatan & Referensi (${data.proximityAlerts.length})`,
+                <MapPin key="t5" size={14} />,
+              ],
+            ] as Array<[WorkspaceTab, string, React.ReactNode]>
+          ).map(([id, label, icon]) => (
+            <button
+              key={id}
+              type="button"
+              data-testid={`simaset-tab-${id}`}
+              onClick={() => setActiveTab(id)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
+                activeTab === id
+                  ? 'bg-[#F4B400] text-[#071326]'
+                  : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)] hover:text-[var(--cc-text)]'
+              }`}
+            >
+              {icon}
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* TAB 1: WEBGIS & INVENTARIS */}
+        {activeTab === 'webgis' && (
+          <div className="space-y-4">
+            <div className="grid gap-2.5 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3 sm:grid-cols-2 lg:grid-cols-6">
+              <label className="flex items-center gap-2 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 lg:col-span-2">
                 <Search size={14} className="text-[var(--cc-text-faint)]" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Cari nama aset, kecamatan, tiket…"
-                  className="min-w-0 flex-1 bg-transparent text-xs text-[var(--cc-text)] outline-none placeholder:text-[var(--cc-text-faint)]"
+                  placeholder="Cari kode aset, nama, alias, desa…"
+                  className="min-w-0 flex-1 bg-transparent text-xs text-[var(--cc-text)] outline-none"
                 />
                 {query && (
                   <button type="button" onClick={() => setQuery('')} aria-label="Hapus pencarian">
@@ -271,193 +430,482 @@ export default function InfrastructureCenter() {
                 )}
               </label>
 
-              <div className="custom-scrollbar mt-3 max-h-[260px] divide-y divide-[var(--cc-border)] overflow-y-auto rounded-lg border border-[var(--cc-border)]">
-                {filtered.assets.map((asset) => (
-                  <button
-                    key={asset.id}
-                    type="button"
-                    onClick={() =>
-                      setFlyTarget({ lat: asset.latitude, lng: asset.longitude, zoom: 15 })
-                    }
-                    className="block w-full px-3 py-2.5 text-left text-xs transition hover:bg-[var(--cc-surface-2)]"
-                  >
-                    <p className="font-bold text-[var(--cc-text)]">{asset.name}</p>
-                    <p className="mt-0.5 text-[11px] text-[var(--cc-text-muted)]">
-                      {asset.asset_type} · {asset.district || 'Garut'} · {asset.condition}
-                    </p>
-                  </button>
+              <select
+                value={districtFilter}
+                onChange={(e) => setDistrictFilter(e.target.value)}
+                className="rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 text-xs text-[var(--cc-text)] outline-none"
+              >
+                <option value="ALL">Semua Kecamatan</option>
+                {UPT_KECAMATAN_LIST.map((u) => (
+                  <option key={u.uptId} value={u.kecamatan}>
+                    {u.kecamatan}
+                  </option>
                 ))}
-                {filtered.incidents.map((inc) => (
-                  <button
-                    key={inc.id}
-                    type="button"
-                    onClick={() =>
-                      setFlyTarget({
-                        lat: inc.latitude as number,
-                        lng: inc.longitude as number,
-                        zoom: 15,
-                      })
-                    }
-                    className="block w-full px-3 py-2.5 text-left text-xs transition hover:bg-[var(--cc-surface-2)]"
-                  >
-                    <p className="font-mono font-bold text-[#F4B400]">{inc.ticket_number}</p>
-                    <p className="mt-0.5 line-clamp-1 font-semibold text-[var(--cc-text)]">
-                      {inc.title}
-                    </p>
-                  </button>
+              </select>
+
+              <select
+                value={assetTypeFilter}
+                onChange={(e) => setAssetTypeFilter(e.target.value)}
+                className="rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 text-xs text-[var(--cc-text)] outline-none"
+              >
+                <option value="ALL">Semua Jenis ({filteredTypes.length})</option>
+                {filteredTypes.map((r) => (
+                  <option key={r.asset_type_code} value={r.asset_type_code}>
+                    {r.asset_type_label}
+                  </option>
                 ))}
-                {filtered.assets.length === 0 && filtered.incidents.length === 0 && (
-                  <div className="p-5 text-center text-xs text-[var(--cc-text-faint)]">
-                    Belum ada titik spasial terdaftar. Gunakan tombol &ldquo;Daftarkan Aset&rdquo; untuk
-                    menambahkan koordinat infrastruktur.
-                  </div>
-                )}
+              </select>
+
+              <select
+                value={conditionFilter}
+                onChange={(e) => setConditionFilter(e.target.value as AssetCondition | 'ALL')}
+                className="rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 text-xs text-[var(--cc-text)] outline-none"
+              >
+                <option value="ALL">Semua Kondisi</option>
+                {CONDITION_ORDER.map((c) => (
+                  <option key={c} value={c}>
+                    {ASSET_CONDITION_META[c].label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={bidangFilter}
+                onChange={(e) => setBidangFilter(e.target.value)}
+                className="rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 text-xs text-[var(--cc-text)] outline-none"
+              >
+                <option value="ALL">Semua Bidang</option>
+                {BIDANG_LIST_ORDER.map((b) => (
+                  <option key={b} value={b}>
+                    {BIDANG_META_MAP[b].shortLabel}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs sm:col-span-2 lg:col-span-6">
+                <input
+                  value={villageFilter}
+                  onChange={(e) => setVillageFilter(e.target.value)}
+                  placeholder="Filter nama desa / kelurahan…"
+                  className="w-52 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1 text-xs text-[var(--cc-text)] outline-none"
+                />
+                <label className="flex cursor-pointer items-center gap-1.5 text-[var(--cc-text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={uninspectedOnly}
+                    onChange={(e) => setUninspectedOnly(e.target.checked)}
+                    className="accent-[#F4B400]"
+                  />
+                  <span>Hanya Aset Belum Diperiksa</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-1.5 text-[var(--cc-text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={showBoundaries}
+                    onChange={(e) => setShowBoundaries(e.target.checked)}
+                    className="accent-[#F4B400]"
+                  />
+                  <span>Batas Administrasi 42 Kecamatan</span>
+                </label>
               </div>
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-12">
+              <CcPanel
+                title="Peta WebGIS Infrastruktur Kabupaten Garut (SRID 4326)"
+                description={`${formatNumber(filteredAssets.length)} aset tampil (Point, LineString, MultiLineString, Polygon, MultiPolygon) · ${formatNumber(
+                  data.incidents.length
+                )} pengaduan · ${formatNumber(data.cameras.length)} kamera`}
+                className="xl:col-span-8"
+              >
+                <div className="overflow-hidden rounded-xl border border-[var(--cc-border)]">
+                  <InfrastructureLeafletMap
+                    assets={mapAssets}
+                    incidents={data.incidents}
+                    cameras={data.cameras}
+                    showAssets={showAssets}
+                    showIncidents={showIncidents}
+                    showCameras={showCameras}
+                    showBoundaries={showBoundaries}
+                    proximityAlerts={data.proximityAlerts}
+                    heightClass="h-[580px]"
+                    flyTarget={flyTarget}
+                    onSelectAsset={(asset) => setSelectedAssetId(asset.id)}
+                    editingMode={isDrawingGeometry ? drawingMode : null}
+                    draftGeometry={draftGeo}
+                    onSaveDraftGeometry={handleCompleteMapDraw}
+                    onCancelEditing={() => {
+                      setIsDrawingGeometry(false);
+                      setDrawingMode(null);
+                    }}
+                  />
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[var(--cc-text-muted)]">
+                  {CONDITION_ORDER.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5">
+                      <i
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: ASSET_CONDITION_META[c].color }}
+                      />
+                      {ASSET_CONDITION_META[c].shortLabel}
+                    </span>
+                  ))}
+                  <span className="inline-flex items-center gap-1.5">
+                    <i className="h-2.5 w-2.5 rounded-full bg-purple-500" /> CCTV
+                  </span>
+                </div>
+              </CcPanel>
+
+              <div className="space-y-4 xl:col-span-4">
+                <CcPanel title="Overlay Peta" description="Kendalikan visibilitas layer utama.">
+                  <div className="space-y-2 text-xs">
+                    {[
+                      ['Aset SIMASET (Vector & Cluster)', showAssets, setShowAssets],
+                      ['Laporan / Pengaduan Berkoordinat', showIncidents, setShowIncidents],
+                      ['Titik Kamera CCTV', showCameras, setShowCameras],
+                    ].map(([label, val, setter]) => (
+                      <label
+                        key={String(label)}
+                        className="flex cursor-pointer items-center justify-between rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2"
+                      >
+                        <span className="font-semibold text-[var(--cc-text)]">{String(label)}</span>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(val)}
+                          onChange={(e) =>
+                            (setter as React.Dispatch<React.SetStateAction<boolean>>)(e.target.checked)
+                          }
+                          className="h-4 w-4 accent-[#F4B400]"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </CcPanel>
+
+                <CcPanel
+                  title={`Daftar Inventaris (${filteredAssets.length})`}
+                  description="Klik aset untuk mengarahkan peta atau membuka profil detail."
+                >
+                  <div className="custom-scrollbar max-h-[395px] divide-y divide-[var(--cc-border)] overflow-y-auto rounded-lg border border-[var(--cc-border)]">
+                    {filteredAssets.map((asset) => (
+                      <div
+                        key={asset.id}
+                        className="flex items-start justify-between gap-2 px-3 py-2.5 text-xs transition hover:bg-[var(--cc-surface-2)]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFlyTarget({ lat: asset.latitude, lng: asset.longitude, zoom: 15 });
+                            setSelectedAssetId(asset.id);
+                          }}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-bold text-[#F4B400]">
+                              {asset.asset_code}
+                            </span>
+                            <span className="rounded bg-[var(--cc-surface-2)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--cc-text-faint)]">
+                              {asset.geometry_type}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 font-bold text-[var(--cc-text)]">{asset.name}</p>
+                          <p className="mt-0.5 text-[11px] text-[var(--cc-text-muted)]">
+                            {ASSET_GROUP_META[asset.asset_group].shortLabel} ·{' '}
+                            {asset.asset_type_label || asset.asset_type} ·{' '}
+                            {asset.district || 'Garut'}
+                          </p>
+                        </button>
+                        <span
+                          className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-extrabold"
+                          style={{
+                            color: ASSET_CONDITION_META[asset.condition].color,
+                            backgroundColor: `${ASSET_CONDITION_META[asset.condition].color}22`,
+                          }}
+                        >
+                          {ASSET_CONDITION_META[asset.condition].shortLabel}
+                        </span>
+                      </div>
+                    ))}
+                    {filteredAssets.length === 0 && (
+                      <div className="p-5 text-center text-xs text-[var(--cc-text-faint)]">
+                        Belum ada aset sesuai filter. Klik &ldquo;Daftarkan Aset&rdquo; atau impor
+                        GeoJSON / KML / SHP.
+                      </div>
+                    )}
+                  </div>
+                </CcPanel>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: INSPEKSI KONDISI & VALIDASI */}
+        {activeTab === 'inspeksi' && (
+          <CcPanel
+            title="Histori & Antrean Validasi Inspeksi Lapangan"
+            description="Setiap pemeriksaan tersimpan sebagai histori append-only. Hanya inspeksi berstatus VALIDATED yang memperbarui kondisi resmi aset."
+          >
+            {data.inspections.length === 0 ? (
+              <CcEmptyState
+                icon={<ClipboardCheck size={22} />}
+                title="Belum ada catatan inspeksi"
+                description="Buka detail aset dari peta untuk mencatat formulir inspeksi lapangan."
+              />
+            ) : (
+              <div className="space-y-2.5">
+                {data.inspections.map((insp) => (
+                  <div
+                    key={insp.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-3.5 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAssetId(insp.asset_id)}
+                          className="font-mono font-bold text-[#F4B400] hover:underline"
+                        >
+                          {insp.asset_code || insp.asset_id}
+                        </button>
+                        <span className="font-bold text-[var(--cc-text)]">
+                          {insp.asset_name || 'Aset Infrastruktur'}
+                        </span>
+                        <span
+                          className="rounded px-2 py-0.5 text-[10px] font-extrabold"
+                          style={{
+                            color: ASSET_CONDITION_META[insp.overall_condition].color,
+                            backgroundColor: `${ASSET_CONDITION_META[insp.overall_condition].color}22`,
+                          }}
+                        >
+                          {insp.overall_condition}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[var(--cc-text-muted)]">
+                        Pemeriksa: {insp.inspector_name} · {formatDateTime(insp.inspected_at)} ·
+                        Kanal: {insp.source_channel}
+                      </p>
+                      {insp.notes && <p className="text-[var(--cc-text)]">{insp.notes}</p>}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded px-2 py-0.5 text-[10px] font-extrabold ${
+                          insp.validation_status === 'VALIDATED'
+                            ? 'bg-emerald-500/20 text-emerald-300'
+                            : insp.validation_status === 'REJECTED'
+                              ? 'bg-red-500/20 text-red-300'
+                              : 'bg-amber-500/20 text-amber-300'
+                        }`}
+                      >
+                        {insp.validation_status}
+                      </span>
+                      {canValidate && insp.validation_status === 'PENDING_VALIDATION' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleValidatePendingInspection(
+                                insp.asset_id,
+                                insp.id,
+                                'VALIDATED'
+                              )
+                            }
+                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-500"
+                          >
+                            Validasi
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleValidatePendingInspection(
+                                insp.asset_id,
+                                insp.id,
+                                'REJECTED'
+                              )
+                            }
+                            className="rounded-lg border border-red-500/40 px-2.5 py-1 text-[11px] font-bold text-red-300"
+                          >
+                            Tolak
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CcPanel>
+        )}
+
+        {/* TAB 3: VERIFIKASI WHATSAPP */}
+        {activeTab === 'whatsapp' && (
+          <SimasetWaVerificationPanel
+            reports={data.waReports}
+            assets={data.assets}
+            actorRole={actorRole}
+            onRefresh={reload}
+            onSelectAsset={(id) => setSelectedAssetId(id)}
+          />
+        )}
+
+        {/* TAB 4: PEMELIHARAAN */}
+        {activeTab === 'pemeliharaan' && (
+          <SimasetMaintenancePanel
+            maintenance={data.maintenance}
+            assets={data.assets}
+            actorRole={actorRole}
+            preselectedAssetId={preselectedMaintAssetId}
+            onRefresh={reload}
+            onSelectAsset={(id) => setSelectedAssetId(id)}
+          />
+        )}
+
+        {/* TAB 5: KEDEKATAN & KATALOG REFERENSI */}
+        {activeTab === 'kedekatan' && (
+          <div className="grid gap-4 xl:grid-cols-12">
+            <CcPanel
+              title="Analisis Kedekatan Laporan dengan Geometri Aset (<= 500 m)"
+              description="Menghitung jarak terdekat antara tiket pengaduan berkoordinat dan objek Point/Line/Polygon SIMASET."
+              className="xl:col-span-6"
+            >
+              {data.proximityAlerts.length === 0 ? (
+                <CcEmptyState
+                  icon={<MapPin size={20} />}
+                  title="Belum ada tautan kedekatan spasial"
+                  description="Tautan muncul otomatis jika ada tiket pengaduan berjarak <= 500 meter dari geometri aset."
+                />
+              ) : (
+                <div className="space-y-2">
+                  {data.proximityAlerts.map((al) => (
+                    <button
+                      key={`${al.incident_id}-${al.asset_id}`}
+                      type="button"
+                      onClick={() => setSelectedAssetId(al.asset_id)}
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-3 text-left text-xs hover:border-[#F4B400]/50"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] font-bold text-orange-400">
+                          {al.ticket_number} ↔ {al.asset_code}
+                        </p>
+                        <p className="truncate font-bold text-[var(--cc-text)]">
+                          {al.asset_name}
+                        </p>
+                        <p className="truncate text-[11px] text-[var(--cc-text-muted)]">
+                          {al.incident_title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono text-sm font-extrabold text-[#F4B400]">
+                        {al.distance_m} m
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </CcPanel>
 
-            <CcPanel title="Tata Kelola Data Spasial">
-              <div className="flex items-start gap-2 text-xs text-[var(--cc-text-muted)]">
-                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--cc-pupr-green)]" />
-                <span>
-                  Peta hanya menampilkan titik dengan koordinat lintang/bujur tervalidasi, tanpa
-                  marker perkiraan otomatis.
-                </span>
+            <CcPanel
+              title={`Master Klasifikasi Referensi (${data.references.length} Jenis)`}
+              description="Klasifikasi aset terstruktur di 4 kelompok utama yang dapat diperluas dinamis."
+              className="xl:col-span-6"
+              action={
+                canManage ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowRefModal(true)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#0F4C81] px-2.5 py-1 text-[11px] font-bold text-white"
+                  >
+                    <Plus size={12} /> Tambah Jenis
+                  </button>
+                ) : null
+              }
+            >
+              <div className="custom-scrollbar max-h-[420px] space-y-2 overflow-y-auto pr-1 text-xs">
+                {data.references.map((ref) => (
+                  <div
+                    key={ref.asset_type_code}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2"
+                  >
+                    <div>
+                      <p className="font-bold text-[var(--cc-text)]">{ref.asset_type_label}</p>
+                      <p className="text-[10px] text-[var(--cc-text-muted)]">
+                        {ASSET_GROUP_META[ref.asset_group].shortLabel} · {ref.subgroup} · Geo:{' '}
+                        {ref.allowed_geometries.join(', ')}
+                      </p>
+                    </div>
+                    <span className="font-mono text-[10px] text-[var(--cc-text-faint)]">
+                      {ref.asset_type_code}
+                    </span>
+                  </div>
+                ))}
               </div>
             </CcPanel>
           </div>
-        </div>
+        )}
       </div>
 
-      {showAssetModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Registrasi Aset Infrastruktur"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
-        >
-          <form
-            onSubmit={(e) => void handleSaveAsset(e)}
-            className="w-full max-w-[540px] rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-5 shadow-2xl"
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[var(--cc-text)]">
-                Daftarkan Aset Infrastruktur WebGIS
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowAssetModal(false)}
-                aria-label="Tutup form aset"
-                className="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[var(--cc-text-muted)] sm:col-span-2">
-                Nama Ruas / Aset *
-                <input
-                  required
-                  value={assetName}
-                  onChange={(e) => setAssetName(e.target.value)}
-                  placeholder="Contoh: Jembatan Cimanuk Bojonglarang"
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
-                />
-              </label>
-              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
-                Jenis Aset
-                <select
-                  value={assetType}
-                  onChange={(e) => setAssetType(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
-                >
-                  <option value="JALAN">JALAN KABUPATEN</option>
-                  <option value="JEMBATAN">JEMBATAN</option>
-                  <option value="IRIGASI">JARINGAN IRIGASI</option>
-                  <option value="DRAINASE">DRAINASE / SUNGAI</option>
-                  <option value="GEDUNG">BANGUNAN GEDUNG</option>
-                  <option value="SPAM">SPAM / AIR MINUM</option>
-                </select>
-              </label>
-              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
-                Kondisi Teknis
-                <select
-                  value={assetCondition}
-                  onChange={(e) => setAssetCondition(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
-                >
-                  <option value="GOOD">BAIK (GOOD)</option>
-                  <option value="WARNING">WASPADA (WARNING)</option>
-                  <option value="DAMAGED">RUSAK (DAMAGED)</option>
-                  <option value="CRITICAL">KRITIS (CRITICAL)</option>
-                </select>
-              </label>
-              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
-                Kecamatan
-                <select
-                  value={assetDistrict}
-                  onChange={(e) => setAssetDistrict(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
-                >
-                  <option value="">-- Pilih Kecamatan --</option>
-                  {UPT_KECAMATAN_LIST.map((u) => (
-                    <option key={u.uptId} value={u.kecamatan}>
-                      {u.kecamatan}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
-                Alamat / Patokan
-                <input
-                  value={assetAddress}
-                  onChange={(e) => setAssetAddress(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
-                />
-              </label>
-              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
-                Latitude *
-                <input
-                  required
-                  type="number"
-                  step="any"
-                  value={assetLat}
-                  onChange={(e) => setAssetLat(e.target.value)}
-                  placeholder="-7.214"
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 font-mono text-xs text-[var(--cc-text)] outline-none"
-                />
-              </label>
-              <label className="text-xs font-semibold text-[var(--cc-text-muted)]">
-                Longitude *
-                <input
-                  required
-                  type="number"
-                  step="any"
-                  value={assetLng}
-                  onChange={(e) => setAssetLng(e.target.value)}
-                  placeholder="107.906"
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 font-mono text-xs text-[var(--cc-text)] outline-none"
-                />
-              </label>
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAssetModal(false)}
-                className="rounded-lg border border-[var(--cc-border)] px-3.5 py-2 text-xs font-bold text-[var(--cc-text-muted)]"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={savingAsset}
-                className="rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] hover:bg-[#D99F00] disabled:opacity-50"
-              >
-                {savingAsset ? 'Menyimpan…' : 'Simpan Aset'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      {/* Registration / Edit Asset Modal (kept mounted & CSS-hidden while drawing on map!) */}
+      <SimasetAssetFormModal
+        open={showAssetModal}
+        minimized={isDrawingGeometry}
+        editingAsset={editingAsset}
+        references={data.references}
+        drawnGeoJson={draftGeo}
+        onStartMapDraw={handleStartMapDraw}
+        onClose={() => {
+          setShowAssetModal(false);
+          setIsDrawingGeometry(false);
+          setDrawingMode(null);
+        }}
+        onSaved={async (saved) => {
+          setFlyTarget({ lat: saved.latitude, lng: saved.longitude, zoom: 15 });
+          setNotice(`Aset ${saved.asset_code} (${saved.name}) berhasil disimpan.`);
+          await reload();
+        }}
+      />
+
+      <SimasetGeoImportModal
+        open={showImportModal}
+        references={data.references}
+        onClose={() => setShowImportModal(false)}
+        onImported={async (count) => {
+          setNotice(`${count} fitur spasial berhasil diimpor ke WebGIS SIMASET.`);
+          await reload();
+        }}
+      />
+
+      <SimasetReferenceModal
+        open={showRefModal}
+        onClose={() => setShowRefModal(false)}
+        onSaved={async () => {
+          setNotice('Klasifikasi jenis aset baru berhasil ditambahkan.');
+          await reload();
+        }}
+      />
+
+      <SimasetAssetDetailDrawer
+        assetId={selectedAssetId}
+        actorRole={actorRole}
+        canManage={canManage}
+        references={data.references}
+        onClose={() => setSelectedAssetId(null)}
+        onFocusMap={(asset) => {
+          setActiveTab('webgis');
+          setFlyTarget({ lat: asset.latitude, lng: asset.longitude, zoom: 16 });
+        }}
+        onEditAsset={(asset) => {
+          setEditingAsset(asset);
+          setDraftGeo(asset.geojson || null);
+          setSelectedAssetId(null);
+          setShowAssetModal(true);
+        }}
+        onCreateMaintenance={(asset) => {
+          setPreselectedMaintAssetId(asset.id);
+          setSelectedAssetId(null);
+          setActiveTab('pemeliharaan');
+        }}
+        onRefreshParent={reload}
+      />
     </CommandCenterShell>
   );
 }

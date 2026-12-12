@@ -2,16 +2,18 @@
 
 import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Loader2, ShieldAlert, BarChart3 } from 'lucide-react';
+import { AlertCircle, Building2, CheckCircle2, Loader2, ShieldAlert, BarChart3 } from 'lucide-react';
 import { usePimpinanDashboard } from '@/hooks/usePimpinanDashboard';
 import { PimpinanHeader } from '@/components/pimpinan/PimpinanHeader';
 import { PimpinanExecutiveKpis } from '@/components/pimpinan/PimpinanExecutiveKpis';
 import { PimpinanBidangMatrix } from '@/components/pimpinan/PimpinanBidangMatrix';
 import { PimpinanEscalationPanel } from '@/components/pimpinan/PimpinanEscalationPanel';
+import { PimpinanSimasetPanel } from '@/components/pimpinan/PimpinanSimasetPanel';
+import { useSimasetData } from '@/components/command-center/simaset/useSimasetData';
 import type { PimpinanMode } from '@/domain/models';
 import { cn } from '@/lib/utils';
 
-type PimpinanTab = 'eskalasi' | 'kinerja';
+type PimpinanTab = 'eskalasi' | 'kinerja' | 'simaset';
 
 function PimpinanDashboardContent() {
   const searchParams = useSearchParams();
@@ -29,6 +31,10 @@ function PimpinanDashboardContent() {
     sendInstruction,
     clearFeedback,
   } = usePimpinanDashboard();
+
+  const { data: simasetData, loading: simasetLoading, reload: reloadSimaset } = useSimasetData({
+    refreshIntervalMs: 60000,
+  });
 
   useEffect(() => {
     loadDashboard(modeParam || undefined);
@@ -91,7 +97,10 @@ function PimpinanDashboardContent() {
       <PimpinanHeader
         dashboard={dashboard}
         isLoading={isLoading}
-        onRefresh={() => loadDashboard(dashboard.mode)}
+        onRefresh={() => {
+          loadDashboard(dashboard.mode);
+          void reloadSimaset();
+        }}
         onSwitchMode={handleSwitchMode}
         onExportCsv={handleExportCsv}
       />
@@ -121,8 +130,8 @@ function PimpinanDashboardContent() {
 
       <PimpinanExecutiveKpis summary={dashboard.summary} mode={dashboard.mode} />
 
-      {/* Focused 2-Tab Navigation */}
-      <div className="flex items-center gap-4 border-b border-slate-200">
+      {/* Focused 3-Tab Navigation */}
+      <div className="flex flex-wrap items-center gap-4 border-b border-slate-200">
         <button
           type="button"
           onClick={() => setActiveTab('eskalasi')}
@@ -149,6 +158,20 @@ function PimpinanDashboardContent() {
           <BarChart3 className="w-3.5 h-3.5" />
           <span>Kinerja 7 Bidang &amp; Wilayah</span>
         </button>
+        <button
+          type="button"
+          data-testid="pimpinan-tab-simaset"
+          onClick={() => setActiveTab('simaset')}
+          className={cn(
+            'inline-flex items-center gap-2 pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer -mb-px',
+            activeTab === 'simaset'
+              ? 'border-[#0F4C81] text-[#0F4C81]'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
+          )}
+        >
+          <Building2 className="w-3.5 h-3.5" />
+          <span>Aset &amp; Pemeliharaan (SIMASET · {simasetData.summary.totalAssets})</span>
+        </button>
       </div>
 
       {activeTab === 'eskalasi' ? (
@@ -159,11 +182,13 @@ function PimpinanDashboardContent() {
           isSubmitting={isSubmitting}
           onSubmitInstruction={sendInstruction}
         />
-      ) : (
+      ) : activeTab === 'kinerja' ? (
         <PimpinanBidangMatrix
           rows={dashboard.bidangPerformance}
           hotspots={dashboard.kecamatanHotspots}
         />
+      ) : (
+        <PimpinanSimasetPanel summary={simasetData.summary} loading={simasetLoading} />
       )}
     </div>
   );

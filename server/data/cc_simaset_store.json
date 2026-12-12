@@ -1,0 +1,89 @@
+{
+  "assets": [
+    {
+      "id": "789c2561-2515-420a-b56b-8435f32b78e0",
+      "asset_code": "PUPR-GRT-BM-261212-03S4",
+      "name": "Ruas Jalan Cikajang E2E Test",
+      "asset_group": "BINA_MARGA",
+      "subgroup": "Jaringan Jalan",
+      "asset_type": "BM_JALAN_KABUPATEN",
+      "asset_type_label": "Jalan Kabupaten",
+      "description": null,
+      "owner_name": "Pemerintah Kabupaten Garut",
+      "manager_name": "Dinas PUPR Kabupaten Garut",
+      "bidang": "BINA_MARGA",
+      "upt_code": "cikajang",
+      "operational_status": "OPERATIONAL",
+      "built_year": 0,
+      "funding_source": "APBD Kabupaten Garut",
+      "register_number": null,
+      "address": null,
+      "district": "Cikajang",
+      "village": "Cikajang",
+      "latitude": -7.214754,
+      "longitude": 107.931061,
+      "geometry_type": "LineString",
+      "geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            107.821198,
+            -7.187505
+          ],
+          [
+            107.931061,
+            -7.214754
+          ]
+        ]
+      },
+      "length_m": 12492.85,
+      "area_m2": 0,
+      "condition": "UNKNOWN",
+      "technical_attributes": {},
+      "aliases": [],
+      "qr_token": "QR-PUPR-GRT-BM-261212-03S4",
+      "source": "SIMASET_WEBGIS",
+      "is_uninspected": true,
+      "last_inspected_at": null,
+      "last_validated_at": null,
+      "last_validated_by": null,
+      "observed_at": "2026-12-12T05:11:59.056Z",
+      "created_at": "2026-12-12T05:11:59.056Z",
+      "updated_at": "2026-12-12T05:11:59.056Z",
+      "deleted_at": null
+    }
+  ],
+  "references": [],
+  "components": [],
+  "geometry_history": [
+    {
+      "id": "dc51f417-7082-430f-89d3-aca867d287a1",
+      "asset_id": "789c2561-2515-420a-b56b-8435f32b78e0",
+      "geometry_type": "LineString",
+      "geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            107.821198,
+            -7.187505
+          ],
+          [
+            107.931061,
+            -7.214754
+          ]
+        ]
+      },
+      "length_m": 12492.85,
+      "area_m2": 0,
+      "change_reason": "Registrasi geometri awal",
+      "changed_by": "usr-admin-01",
+      "changed_by_name": "Super Admin PUPR Garut",
+      "created_at": "2026-12-12T05:11:59.056Z"
+    }
+  ],
+  "inspections": [],
+  "documents": [],
+  "maintenance": [],
+  "responsibilities": [],
+  "wa_reports": []
+}

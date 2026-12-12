@@ -50,14 +50,23 @@ export interface CommandCenterIncidentRecord {
 export interface CommandCenterAssetRecord {
   id: string;
   asset_code?: string | null;
+  asset_group?: string | null;
+  subgroup?: string | null;
   asset_type: string;
   name: string;
   description?: string | null;
+  bidang?: string | null;
   address?: string | null;
   district?: string | null;
+  village?: string | null;
   latitude: number;
   longitude: number;
+  geometry_type?: string | null;
+  geojson?: { type: string; coordinates: unknown } | null;
+  length_m?: number;
+  area_m2?: number;
   condition: string;
+  is_uninspected?: boolean;
   source?: string;
   observed_at?: string | null;
   updated_at?: string;
