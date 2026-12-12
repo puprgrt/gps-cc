@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     'ais-dev-jp5kll2oalpvsurc5y6ded-532625066177.asia-east1.run.app',
     'ais-pre-jp5kll2oalpvsurc5y6ded-532625066177.asia-east1.run.app',
+    'ais-dev-cepxpuxysbegyh2fp4v2cc-11693443740.asia-southeast1.run.app',
+    'ais-pre-cepxpuxysbegyh2fp4v2cc-11693443740.asia-southeast1.run.app',
     '*.asia-east1.run.app',
+    '*.asia-southeast1.run.app',
   ],
   experimental: {
     workerThreads: false,

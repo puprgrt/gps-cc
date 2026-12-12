@@ -15,8 +15,6 @@ import {
 } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import 'leaflet.markercluster';
-import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { Check, Layers, RotateCcw, Trash2, X } from 'lucide-react';
 import type {
   CommandCenterAssetRecord,
@@ -120,6 +118,46 @@ function FlyToTarget({ target }: { target?: { lat: number; lng: number; zoom?: n
   return null;
 }
 
+function buildAssetPopupElement(
+  a: CommandCenterAssetRecord,
+  onSelectAsset?: (asset: CommandCenterAssetRecord) => void
+): HTMLElement {
+  const groupCode = normalizeAssetGroup(a.asset_group, a.asset_type);
+  const groupLabel = ASSET_GROUP_META[groupCode].shortLabel;
+
+  const popupEl = document.createElement('div');
+  popupEl.className = 'space-y-1.5 text-xs min-w-[200px]';
+
+  const codeP = document.createElement('p');
+  codeP.style.cssText = 'font-family:monospace;font-size:10px;font-weight:700;color:#0F4C81;margin:0;';
+  codeP.textContent = a.asset_code || a.id;
+
+  const nameP = document.createElement('p');
+  nameP.style.cssText = 'font-weight:800;color:#0f172a;margin:0;';
+  nameP.textContent = a.name;
+
+  const metaP = document.createElement('p');
+  metaP.style.cssText = 'color:#475569;margin:0;';
+  metaP.textContent = `${groupLabel} · ${a.asset_type} · ${normalizeAssetCondition(a.condition)}`;
+
+  const locP = document.createElement('p');
+  locP.style.cssText = 'color:#64748b;margin:0;';
+  locP.textContent = `${a.district || 'Garut'}${a.village ? ` / ${a.village}` : ''}`;
+
+  popupEl.append(codeP, nameP, metaP, locP);
+
+  if (onSelectAsset) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Buka Detail Aset →';
+    btn.style.cssText =
+      'margin-top:6px;width:100%;padding:5px 8px;border-radius:6px;background:#0F4C81;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;';
+    btn.onclick = () => onSelectAsset(a);
+    popupEl.appendChild(btn);
+  }
+  return popupEl;
+}
+
 function ClusteredPointAssetsLayer({
   assets,
   enabled,
@@ -133,55 +171,83 @@ function ClusteredPointAssetsLayer({
 
   useEffect(() => {
     if (!enabled) return;
-    const markerClusterFn = (L as unknown as { markerClusterGroup?: (opts?: Record<string, unknown>) => L.LayerGroup }).markerClusterGroup;
-    if (!markerClusterFn) return;
 
-    const clusterGroup = markerClusterFn({
-      chunkedLoading: true,
-      maxClusterRadius: 42,
-      spiderfyOnMaxZoom: true,
+    const layerGroup = L.layerGroup().addTo(map);
+    const pointList = assets.filter((a) => {
+      const geoType = a.geometry_type || a.geojson?.type || 'Point';
+      return geoType === 'Point' && Number.isFinite(a.latitude) && Number.isFinite(a.longitude);
     });
 
-    for (const a of assets) {
-      const geoType = a.geometry_type || a.geojson?.type || 'Point';
-      if (geoType !== 'Point') continue;
-      const color = assetConditionColor(a.condition);
-      const groupCode = normalizeAssetGroup(a.asset_group, a.asset_type);
-      const groupLabel = ASSET_GROUP_META[groupCode].shortLabel;
+    const renderClusters = () => {
+      layerGroup.clearLayers();
+      const zoom = map.getZoom();
+      const disableGrouping = zoom >= 16;
+      const cellSizePx = 48;
+      const buckets = new Map<string, CommandCenterAssetRecord[]>();
 
-      const icon = L.divIcon({
-        className: 'simaset-point-pin',
-        html: `<div style="width:16px;height:16px;border-radius:9999px;background:${color};border:2px solid #071326;box-shadow:0 2px 6px rgba(0,0,0,.45);"></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
-      });
-
-      const marker = L.marker([a.latitude, a.longitude], { icon });
-      const popupEl = document.createElement('div');
-      popupEl.className = 'space-y-1.5 text-xs min-w-[200px]';
-      popupEl.innerHTML = `
-        <p style="font-family:monospace;font-size:10px;font-weight:700;color:#0F4C81;margin:0;">${a.asset_code || a.id}</p>
-        <p style="font-weight:800;color:#0f172a;margin:0;">${a.name}</p>
-        <p style="color:#475569;margin:0;">${groupLabel} · ${a.asset_type} · ${normalizeAssetCondition(a.condition)}</p>
-        <p style="color:#64748b;margin:0;">${a.district || 'Garut'}${a.village ? ` / ${a.village}` : ''}</p>
-      `;
-      if (onSelectAsset) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = 'Buka Detail Aset →';
-        btn.style.cssText =
-          'margin-top:6px;width:100%;padding:5px 8px;border-radius:6px;background:#0F4C81;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;';
-        btn.onclick = () => onSelectAsset(a);
-        popupEl.appendChild(btn);
+      for (const a of pointList) {
+        if (disableGrouping) {
+          buckets.set(a.id, [a]);
+          continue;
+        }
+        const pt = map.latLngToLayerPoint([a.latitude, a.longitude]);
+        const key = `${Math.floor(pt.x / cellSizePx)}:${Math.floor(pt.y / cellSizePx)}`;
+        const existing = buckets.get(key);
+        if (existing) existing.push(a);
+        else buckets.set(key, [a]);
       }
 
-      marker.bindPopup(popupEl);
-      clusterGroup.addLayer(marker);
-    }
+      for (const group of Array.from(buckets.values())) {
+        if (group.length === 1) {
+          const a = group[0];
+          const color = assetConditionColor(a.condition);
+          const icon = L.divIcon({
+            className: 'simaset-point-pin',
+            html: `<div style="width:16px;height:16px;border-radius:9999px;background:${color};border:2px solid #071326;box-shadow:0 2px 6px rgba(0,0,0,.45);"></div>`,
+            iconSize: [16, 16],
+            iconAnchor: [8, 8],
+          });
+          const marker = L.marker([a.latitude, a.longitude], { icon });
+          marker.bindPopup(buildAssetPopupElement(a, onSelectAsset));
+          layerGroup.addLayer(marker);
+          continue;
+        }
 
-    map.addLayer(clusterGroup);
+        const avgLat = group.reduce((acc, item) => acc + item.latitude, 0) / group.length;
+        const avgLng = group.reduce((acc, item) => acc + item.longitude, 0) / group.length;
+        const tier =
+          group.length < 10
+            ? 'marker-cluster-small'
+            : group.length < 50
+              ? 'marker-cluster-medium'
+              : 'marker-cluster-large';
+
+        const clusterIcon = L.divIcon({
+          className: `marker-cluster ${tier}`,
+          html: `<div><span>${group.length}</span></div>`,
+          iconSize: [40, 40],
+          iconAnchor: [20, 20],
+        });
+
+        const clusterMarker = L.marker([avgLat, avgLng], { icon: clusterIcon });
+        clusterMarker.on('click', () => {
+          const bounds = L.latLngBounds(group.map((g) => [g.latitude, g.longitude] as [number, number]));
+          if (bounds.isValid() && !bounds.getNorthEast().equals(bounds.getSouthWest())) {
+            map.fitBounds(bounds.pad(0.25), { maxZoom: 17 });
+          } else {
+            map.setView([avgLat, avgLng], Math.min(17, zoom + 2));
+          }
+        });
+        layerGroup.addLayer(clusterMarker);
+      }
+    };
+
+    renderClusters();
+    map.on('zoomend moveend', renderClusters);
+
     return () => {
-      map.removeLayer(clusterGroup);
+      map.off('zoomend moveend', renderClusters);
+      map.removeLayer(layerGroup);
     };
   }, [assets, enabled, map, onSelectAsset]);
 

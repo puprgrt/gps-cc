@@ -885,6 +885,7 @@ export default function InfrastructureCenter() {
 
       <SimasetAssetDetailDrawer
         assetId={selectedAssetId}
+        fallbackAsset={data.assets.find((a) => a.id === selectedAssetId) || null}
         actorRole={actorRole}
         canManage={canManage}
         references={data.references}

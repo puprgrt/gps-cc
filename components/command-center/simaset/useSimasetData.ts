@@ -213,9 +213,10 @@ export function useSimasetData(options?: { refreshIntervalMs?: number }) {
   const refreshIntervalMs = options?.refreshIntervalMs ?? 60000;
 
   const [assets, setAssets] = useState<SimasetAssetRecord[]>(SAMPLE_ASSETS);
-  const [inspections] = useState<SimasetInspectionRecord[]>([]);
-  const [maintenance] = useState<SimasetMaintenanceRecord[]>([]);
-  const [waReports] = useState<SimasetWaReportRecord[]>([]);
+  const [inspections, setInspections] = useState<SimasetInspectionRecord[]>([]);
+  const [maintenance, setMaintenance] = useState<SimasetMaintenanceRecord[]>([]);
+  const [waReports, setWaReports] = useState<SimasetWaReportRecord[]>([]);
+  const [references, setReferences] = useState<AssetReferenceItem[]>(DEFAULT_ASSET_REFERENCES);
   const [incidents, setIncidents] = useState<CommandCenterIncidentRecord[]>([]);
   const [cameras, setCameras] = useState<CommandCenterCameraRecord[]>([]);
   const [dataSource, setDataSource] = useState<'supabase' | 'local' | 'hybrid'>('local');
@@ -258,13 +259,18 @@ export function useSimasetData(options?: { refreshIntervalMs?: number }) {
   const reload = useCallback(async () => {
     setRefreshing(true);
     try {
-      const res = await fetch('/api/command-center', { cache: 'no-store' });
+      const res = await fetch('/api/command-center/assets', { cache: 'no-store' });
       if (res.ok) {
         const json = (await res.json().catch(() => ({}))) as {
           success?: boolean;
           data?: {
             dataSource?: 'supabase' | 'local' | 'hybrid';
             actor?: { role?: string; canManage?: boolean };
+            assets?: SimasetAssetRecord[];
+            inspections?: SimasetInspectionRecord[];
+            maintenance?: SimasetMaintenanceRecord[];
+            waReports?: SimasetWaReportRecord[];
+            references?: AssetReferenceItem[];
             incidents?: CommandCenterIncidentRecord[];
             cameras?: CommandCenterCameraRecord[];
           };
@@ -276,6 +282,15 @@ export function useSimasetData(options?: { refreshIntervalMs?: number }) {
               role: json.data.actor.role || 'viewer',
               canManage: Boolean(json.data.actor.canManage),
             });
+          }
+          if (Array.isArray(json.data.assets) && json.data.assets.length > 0) {
+            setAssets(json.data.assets);
+          }
+          if (Array.isArray(json.data.inspections)) setInspections(json.data.inspections);
+          if (Array.isArray(json.data.maintenance)) setMaintenance(json.data.maintenance);
+          if (Array.isArray(json.data.waReports)) setWaReports(json.data.waReports);
+          if (Array.isArray(json.data.references) && json.data.references.length > 0) {
+            setReferences(json.data.references);
           }
           if (Array.isArray(json.data.incidents)) setIncidents(json.data.incidents);
           if (Array.isArray(json.data.cameras)) setCameras(json.data.cameras);
@@ -320,7 +335,7 @@ export function useSimasetData(options?: { refreshIntervalMs?: number }) {
       inspections,
       maintenance,
       waReports,
-      references: DEFAULT_ASSET_REFERENCES,
+      references,
       incidents,
       cameras,
       summary,

@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
-import { MessageSquare, CheckCircle2 } from 'lucide-react';
-import type { SimasetWaReportRecord, SimasetAssetRecord } from '@/domain/simaset';
+import React, { useState } from 'react';
+import { CheckCircle2, MessageSquare } from 'lucide-react';
+import type { SimasetAssetRecord, SimasetWaReportRecord } from '@/domain/simaset';
+import { canValidateInspections } from '@/lib/simasetCore';
 
 interface SimasetWaVerificationPanelProps {
   reports?: SimasetWaReportRecord[];
@@ -14,8 +15,31 @@ interface SimasetWaVerificationPanelProps {
 
 export function SimasetWaVerificationPanel({
   reports = [],
+  assets = [],
+  actorRole = 'viewer',
+  onRefresh,
   onSelectAsset,
 }: SimasetWaVerificationPanelProps) {
+  const [selectedAssets, setSelectedAssets] = useState<Record<string, string>>({});
+  const canVerify = canValidateInspections(actorRole);
+
+  const handleDecision = async (report: SimasetWaReportRecord, decision: 'CONFIRMED' | 'REJECTED') => {
+    const chosenAssetId =
+      selectedAssets[report.id] ||
+      report.matched_asset_id ||
+      report.matching_candidates?.[0]?.asset_id;
+    await fetch('/api/command-center/assets/wa-reports', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        report_id: report.id,
+        decision,
+        asset_id: chosenAssetId,
+      }),
+    });
+    await onRefresh();
+  };
+
   return (
     <div className="rounded-xl p-6 space-y-4 bg-[var(--cc-surface)] border border-[var(--cc-border)]">
       <div className="flex items-center justify-between">
@@ -43,23 +67,59 @@ export function SimasetWaVerificationPanel({
           {reports.map((r) => (
             <div
               key={r.id}
-              className="p-4 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] flex items-center justify-between gap-4"
+              className="p-4 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] flex flex-wrap items-center justify-between gap-4"
             >
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0 flex-1">
                 <p className="text-xs font-bold text-[var(--cc-text)]">
-                  {r.sender_name} ({r.sender_phone})
+                  {r.sender_name} ({r.sender_phone}) ·{' '}
+                  <span className="text-[11px] font-mono text-[#F4B400]">
+                    {r.verification_status}
+                  </span>
                 </p>
                 <p className="text-xs text-[var(--cc-text-secondary)]">{r.raw_text}</p>
               </div>
-              {r.matched_asset_id && (
-                <button
-                  type="button"
-                  onClick={() => onSelectAsset(r.matched_asset_id!)}
-                  className="text-xs font-bold text-[#F4B400] underline shrink-0 cursor-pointer"
-                >
-                  Lihat Aset Tautan
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {canVerify && r.verification_status === 'PENDING_VERIFICATION' && (
+                  <>
+                    <select
+                      value={selectedAssets[r.id] || r.matched_asset_id || assets[0]?.id || ''}
+                      onChange={(e) =>
+                        setSelectedAssets((prev) => ({ ...prev, [r.id]: e.target.value }))
+                      }
+                      className="rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2 py-1 text-[11px] text-[var(--cc-text)]"
+                    >
+                      {assets.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.asset_code} · {a.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => void handleDecision(r, 'CONFIRMED')}
+                      className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                    >
+                      Konfirmasi
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDecision(r, 'REJECTED')}
+                      className="rounded-lg border border-red-500/40 px-2.5 py-1 text-[11px] font-bold text-red-300 cursor-pointer"
+                    >
+                      Tolak
+                    </button>
+                  </>
+                )}
+                {r.matched_asset_id && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectAsset(r.matched_asset_id!)}
+                    className="text-xs font-bold text-[#F4B400] underline shrink-0 cursor-pointer"
+                  >
+                    Lihat Aset Tautan
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>
