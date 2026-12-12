@@ -335,9 +335,9 @@ export default function CctvCommandHub() {
           role="dialog"
           aria-modal="true"
           aria-label={`Fokus Kamera ${focusCamera.name}`}
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[1000] grid place-items-center bg-black/80 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
         >
-          <div className="w-full max-w-[900px] rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-5 shadow-2xl">
+          <div className="my-auto w-full max-w-[900px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-extrabold text-[var(--cc-text)]">
@@ -371,11 +371,11 @@ export default function CctvCommandHub() {
           role="dialog"
           aria-modal="true"
           aria-label="Daftarkan Kamera CCTV"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
         >
           <form
             onSubmit={(e) => void handleSaveCamera(e)}
-            className="w-full max-w-[540px] rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-5 shadow-2xl"
+            className="my-auto w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[var(--cc-text)]">

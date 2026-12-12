@@ -1483,8 +1483,8 @@ export function WhatsAppDashboard() {
 
       {/* MODAL MULAI CHAT BARU */}
       {showNewChatModal && (
-        <div className="fixed inset-0 bg-slate-50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="glass-panel p-6 rounded-2xl border border-slate-200 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="my-auto glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-[#2E7D32]" />

@@ -60,8 +60,8 @@ export function UpdateStatusModal({
         : 'bg-rose-50 text-rose-700 border-rose-200';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white max-w-lg w-full p-6 rounded-2xl border border-slate-200 shadow-xl relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+      <div className="my-auto bg-white max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xl relative">
         <button
           onClick={onClose}
           disabled={isUpdating}

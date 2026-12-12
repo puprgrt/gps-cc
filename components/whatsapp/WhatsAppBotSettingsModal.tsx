@@ -860,11 +860,11 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
 
       {/* EDIT MENU ITEM MODAL */}
       {isEditingModalOpen && editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-md overflow-y-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="modal-container bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4 text-slate-900"
+            className="my-auto modal-container bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-4 text-slate-900 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-sm font-bold flex items-center gap-2">
@@ -948,11 +948,11 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
 
       {/* EDIT KEYWORD ITEM MODAL */}
       {isKeywordModalOpen && editingKeyword && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-md overflow-y-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="modal-container bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4 text-slate-900"
+            className="my-auto modal-container bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-4 text-slate-900 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-sm font-bold flex items-center gap-2">
@@ -1119,11 +1119,11 @@ Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI R
 
       {/* EDIT SPREADSHEET ITEM MODAL */}
       {isSpreadsheetModalOpen && editingSpreadsheet && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-md overflow-y-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="modal-container bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4 text-slate-900 w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+            className="my-auto modal-container bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-4 text-slate-900 w-full max-w-4xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-sm font-bold flex items-center gap-2">

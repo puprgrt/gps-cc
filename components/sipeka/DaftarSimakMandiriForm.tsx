@@ -1678,8 +1678,8 @@ export function DaftarSimakMandiriForm() {
       {/* MODAL KAMERA INTERAKTIF                                               */}
       {/* ===================================================================== */}
       {isCameraModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-50 border border-slate-200 rounded-3xl w-full max-w-lg p-5 space-y-4 text-slate-900 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="my-auto bg-slate-50 border border-slate-200 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 text-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2 text-xs font-bold text-[#F2A900]">
                 <Camera className="w-4 h-4" />

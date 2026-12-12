@@ -38,13 +38,22 @@ export function SimasetAssetFormModal({
   if (!open || minimized) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b pb-3">
-          <h3 className="text-sm font-bold text-slate-900">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
+    >
+      <div className="my-auto w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl space-y-4">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900">
             {editingAsset ? 'Edit Aset SIMASET' : 'Registrasi Aset Baru'}
           </h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup modal"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -59,7 +68,7 @@ export function SimasetAssetFormModal({
               value={name || editingAsset?.name || ''}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Bendung Cimanuk Hulu"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
           </div>
           <div>
@@ -68,15 +77,15 @@ export function SimasetAssetFormModal({
               type="text"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
           </div>
         </div>
-        <div className="flex justify-end gap-2 pt-3 border-t">
+        <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-200">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+            className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
             Batal
           </button>
@@ -93,7 +102,7 @@ export function SimasetAssetFormModal({
               });
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C81] px-4 py-2 text-xs font-bold text-white hover:bg-[#0d3f6d]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C81] px-4 py-2 text-xs font-bold text-white hover:bg-[#0d3f6d] cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" /> Simpan Aset
           </button>
