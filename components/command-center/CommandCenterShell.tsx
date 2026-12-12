@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -28,6 +28,67 @@ const NAV_ITEMS = [
 ];
 
 const THEME_STORAGE_KEY = 'gpscc_cc_theme';
+const FULLSCREEN_STORAGE_KEY = 'gpscc_cc_fullscreen';
+const FULLSCREEN_SYNC_EVENT = 'gpscc-cc-fullscreen-change';
+
+type FullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+type FullscreenElement = HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
+function getNativeFullscreenElement(): Element | null {
+  if (typeof document === 'undefined') return null;
+  const doc = document as FullscreenDocument;
+  return doc.fullscreenElement || doc.webkitFullscreenElement || null;
+}
+
+function readStoredFullscreen(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(FULLSCREEN_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredFullscreen(active: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (active) {
+      window.sessionStorage.setItem(FULLSCREEN_STORAGE_KEY, '1');
+    } else {
+      window.sessionStorage.removeItem(FULLSCREEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage failure
+  }
+  window.dispatchEvent(new Event(FULLSCREEN_SYNC_EVENT));
+}
+
+function getFullscreenSnapshot(): boolean {
+  return Boolean(getNativeFullscreenElement()) || readStoredFullscreen();
+}
+
+function getFullscreenServerSnapshot(): boolean {
+  return false;
+}
+
+function subscribeFullscreen(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handler = () => callback();
+  document.addEventListener('fullscreenchange', handler);
+  document.addEventListener('webkitfullscreenchange', handler);
+  window.addEventListener(FULLSCREEN_SYNC_EVENT, handler);
+  return () => {
+    document.removeEventListener('fullscreenchange', handler);
+    document.removeEventListener('webkitfullscreenchange', handler);
+    window.removeEventListener(FULLSCREEN_SYNC_EVENT, handler);
+  };
+}
 
 export function CommandCenterShell({
   title,
@@ -49,10 +110,13 @@ export function CommandCenterShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || '/command-center';
-  const rootRef = useRef<HTMLDivElement | null>(null);
 
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    getFullscreenSnapshot,
+    getFullscreenServerSnapshot
+  );
   const [clockText, setClockText] = useState('--:--:--');
 
   useEffect(() => {
@@ -80,22 +144,29 @@ export function CommandCenterShell({
 
   useEffect(() => {
     const onFsChange = () => {
-      if (!document.fullscreenElement && isFullscreen) {
-        setIsFullscreen(false);
+      if (!getNativeFullscreenElement() && readStoredFullscreen()) {
+        writeStoredFullscreen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isFullscreen) {
-        setIsFullscreen(false);
-        if (document.fullscreenElement) {
-          void document.exitFullscreen().catch(() => {});
+        writeStoredFullscreen(false);
+        const doc = document as FullscreenDocument;
+        if (getNativeFullscreenElement()) {
+          if (doc.exitFullscreen) {
+            void doc.exitFullscreen().catch(() => {});
+          } else if (doc.webkitExitFullscreen) {
+            void Promise.resolve(doc.webkitExitFullscreen()).catch(() => {});
+          }
         }
       }
     };
     document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isFullscreen]);
@@ -112,17 +183,41 @@ export function CommandCenterShell({
     });
   };
 
+  const exitFullscreenState = async () => {
+    writeStoredFullscreen(false);
+    try {
+      const doc = document as FullscreenDocument;
+      if (getNativeFullscreenElement()) {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      }
+    } catch {
+      // Abaikan jika browser menolak exitFullscreen
+    }
+  };
+
   const toggleFullscreen = async () => {
     const next = !isFullscreen;
-    setIsFullscreen(next);
+    writeStoredFullscreen(next);
     try {
-      if (next && !document.fullscreenElement) {
-        const el = rootRef.current || document.documentElement;
+      const doc = document as FullscreenDocument;
+      if (next && !getNativeFullscreenElement()) {
+        // Gunakan document.documentElement agar elemen fullscreen tidak ter-unmount saat berpindah tab/route Next.js
+        const el = document.documentElement as FullscreenElement;
         if (el.requestFullscreen) {
           await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          await el.webkitRequestFullscreen();
         }
-      } else if (!next && document.fullscreenElement) {
-        await document.exitFullscreen();
+      } else if (!next && getNativeFullscreenElement()) {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
       }
     } catch {
       // Kiosk fallback class (.cc-kiosk-active) tetap aktif walau API Fullscreen browser/iframe diblokir
@@ -138,7 +233,6 @@ export function CommandCenterShell({
 
   return (
     <div
-      ref={rootRef}
       data-cc-theme={theme}
       data-fullscreen={isFullscreen ? 'true' : 'false'}
       className={`command-center-theme min-h-screen w-full transition-colors ${
@@ -154,6 +248,11 @@ export function CommandCenterShell({
           <div className="flex min-w-0 items-center gap-2.5 xl:max-w-[360px] 2xl:max-w-[440px]">
             <Link
               href="/"
+              onClick={() => {
+                if (isFullscreen) {
+                  void exitFullscreenState();
+                }
+              }}
               title="Kembali ke Portal Utama"
               className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:border-[#F4B400] hover:text-[#F4B400]"
             >
