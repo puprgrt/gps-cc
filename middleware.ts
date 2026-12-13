@@ -9,6 +9,7 @@ const PUBLIC_API_ROUTES = [
   '/api/pengaduan',
   '/api/command-center/cctv-proxy',
   '/api/public',
+  '/api/spms',
 ];
 
 function isPublicApiRoute(pathname: string): boolean {

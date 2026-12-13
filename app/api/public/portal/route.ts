@@ -6,7 +6,7 @@ import {
 } from '@/lib/commandCenterServer';
 import { readSimasetOverview } from '@/lib/simasetServer';
 import { readPerformanceBudgetStore } from '@/lib/performanceBudgetServer';
-import { dispatchNotification } from '@/lib/integrationsServer';
+import { dispatchNotificationRecord } from '@/lib/integrationsServer';
 
 export async function GET(req: NextRequest) {
   try {
@@ -30,6 +30,8 @@ export async function GET(req: NextRequest) {
         ? incident.reporter_phone.replace(/(\d{4})\d+(\d{3})/, '$1****$2')
         : '-';
 
+      const legacy = (incident.legacy_payload || {}) as Record<string, any>;
+
       const sanitizedTicket = {
         id: incident.id,
         ticket_number: incident.ticket_number,
@@ -39,31 +41,21 @@ export async function GET(req: NextRequest) {
         status: incident.status,
         priority: incident.priority,
         department: incident.department,
-        district: incident.district,
-        location_text: incident.location_text,
+        district: incident.district || legacy.kecamatan || '-',
+        location_text: incident.address || legacy.lokasi || '-',
         reporter_name: incident.reporter_name,
         reporter_phone_masked: maskedContact,
-        source: incident.source,
+        source: incident.source || 'PORTAL_PUBLIK',
         created_at: incident.created_at,
-        sla_hours: incident.sla_hours,
-        target_completion_at: incident.target_completion_at,
-        current_handler_level: incident.current_handler_level,
-        disposition_notes: incident.disposition_notes,
-        assigned_upt: incident.assigned_upt,
-        assigned_field_team: incident.assigned_field_team,
-        is_sla_breached: incident.is_sla_breached,
-        photo_url: incident.photo_url,
-        completion_proof: incident.completion_proof
-          ? {
-              photo_url: incident.completion_proof.photo_url,
-              submitted_at: incident.completion_proof.submitted_at,
-              notes: incident.completion_proof.notes,
-              verified_by_name: incident.completion_proof.verified_by_name,
-              verified_at: incident.completion_proof.verified_at,
-              approval_status: incident.completion_proof.approval_status,
-              official_notes: incident.completion_proof.official_notes,
-            }
-          : null,
+        sla_hours: legacy.sla_hours || legacy.slaHours || 72,
+        target_completion_at: incident.due_at || legacy.target_completion_at || null,
+        current_handler_level: legacy.current_handler_level || 'OPERATOR',
+        disposition_notes: legacy.disposition_notes || null,
+        assigned_upt: incident.upt_code || legacy.assigned_upt || null,
+        assigned_field_team: incident.assigned_team || legacy.assigned_field_team || null,
+        is_sla_breached: Boolean(legacy.is_sla_breached),
+        photo_url: legacy.photo_url || legacy.fotoUrl || null,
+        completion_proof: legacy.completion_proof || null,
       };
 
       return NextResponse.json({
@@ -86,21 +78,21 @@ export async function GET(req: NextRequest) {
         permanent_id: a.permanent_id,
         asset_code: a.asset_code,
         name: a.name,
-        category: a.category,
+        category: a.subgroup || a.asset_group,
         asset_type: a.asset_type,
         bidang: a.bidang,
-        district: a.district,
-        village: a.village,
-        condition_status: a.condition_status || a.condition || 'BAIK',
-        damage_percentage: typeof a.damage_percentage === 'number' ? a.damage_percentage : (typeof a.condition_score === 'number' ? 100 - a.condition_score : 0),
-        damage_category: a.damage_category || 'RINGAN',
-        current_valuation: a.current_valuation || 0,
-        geo_type: a.geo_type || 'Point',
-        coordinates: a.coordinates || (a.longitude && a.latitude ? [a.longitude, a.latitude] : [107.9, -7.22]),
-        photo_primary_url: a.photo_primary_url,
-        photo_before_url: a.photo_before_url,
-        photo_after_url: a.photo_after_url,
-        last_inspection_date: a.last_inspection_date || a.updated_at,
+        district: a.district || 'Garut',
+        village: a.village || '',
+        condition_status: a.condition || 'GOOD',
+        damage_percentage: typeof a.damage_score === 'number' ? a.damage_score : 0,
+        damage_category: a.damage_level_label || 'RINGAN',
+        current_valuation: a.budget_pagu_rupiah || 0,
+        geo_type: a.geometry_type || 'Point',
+        coordinates: a.geojson?.coordinates || [a.longitude, a.latitude],
+        photo_primary_url: null,
+        photo_before_url: null,
+        photo_after_url: null,
+        last_inspection_date: a.last_inspected_at || a.updated_at,
       }));
 
     const publicPackages = (budgetStore.packages || [])
@@ -179,9 +171,10 @@ export async function POST(req: NextRequest) {
         bidangLabel: body.bidangLabel || 'Bidang Bina Marga',
         lokasi: body.lokasi || `${kecamatan}, Kabupaten Garut`,
         kecamatan,
-        prioritas: 'SEDANG',
-        sumber: 'PORTAL_PUBLIK',
-        fotoUrl: body.fotoUrl || undefined,
+        kategori: body.bidangLabel || 'Infrastruktur',
+        prioritas: 'NORMAL',
+        source: 'PORTAL',
+        buktiLampiran: body.fotoUrl ? [{ type: 'image', url: body.fotoUrl }] : undefined,
         latitude: typeof body.latitude === 'number' ? body.latitude : null,
         longitude: typeof body.longitude === 'number' ? body.longitude : null,
       },
@@ -190,17 +183,24 @@ export async function POST(req: NextRequest) {
 
     // Auto-dispatch WhatsApp acknowledgment
     try {
-      await dispatchNotification({
-        channel: 'WHATSAPP',
-        recipient: nomorKontak,
-        recipient_name: pelapor,
-        subject: `Tanda Terima Pengaduan Dinas PUPR Garut [${created.nomorTiket}]`,
-        body: `Halo Bapak/Ibu ${pelapor},\n\nTerima kasih atas kepedulian Anda terhadap infrastruktur Kabupaten Garut.\n\nPengaduan Anda telah tercatat di GPS-CC (Garut Public Service Command Center):\n- Nomor Tiket: ${created.nomorTiket}\n- Perihal: ${judul}\n- Lokasi: ${kecamatan}\n\nAnda dapat memantau perkembangan pekerjaan ini secara transparan di Portal Publik:\nhttps://pupr.garutkab.go.id/publik?ticket=${created.nomorTiket}\n\nSalam Tanggap,\nDinas PUPR Kabupaten Garut`,
-        metadata: {
-          ticket_number: created.nomorTiket,
-          incident_id: created.id,
+      await dispatchNotificationRecord(
+        {
+          channel: 'WHATSAPP',
+          recipient: nomorKontak,
+          subject: `Tanda Terima Pengaduan Dinas PUPR Garut [${created.nomorTiket}]`,
+          message: `Halo Bapak/Ibu ${pelapor},\n\nTerima kasih atas kepedulian Anda terhadap infrastruktur Kabupaten Garut.\n\nPengaduan Anda telah tercatat di GPS-CC (Garut Public Service Command Center):\n- Nomor Tiket: ${created.nomorTiket}\n- Perihal: ${judul}\n- Lokasi: ${kecamatan}\n\nAnda dapat memantau perkembangan pekerjaan ini secara transparan di Portal Publik:\nhttps://pupr.garutkab.go.id/publik?ticket=${created.nomorTiket}\n\nSalam Tanggap,\nDinas PUPR Kabupaten Garut`,
+          ticket_or_ref: created.nomorTiket,
         },
-      });
+        {
+          id: 'citizen',
+          name: pelapor || 'Masyarakat Garut',
+          email: 'citizen@pupr.garutkab.go.id',
+          role: 'viewer',
+          bidang: '',
+          kecamatan: kecamatan || '',
+          uptId: '',
+        }
+      );
     } catch (dispatchErr) {
       console.warn('[public/portal POST] Notification dispatch skipped:', dispatchErr);
     }

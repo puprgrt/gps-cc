@@ -8,6 +8,8 @@ import {
   type MotionMode,
 } from '@/lib/motion/tokens';
 
+export type MotionIntensityMode = MotionMode;
+
 const MOTION_MODE_SYNC_EVENT = 'gpscc-motion-mode-change';
 
 interface MotionContextValue {

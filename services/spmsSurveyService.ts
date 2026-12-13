@@ -1,116 +1,68 @@
-import { supabase } from '@/lib/supabase';
 import type { SurveyFormData } from '@/domain/spms';
-import { v4 as uuidv4 } from 'uuid';
 
 export class SPMSSurveyService {
   /**
-   * Mengirim data survei publik ke Supabase
+   * Mengirim data survei publik melalui server-side API proxy
    * @param data Data dari form survei publik
    */
   static async submitSurvey(data: SurveyFormData): Promise<{ success: boolean; error?: string }> {
     try {
-      // 1. Calculate Sentimen secara sederhana dari skor NPS/Dimensi jika tidak ada NLP text analysis
-      // Kita asumsikan berdasarkan NPS atau rata-rata dimensi
-      let sentimen = 'NETRAL';
-      if (data.npsScore !== undefined) {
-        if (data.npsScore >= 9) sentimen = 'POSITIF';
-        else if (data.npsScore <= 6) sentimen = 'NEGATIF';
+      const res = await fetch('/api/spms/survey', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json();
+      if (!res.ok || json.success === false) {
+        return { success: false, error: json.error || 'Gagal mengirim survei' };
       }
-
-      // 2. Format payload untuk Supabase
-      const payload = {
-        id: uuidv4(),
-        respondent_name: data.respondentName || 'Anonim',
-        respondent_phone: data.respondentPhone || null,
-        gender: data.gender || null,
-        education: data.education || null,
-        occupation: data.occupation || null,
-        layanan: data.layanan,
-        channel: 'WEBSITE',
-        status: 'COMPLETED',
-        dimensions: data.dimensions,
-        nps_score: data.npsScore,
-        comment: data.comment || null,
-        sentimen: sentimen,
-        submitted_at: new Date().toISOString()
-      };
-
-      // 3. Simpan ke database
-      const { error } = await supabase
-        .from('spms_survey_responses')
-        .insert([payload]);
-
-      if (error) {
-        console.error('Error submitting survey:', error);
-        return { success: false, error: error.message };
-      }
-
       return { success: true };
     } catch (error: any) {
-      console.error('Failed to submit survey:', error);
+      console.error('Failed to submit survey via API:', error);
       return { success: false, error: error.message || 'Terjadi kesalahan sistem' };
     }
   }
 
   /**
-   * Mengambil konfigurasi survei (dinamis)
+   * Mengambil konfigurasi survei (dinamis) melalui server-side API proxy
    */
   static async getSettings(): Promise<any> {
     try {
-      const { data, error } = await supabase
-        .from('spms_survey_settings')
-        .select('*')
-        .eq('id', 'default')
-        .single();
-
-      if (error) {
-        // Fallback jika tabel belum ada atau kosong
-        if (error.code === '42P01' || error.code === 'PGRST116') {
-          return this.getDefaultSettings();
+      const res = await fetch('/api/spms/settings', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && (data.questions || data.title)) {
+          return {
+            ...data,
+            questions: typeof data.questions === 'string' ? JSON.parse(data.questions) : (data.questions || []),
+            layananOptions: typeof data.layananOptions === 'string' ? JSON.parse(data.layananOptions) : (data.layananOptions || data.layanan_options || []),
+            personalDataFields: typeof data.personalDataFields === 'string' ? JSON.parse(data.personalDataFields) : (data.personalDataFields || data.personal_data_fields || []),
+          };
         }
-        console.error('Error fetching survey settings:', error);
-        return this.getDefaultSettings();
       }
-
-      // Parse JSON fields
-      return {
-        ...data,
-        questions: typeof data.questions === 'string' ? JSON.parse(data.questions) : data.questions,
-        layananOptions: typeof data.layanan_options === 'string' ? JSON.parse(data.layanan_options) : data.layanan_options,
-        personalDataFields: typeof data.personal_data_fields === 'string' ? JSON.parse(data.personal_data_fields) : (data.personal_data_fields || []),
-      };
     } catch (err) {
-      console.error('Failed to fetch settings, using default', err);
-      return this.getDefaultSettings();
+      console.warn('Failed to fetch survey settings from API, using default', err);
     }
+    return this.getDefaultSettings();
   }
 
   /**
-   * Menyimpan konfigurasi survei
+   * Menyimpan konfigurasi survei melalui server-side API proxy
    */
   static async saveSettings(settings: any): Promise<{success: boolean; error?: string}> {
     try {
-      const payload = {
-        id: 'default',
-        title: settings.title,
-        description: settings.description,
-        questions: JSON.stringify(settings.questions),
-        layanan_options: JSON.stringify(settings.layananOptions),
-        personal_data_fields: JSON.stringify(settings.personalDataFields),
-        updated_at: new Date().toISOString()
-      };
-
-      const { error } = await supabase
-        .from('spms_survey_settings')
-        .upsert(payload, { onConflict: 'id' });
-
-      if (error) {
-        return { success: false, error: error.message };
+      const res = await fetch('/api/spms/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings)
+      });
+      const json = await res.json();
+      if (!res.ok || json.success === false) {
+        return { success: false, error: json.error || 'Gagal menyimpan pengaturan' };
       }
-
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message };
+      return { success: false, error: err.message || 'Gagal menyimpan pengaturan' };
     }
   }
 

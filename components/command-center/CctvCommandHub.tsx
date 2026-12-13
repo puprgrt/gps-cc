@@ -325,7 +325,7 @@ export default function CctvCommandHub() {
                     {active && (
                       <motion.span
                         layoutId="cctv-grid-pill"
-                        transition={isMinimal ? REDUCED_MOTION_TRANSITION : MOTION_EASE.springSnappy}
+                        transition={isMinimal ? REDUCED_MOTION_TRANSITION : { duration: 0.24, ease: MOTION_EASE.springSnappy }}
                         className="absolute inset-0 rounded-md bg-[#0F4C81]"
                       />
                     )}

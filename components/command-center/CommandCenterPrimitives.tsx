@@ -111,12 +111,14 @@ const METRIC_TONE: Record<
 export function CcMetricCard({
   label,
   value,
+  numericValue,
   helper,
   tone = 'blue',
   icon,
 }: {
   label: string;
   value: string | number;
+  numericValue?: number;
   helper?: string;
   tone?: 'blue' | 'gold' | 'green' | 'red';
   icon?: React.ReactNode;
@@ -127,11 +129,13 @@ export function CcMetricCard({
   const isPureNumeric =
     typeof value === 'number' || (/^\d[\d.]*$/.test(rawStr) && Number.isFinite(Number(rawStr.replace(/\./g, ''))));
   const numericVal =
-    typeof value === 'number'
-      ? value
-      : isPureNumeric
-        ? Number(rawStr.replace(/\./g, ''))
-        : 0;
+    numericValue !== undefined
+      ? numericValue
+      : typeof value === 'number'
+        ? value
+        : isPureNumeric
+          ? Number(rawStr.replace(/\./g, ''))
+          : 0;
 
   return (
     <motion.div

@@ -269,11 +269,11 @@ export function analyzeRepeatComplaints(
   }
 
   const clusters: RepeatComplaintCluster[] = [];
-  for (const [clusterKey, bucket] of map.entries()) {
+  for (const [clusterKey, bucket] of Array.from(map.entries())) {
     if (bucket.items.length < minOccurrences) continue;
     const sorted = bucket.items
       .slice()
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      .sort((a: CommandCenterIncidentRecord, b: CommandCenterIncidentRecord) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
     let openCount = 0;
     let criticalCount = 0;
@@ -294,7 +294,7 @@ export function analyzeRepeatComplaints(
       criticalCount,
       latestTicketNumber: sorted[0].ticket_number,
       latestCreatedAt: sorted[0].created_at,
-      ticketNumbers: sorted.map((s) => s.ticket_number),
+      ticketNumbers: sorted.map((s: CommandCenterIncidentRecord) => s.ticket_number),
     });
   }
 

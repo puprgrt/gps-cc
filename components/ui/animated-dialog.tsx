@@ -21,7 +21,9 @@ interface AnimatedDialogProps {
   ariaLabelledBy?: string;
   overlayClassName?: string;
   panelClassName?: string;
+  className?: string;
   zIndexClass?: string;
+  zIndexClassName?: string;
 }
 
 export function AnimatedDialog({
@@ -34,8 +36,13 @@ export function AnimatedDialog({
   ariaLabelledBy,
   overlayClassName,
   panelClassName,
-  zIndexClass = 'z-[1000]',
+  className,
+  zIndexClass,
+  zIndexClassName,
 }: AnimatedDialogProps) {
+  const finalPanelClass = panelClassName || className;
+  const finalZIndexClass = zIndexClassName || zIndexClass || 'z-[1000]';
+
   const { isMinimal } = useMotionPreferences();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -100,7 +107,7 @@ export function AnimatedDialog({
           }}
           className={cn(
             'fixed inset-0 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs overflow-y-auto',
-            zIndexClass,
+            finalZIndexClass,
             overlayClassName
           )}
         >
@@ -112,7 +119,7 @@ export function AnimatedDialog({
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className={cn('outline-none', panelClassName)}
+            className={cn('outline-none', finalPanelClass)}
           >
             {children}
           </motion.div>

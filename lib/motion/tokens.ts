@@ -23,14 +23,29 @@ export const MOTION_DURATION = {
   stagger: 0.035,
 } as const;
 
+export const MOTION_DURATION_MS = {
+  micro: 150,
+  hover: 180,
+  dropdown: 210,
+  modal: 260,
+  morph: 320,
+  page: 220,
+  stagger: 35,
+} as const;
+
 export const MOTION_EASING = {
   /** Deceleration halus untuk elemen masuk / morph UI */
   standard: [0.22, 1, 0.36, 1] as const,
+  entrance: [0.22, 1, 0.36, 1] as const,
   /** Acceleration cepat saat elemen keluar */
   exit: [0.4, 0, 1, 1] as const,
   /** Linear-like subtle ease untuk mikro interaksi */
   tactile: [0.25, 0.1, 0.25, 1] as const,
+  /** Snappy spring ease untuk alert dan dialog highlight */
+  springSnappy: [0.34, 1.56, 0.64, 1] as const,
 } as const;
+
+export const MOTION_EASE = MOTION_EASING;
 
 export const TRANSITION_PRESETS = {
   micro: {
@@ -61,6 +76,8 @@ export const TRANSITION_PRESETS = {
     duration: 0,
   } satisfies Transition,
 } as const;
+
+export const REDUCED_MOTION_TRANSITION = TRANSITION_PRESETS.instant;
 
 export const HOVER_PRESETS = {
   subtleLift: { y: -2, transition: TRANSITION_PRESETS.hover },
@@ -152,7 +169,38 @@ export const ENTRANCE_VARIANTS = {
       transition: { duration: MOTION_DURATION.micro, ease: MOTION_EASING.exit },
     },
   } satisfies Variants,
+
+  staggerItem: {
+    hidden: { opacity: 0, y: 8 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: TRANSITION_PRESETS.page,
+    },
+    exit: {
+      opacity: 0,
+      y: -4,
+      transition: { duration: MOTION_DURATION.micro, ease: MOTION_EASING.exit },
+    },
+  } satisfies Variants,
 } as const;
+
+export const DRAWER_SIDE_VARIANTS = {
+  right: {
+    hidden: { x: '100%', opacity: 0 },
+    visible: { x: 0, opacity: 1, transition: TRANSITION_PRESETS.modal },
+    exit: { x: '100%', opacity: 0, transition: { duration: MOTION_DURATION.dropdown, ease: MOTION_EASING.exit } },
+  },
+  left: {
+    hidden: { x: '-100%', opacity: 0 },
+    visible: { x: 0, opacity: 1, transition: TRANSITION_PRESETS.modal },
+    exit: { x: '-100%', opacity: 0, transition: { duration: MOTION_DURATION.dropdown, ease: MOTION_EASING.exit } },
+  },
+} as const;
+
+export const INTERACTION_PRESETS = HOVER_PRESETS;
+
+export type MotionPresetKey = keyof typeof TRANSITION_PRESETS;
 
 export function getMinimalVariants(variants: Variants): Variants {
   const hidden = variants.hidden;
@@ -167,6 +215,14 @@ export function getMinimalVariants(variants: Variants): Variants {
 
 export function resolveTransition(preset: Transition, isMinimal: boolean): Transition {
   return isMinimal ? TRANSITION_PRESETS.instant : preset;
+}
+
+export function getMotionPreferenceProps(isMinimal: boolean) {
+  return isMinimal ? { initial: false, animate: false, transition: TRANSITION_PRESETS.instant } : {};
+}
+
+export function interpolateCountUp(progress: number, target: number): number {
+  return Math.round(target * Math.min(1, Math.max(0, progress)));
 }
 
 export function sanitizeMotionMode(raw: string | null | undefined): MotionMode {

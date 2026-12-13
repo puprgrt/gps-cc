@@ -1079,7 +1079,7 @@ function PublicPortalContent() {
                 assets={mapAssets}
                 incidents={[]}
                 cameras={[]}
-                height="460px"
+                heightClass="h-[460px]"
               />
             </div>
 
