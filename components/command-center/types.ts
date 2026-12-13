@@ -5,6 +5,7 @@ import type {
   CommandCenterIncidentRecord,
   CommandCenterStats,
 } from '@/lib/commandCenterAnalytics';
+import type { RepeatComplaintCluster } from '@/lib/commandCenterWorkflow';
 
 export interface CommandCenterIntegration {
   id: string;
@@ -48,6 +49,7 @@ export interface CommandCenterOverviewPayload {
   integrations: CommandCenterIntegration[];
   auditEvents: CommandCenterAuditEvent[];
   stats: CommandCenterStats;
+  repeatClusters?: RepeatComplaintCluster[];
   actor?: CommandCenterActorMeta;
 }
 

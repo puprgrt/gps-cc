@@ -32,7 +32,11 @@ export async function POST(request: NextRequest) {
       asset_id?: string;
       title?: string;
       description?: string;
+      maintenance_type?: string;
       status?: string;
+      program_code?: string;
+      program_name?: string;
+      budget_code?: string;
       budget_rupiah?: number;
       contractor?: string;
       scheduled_at?: string;
@@ -47,7 +51,11 @@ export async function POST(request: NextRequest) {
       asset_id: body.asset_id,
       title: body.title,
       description: body.description,
+      maintenance_type: body.maintenance_type,
       status: body.status || 'TERJADWAL',
+      program_code: body.program_code,
+      program_name: body.program_name,
+      budget_code: body.budget_code,
       budget_rupiah: body.budget_rupiah,
       contractor: body.contractor,
       scheduled_at: body.scheduled_at,

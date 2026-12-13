@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  approveIncidentCompletion,
   canManageCommandCenter,
-  createCanonicalDisposition,
+  createHierarchicalDisposition,
   createCanonicalIncident,
   findCanonicalIncident,
   getCommandCenterActor,
   readCommandCenterOverview,
   recordCanonicalHeartbeat,
+  runSlaAutoEscalation,
+  submitIncidentCompletionProof,
   updateCanonicalIncident,
   upsertCanonicalAsset,
   upsertCanonicalCamera,
 } from '@/lib/commandCenterServer';
 import { normalizeBidangCode } from '@/lib/commandCenterAnalytics';
+import { analyzeRepeatComplaints, type DispositionTier } from '@/lib/commandCenterWorkflow';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,11 +27,13 @@ export async function GET() {
 
   try {
     const overview = await readCommandCenterOverview(actor);
+    const repeatClusters = analyzeRepeatComplaints(overview.incidents, 2);
     return NextResponse.json(
       {
         success: true,
         data: {
           ...overview,
+          repeatClusters,
           actor: {
             id: actor.id,
             name: actor.name,
@@ -237,8 +243,49 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, data: hb }, { status: 201 });
     }
 
-    // Default: DISPOSITION
-    if (!canManageCommandCenter(actor.role)) {
+    if (action === 'RUN_SLA_ESCALATION') {
+      const escalation = await runSlaAutoEscalation(actor);
+      return NextResponse.json({ success: true, data: escalation });
+    }
+
+    if (action === 'SUBMIT_COMPLETION_PROOF') {
+      const incidentId = String(body.incident_id || '').trim();
+      const photoUrl = String(body.photo_url || '').trim();
+      const latitude = Number(body.latitude);
+      const longitude = Number(body.longitude);
+      if (!incidentId) {
+        return NextResponse.json({ success: false, error: 'ID tiket wajib diisi.' }, { status: 400 });
+      }
+      const result = await submitIncidentCompletionProof({
+        incidentId,
+        actor,
+        photo_url: photoUrl,
+        latitude,
+        longitude,
+        location_label: body.location_label ? String(body.location_label) : null,
+        notes: body.notes ? String(body.notes) : null,
+      });
+      return NextResponse.json({ success: true, data: result });
+    }
+
+    if (action === 'APPROVE_COMPLETION') {
+      const incidentId = String(body.incident_id || '').trim();
+      const decision = String(body.decision || 'DISETUJUI').toUpperCase() === 'REVISI' ? 'REVISI' : 'DISETUJUI';
+      if (!incidentId) {
+        return NextResponse.json({ success: false, error: 'ID tiket wajib diisi.' }, { status: 400 });
+      }
+      const result = await approveIncidentCompletion({
+        incidentId,
+        actor,
+        decision,
+        notes: body.notes ? String(body.notes) : null,
+        notifyCitizen: Boolean(body.notifyCitizen),
+      });
+      return NextResponse.json({ success: true, data: result });
+    }
+
+    // Default: DISPOSITION (Hierarchical)
+    if (!canManageCommandCenter(actor.role) && actor.role !== 'bidang') {
       return NextResponse.json(
         { success: false, error: 'Role tidak memiliki izin membuat disposisi.' },
         { status: 403 }
@@ -261,19 +308,30 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const assignment = await createCanonicalDisposition({
+    const assignment = await createHierarchicalDisposition({
       incidentId,
       actor,
+      tier: body.tier ? (String(body.tier).toUpperCase() as DispositionTier) : undefined,
       department,
-      instruction,
       upt_code: body.upt_code ? String(body.upt_code) : null,
-      assigned_to: body.assigned_to ? String(body.assigned_to) : null,
+      assigned_team: body.assigned_team ? String(body.assigned_team) : null,
+      assigned_officer: body.assigned_officer ? String(body.assigned_officer) : null,
+      instruction,
       due_at: body.due_at ? String(body.due_at) : null,
     });
     return NextResponse.json({ success: true, data: assignment }, { status: 201 });
   } catch (error) {
     if (error instanceof Error && error.message === 'NOT_FOUND') {
       return NextResponse.json({ success: false, error: 'Tiket tidak ditemukan.' }, { status: 404 });
+    }
+    if (error instanceof Error && error.message === 'FORBIDDEN_APPROVAL_ROLE') {
+      return NextResponse.json(
+        { success: false, error: 'Hanya Pimpinan atau Pejabat Bidang berwenang yang dapat menyetujui penyelesaian.' },
+        { status: 403 }
+      );
+    }
+    if (error instanceof Error && (error.message.includes('foto') || error.message.includes('GPS') || error.message.includes('Indonesia'))) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
     }
     console.error('[command-center] POST error:', error);
     return NextResponse.json(

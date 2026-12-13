@@ -47,14 +47,50 @@
       "playback_url": "https://shinobi.garutkab.go.id/DiDBfpnNM5aXISsEM5ZD4nrdEC8tav/mp4/garut/suci/s.mp4",
       "address": "Kawasan Suci / Jl. Raya Garut-Wanaraja",
       "district": "Karangpawitan",
-      "latitude": null,
-      "longitude": null,
+      "latitude": -7.2118,
+      "longitude": 107.9265,
       "status": "ONLINE",
       "last_seen_at": "2026-12-11T07:00:00.000Z",
       "last_checked_at": "2026-12-11T07:00:00.000Z",
       "metadata": {
         "source": "shinobi.garutkab.go.id",
         "format": "mp4"
+      }
+    },
+    {
+      "id": "cam-pupr-leuwidaun",
+      "external_id": "pupr-leuwidaun-01",
+      "name": "CCTV Pemantauan Jembatan Leuwidaun",
+      "provider": "PUPR",
+      "stream_type": "SNAPSHOT",
+      "playback_url": "/simaset-uploads/proof-completion-garut.svg",
+      "address": "Jl. Pembangunan - Jembatan Leuwidaun",
+      "district": "Tarogong Kidul",
+      "latitude": -7.2138,
+      "longitude": 107.8965,
+      "status": "ONLINE",
+      "last_seen_at": "2026-12-12T08:00:00.000Z",
+      "last_checked_at": "2026-12-12T08:00:00.000Z",
+      "metadata": {
+        "linked_asset_code": "PUPR-GRT-BM-2019-008"
+      }
+    },
+    {
+      "id": "cam-dishub-cikajang",
+      "external_id": "dishub-cikajang-01",
+      "name": "CCTV Simpang Pasar Cikajang",
+      "provider": "DISHUB",
+      "stream_type": "SNAPSHOT",
+      "playback_url": "/simaset-uploads/before-jalan-cikajang.svg",
+      "address": "Simpang Pasar Cikajang",
+      "district": "Cikajang",
+      "latitude": -7.3592,
+      "longitude": 107.7901,
+      "status": "DEGRADED",
+      "last_seen_at": "2026-12-12T06:45:00.000Z",
+      "last_checked_at": "2026-12-12T08:00:00.000Z",
+      "metadata": {
+        "note": "Latensi tinggi 4G uplink"
       }
     }
   ],
@@ -111,6 +147,79 @@
         "geometry_type": "LineString"
       },
       "created_at": "2026-12-12T05:11:59.058Z"
+    }
+  ],
+  "outages": [
+    {
+      "id": "out-seed-01",
+      "service_key": "baileys_gateway",
+      "service_name": "WhatsApp Gateway PURI (Baileys)",
+      "severity": "CRITICAL",
+      "status": "RESOLVED",
+      "started_at": "2026-12-09T03:12:00.000Z",
+      "resolved_at": "2026-12-09T03:29:00.000Z",
+      "recovery_minutes": 17,
+      "summary": "Sesi WebSocket WhatsApp terputus akibat pembaruan sertifikat node relay.",
+      "root_cause": "Auto-reconnect sukses setelah sinkronisasi session store."
+    },
+    {
+      "id": "out-seed-02",
+      "service_key": "dishub_cctv_cikajang",
+      "service_name": "Relay CCTV Simpang Pasar Cikajang",
+      "severity": "WARNING",
+      "status": "RESOLVED",
+      "started_at": "2026-12-11T14:05:00.000Z",
+      "resolved_at": "2026-12-11T14:43:00.000Z",
+      "recovery_minutes": 38,
+      "summary": "Packet loss > 20% pada jalur fiber kecamatan selatan.",
+      "root_cause": "Failover otomatis ke jalur backup Diskominfo."
+    }
+  ],
+  "officer_activities": [
+    {
+      "id": "act-seed-01",
+      "officer_name": "Tim TRC Bina Marga Alpha",
+      "unit_label": "Bidang Bina Marga",
+      "bidang": "BINA_MARGA",
+      "upt_code": "cikajang",
+      "district": "Cikajang",
+      "activity_type": "PENANGANAN_TIKET",
+      "status": "BERTUGAS",
+      "ticket_or_asset_ref": "PUPR-GRT-BM-2021-001",
+      "latitude": -7.3584,
+      "longitude": 107.7912,
+      "reported_at": "2026-12-12T07:45:00.000Z",
+      "notes": "Melakukan pengukuran lubang KM 14+200 dan pengamanan bahu jalan."
+    },
+    {
+      "id": "act-seed-02",
+      "officer_name": "Satgas SDA Cimanuk (Asep Hidayat)",
+      "unit_label": "Bidang Sumber Daya Air",
+      "bidang": "SDA",
+      "upt_code": "banyuresmi",
+      "district": "Banyuresmi",
+      "activity_type": "INSPEKSI_ASET",
+      "status": "PERJALANAN",
+      "ticket_or_asset_ref": "PUPR-GRT-SDA-2021-019",
+      "latitude": -7.1572,
+      "longitude": 107.9475,
+      "reported_at": "2026-12-12T08:10:00.000Z",
+      "notes": "Pemeriksaan debit dan sedimen saluran primer Banyuresmi."
+    },
+    {
+      "id": "act-seed-03",
+      "officer_name": "Tim Pengkaji BG (Nia Rahmawati)",
+      "unit_label": "Bidang Bangunan Gedung",
+      "bidang": "BANGUNAN_GEDUNG",
+      "upt_code": "garut-kota",
+      "district": "Garut Kota",
+      "activity_type": "SURVEI_LOKASI",
+      "status": "BERTUGAS",
+      "ticket_or_asset_ref": "TKT-20261210-024",
+      "latitude": -7.2195,
+      "longitude": 107.9052,
+      "reported_at": "2026-12-12T08:25:00.000Z",
+      "notes": "Survei verifikasi kerusakan struktur SDN Garut Kota."
     }
   ]
 }

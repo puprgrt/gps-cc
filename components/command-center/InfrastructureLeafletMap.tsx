@@ -283,6 +283,8 @@ export default function InfrastructureLeafletMap({
   heightClass = 'h-[580px]',
   flyTarget,
   onSelectAsset,
+  onSelectIncident,
+  onSelectCamera,
   editingMode = null,
   draftGeometry = null,
   onSaveDraftGeometry,
@@ -300,6 +302,8 @@ export default function InfrastructureLeafletMap({
   heightClass?: string;
   flyTarget?: { lat: number; lng: number; zoom?: number } | null;
   onSelectAsset?: (asset: CommandCenterAssetRecord) => void;
+  onSelectIncident?: (incident: CommandCenterIncidentRecord) => void;
+  onSelectCamera?: (camera: CommandCenterCameraRecord) => void;
   editingMode?: GeometryEditorMode;
   draftGeometry?: GeoJsonGeometry | null;
   onSaveDraftGeometry?: (geojson: GeoJsonGeometry) => void;
@@ -830,13 +834,22 @@ export default function InfrastructureLeafletMap({
               }}
             >
               <Popup>
-                <div className="space-y-1 text-xs">
+                <div className="space-y-1 text-xs min-w-[180px]">
                   <p className="font-mono font-bold text-slate-900">{i.ticket_number}</p>
                   <p className="font-semibold text-slate-800">{i.title}</p>
                   <p className="text-slate-600">
                     {i.status} · {i.priority}
                   </p>
                   <p className="text-slate-500">{i.address}</p>
+                  {onSelectIncident && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectIncident(i)}
+                      className="mt-1 w-full rounded bg-[#0F4C81] px-2 py-1 text-[11px] font-bold text-white"
+                    >
+                      Buka Kendali Tiket →
+                    </button>
+                  )}
                 </div>
               </Popup>
             </CircleMarker>
@@ -849,7 +862,7 @@ export default function InfrastructureLeafletMap({
             <CircleMarker
               key={`cam-${c.id}`}
               center={[c.latitude, c.longitude]}
-              radius={6}
+              radius={7}
               pathOptions={{
                 color: '#A855F7',
                 fillColor: c.status === 'ONLINE' ? '#A855F7' : '#64748B',
@@ -858,12 +871,21 @@ export default function InfrastructureLeafletMap({
               }}
             >
               <Popup>
-                <div className="space-y-1 text-xs">
+                <div className="space-y-1 text-xs min-w-[180px]">
                   <p className="font-bold text-slate-900">{c.name}</p>
                   <p className="text-slate-600">
                     {c.provider} · {c.status}
                   </p>
                   <p className="text-slate-500">{c.address || c.district || 'Kabupaten Garut'}</p>
+                  {onSelectCamera && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectCamera(c)}
+                      className="mt-1 w-full rounded bg-[#0F4C81] px-2 py-1 text-[11px] font-bold text-white"
+                    >
+                      Buka Feed Kamera →
+                    </button>
+                  )}
                 </div>
               </Popup>
             </CircleMarker>

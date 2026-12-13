@@ -5,13 +5,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   ArrowLeft,
+  Bot,
   Camera,
+  ExternalLink,
+  FileSpreadsheet,
   LayoutDashboard,
   Map as MapIcon,
   Maximize2,
   MessageSquare,
   Minimize2,
   Moon,
+  Network,
   RefreshCw,
   Server,
   ShieldCheck,
@@ -22,9 +26,12 @@ import { formatClock } from '@/components/command-center/CommandCenterPrimitives
 const NAV_ITEMS = [
   { href: '/command-center', label: 'Ikhtisar', icon: LayoutDashboard },
   { href: '/command-center/pusat-pengaduan', label: 'Pengaduan', icon: MessageSquare },
-  { href: '/command-center/pusat-infrastruktur', label: 'WebGIS', icon: MapIcon },
-  { href: '/command-center/operasional-server', label: 'Server', icon: Server },
+  { href: '/command-center/pusat-infrastruktur', label: 'SIMASET WebGIS', icon: MapIcon },
+  { href: '/command-center/kinerja-anggaran', label: 'Kinerja', icon: FileSpreadsheet },
+  { href: '/command-center/puri-ai', label: 'PURI AI', icon: Bot },
   { href: '/command-center/pusat-cctv', label: 'CCTV', icon: Camera },
+  { href: '/command-center/operasional-server', label: 'Server & NOC', icon: Server },
+  { href: '/command-center/integrasi', label: 'Integrasi', icon: Network },
 ];
 
 const THEME_STORAGE_KEY = 'gpscc_cc_theme';
@@ -306,6 +313,17 @@ export function CommandCenterShell({
           {/* Zone 3: Clock & Display Controls */}
           <div className="flex shrink-0 items-center gap-1.5">
             {headerActions}
+            <Link
+              href="/publik"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Buka Portal Publik Warga"
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-[#F4B400]/40 bg-[#F4B400]/10 px-2.5 py-1.5 text-xs font-bold text-[#F4B400] transition hover:bg-[#F4B400]/20"
+            >
+              <ExternalLink size={12} />
+              <span>Portal Publik</span>
+            </Link>
+
             <div className="hidden items-center gap-1.5 rounded-lg border border-white/15 bg-black/25 px-2.5 py-1.5 font-mono text-xs font-bold text-[#F4B400] tabular-nums sm:flex">
               <span>{clockText}</span>
               <span className="text-[10px] text-slate-300">WIB</span>

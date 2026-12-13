@@ -44,8 +44,19 @@ export interface AssetReferenceItem {
   sort_order: number;
 }
 
+export interface YearlyConditionRecord {
+  year: number;
+  condition: AssetCondition;
+  condition_score: number; // 0-100 (100 = sangat baik)
+  damage_pct: number; // 0-100
+  notes?: string | null;
+  inspector_name?: string | null;
+  recorded_at: string;
+}
+
 export interface SimasetAssetRecord {
   id: string;
+  permanent_id?: string; // Identitas permanen aset lintas tahun & lintas modul
   asset_code: string;
   name: string;
   asset_group: AssetGroup;
@@ -71,6 +82,16 @@ export interface SimasetAssetRecord {
   length_m?: number;
   area_m2?: number;
   condition: AssetCondition;
+  damage_score?: number; // 0-100 (semakin tinggi semakin rusak)
+  damage_level_label?: string | null;
+  inspection_interval_days?: number;
+  next_inspection_due?: string | null;
+  program_code?: string | null;
+  program_name?: string | null;
+  budget_year?: number | null;
+  budget_pagu_rupiah?: number | null;
+  is_public_publishable?: boolean;
+  yearly_conditions?: YearlyConditionRecord[];
   technical_attributes: Record<string, unknown>;
   aliases?: string[];
   qr_token?: string;
@@ -93,6 +114,10 @@ export interface SimasetInspectionRecord {
   inspector_name: string;
   inspector_phone?: string | null;
   overall_condition: AssetCondition;
+  damage_score?: number; // 0-100
+  damage_pct?: number; // 0-100
+  inspection_period?: string | null; // e.g. 'TRIWULAN_1_2026', 'BERKALA'
+  next_scheduled_at?: string | null;
   notes?: string | null;
   recommendation?: string | null;
   urgency?: string;
@@ -114,9 +139,15 @@ export interface SimasetMaintenanceRecord {
   asset_name?: string;
   title: string;
   description?: string | null;
+  maintenance_type?: 'RUTIN' | 'BERKALA' | 'REHABILITASI' | 'DARURAT' | string;
   status: 'TERJADWAL' | 'DALAM_PENGERJAAN' | 'SELESAI' | 'DIBATALKAN' | string;
+  program_code?: string | null;
+  program_name?: string | null;
+  budget_code?: string | null;
   budget_rupiah?: number;
   contractor?: string | null;
+  before_photo_url?: string | null;
+  after_photo_url?: string | null;
   scheduled_at?: string | null;
   completed_at?: string | null;
   created_at: string;
@@ -125,6 +156,8 @@ export interface SimasetMaintenanceRecord {
 export interface SimasetDocumentRecord {
   id: string;
   asset_id: string;
+  maintenance_id?: string | null;
+  work_phase?: 'SEBELUM' | 'PROSES' | 'SESUDAH' | 'DOKUMEN' | string | null;
   doc_category: string;
   file_name: string;
   mime_type: string;

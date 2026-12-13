@@ -6,6 +6,7 @@ export type CanonicalIncidentStatus =
   | 'VERIFIKASI'
   | 'DIDISPOSISIKAN'
   | 'DIPROSES'
+  | 'MENUNGGU_PERSETUJUAN'
   | 'SELESAI'
   | 'DITOLAK';
 
@@ -42,6 +43,10 @@ export interface CommandCenterIncidentRecord {
   source?: string;
   due_at?: string | null;
   resolved_at?: string | null;
+  escalated_at?: string | null;
+  escalation_level?: number | null;
+  assigned_team?: string | null;
+  assigned_officer?: string | null;
   created_at: string;
   updated_at: string;
   legacy_payload?: Record<string, unknown> | null;
@@ -163,6 +168,7 @@ export function normalizeTicketStatus(raw?: string | null): CanonicalIncidentSta
   if (s === 'VERIFIKASI') return 'VERIFIKASI';
   if (s === 'DIDISPOSISIKAN' || s === 'DISPOSISI') return 'DIDISPOSISIKAN';
   if (s === 'DIPROSES' || s === 'PROSES' || s === 'IN_PROGRESS') return 'DIPROSES';
+  if (s === 'MENUNGGU_PERSETUJUAN' || s === 'AWAITING_APPROVAL') return 'MENUNGGU_PERSETUJUAN';
   if (s === 'SELESAI' || s === 'RESOLVED' || s === 'CLOSED') return 'SELESAI';
   if (s === 'DITOLAK' || s === 'REJECTED') return 'DITOLAK';
   return 'PENDING';
@@ -269,7 +275,7 @@ export function computeCommandCenterStats(
     if (status === 'PENDING') pending += 1;
     else if (status === 'VERIFIKASI') verifikasi += 1;
     else if (status === 'DIDISPOSISIKAN') didisposisikan += 1;
-    else if (status === 'DIPROSES') diproses += 1;
+    else if (status === 'DIPROSES' || status === 'MENUNGGU_PERSETUJUAN') diproses += 1;
     else if (status === 'SELESAI') resolved += 1;
     else if (status === 'DITOLAK') rejected += 1;
 

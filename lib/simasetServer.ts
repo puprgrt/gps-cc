@@ -29,6 +29,14 @@ import {
   computeGeometryMetrics,
   validateGeometry,
 } from '@/lib/simasetGeo';
+import {
+  SEED_SIMASET_ASSETS,
+  SEED_SIMASET_DOCUMENTS,
+  SEED_SIMASET_INSPECTIONS,
+  SEED_SIMASET_MAINTENANCE,
+  SEED_SIMASET_WA_REPORTS,
+} from '@/lib/puprSeedData';
+import { assessAssetDamage } from '@/lib/simasetLifecycle';
 
 const STORE_PATH = path.join(process.cwd(), 'server/data/cc_simaset_store.json');
 const UPLOAD_PUBLIC_DIR = path.join(process.cwd(), 'public', 'simaset-uploads');
@@ -88,8 +96,29 @@ export function readSimasetLocalStore(): SimasetLocalStore {
   try {
     if (fs.existsSync(STORE_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8')) as Partial<SimasetLocalStore>;
+      const existingAssets = parsed.assets || [];
+      if (existingAssets.length <= 1 && (parsed.inspections || []).length === 0) {
+        const mergedIds = new Set(existingAssets.map((a) => a.id));
+        const seededAssets = [
+          ...existingAssets,
+          ...SEED_SIMASET_ASSETS.filter((a) => !mergedIds.has(a.id)),
+        ];
+        const hydrated: SimasetLocalStore = {
+          assets: seededAssets,
+          references: (parsed.references as AssetReferenceItem[]) || [],
+          components: parsed.components || [],
+          geometry_history: (parsed.geometry_history as SimasetGeometryHistoryRecord[]) || [],
+          inspections: [...SEED_SIMASET_INSPECTIONS, ...(parsed.inspections || [])],
+          documents: [...SEED_SIMASET_DOCUMENTS, ...(parsed.documents || [])],
+          maintenance: [...SEED_SIMASET_MAINTENANCE, ...(parsed.maintenance || [])],
+          responsibilities: parsed.responsibilities || [],
+          wa_reports: [...SEED_SIMASET_WA_REPORTS, ...(parsed.wa_reports || [])],
+        };
+        writeSimasetLocalStore(hydrated);
+        return hydrated;
+      }
       return {
-        assets: parsed.assets || [],
+        assets: existingAssets,
         references: (parsed.references as AssetReferenceItem[]) || [],
         components: parsed.components || [],
         geometry_history: (parsed.geometry_history as SimasetGeometryHistoryRecord[]) || [],
@@ -103,18 +132,20 @@ export function readSimasetLocalStore(): SimasetLocalStore {
   } catch (err) {
     console.warn('[simasetServer] Gagal membaca cc_simaset_store.json:', err);
   }
-  return {
+  const initialSeed: SimasetLocalStore = {
     ...EMPTY_STORE,
-    assets: [],
+    assets: [...SEED_SIMASET_ASSETS],
     references: [],
     components: [],
     geometry_history: [],
-    inspections: [],
-    documents: [],
-    maintenance: [],
+    inspections: [...SEED_SIMASET_INSPECTIONS],
+    documents: [...SEED_SIMASET_DOCUMENTS],
+    maintenance: [...SEED_SIMASET_MAINTENANCE],
     responsibilities: [],
-    wa_reports: [],
+    wa_reports: [...SEED_SIMASET_WA_REPORTS],
   };
+  writeSimasetLocalStore(initialSeed);
+  return initialSeed;
 }
 
 export function writeSimasetLocalStore(store: SimasetLocalStore): void {
@@ -218,6 +249,7 @@ export async function readSimasetOverview(_actor: CommandCenterActor | null): Pr
 
 export interface UpsertSimasetAssetInput {
   id?: string;
+  permanent_id?: string;
   asset_code?: string;
   name: string;
   asset_group?: AssetGroup | string;
@@ -240,6 +272,14 @@ export interface UpsertSimasetAssetInput {
   longitude?: number | null;
   geojson?: GeoJsonGeometry | null;
   condition?: AssetCondition | string;
+  damage_score?: number | null;
+  inspection_interval_days?: number | null;
+  next_inspection_due?: string | null;
+  program_code?: string | null;
+  program_name?: string | null;
+  budget_year?: number | null;
+  budget_pagu_rupiah?: number | null;
+  is_public_publishable?: boolean;
   technical_attributes?: Record<string, unknown>;
   aliases?: string[];
   source?: string;
@@ -257,6 +297,11 @@ export async function upsertSimasetAsset(
   }
 
   const store = readSimasetLocalStore();
+  const existingAsset = store.assets.find(
+    (a) =>
+      (input.id && a.id === input.id) ||
+      (input.asset_code && a.asset_code === input.asset_code)
+  );
   const allRefs = mergeReferences(store.references);
   const refItem = findAssetReference(input.asset_type, allRefs);
   const assetGroup = normalizeAssetGroup(
@@ -287,10 +332,17 @@ export async function upsertSimasetAsset(
   const centroid = computeGeometryCentroid(geometry);
   const metrics = computeGeometryMetrics(geometry);
 
-  const id = input.id && isUuid(input.id) ? input.id : crypto.randomUUID();
+  const id = existingAsset?.id || (input.id && isUuid(input.id) ? input.id : crypto.randomUUID());
   const assetCode =
-    (input.asset_code || '').trim() || generateImmutableAssetCode(assetGroup);
+    (input.asset_code || '').trim() ||
+    existingAsset?.asset_code ||
+    generateImmutableAssetCode(assetGroup);
+  const permanentId =
+    existingAsset?.permanent_id ||
+    input.permanent_id ||
+    `PERM-${assetCode.replace(/^PUPR-/, '')}`;
   const condition = normalizeAssetCondition(input.condition || 'GOOD');
+  const damageAssessment = assessAssetDamage(condition, input.damage_score ?? existingAsset?.damage_score);
   const operationalStatus = (
     ['OPERATIONAL', 'PARTIAL', 'NON_OPERATIONAL', 'UNDER_REPAIR', 'DECOMMISSIONED'].includes(
       String(input.operational_status || 'OPERATIONAL').toUpperCase()
@@ -301,6 +353,7 @@ export async function upsertSimasetAsset(
 
   const record: SimasetAssetRecord = {
     id,
+    permanent_id: permanentId,
     asset_code: assetCode,
     name,
     asset_group: assetGroup,
@@ -313,9 +366,9 @@ export async function upsertSimasetAsset(
     bidang,
     upt_code: input.upt_code || null,
     operational_status: operationalStatus,
-    built_year: Number(input.built_year) || 0,
+    built_year: Number(input.built_year) || existingAsset?.built_year || 0,
     funding_source: input.funding_source || 'APBD Kabupaten Garut',
-    register_number: input.register_number || null,
+    register_number: input.register_number || existingAsset?.register_number || null,
     address: input.address || null,
     district: input.district || null,
     village: input.village || null,
@@ -326,13 +379,28 @@ export async function upsertSimasetAsset(
     length_m: metrics.length_m,
     area_m2: metrics.area_m2,
     condition,
+    damage_score: damageAssessment.damageScore,
+    damage_level_label: damageAssessment.damageGradeLabel,
+    inspection_interval_days:
+      input.inspection_interval_days ?? existingAsset?.inspection_interval_days ?? 90,
+    next_inspection_due: input.next_inspection_due ?? existingAsset?.next_inspection_due ?? null,
+    program_code: input.program_code ?? existingAsset?.program_code ?? null,
+    program_name: input.program_name ?? existingAsset?.program_name ?? null,
+    budget_year: input.budget_year ?? existingAsset?.budget_year ?? new Date().getUTCFullYear(),
+    budget_pagu_rupiah: input.budget_pagu_rupiah ?? existingAsset?.budget_pagu_rupiah ?? 0,
+    is_public_publishable:
+      input.is_public_publishable ?? existingAsset?.is_public_publishable ?? true,
+    yearly_conditions: existingAsset?.yearly_conditions || [],
     technical_attributes: input.technical_attributes || {},
     aliases: Array.isArray(input.aliases) ? input.aliases : [],
     qr_token: `QR-${assetCode}`,
     source: input.source || 'SIMASET_WEBGIS',
     is_uninspected: condition === 'UNKNOWN',
+    last_inspected_at: existingAsset?.last_inspected_at || null,
+    last_validated_at: existingAsset?.last_validated_at || null,
+    last_validated_by: existingAsset?.last_validated_by || null,
     observed_at: now,
-    created_at: now,
+    created_at: existingAsset?.created_at || now,
     updated_at: now,
     deleted_at: null,
   };
@@ -634,6 +702,8 @@ export async function softDeleteSimasetAsset(assetId: string): Promise<boolean> 
 export async function saveSimasetDocument(
   input: {
     asset_id: string;
+    maintenance_id?: string | null;
+    work_phase?: 'SEBELUM' | 'PROSES' | 'SESUDAH' | 'DOKUMEN' | string | null;
     doc_category: string;
     file_name: string;
     mime_type: string;
@@ -701,6 +771,8 @@ export async function saveSimasetDocument(
   const doc: SimasetDocumentRecord = {
     id: docId,
     asset_id: input.asset_id,
+    maintenance_id: input.maintenance_id || null,
+    work_phase: input.work_phase || null,
     doc_category: input.doc_category || 'FOTO_LAPANGAN',
     file_name: input.file_name,
     mime_type: input.mime_type || 'application/octet-stream',
@@ -740,6 +812,9 @@ export async function createAssetInspection(
   input: {
     asset_id: string;
     overall_condition: SimasetInspectionRecord['overall_condition'];
+    damage_score?: number;
+    inspection_period?: string | null;
+    next_scheduled_at?: string | null;
     notes?: string;
     recommendation?: string;
     urgency?: string;
@@ -810,6 +885,7 @@ export async function createAssetInspection(
 
   const store = readSimasetLocalStore();
   const asset = store.assets.find((a) => a.id === input.asset_id);
+  const dmg = assessAssetDamage(input.overall_condition, input.damage_score);
   const record: SimasetInspectionRecord = {
     id: inspId,
     asset_id: input.asset_id,
@@ -817,6 +893,10 @@ export async function createAssetInspection(
     asset_name: asset?.name,
     inspector_name: actor.name,
     overall_condition: input.overall_condition,
+    damage_score: dmg.damageScore,
+    damage_pct: dmg.damageScore,
+    inspection_period: input.inspection_period || `BERKALA_${new Date().getUTCFullYear()}`,
+    next_scheduled_at: input.next_scheduled_at || null,
     notes: input.notes || null,
     recommendation: input.recommendation || null,
     urgency: input.urgency || 'NORMAL',
@@ -833,10 +913,25 @@ export async function createAssetInspection(
   store.inspections.unshift(record);
   if (autoValidate && asset) {
     asset.condition = input.overall_condition;
+    asset.damage_score = dmg.damageScore;
+    asset.damage_level_label = dmg.damageGradeLabel;
     asset.is_uninspected = false;
     asset.last_inspected_at = now;
     asset.last_validated_at = now;
+    asset.next_inspection_due = input.next_scheduled_at || asset.next_inspection_due || null;
     asset.updated_at = now;
+    const yr = new Date().getUTCFullYear();
+    const list = [...(asset.yearly_conditions || [])].filter((y) => y.year !== yr);
+    list.push({
+      year: yr,
+      condition: input.overall_condition,
+      condition_score: dmg.conditionScore,
+      damage_pct: dmg.damageScore,
+      notes: input.notes || null,
+      inspector_name: actor.name,
+      recorded_at: now,
+    });
+    asset.yearly_conditions = list.sort((a, b) => a.year - b.year);
   }
   writeSimasetLocalStore(store);
   return record;
@@ -969,7 +1064,11 @@ export async function createSimasetMaintenance(input: {
   asset_id: string;
   title: string;
   description?: string | null;
+  maintenance_type?: string;
   status?: string;
+  program_code?: string | null;
+  program_name?: string | null;
+  budget_code?: string | null;
   budget_rupiah?: number;
   contractor?: string | null;
   scheduled_at?: string | null;
@@ -1005,7 +1104,11 @@ export async function createSimasetMaintenance(input: {
     asset_name: asset?.name,
     title: input.title.trim(),
     description: input.description || null,
+    maintenance_type: input.maintenance_type || 'BERKALA',
     status: input.status || 'TERJADWAL',
+    program_code: input.program_code || asset?.program_code || null,
+    program_name: input.program_name || asset?.program_name || null,
+    budget_code: input.budget_code || null,
     budget_rupiah: Number(input.budget_rupiah) || 0,
     contractor: input.contractor || null,
     scheduled_at: input.scheduled_at || now,

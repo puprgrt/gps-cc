@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
   Building2,
@@ -121,11 +122,20 @@ export default function InfrastructureCenter() {
   const [drawingMode, setDrawingMode] = useState<AssetGeometryType | null>(null);
   const [draftGeo, setDraftGeo] = useState<GeoJsonGeometry | null>(null);
 
+  const searchParams = useSearchParams();
+  const initialAssetParam = searchParams.get('asset') || '';
+
   const [showImportModal, setShowImportModal] = useState(false);
   const [showRefModal, setShowRefModal] = useState(false);
-  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(initialAssetParam || null);
   const [preselectedMaintAssetId, setPreselectedMaintAssetId] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialAssetParam) {
+      setSelectedAssetId(initialAssetParam);
+    }
+  }, [initialAssetParam]);
 
   const filteredAssets = useMemo(
     () =>
@@ -754,6 +764,7 @@ export default function InfrastructureCenter() {
           <SimasetMaintenancePanel
             maintenance={data.maintenance}
             assets={data.assets}
+            waReports={data.waReports}
             actorRole={actorRole}
             preselectedAssetId={preselectedMaintAssetId}
             onRefresh={reload}

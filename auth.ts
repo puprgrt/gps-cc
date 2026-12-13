@@ -369,6 +369,64 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           };
         }
 
+        if (email === "kadis.pupr@gps.cc" && password === "Kadis2026!") {
+          return {
+            id: "usr-kadis-01",
+            name: "Kepala Dinas PUPR Garut",
+            email: "kadis.pupr@gps.cc",
+            role: "kepala_dinas" as UserRole,
+            bidang: "SEKRETARIAT",
+            jabatan: "Kepala Dinas PUPR",
+          };
+        }
+
+        if (email === "sekdis.pupr@gps.cc" && password === "Sekdis2026!") {
+          return {
+            id: "usr-sekdis-01",
+            name: "Sekretaris Dinas PUPR Garut",
+            email: "sekdis.pupr@gps.cc",
+            role: "sekretaris_dinas" as UserRole,
+            bidang: "SEKRETARIAT",
+            jabatan: "Sekretaris Dinas PUPR",
+          };
+        }
+
+        const bidangDemoMap: Record<string, { id: string; name: string; bidang: BidangPUPR; jabatan: string }> = {
+          "bid.bm@gps.cc": { id: "usr-bid-bm", name: "Kabid Bina Marga", bidang: "BINA_MARGA", jabatan: "Kepala Bidang Bina Marga" },
+          "bid.sda@gps.cc": { id: "usr-bid-sda", name: "Kabid Sumber Daya Air", bidang: "SDA", jabatan: "Kepala Bidang SDA" },
+          "bid.bg@gps.cc": { id: "usr-bid-bg", name: "Kabid Bangunan Gedung", bidang: "BANGUNAN_GEDUNG", jabatan: "Kepala Bidang Bangunan Gedung" },
+          "bid.ampl@gps.cc": { id: "usr-bid-ampl", name: "Kabid AMPL", bidang: "AMPL", jabatan: "Kepala Bidang AMPL" },
+        };
+        if (bidangDemoMap[email] && password === "Bidang2026!") {
+          const entry = bidangDemoMap[email];
+          return {
+            id: entry.id,
+            name: entry.name,
+            email,
+            role: "bidang" as UserRole,
+            bidang: entry.bidang,
+            jabatan: entry.jabatan,
+          };
+        }
+
+        const uptDemoMap: Record<string, { id: string; name: string; kecamatan: string; uptId: string }> = {
+          "upt.garutkota@gps.cc": { id: "usr-upt-garutkota", name: "PIC UPT Garut Kota", kecamatan: "Garut Kota", uptId: "garut-kota" },
+          "upt.cikajang@gps.cc": { id: "usr-upt-cikajang", name: "PIC UPT Cikajang", kecamatan: "Cikajang", uptId: "cikajang" },
+        };
+        if (uptDemoMap[email] && password === "Upt2026!") {
+          const entry = uptDemoMap[email];
+          return {
+            id: entry.id,
+            name: entry.name,
+            email,
+            role: "upt" as UserRole,
+            bidang: "UPT",
+            kecamatan: entry.kecamatan,
+            uptId: entry.uptId,
+            jabatan: `Koordinator ${entry.name}`,
+          };
+        }
+
         // 2. Autentikasi akun terdaftar di Supabase Auth + sinkronisasi 7 Bidang
         return authenticateWithSupabase(email, password);
       },

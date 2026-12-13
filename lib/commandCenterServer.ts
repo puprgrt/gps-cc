@@ -18,6 +18,26 @@ import {
 import { resolveWhatsAppTarget } from '@/lib/whatsappTargetResolver';
 import type { ComplaintTicket } from '@/domain/complaint';
 import type { BidangPUPR } from '@/domain/models';
+import {
+  SEED_CAMERAS,
+  SEED_OFFICER_ACTIVITIES,
+  SEED_OUTAGES,
+} from '@/lib/puprSeedData';
+import {
+  canApproveCompletion,
+  computeSlaDueAt,
+  evaluateTicketSla,
+  getNextDispositionTier,
+  validateCompletionProofInput,
+  type CompletionProofRecord,
+  type DispositionTier,
+  type HierarchicalDispositionStep,
+  type OfficialApprovalRecord,
+} from '@/lib/commandCenterWorkflow';
+import type {
+  FieldOfficerActivityRecord,
+  ServiceOutageRecord,
+} from '@/lib/operationsMonitoring';
 
 export const COMMAND_CENTER_ROLES = [
   'super_admin',
@@ -106,6 +126,8 @@ interface LocalOperationalStore {
   messages: CommandCenterMessageRecord[];
   assignments: CommandCenterAssignmentRecord[];
   audit_events: CommandCenterAuditRecord[];
+  outages: ServiceOutageRecord[];
+  officer_activities: FieldOfficerActivityRecord[];
 }
 
 const DATA_DIR = path.join(process.cwd(), 'server/data');
@@ -254,15 +276,73 @@ const DEFAULT_REGISTERED_CAMERAS: CommandCenterCameraRecord[] = [
   },
 ];
 
+const DISTRICT_CENTROIDS: Record<string, [number, number]> = {
+  'garut kota': [-7.2195, 107.9052],
+  'tarogong kidul': [-7.2138, 107.8965],
+  'tarogong kaler': [-7.1862, 107.8825],
+  karangpawitan: [-7.2118, 107.9265],
+  cikajang: [-7.3584, 107.7912],
+  cisewu: [-7.3885, 107.4792],
+  samarang: [-7.1942, 107.8264],
+  banyuresmi: [-7.1572, 107.9475],
+  bayongbong: [-7.2578, 107.8235],
+  kadungora: [-7.1105, 107.905],
+  leles: [-7.1165, 107.8935],
+  malangbong: [-7.0585, 108.0812],
+  'balubur limbangan': [-7.035, 107.982],
+  cilawu: [-7.2695, 107.9342],
+  cisurupan: [-7.3264, 107.7881],
+  bungbulang: [-7.4562, 107.6034],
+  pameungpeuk: [-7.6572, 107.6941],
+  wanaraja: [-7.1815, 107.9812],
+};
+
+function inferDistrictCoords(district?: string | null, seedKey = ''): [number, number] | null {
+  const key = String(district || '').trim().toLowerCase();
+  if (!key) return null;
+  for (const [name, coords] of Object.entries(DISTRICT_CENTROIDS)) {
+    if (key.includes(name) || name.includes(key)) {
+      const hash = Array.from(seedKey).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const jitterLat = ((hash % 9) - 4) * 0.0012;
+      const jitterLng = (((hash >> 2) % 9) - 4) * 0.0012;
+      return [Number((coords[0] + jitterLat).toFixed(5)), Number((coords[1] + jitterLng).toFixed(5))];
+    }
+  }
+  return null;
+}
+
 function readLocalOperationalStore(): LocalOperationalStore {
-  const fileExists = fs.existsSync(LOCAL_STORE_PATH);
   const store = readJsonFile<Partial<LocalOperationalStore>>(LOCAL_STORE_PATH, {});
-  const cameras = Array.isArray(store.cameras)
-    ? store.cameras
-    : !fileExists
-      ? DEFAULT_REGISTERED_CAMERAS
-      : [];
-  return {
+  const existingCameras = Array.isArray(store.cameras) ? store.cameras : [];
+  let cameras = existingCameras;
+  let needsWrite = false;
+  if (existingCameras.length <= 1) {
+    const existingById = new Map(existingCameras.map((c) => [c.id, c]));
+    cameras = SEED_CAMERAS.map((seedCam) => {
+      const prev = existingById.get(seedCam.id);
+      return prev
+        ? {
+            ...seedCam,
+            ...prev,
+            latitude: prev.latitude ?? seedCam.latitude,
+            longitude: prev.longitude ?? seedCam.longitude,
+          }
+        : seedCam;
+    });
+    needsWrite = true;
+  }
+  const outages =
+    Array.isArray(store.outages) && store.outages.length > 0 ? store.outages : [...SEED_OUTAGES];
+  const officer_activities =
+    Array.isArray(store.officer_activities) && store.officer_activities.length > 0
+      ? store.officer_activities
+      : [...SEED_OFFICER_ACTIVITIES];
+
+  if (!Array.isArray(store.outages) || !Array.isArray(store.officer_activities)) {
+    needsWrite = true;
+  }
+
+  const normalized: LocalOperationalStore = {
     assets: Array.isArray(store.assets) ? store.assets : [],
     cameras,
     heartbeats: Array.isArray(store.heartbeats) ? store.heartbeats : [],
@@ -273,7 +353,13 @@ function readLocalOperationalStore(): LocalOperationalStore {
     messages: Array.isArray(store.messages) ? store.messages : [],
     assignments: Array.isArray(store.assignments) ? store.assignments : [],
     audit_events: Array.isArray(store.audit_events) ? store.audit_events : [],
+    outages,
+    officer_activities,
   };
+  if (needsWrite) {
+    writeLocalOperationalStore(normalized);
+  }
+  return normalized;
 }
 
 function writeLocalOperationalStore(store: LocalOperationalStore): void {
@@ -285,8 +371,26 @@ export function legacyComplaintToCanonical(ticket: ComplaintTicket): CommandCent
   const bidang = normalizeBidangCode(ticket.bidang || ticket.bidangLabel);
   const rawLat = payload.latitude;
   const rawLng = payload.longitude;
-  const latitude = typeof rawLat === 'number' && Number.isFinite(rawLat) ? rawLat : null;
-  const longitude = typeof rawLng === 'number' && Number.isFinite(rawLng) ? rawLng : null;
+  const fallbackCoords = inferDistrictCoords(ticket.kecamatan || ticket.lokasi, ticket.nomorTiket || ticket.id);
+  const latitude =
+    typeof rawLat === 'number' && Number.isFinite(rawLat)
+      ? rawLat
+      : fallbackCoords
+        ? fallbackCoords[0]
+        : null;
+  const longitude =
+    typeof rawLng === 'number' && Number.isFinite(rawLng)
+      ? rawLng
+      : fallbackCoords
+        ? fallbackCoords[1]
+        : null;
+
+  const createdAt = String(ticket.createdAt || new Date().toISOString());
+  const priority = normalizeTicketPriority(ticket.prioritas);
+  const dueAt =
+    typeof payload.dueAt === 'string' && payload.dueAt
+      ? payload.dueAt
+      : computeSlaDueAt(createdAt, priority).dueAt;
 
   return {
     id: String(ticket.id || ticket.nomorTiket),
@@ -299,19 +403,26 @@ export function legacyComplaintToCanonical(ticket: ComplaintTicket): CommandCent
     category: String(ticket.kategori || 'Pengaduan Layanan'),
     department: bidang,
     upt_code: typeof payload.uptCode === 'string' ? payload.uptCode : null,
-    priority: normalizeTicketPriority(ticket.prioritas),
+    priority,
     status: normalizeTicketStatus(ticket.status),
     address: String(ticket.lokasi || 'Kabupaten Garut'),
     district: ticket.kecamatan || null,
     latitude,
     longitude,
     source: ticket.source || 'MANUAL',
-    due_at: null,
+    due_at: dueAt,
     resolved_at:
       normalizeTicketStatus(ticket.status) === 'SELESAI'
         ? ticket.tindakLanjut?.waktuSelesai || ticket.updatedAt
         : null,
-    created_at: String(ticket.createdAt || new Date().toISOString()),
+    escalated_at: typeof payload.escalated_at === 'string' ? payload.escalated_at : null,
+    escalation_level: typeof payload.escalation_level === 'number' ? payload.escalation_level : 0,
+    assigned_team: typeof payload.assigned_team === 'string' ? payload.assigned_team : null,
+    assigned_officer:
+      typeof payload.assigned_officer === 'string'
+        ? payload.assigned_officer
+        : ticket.assignedOperator || null,
+    created_at: createdAt,
     updated_at: String(ticket.updatedAt || ticket.createdAt || new Date().toISOString()),
     legacy_payload: payload,
   };
@@ -1303,3 +1414,425 @@ export async function appendAuditEvent(params: {
   store.audit_events = store.audit_events.slice(0, 150);
   writeLocalOperationalStore(store);
 }
+
+export async function createHierarchicalDisposition(params: {
+  incidentId: string;
+  actor: CommandCenterActor;
+  tier?: DispositionTier;
+  department: string;
+  upt_code?: string | null;
+  assigned_team?: string | null;
+  assigned_officer?: string | null;
+  instruction: string;
+  due_at?: string | null;
+}): Promise<HierarchicalDispositionStep> {
+  const ticket = await findCanonicalIncident(params.incidentId);
+  if (!ticket) {
+    throw new Error('NOT_FOUND');
+  }
+
+  const now = new Date().toISOString();
+  const department = normalizeBidangCode(params.department);
+  const dueAt =
+    params.due_at && !Number.isNaN(new Date(params.due_at).getTime())
+      ? new Date(params.due_at).toISOString()
+      : computeSlaDueAt(ticket.created_at, ticket.priority).dueAt;
+
+  const existingChain = Array.isArray(ticket.legacy_payload?.disposition_chain)
+    ? (ticket.legacy_payload.disposition_chain as HierarchicalDispositionStep[])
+    : [];
+  const lastTier = existingChain[existingChain.length - 1]?.tier || null;
+  const tier = params.tier || getNextDispositionTier(lastTier, params.actor.role);
+
+  const step: HierarchicalDispositionStep = {
+    id: `disp-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    incident_id: ticket.id,
+    tier,
+    from_role: params.actor.role,
+    from_name: params.actor.name,
+    to_department: department,
+    to_upt_code: params.upt_code || null,
+    assigned_team: params.assigned_team || null,
+    assigned_officer: params.assigned_officer || null,
+    instruction: params.instruction,
+    due_at: dueAt,
+    created_at: now,
+  };
+
+  const legacyList = readLegacyComplaints();
+  const idx = legacyList.findIndex(
+    (c) =>
+      c.id === ticket.legacy_id ||
+      c.id === ticket.id ||
+      c.nomorTiket === ticket.ticket_number
+  );
+  if (idx !== -1) {
+    const prev = legacyList[idx] as unknown as Record<string, unknown>;
+    legacyList[idx] = {
+      ...legacyList[idx],
+      ...(prev as Partial<ComplaintTicket>),
+      status: 'DIPROSES',
+      bidang: department,
+      bidangLabel: BIDANG_META_MAP[department]?.namaBidang || department,
+      assignedOperator: params.assigned_officer || params.assigned_team || legacyList[idx].assignedOperator,
+      updatedAt: now,
+      catatanPetugas: `[Disposisi ${tier} -> ${department}${params.assigned_team ? ` / ${params.assigned_team}` : ''}] ${params.instruction}`,
+      dueAt,
+      assigned_team: params.assigned_team || prev.assigned_team || null,
+      assigned_officer: params.assigned_officer || prev.assigned_officer || null,
+      disposition_chain: [...existingChain, step],
+    } as ComplaintTicket;
+    writeLegacyComplaints(legacyList);
+  }
+
+  await createCanonicalDisposition({
+    incidentId: ticket.id,
+    actor: params.actor,
+    department,
+    upt_code: params.upt_code || null,
+    assigned_to: params.assigned_officer || params.assigned_team || null,
+    instruction: `[${tier}${params.assigned_team ? ` · ${params.assigned_team}` : ''}] ${params.instruction}`,
+    due_at: dueAt,
+  });
+
+  return step;
+}
+
+export async function runSlaAutoEscalation(actor: CommandCenterActor): Promise<{
+  checkedCount: number;
+  escalatedTickets: Array<{
+    ticket_number: string;
+    escalationLevel: 2 | 3;
+    overdueHours: number;
+    label: string;
+  }>;
+}> {
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const legacyList = readLegacyComplaints();
+  const store = readLocalOperationalStore();
+  const escalatedTickets: Array<{
+    ticket_number: string;
+    escalationLevel: 2 | 3;
+    overdueHours: number;
+    label: string;
+  }> = [];
+
+  for (let i = 0; i < legacyList.length; i += 1) {
+    const raw = legacyList[i];
+    const canonical = legacyComplaintToCanonical(raw);
+    const sla = evaluateTicketSla(canonical, now);
+    if (!sla.isOverdue) continue;
+
+    const p = raw as unknown as Record<string, unknown>;
+    const prevLevel = Number(p.escalation_level || 0);
+    if (prevLevel >= sla.escalationLevel) continue;
+
+    const promotedPriority =
+      sla.escalationLevel === 3 ? 'KRITIS' : canonical.priority === 'RENDAH' ? 'NORMAL' : canonical.priority;
+
+    legacyList[i] = {
+      ...raw,
+      prioritas: promotedPriority,
+      updatedAt: nowIso,
+      escalated_at: nowIso,
+      escalation_level: sla.escalationLevel,
+      escalation_label: sla.escalationLabel,
+    } as ComplaintTicket;
+
+    store.messages.push({
+      id: `msg-sla-${Date.now()}-${i}`,
+      incident_id: canonical.id,
+      sender_user_id: actor.id,
+      sender_name: 'SLA Watchdog GPS-CC',
+      sender_role: 'system',
+      audience: 'INTERNAL',
+      message_type: 'SYSTEM',
+      body: `[ESKALASI OTOMATIS LV.${sla.escalationLevel}] Tiket ${canonical.ticket_number} melewati batas SLA (${sla.overdueHours} jam terlambat). ${sla.escalationLabel}.`,
+      created_at: nowIso,
+    });
+
+    escalatedTickets.push({
+      ticket_number: canonical.ticket_number,
+      escalationLevel: sla.escalationLevel as 2 | 3,
+      overdueHours: sla.overdueHours,
+      label: sla.escalationLabel,
+    });
+  }
+
+  if (escalatedTickets.length > 0) {
+    writeLegacyComplaints(legacyList);
+    writeLocalOperationalStore(store);
+    await appendAuditEvent({
+      actor,
+      action: 'RUN_SLA_AUTO_ESCALATION',
+      entity_type: 'incident_batch',
+      entity_id: `escalated-${escalatedTickets.length}`,
+      after_data: { count: escalatedTickets.length, tickets: escalatedTickets.map((t) => t.ticket_number) },
+    });
+  }
+
+  return {
+    checkedCount: legacyList.length,
+    escalatedTickets,
+  };
+}
+
+export async function submitIncidentCompletionProof(params: {
+  incidentId: string;
+  actor: CommandCenterActor;
+  photo_url: string;
+  latitude: number;
+  longitude: number;
+  location_label?: string | null;
+  notes?: string | null;
+}): Promise<{ ticket: ComplaintTicket; proof: CompletionProofRecord }> {
+  const check = validateCompletionProofInput({
+    photo_url: params.photo_url,
+    latitude: params.latitude,
+    longitude: params.longitude,
+  });
+  if (!check.valid) {
+    throw new Error(check.error || 'Bukti penyelesaian tidak valid.');
+  }
+
+  const existing = await findCanonicalIncident(params.incidentId);
+  if (!existing) throw new Error('NOT_FOUND');
+
+  const now = new Date().toISOString();
+  const proof: CompletionProofRecord = {
+    photo_url: params.photo_url.trim(),
+    latitude: params.latitude,
+    longitude: params.longitude,
+    location_label: params.location_label || existing.address,
+    submitted_by: params.actor.name,
+    submitted_at: now,
+    notes: params.notes || null,
+  };
+  const approval: OfficialApprovalRecord = {
+    status: 'MENUNGGU_PERSETUJUAN',
+  };
+
+  const legacyList = readLegacyComplaints();
+  const idx = legacyList.findIndex(
+    (c) =>
+      c.id === existing.legacy_id ||
+      c.id === existing.id ||
+      c.nomorTiket === existing.ticket_number
+  );
+  if (idx !== -1) {
+    legacyList[idx] = {
+      ...legacyList[idx],
+      status: 'DIPROSES',
+      canonicalStatus: 'MENUNGGU_PERSETUJUAN',
+      updatedAt: now,
+      catatanPetugas: `[MENUNGGU PERSETUJUAN PEJABAT] Bukti foto & GPS (${params.latitude.toFixed(5)}, ${params.longitude.toFixed(5)}) diunggah oleh ${params.actor.name}.`,
+      completion_proof: proof,
+      official_approval: approval,
+    } as unknown as ComplaintTicket;
+    writeLegacyComplaints(legacyList);
+  }
+
+  const updated = await updateCanonicalIncident({
+    idOrTicket: existing.id,
+    actor: params.actor,
+    status: 'MENUNGGU_PERSETUJUAN',
+    catatanPetugas: `Bukti penyelesaian diunggah (${params.latitude.toFixed(5)}, ${params.longitude.toFixed(5)}) — menunggu persetujuan pejabat berwenang.`,
+  });
+
+  await appendAuditEvent({
+    actor: params.actor,
+    action: 'SUBMIT_COMPLETION_PROOF',
+    entity_type: 'incident',
+    entity_id: existing.id,
+    after_data: { latitude: proof.latitude, longitude: proof.longitude, status: 'MENUNGGU_PERSETUJUAN' },
+  });
+
+  return {
+    ticket: updated?.ticket || canonicalIncidentToLegacy(existing),
+    proof,
+  };
+}
+
+export async function approveIncidentCompletion(params: {
+  incidentId: string;
+  actor: CommandCenterActor;
+  decision: 'DISETUJUI' | 'REVISI';
+  notes?: string | null;
+  notifyCitizen?: boolean;
+}): Promise<{ ticket: ComplaintTicket; approval: OfficialApprovalRecord }> {
+  if (!canApproveCompletion(params.actor.role)) {
+    throw new Error('FORBIDDEN_APPROVAL_ROLE');
+  }
+  const existing = await findCanonicalIncident(params.incidentId);
+  if (!existing) throw new Error('NOT_FOUND');
+
+  const now = new Date().toISOString();
+  const approval: OfficialApprovalRecord = {
+    status: params.decision,
+    approved_by: params.actor.name,
+    approved_role: params.actor.role,
+    approved_at: now,
+    notes: params.notes || null,
+  };
+
+  const nextStatus = params.decision === 'DISETUJUI' ? 'SELESAI' : 'DIPROSES';
+  const legacyList = readLegacyComplaints();
+  const idx = legacyList.findIndex(
+    (c) =>
+      c.id === existing.legacy_id ||
+      c.id === existing.id ||
+      c.nomorTiket === existing.ticket_number
+  );
+  if (idx !== -1) {
+    legacyList[idx] = {
+      ...legacyList[idx],
+      status: nextStatus,
+      canonicalStatus: nextStatus,
+      updatedAt: now,
+      official_approval: approval,
+    } as unknown as ComplaintTicket;
+    writeLegacyComplaints(legacyList);
+  }
+
+  const updated = await updateCanonicalIncident({
+    idOrTicket: existing.id,
+    actor: params.actor,
+    status: nextStatus,
+    catatanPetugas:
+      params.decision === 'DISETUJUI'
+        ? `[DISETUJUI PEJABAT: ${params.actor.name}] ${params.notes || 'Pekerjaan disetujui selesai.'}`
+        : `[REVISI PEJABAT: ${params.actor.name}] ${params.notes || 'Perlu perbaikan ulang di lapangan.'}`,
+    notifyCitizen: params.notifyCitizen,
+  });
+
+  await appendAuditEvent({
+    actor: params.actor,
+    action: 'OFFICIAL_APPROVAL_DECISION',
+    entity_type: 'incident',
+    entity_id: existing.id,
+    after_data: { decision: params.decision, status: nextStatus, approved_by: params.actor.name },
+  });
+
+  return {
+    ticket: updated?.ticket || canonicalIncidentToLegacy(existing),
+    approval,
+  };
+}
+
+export async function readOperationsStoreData() {
+  const store = readLocalOperationalStore();
+  return {
+    outages: store.outages,
+    officerActivities: store.officer_activities,
+    cameras: store.cameras,
+  };
+}
+
+export async function recordServiceOutage(
+  input: {
+    service_key: string;
+    service_name: string;
+    severity?: 'WARNING' | 'CRITICAL';
+    summary: string;
+  },
+  actor: CommandCenterActor
+): Promise<ServiceOutageRecord> {
+  const now = new Date().toISOString();
+  const store = readLocalOperationalStore();
+  const record: ServiceOutageRecord = {
+    id: `out-${Date.now()}`,
+    service_key: input.service_key,
+    service_name: input.service_name,
+    severity: input.severity === 'CRITICAL' ? 'CRITICAL' : 'WARNING',
+    status: 'ACTIVE',
+    started_at: now,
+    resolved_at: null,
+    recovery_minutes: null,
+    summary: input.summary,
+  };
+  store.outages.unshift(record);
+  writeLocalOperationalStore(store);
+  await appendAuditEvent({
+    actor,
+    action: 'RECORD_SERVICE_OUTAGE',
+    entity_type: 'service_outage',
+    entity_id: record.id,
+    after_data: { service_key: record.service_key, severity: record.severity },
+  });
+  return record;
+}
+
+export async function resolveServiceOutage(
+  input: { outageId: string; root_cause?: string },
+  actor: CommandCenterActor
+): Promise<ServiceOutageRecord | null> {
+  const store = readLocalOperationalStore();
+  const row = store.outages.find((o) => o.id === input.outageId);
+  if (!row) return null;
+  const now = new Date();
+  const diffMins = Math.max(
+    1,
+    Math.round((now.getTime() - new Date(row.started_at).getTime()) / 60000)
+  );
+  row.status = 'RESOLVED';
+  row.resolved_at = now.toISOString();
+  row.recovery_minutes = diffMins;
+  if (input.root_cause) row.root_cause = input.root_cause;
+  writeLocalOperationalStore(store);
+  await appendAuditEvent({
+    actor,
+    action: 'RESOLVE_SERVICE_OUTAGE',
+    entity_type: 'service_outage',
+    entity_id: row.id,
+    after_data: { recovery_minutes: diffMins },
+  });
+  return row;
+}
+
+export async function logFieldOfficerActivity(
+  input: {
+    officer_name: string;
+    unit_label: string;
+    bidang: BidangPUPR;
+    upt_code?: string | null;
+    district: string;
+    activity_type: FieldOfficerActivityRecord['activity_type'];
+    status: FieldOfficerActivityRecord['status'];
+    ticket_or_asset_ref?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    notes?: string | null;
+  },
+  actor: CommandCenterActor
+): Promise<FieldOfficerActivityRecord> {
+  const now = new Date().toISOString();
+  const store = readLocalOperationalStore();
+  const record: FieldOfficerActivityRecord = {
+    id: `act-${Date.now()}`,
+    officer_name: input.officer_name,
+    unit_label: input.unit_label,
+    bidang: normalizeBidangCode(input.bidang),
+    upt_code: input.upt_code || null,
+    district: input.district,
+    activity_type: input.activity_type,
+    status: input.status,
+    ticket_or_asset_ref: input.ticket_or_asset_ref || null,
+    latitude: input.latitude ?? null,
+    longitude: input.longitude ?? null,
+    reported_at: now,
+    notes: input.notes || null,
+  };
+  store.officer_activities.unshift(record);
+  store.officer_activities = store.officer_activities.slice(0, 80);
+  writeLocalOperationalStore(store);
+  await appendAuditEvent({
+    actor,
+    action: 'LOG_FIELD_OFFICER_ACTIVITY',
+    entity_type: 'field_officer',
+    entity_id: record.id,
+    after_data: { officer_name: record.officer_name, district: record.district },
+  });
+  return record;
+}
+

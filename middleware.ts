@@ -8,6 +8,7 @@ const PUBLIC_API_ROUTES = [
   '/api/whatsapp/baileys',
   '/api/pengaduan',
   '/api/command-center/cctv-proxy',
+  '/api/public',
 ];
 
 function isPublicApiRoute(pathname: string): boolean {

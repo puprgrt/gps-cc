@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Camera,
   CheckCircle2,
   Grid2x2,
   Grid3x3,
   LayoutGrid,
+  MapPin,
   Maximize2,
   Plus,
   Search,
@@ -27,6 +29,18 @@ import {
 } from '@/components/command-center/CommandCenterPrimitives';
 import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
 
+const InfrastructureLeafletMap = dynamic(
+  () => import('@/components/command-center/InfrastructureLeafletMap'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid h-[340px] place-items-center rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] text-xs text-[var(--cc-text-muted)]">
+        Memuat Peta Lokasi CCTV Garut…
+      </div>
+    ),
+  }
+);
+
 type GridDensity = '2x' | '3x' | '4x';
 
 const GRID_CLASS: Record<GridDensity, string> = {
@@ -44,6 +58,9 @@ function CameraViewport({ camera }: { camera: CommandCenterCameraRecord }) {
       <div className="flex aspect-video w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-4 text-center text-xs text-[var(--cc-text-muted)]">
         <Video size={22} className="mb-1.5 text-[var(--cc-text-faint)]" />
         <span>URL stream belum dikonfigurasi</span>
+        {camera.address && (
+          <span className="mt-1 text-[11px] text-[var(--cc-text-faint)]">{camera.address}</span>
+        )}
       </div>
     );
   }
@@ -89,6 +106,7 @@ export default function CctvCommandHub() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [gridDensity, setGridDensity] = useState<GridDensity>('3x');
   const [focusCamera, setFocusCamera] = useState<CommandCenterCameraRecord | null>(null);
+  const [flyTarget, setFlyTarget] = useState<{ lat: number; lng: number; zoom?: number } | null>(null);
 
   // Camera registration modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -116,7 +134,9 @@ export default function CctvCommandHub() {
 
   const onlineCount = data.cameras.filter((c) => c.status.toUpperCase() === 'ONLINE').length;
   const offlineCount = data.cameras.filter((c) => c.status.toUpperCase() !== 'ONLINE').length;
-  const streamReadyCount = data.cameras.filter((c) => Boolean(c.playback_url?.trim())).length;
+  const geotaggedCount = data.cameras.filter(
+    (c) => typeof c.latitude === 'number' && typeof c.longitude === 'number'
+  ).length;
 
   async function handleSaveCamera(e: React.FormEvent) {
     e.preventDefault();
@@ -161,7 +181,7 @@ export default function CctvCommandHub() {
   return (
     <CommandCenterShell
       title="Pusat CCTV & Pengawasan Ruas Infrastruktur"
-      subtitle="Dinding pantau multi-kamera (2x/3x/4x), mode fokus layar penuh, dan registrasi feed CCTV terintegrasi WebGIS Garut."
+      subtitle="Peta sebaran kamera CCTV real-time, dinding pantau multi-kamera (2x/3x/4x), dan registrasi endpoint stream Dishub / PUPR Kabupaten Garut."
       dataSource={data.dataSource}
       lastUpdated={lastUpdated}
       refreshing={refreshing}
@@ -191,11 +211,11 @@ export default function CctvCommandHub() {
             icon={<WifiOff size={18} />}
           />
           <CcMetricCard
-            label="Stream Terkonfigurasi"
-            value={formatNumber(streamReadyCount)}
-            helper="Feed HLS / MJPEG / Snapshot siap putar"
+            label="Terpetakan di GIS"
+            value={formatNumber(geotaggedCount)}
+            helper="Titik kamera dengan koordinat peta"
             tone="gold"
-            icon={<Video size={18} />}
+            icon={<MapPin size={18} />}
           />
         </div>
 
@@ -208,9 +228,29 @@ export default function CctvCommandHub() {
           </div>
         )}
 
+        {/* Integrated GIS Camera Map */}
+        <CcPanel
+          title="Peta Lokasi Kamera CCTV Terintegrasi"
+          description="Klik titik kamera ungu pada peta untuk membuka popup info atau tombol Fokus Peta pada kartu CCTV di bawah."
+        >
+          <div className="overflow-hidden rounded-xl border border-[var(--cc-border)]">
+            <InfrastructureLeafletMap
+              assets={[]}
+              incidents={[]}
+              cameras={filteredCameras}
+              showAssets={false}
+              showIncidents={false}
+              showCameras={true}
+              heightClass="h-[340px]"
+              flyTarget={flyTarget}
+              onSelectCamera={(cam) => setFocusCamera(cam)}
+            />
+          </div>
+        </CcPanel>
+
         <CcPanel
           title="Dinding Pantau CCTV"
-          description="Menampilkan feed aktual kamera terdaftar; tidak memakai video rekaman statis palsu."
+          description="Menampilkan status kamera aktual beserta kontrol fokus peta dan tampilan layar penuh."
           action={
             <button
               type="button"
@@ -299,13 +339,30 @@ export default function CctvCommandHub() {
                   </div>
                   <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--cc-border)] pt-2 text-[11px] text-[var(--cc-text-faint)]">
                     <span className="truncate">{cam.address || 'Koordinat / lokasi umum'}</span>
-                    <button
-                      type="button"
-                      onClick={() => setFocusCamera(cam)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2 py-1 text-[11px] font-bold text-[#F4B400] hover:border-[#F4B400]"
-                    >
-                      <Maximize2 size={11} /> Fokus
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {typeof cam.latitude === 'number' && typeof cam.longitude === 'number' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFlyTarget({
+                              lat: cam.latitude as number,
+                              lng: cam.longitude as number,
+                              zoom: 16,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-md border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2 py-1 text-[11px] font-bold text-[var(--cc-pupr-sky)] hover:border-[#F4B400]"
+                        >
+                          <MapPin size={11} /> Peta
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setFocusCamera(cam)}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2 py-1 text-[11px] font-bold text-[#F4B400] hover:border-[#F4B400]"
+                      >
+                        <Maximize2 size={11} /> Fokus
+                      </button>
+                    </div>
                   </div>
                 </article>
               ))}

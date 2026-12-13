@@ -46,8 +46,10 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const isLoginPage = pathname === '/login' || pathname.startsWith('/login/');
   const isGuestMeeting = pathname.startsWith('/puri-meet/guest/');
   const isPublicSurvey = pathname === '/spms/survei' || pathname.startsWith('/spms/survei/');
+  const isPublicPortal = pathname === '/publik' || pathname.startsWith('/publik/');
+  const isPublicAssetPassport = pathname.startsWith('/aset/');
   const isCommandCenter = pathname === '/command-center' || pathname.startsWith('/command-center/');
-  const isPublicNoAuth = isGuestMeeting || isPublicSurvey;
+  const isPublicNoAuth = isGuestMeeting || isPublicSurvey || isPublicPortal || isPublicAssetPassport;
 
   useEffect(() => {
     if (isPublicNoAuth) return;
@@ -71,6 +73,14 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   if (isGuestMeeting) {
     return (
       <main className="w-full h-screen bg-slate-950 text-white overflow-hidden">
+        {children}
+      </main>
+    );
+  }
+
+  if (isPublicPortal || isPublicAssetPassport) {
+    return (
+      <main className="w-full min-h-screen bg-[#071326] text-slate-100 overflow-y-auto">
         {children}
       </main>
     );

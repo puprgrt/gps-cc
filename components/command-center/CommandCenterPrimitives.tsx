@@ -150,6 +150,7 @@ const STATUS_STYLE: Record<string, string> = {
   VERIFIKASI: 'border-amber-400/35 bg-amber-400/15 text-[#F4B400]',
   DIDISPOSISIKAN: 'border-sky-500/35 bg-sky-500/15 text-[var(--cc-pupr-sky)]',
   DIPROSES: 'border-blue-500/35 bg-blue-500/15 text-[var(--cc-pupr-sky)]',
+  MENUNGGU_PERSETUJUAN: 'border-amber-500/45 bg-amber-500/20 text-[#F4B400]',
   SELESAI: 'border-emerald-500/35 bg-emerald-500/15 text-[var(--cc-pupr-green)]',
   DITOLAK: 'border-red-500/35 bg-red-500/15 text-[var(--cc-pupr-red)]',
   ONLINE: 'border-emerald-500/35 bg-emerald-500/15 text-[var(--cc-pupr-green)]',

@@ -26,6 +26,9 @@ import {
   LogOut,
   Layers,
   Crown,
+  FileSpreadsheet,
+  Globe,
+  Network,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSidebar } from '@/hooks/useSidebar';
@@ -50,6 +53,11 @@ export function Sidebar() {
   const allMenuItems = [
     { icon: Home, label: 'Dashboard Utama', href: '/', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
     { icon: Activity, label: 'Command Center Terpadu', href: '/command-center', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
+    { icon: Map, label: 'SIMASET WebGIS', href: '/command-center/pusat-infrastruktur', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
+    { icon: FileSpreadsheet, label: 'Kinerja & Anggaran', href: '/command-center/kinerja-anggaran', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
+    { icon: Bot, label: 'PURI AI PUPR', href: '/command-center/puri-ai', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
+    { icon: Network, label: 'Integrasi Data', href: '/command-center/integrasi', roles: ['super_admin', 'admin', 'operator'] },
+    { icon: Globe, label: 'Portal Publik Warga', href: '/publik', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
     { icon: Crown, label: user?.role === 'kepala_dinas' ? 'Dashboard Kadis' : user?.role === 'sekretaris_dinas' ? 'Dashboard Sekdis' : 'Dashboard Pimpinan', href: '/pimpinan', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas'] },
     { icon: Layers, label: user?.role === 'bidang' ? `Portal ${bidangLabel}` : 'Portal 7 Bidang', href: '/bidang', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
     { icon: MapPin, label: user?.role === 'upt' ? `Portal UPT ${user.kecamatan || ''}`.trim() : 'Portal UPT Kecamatan', href: '/upt', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'upt'] },
