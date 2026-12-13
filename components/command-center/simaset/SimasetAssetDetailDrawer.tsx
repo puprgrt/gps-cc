@@ -3,6 +3,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ENTRANCE_VARIANTS,
+  TRANSITION_PRESETS,
+  getMinimalVariants,
+  resolveTransition,
+} from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { AnimatedDrawer } from '@/components/ui/animated-dialog';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
+import { CollapsibleSection, StatusIndicator } from '@/components/motion/MotionPrimitives';
 import {
   Area,
   AreaChart,
@@ -91,6 +102,7 @@ export function SimasetAssetDetailDrawer({
   onCreateMaintenance,
   onRefreshParent,
 }: SimasetAssetDetailDrawerProps) {
+  const { isMinimal } = useMotionPreferences();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const qrBoxRef = useRef<HTMLDivElement | null>(null);
 
@@ -183,9 +195,11 @@ export function SimasetAssetDetailDrawer({
     });
   }, [scopedDetail, activeAsset, inspections, documents, maintenanceList, waReports]);
 
-  if (!assetId) return null;
+  const feedbackVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
 
-  const loading = loadingId === assetId && !activeAsset;
+  const loading = Boolean(assetId) && loadingId === assetId && !activeAsset;
   const condCode = normalizeAssetCondition(activeAsset?.condition);
   const condMeta = ASSET_CONDITION_META[condCode];
   const groupCode = normalizeAssetGroup(activeAsset?.asset_group, activeAsset?.asset_type);
@@ -294,12 +308,14 @@ export function SimasetAssetDetailDrawer({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-[950] flex justify-end bg-black/55 backdrop-blur-[1px]"
+    <AnimatedDrawer
+      open={Boolean(assetId)}
+      onClose={onClose}
+      side="right"
+      ariaLabel={activeAsset?.name ? `Detail Aset ${activeAsset.name}` : 'Detail Aset SIMASET'}
+      panelClassName="w-full max-w-2xl"
     >
-      <div className="h-full w-full max-w-2xl bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+      <div className="h-full w-full bg-white shadow-2xl border-l border-slate-200 flex flex-col">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 bg-[#0A2540] text-white">
           <div className="flex items-start gap-2.5 min-w-0">
@@ -324,7 +340,7 @@ export function SimasetAssetDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup panel"
-            className="rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer transition-transform active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
@@ -339,22 +355,32 @@ export function SimasetAssetDetailDrawer({
               ['foto', `Sebelum/Sesudah (${documents.length})`, ImagePlus],
               ['anggaran', 'Program & Terhubung', Wallet],
             ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              data-testid={`drawer-tab-${id}`}
-              onClick={() => setSectionTab(id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                sectionTab === id
-                  ? 'bg-[#0F4C81] text-white'
-                  : 'text-slate-600 hover:bg-slate-200/70'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{label}</span>
-            </button>
-          ))}
+          ).map(([id, label, Icon]) => {
+            const isActive = sectionTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                data-testid={`drawer-tab-${id}`}
+                onClick={() => setSectionTab(id)}
+                className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-slate-600 hover:bg-slate-200/70'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId={isMinimal ? undefined : 'simaset-drawer-tab'}
+                    transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                    className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+                  />
+                )}
+                <Icon className="relative z-10 w-3.5 h-3.5" />
+                <span className="relative z-10">{label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Scrollable Content */}
@@ -365,18 +391,26 @@ export function SimasetAssetDetailDrawer({
             </div>
           )}
 
-          {feedback && (
-            <div
-              className={`rounded-xl border px-3 py-2 text-xs ${
-                feedback.type === 'ok'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-red-200 bg-red-50 text-red-700'
-              }`}
-            >
-              {feedback.text}
-            </div>
-          )}
+          <AnimatePresence>
+            {feedback && (
+              <motion.div
+                key={feedback.text}
+                variants={feedbackVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className={`rounded-xl border px-3 py-2 text-xs ${
+                  feedback.type === 'ok'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-red-200 bg-red-50 text-red-700'
+                }`}
+              >
+                {feedback.text}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
+          <MorphingPanel activeKey={sectionTab} variant="fadeOnly" className="space-y-4">
           {activeAsset && dossier && sectionTab === 'ringkasan' && (
             <>
               {/* Status & Damage Grade Strip */}
@@ -387,12 +421,14 @@ export function SimasetAssetDetailDrawer({
                 <span className="rounded bg-slate-100 px-2 py-1 text-slate-600">
                   {activeAsset.asset_type_label || activeAsset.asset_type}
                 </span>
-                <span
-                  className="rounded px-2 py-1 font-extrabold"
-                  style={{ color: condMeta.color, backgroundColor: `${condMeta.color}20` }}
-                >
-                  {condMeta.label}
-                </span>
+                <StatusIndicator statusKey={condCode}>
+                  <span
+                    className="rounded px-2 py-1 font-extrabold"
+                    style={{ color: condMeta.color, backgroundColor: `${condMeta.color}20` }}
+                  >
+                    {condMeta.label}
+                  </span>
+                </StatusIndicator>
                 <span className="rounded bg-slate-900 px-2 py-1 font-mono text-[11px] font-bold text-white tabular-nums">
                   Kerusakan {dossier.damage.damageScore}%
                 </span>
@@ -542,6 +578,7 @@ export function SimasetAssetDetailDrawer({
                         fill="#0F4C81"
                         fillOpacity={0.18}
                         strokeWidth={2}
+                        isAnimationActive={!isMinimal}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -581,7 +618,7 @@ export function SimasetAssetDetailDrawer({
                   )}
                 </div>
 
-                {showInspectForm && (
+                <CollapsibleSection open={showInspectForm}>
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
                     <div className="grid grid-cols-2 gap-2">
                       <label className="text-[11px] font-semibold text-slate-700">
@@ -639,12 +676,12 @@ export function SimasetAssetDetailDrawer({
                       type="button"
                       disabled={submittingInsp}
                       onClick={() => void handleSubmitInspection()}
-                      className="w-full rounded-lg bg-[#0F4C81] px-3 py-2 text-xs font-bold text-white hover:bg-[#0B3A63] disabled:opacity-50 cursor-pointer"
+                      className="w-full rounded-lg bg-[#0F4C81] px-3 py-2 text-xs font-bold text-white hover:bg-[#0B3A63] disabled:opacity-50 cursor-pointer transition-transform active:scale-[0.99]"
                     >
                       {submittingInsp ? 'Menyimpan…' : 'Simpan Hasil Inspeksi Berkala'}
                     </button>
                   </div>
-                )}
+                </CollapsibleSection>
 
                 {inspections.map((insp) => (
                   <div key={insp.id} className="rounded-lg border border-slate-200 bg-white p-2.5">
@@ -888,6 +925,7 @@ export function SimasetAssetDetailDrawer({
               </div>
             </>
           )}
+          </MorphingPanel>
         </div>
 
         {/* Footer Actions */}
@@ -896,7 +934,7 @@ export function SimasetAssetDetailDrawer({
             <button
               type="button"
               onClick={() => onFocusMap(activeAsset)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C81] px-3 py-2 text-xs font-bold text-white hover:bg-[#0B3A63] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C81] px-3 py-2 text-xs font-bold text-white hover:bg-[#0B3A63] cursor-pointer whitespace-nowrap transition-transform active:scale-95"
             >
               <Navigation className="w-3.5 h-3.5" /> Fokus Peta
             </button>
@@ -905,7 +943,7 @@ export function SimasetAssetDetailDrawer({
             <button
               type="button"
               onClick={() => onEditAsset(activeAsset)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap transition-transform active:scale-95"
             >
               <Edit3 className="w-3.5 h-3.5" /> Edit
             </button>
@@ -914,7 +952,7 @@ export function SimasetAssetDetailDrawer({
             <button
               type="button"
               onClick={() => onCreateMaintenance(activeAsset)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer whitespace-nowrap transition-transform active:scale-95"
             >
               <Wrench className="w-3.5 h-3.5" /> Pemeliharaan
             </button>
@@ -922,12 +960,12 @@ export function SimasetAssetDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-300 cursor-pointer"
+            className="rounded-lg bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-300 cursor-pointer transition-transform active:scale-95"
           >
             Tutup
           </button>
         </div>
       </div>
-    </div>
+    </AnimatedDrawer>
   );
 }

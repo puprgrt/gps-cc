@@ -9,6 +9,8 @@ import { Topbar } from '@/components/layout/Topbar';
 import { useSidebar } from '@/hooks/useSidebar';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { SessionProvider } from 'next-auth/react';
+import { MotionProvider } from '@/components/motion/MotionProvider';
+import { MotionPageContainer } from '@/components/motion/MotionPrimitives';
 import { cn } from '@/lib/utils';
 
 async function fetchInitialSessionSafely(signal: AbortSignal): Promise<Session | null> {
@@ -64,93 +66,107 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 
   if (isPublicSurvey) {
     return (
-      <main className="w-full min-h-screen dashboard-bg text-slate-900 flex flex-col py-10 px-4 md:px-8 overflow-y-auto">
-        {children}
-      </main>
+      <MotionProvider>
+        <main className="w-full min-h-screen dashboard-bg text-slate-900 flex flex-col py-10 px-4 md:px-8 overflow-y-auto">
+          {children}
+        </main>
+      </MotionProvider>
     );
   }
 
   if (isGuestMeeting) {
     return (
-      <main className="w-full h-screen bg-slate-950 text-white overflow-hidden">
-        {children}
-      </main>
+      <MotionProvider>
+        <main className="w-full h-screen bg-slate-950 text-white overflow-hidden">
+          {children}
+        </main>
+      </MotionProvider>
     );
   }
 
   if (isPublicPortal || isPublicAssetPassport) {
     return (
-      <main className="w-full min-h-screen bg-[#071326] text-slate-100 overflow-y-auto">
-        {children}
-      </main>
+      <MotionProvider>
+        <main className="w-full min-h-screen bg-[#071326] text-slate-100 overflow-y-auto">
+          {children}
+        </main>
+      </MotionProvider>
     );
   }
 
   if (bootSession === undefined) {
     return (
-      <div
-        className={cn(
-          'flex min-h-screen items-center justify-center',
-          isCommandCenter ? 'bg-[#070D19] text-slate-200' : 'bg-gray-50/50 text-gray-500'
-        )}
-      >
-        <div className="flex flex-col items-center gap-3">
-          <Loader2
-            className={cn(
-              'h-9 w-9 animate-spin',
-              isCommandCenter ? 'text-[#F4B400]' : 'text-garut-blue'
-            )}
-          />
-          <p className="text-sm font-medium">Memuat sesi Anda...</p>
+      <MotionProvider>
+        <div
+          className={cn(
+            'flex min-h-screen items-center justify-center',
+            isCommandCenter ? 'bg-[#070D19] text-slate-200' : 'bg-gray-50/50 text-gray-500'
+          )}
+        >
+          <div className="flex flex-col items-center gap-3">
+            <Loader2
+              className={cn(
+                'h-9 w-9 animate-spin',
+                isCommandCenter ? 'text-[#F4B400]' : 'text-garut-blue'
+              )}
+            />
+            <p className="text-sm font-medium">Memuat sesi Anda...</p>
+          </div>
         </div>
-      </div>
+      </MotionProvider>
     );
   }
 
   if (isLoginPage || isCommandCenter) {
     return (
+      <MotionProvider>
+        <SessionProvider
+          session={bootSession}
+          basePath="/api/auth"
+          refetchOnWindowFocus={false}
+        >
+          {isLoginPage ? (
+            <AuthGuard>
+              <main className="w-full min-h-screen dashboard-bg text-slate-900">
+                {children}
+              </main>
+            </AuthGuard>
+          ) : (
+            <AuthGuard>
+              <div className="w-full min-h-screen bg-[#070D19] text-slate-100">
+                {children}
+              </div>
+            </AuthGuard>
+          )}
+        </SessionProvider>
+      </MotionProvider>
+    );
+  }
+
+  return (
+    <MotionProvider>
       <SessionProvider
         session={bootSession}
         basePath="/api/auth"
         refetchOnWindowFocus={false}
       >
-        {isLoginPage ? (
-          <AuthGuard>
-            <main className="w-full min-h-screen dashboard-bg text-slate-900">
-              {children}
+        <AuthGuard>
+          <Sidebar />
+          <div
+            className={cn(
+              'flex flex-col min-h-screen transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dashboard-bg',
+              isCollapsed ? 'md:pl-[76px]' : 'md:pl-[252px]'
+            )}
+          >
+            <Topbar />
+            <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
+              <MotionPageContainer key={pathname} variant="fadeUp">
+                {children}
+              </MotionPageContainer>
             </main>
-          </AuthGuard>
-        ) : (
-          <AuthGuard>
-            <div className="w-full min-h-screen bg-[#070D19] text-slate-100">
-              {children}
-            </div>
-          </AuthGuard>
-        )}
+          </div>
+        </AuthGuard>
       </SessionProvider>
-    );
-  }
-
-  return (
-    <SessionProvider
-      session={bootSession}
-      basePath="/api/auth"
-      refetchOnWindowFocus={false}
-    >
-      <AuthGuard>
-        <Sidebar />
-        <div
-          className={cn(
-            'flex flex-col min-h-screen transition-all duration-300 ease-in-out dashboard-bg',
-            isCollapsed ? 'md:pl-[76px]' : 'md:pl-[252px]'
-          )}
-        >
-          <Topbar />
-          <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
-            {children}
-          </main>
-        </div>
-      </AuthGuard>
-    </SessionProvider>
+    </MotionProvider>
   );
 }

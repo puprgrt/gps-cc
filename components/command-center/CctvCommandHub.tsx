@@ -28,6 +28,10 @@ import {
   formatNumber,
 } from '@/components/command-center/CommandCenterPrimitives';
 import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
+import { motion } from 'motion/react';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
+import { StaggerGroup, StaggerItem, useMotionPreferences } from '@/components/motion';
+import { MOTION_EASE, REDUCED_MOTION_TRANSITION } from '@/lib/motion/tokens';
 
 const InfrastructureLeafletMap = dynamic(
   () => import('@/components/command-center/InfrastructureLeafletMap'),
@@ -101,6 +105,7 @@ export default function CctvCommandHub() {
   const { data, error, refreshing, lastUpdated, reload, setError } = useCommandCenterData({
     refreshIntervalMs: 30000,
   });
+  const { isMinimal } = useMotionPreferences();
 
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -188,36 +193,44 @@ export default function CctvCommandHub() {
       onRefresh={() => void reload()}
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <CcMetricCard
-            label="Total Kamera"
-            value={formatNumber(data.cameras.length)}
-            helper="Terdaftar di basis data Command Center"
-            tone="blue"
-            icon={<Camera size={18} />}
-          />
-          <CcMetricCard
-            label="Kamera Online"
-            value={formatNumber(onlineCount)}
-            helper="Status aktif memancarkan feed"
-            tone="green"
-            icon={<CheckCircle2 size={18} />}
-          />
-          <CcMetricCard
-            label="Offline / Pemeliharaan"
-            value={formatNumber(offlineCount)}
-            helper="Memerlukan pengecekan jaringan"
-            tone="red"
-            icon={<WifiOff size={18} />}
-          />
-          <CcMetricCard
-            label="Terpetakan di GIS"
-            value={formatNumber(geotaggedCount)}
-            helper="Titik kamera dengan koordinat peta"
-            tone="gold"
-            icon={<MapPin size={18} />}
-          />
-        </div>
+        <StaggerGroup className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StaggerItem>
+            <CcMetricCard
+              label="Total Kamera"
+              value={formatNumber(data.cameras.length)}
+              helper="Terdaftar di basis data Command Center"
+              tone="blue"
+              icon={<Camera size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Kamera Online"
+              value={formatNumber(onlineCount)}
+              helper="Status aktif memancarkan feed"
+              tone="green"
+              icon={<CheckCircle2 size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Offline / Pemeliharaan"
+              value={formatNumber(offlineCount)}
+              helper="Memerlukan pengecekan jaringan"
+              tone="red"
+              icon={<WifiOff size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Terpetakan di GIS"
+              value={formatNumber(geotaggedCount)}
+              helper="Titik kamera dengan koordinat peta"
+              tone="gold"
+              icon={<MapPin size={18} />}
+            />
+          </StaggerItem>
+        </StaggerGroup>
 
         {error && (
           <div
@@ -303,14 +316,23 @@ export default function CctvCommandHub() {
                     key={item.id}
                     type="button"
                     onClick={() => setGridDensity(item.id)}
-                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold transition ${
+                    className={`relative inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold transition-colors duration-150 cursor-pointer ${
                       active
-                        ? 'bg-[#0F4C81] text-white'
+                        ? 'text-white'
                         : 'text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]'
                     }`}
                   >
-                    <Icon size={13} />
-                    <span>{item.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="cctv-grid-pill"
+                        transition={isMinimal ? REDUCED_MOTION_TRANSITION : MOTION_EASE.springSnappy}
+                        className="absolute inset-0 rounded-md bg-[#0F4C81]"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1">
+                      <Icon size={13} />
+                      <span>{item.label}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -322,7 +344,7 @@ export default function CctvCommandHub() {
               {filteredCameras.map((cam) => (
                 <article
                   key={cam.id}
-                  className="rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-3"
+                  className="rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-3 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--cc-border-strong)] hover:shadow-md"
                 >
                   <CameraViewport camera={cam} />
                   <div className="mt-3 flex items-start justify-between gap-2">
@@ -387,14 +409,15 @@ export default function CctvCommandHub() {
       </div>
 
       {/* Camera Focus Lightbox Modal */}
-      {focusCamera && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Fokus Kamera ${focusCamera.name}`}
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/80 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
-        >
-          <div className="my-auto w-full max-w-[900px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl">
+      <AnimatedDialog
+        open={Boolean(focusCamera)}
+        onClose={() => setFocusCamera(null)}
+        ariaLabel={focusCamera ? `Fokus Kamera ${focusCamera.name}` : 'Fokus Kamera'}
+        className="max-w-[900px]"
+        zIndexClassName="z-[1000]"
+      >
+        {focusCamera && (
+          <div className="my-auto w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-extrabold text-[var(--cc-text)]">
@@ -411,7 +434,7 @@ export default function CctvCommandHub() {
                   type="button"
                   onClick={() => setFocusCamera(null)}
                   aria-label="Tutup tampilan fokus"
-                  className="rounded-lg border border-[var(--cc-border)] p-1.5 text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
+                  className="rounded-lg border border-[var(--cc-border)] p-1.5 text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -419,21 +442,21 @@ export default function CctvCommandHub() {
             </div>
             <CameraViewport camera={focusCamera} />
           </div>
-        </div>
-      )}
+        )}
+      </AnimatedDialog>
 
       {/* Camera Registration Modal */}
-      {showAddModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Daftarkan Kamera CCTV"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
+      <AnimatedDialog
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        ariaLabel="Daftarkan Kamera CCTV"
+        className="max-w-[540px]"
+        zIndexClassName="z-[1000]"
+      >
+        <form
+          onSubmit={(e) => void handleSaveCamera(e)}
+          className="my-auto w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
         >
-          <form
-            onSubmit={(e) => void handleSaveCamera(e)}
-            className="my-auto w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
-          >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[var(--cc-text)]">
                 Daftarkan Kamera CCTV
@@ -568,8 +591,7 @@ export default function CctvCommandHub() {
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </AnimatedDialog>
     </CommandCenterShell>
   );
 }

@@ -1,6 +1,11 @@
 'use client';
 
 import React from 'react';
+import { motion } from 'motion/react';
+import { HOVER_PRESETS, TRANSITION_PRESETS, resolveTransition } from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
+import { StatusIndicator } from '@/components/motion/MotionPrimitives';
 
 export function formatNumber(val: number | string | null | undefined): string {
   const num = Number(val);
@@ -59,7 +64,7 @@ export function CcPanel({
 }) {
   return (
     <section
-      className={`rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-4 shadow-sm sm:p-5 ${className}`}
+      className={`rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-4 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-[var(--cc-border-strong)] sm:p-5 ${className}`}
     >
       <header className="mb-3.5 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
@@ -116,10 +121,23 @@ export function CcMetricCard({
   tone?: 'blue' | 'gold' | 'green' | 'red';
   icon?: React.ReactNode;
 }) {
+  const { isMinimal } = useMotionPreferences();
   const styles = METRIC_TONE[tone];
+  const rawStr = typeof value === 'string' ? value.trim() : '';
+  const isPureNumeric =
+    typeof value === 'number' || (/^\d[\d.]*$/.test(rawStr) && Number.isFinite(Number(rawStr.replace(/\./g, ''))));
+  const numericVal =
+    typeof value === 'number'
+      ? value
+      : isPureNumeric
+        ? Number(rawStr.replace(/\./g, ''))
+        : 0;
+
   return (
-    <div
-      className={`rounded-xl border border-[var(--cc-border)] border-t-[3px] ${styles.accent} bg-[var(--cc-surface)] p-4 shadow-sm`}
+    <motion.div
+      whileHover={isMinimal ? undefined : HOVER_PRESETS.subtleLift}
+      transition={resolveTransition(TRANSITION_PRESETS.hover, isMinimal)}
+      className={`rounded-xl hover:rounded-2xl border border-[var(--cc-border)] hover:border-[var(--cc-border-strong)] border-t-[3px] ${styles.accent} bg-[var(--cc-surface)] p-4 shadow-sm hover:shadow-md transition-[border-radius,border-color,box-shadow] duration-200`}
     >
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <div className="min-w-0 flex-1">
@@ -127,7 +145,7 @@ export function CcMetricCard({
             {label}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-extrabold tracking-tight text-[var(--cc-text)] tabular-nums sm:text-[28px]">
-            {value}
+            {isPureNumeric ? <AnimatedNumber value={numericVal} /> : value}
           </p>
         </div>
         {icon && (
@@ -141,7 +159,7 @@ export function CcMetricCard({
       {helper && (
         <p className="mt-2 truncate text-xs text-[var(--cc-text-muted)]">{helper}</p>
       )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -165,11 +183,13 @@ export function CcStatusBadge({ status }: { status?: string | null }) {
     STATUS_STYLE[key] ||
     'border-[var(--cc-border-strong)] bg-[var(--cc-surface-2)] text-[var(--cc-text-secondary)]';
   return (
-    <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide ${cls}`}
-    >
-      {key}
-    </span>
+    <StatusIndicator statusKey={key}>
+      <span
+        className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors duration-200 ${cls}`}
+      >
+        {key}
+      </span>
+    </StatusIndicator>
   );
 }
 
@@ -186,11 +206,13 @@ export function CcPriorityBadge({ priority }: { priority?: string | null }) {
     PRIORITY_STYLE[key] ||
     'border-[var(--cc-border)] bg-[var(--cc-surface-2)] text-[var(--cc-text-muted)]';
   return (
-    <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide ${cls}`}
-    >
-      {key}
-    </span>
+    <StatusIndicator statusKey={key}>
+      <span
+        className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors duration-200 ${cls}`}
+      >
+        {key}
+      </span>
+    </StatusIndicator>
   );
 }
 

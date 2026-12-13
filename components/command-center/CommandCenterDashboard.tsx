@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   AlertTriangle,
@@ -57,6 +58,10 @@ import { useCommandCenterData } from '@/components/command-center/useCommandCent
 import { useSimasetData } from '@/components/command-center/simaset/useSimasetData';
 import { SimasetOverviewWidgets } from '@/components/command-center/simaset/SimasetOverviewWidgets';
 import type { CommandCenterAssetRecord } from '@/lib/commandCenterAnalytics';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { StaggerGroup, StaggerItem } from '@/components/motion/MotionPrimitives';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
+import { TRANSITION_PRESETS, resolveTransition } from '@/lib/motion/tokens';
 
 const InfrastructureLeafletMap = dynamic(
   () => import('@/components/command-center/InfrastructureLeafletMap'),
@@ -103,6 +108,7 @@ export default function CommandCenterDashboard() {
 
   const [screen, setScreen] = useState<ScreenId>('executive');
   const [rotation, setRotation] = useState(true);
+  const { isMinimal } = useMotionPreferences();
 
   useEffect(() => {
     if (!rotation) return;
@@ -199,20 +205,28 @@ export default function CommandCenterDashboard() {
                   setScreen(item.id);
                 }}
                 aria-current={active ? 'step' : undefined}
-                className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                className={`relative inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#0F4C81] text-white'
+                    ? 'text-white'
                     : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)] hover:text-[var(--cc-text)]'
                 }`}
               >
+                {active && (
+                  <motion.span
+                    layoutId={isMinimal ? undefined : 'cc-dashboard-screen-pill'}
+                    transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                    className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+                    aria-hidden="true"
+                  />
+                )}
                 <span
-                  className={`font-mono text-[10px] ${
+                  className={`relative z-10 font-mono text-[10px] ${
                     active ? 'text-[#F4B400]' : 'text-[var(--cc-text-faint)]'
                   }`}
                 >
                   {item.code}
                 </span>
-                <span>{item.label}</span>
+                <span className="relative z-10">{item.label}</span>
               </button>
             );
           })}
@@ -222,7 +236,7 @@ export default function CommandCenterDashboard() {
           <button
             type="button"
             onClick={() => setRotation((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 text-xs font-semibold text-[var(--cc-text-secondary)] transition hover:border-[#F4B400]/50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-1.5 text-xs font-semibold text-[var(--cc-text-secondary)] transition hover:border-[#F4B400]/50 active:scale-95 cursor-pointer"
           >
             {rotation ? <Pause size={13} /> : <Play size={13} />}
             <span>{rotation ? 'Rotasi 30s Aktif' : 'Rotasi Dijeda'}</span>
@@ -231,7 +245,7 @@ export default function CommandCenterDashboard() {
             type="button"
             onClick={() => shiftSlide(-1)}
             aria-label="Slide sebelumnya"
-            className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] active:scale-95 cursor-pointer"
           >
             <ArrowLeft size={14} />
           </button>
@@ -239,56 +253,71 @@ export default function CommandCenterDashboard() {
             type="button"
             onClick={() => shiftSlide(1)}
             aria-label="Slide berikutnya"
-            className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] active:scale-95 cursor-pointer"
           >
             <ArrowRight size={14} />
           </button>
         </div>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="mb-4 flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-amber)]"
-        >
-          <AlertTriangle size={15} className="shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {error && (
+          <motion.div
+            role="alert"
+            initial={isMinimal ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            animate={isMinimal ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={resolveTransition(TRANSITION_PRESETS.dropdown, isMinimal)}
+            className="mb-4 flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-amber)]"
+          >
+            <AlertTriangle size={15} className="shrink-0" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
+      <MorphingPanel activeKey={screen} variant="fadeOnly">
       {screen === 'executive' && (
         <div className="space-y-4">
           {/* Row 1: 4 Executive KPI Cards */}
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <CcMetricCard
-              label="Total Pengaduan"
-              value={formatNumber(stats.total)}
-              helper={`${formatNumber(stats.kritis)} kritis · ${formatNumber(stats.tinggi)} tinggi`}
-              tone="blue"
-              icon={<MessageSquare size={18} />}
-            />
-            <CcMetricCard
-              label="Menunggu Verifikasi"
-              value={formatNumber(stats.pending)}
-              helper="Antrean verifikasi & triase awal"
-              tone="gold"
-              icon={<Clock3 size={18} />}
-            />
-            <CcMetricCard
-              label="Dalam Penanganan"
-              value={formatNumber(stats.active)}
-              helper={`${formatNumber(stats.didisposisikan)} disposisi · ${formatNumber(stats.diproses)} proses`}
-              tone="red"
-              icon={<Activity size={18} />}
-            />
-            <CcMetricCard
-              label="Selesai Ditangani"
-              value={formatNumber(stats.resolved)}
-              helper={`Tingkat penyelesaian ${stats.completionRatePct}%`}
-              tone="green"
-              icon={<CheckCircle2 size={18} />}
-            />
-          </div>
+          <StaggerGroup className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <StaggerItem>
+              <CcMetricCard
+                label="Total Pengaduan"
+                value={formatNumber(stats.total)}
+                helper={`${formatNumber(stats.kritis)} kritis · ${formatNumber(stats.tinggi)} tinggi`}
+                tone="blue"
+                icon={<MessageSquare size={18} />}
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <CcMetricCard
+                label="Menunggu Verifikasi"
+                value={formatNumber(stats.pending)}
+                helper="Antrean verifikasi & triase awal"
+                tone="gold"
+                icon={<Clock3 size={18} />}
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <CcMetricCard
+                label="Dalam Penanganan"
+                value={formatNumber(stats.active)}
+                helper={`${formatNumber(stats.didisposisikan)} disposisi · ${formatNumber(stats.diproses)} proses`}
+                tone="red"
+                icon={<Activity size={18} />}
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <CcMetricCard
+                label="Selesai Ditangani"
+                value={formatNumber(stats.resolved)}
+                helper={`Tingkat penyelesaian ${stats.completionRatePct}%`}
+                tone="green"
+                icon={<CheckCircle2 size={18} />}
+              />
+            </StaggerItem>
+          </StaggerGroup>
 
           {/* Row 2: 7-Bidang Performance Chart + Daily Trend Area Chart */}
           <div className="grid gap-4 xl:grid-cols-12">
@@ -755,6 +784,7 @@ export default function CommandCenterDashboard() {
           </CcPanel>
         </div>
       )}
+      </MorphingPanel>
     </CommandCenterShell>
   );
 }

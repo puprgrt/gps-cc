@@ -3,6 +3,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ENTRANCE_VARIANTS,
+  TRANSITION_PRESETS,
+  getMinimalVariants,
+  resolveTransition,
+} from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { StaggerGroup, StaggerItem } from '@/components/motion/MotionPrimitives';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
 import {
   AlertTriangle,
   Building2,
@@ -94,9 +104,13 @@ function toMapAssetRecord(a: SimasetAssetRecord): CommandCenterAssetRecord {
 }
 
 export default function InfrastructureCenter() {
+  const { isMinimal } = useMotionPreferences();
   const { data, error, refreshing, lastUpdated, reload, setError } = useSimasetData({
     refreshIntervalMs: 45000,
   });
+  const alertVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('webgis');
   const [groupFilter, setGroupFilter] = useState<AssetGroup | 'ALL'>('ALL');
@@ -132,9 +146,11 @@ export default function InfrastructureCenter() {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    if (initialAssetParam) {
+    if (!initialAssetParam) return;
+    const timer = window.setTimeout(() => {
       setSelectedAssetId(initialAssetParam);
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [initialAssetParam]);
 
   const filteredAssets = useMemo(
@@ -241,66 +257,83 @@ export default function InfrastructureCenter() {
       onRefresh={() => void reload()}
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <CcMetricCard
-            label="Total Aset SIMASET"
-            value={formatNumber(data.summary.totalAssets)}
-            helper={`SDA ${data.summary.byGroup.SDA} · BM ${data.summary.byGroup.BINA_MARGA} · AMPL ${data.summary.byGroup.AMPL} · GN ${data.summary.byGroup.GEDUNG_NEGARA}`}
-            tone="blue"
-            icon={<Building2 size={18} />}
-          />
-          <CcMetricCard
-            label="Aset Kritis / Berat"
-            value={formatNumber(data.summary.criticalCount + data.summary.heavyCount)}
-            helper={`${data.summary.criticalCount} kritis · ${data.summary.heavyCount} berat`}
-            tone="red"
-            icon={<AlertTriangle size={18} />}
-          />
-          <CcMetricCard
-            label="Belum Diperiksa"
-            value={formatNumber(data.summary.uninspectedCount)}
-            helper={`${data.summary.pendingInspectionsCount} inspeksi tunggu validasi`}
-            tone="gold"
-            icon={<ClipboardCheck size={18} />}
-          />
-          <CcMetricCard
-            label="Antrean Verifikasi WA"
-            value={formatNumber(data.summary.waVerificationQueueCount)}
-            helper={`${data.summary.waReportsTotal} total laporan WhatsApp`}
-            tone="gold"
-            icon={<MessageSquare size={18} />}
-          />
-          <CcMetricCard
-            label="Pemeliharaan Aktif"
-            value={formatNumber(data.summary.maintenanceActiveCount)}
-            helper={`${data.summary.maintenanceCompletedCount} pekerjaan selesai`}
-            tone="green"
-            icon={<Wrench size={18} />}
-          />
-        </div>
+        <StaggerGroup className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          <StaggerItem>
+            <CcMetricCard
+              label="Total Aset SIMASET"
+              value={formatNumber(data.summary.totalAssets)}
+              helper={`SDA ${data.summary.byGroup.SDA} · BM ${data.summary.byGroup.BINA_MARGA} · AMPL ${data.summary.byGroup.AMPL} · GN ${data.summary.byGroup.GEDUNG_NEGARA}`}
+              tone="blue"
+              icon={<Building2 size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Aset Kritis / Berat"
+              value={formatNumber(data.summary.criticalCount + data.summary.heavyCount)}
+              helper={`${data.summary.criticalCount} kritis · ${data.summary.heavyCount} berat`}
+              tone="red"
+              icon={<AlertTriangle size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Belum Diperiksa"
+              value={formatNumber(data.summary.uninspectedCount)}
+              helper={`${data.summary.pendingInspectionsCount} inspeksi tunggu validasi`}
+              tone="gold"
+              icon={<ClipboardCheck size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Antrean Verifikasi WA"
+              value={formatNumber(data.summary.waVerificationQueueCount)}
+              helper={`${data.summary.waReportsTotal} total laporan WhatsApp`}
+              tone="gold"
+              icon={<MessageSquare size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Pemeliharaan Aktif"
+              value={formatNumber(data.summary.maintenanceActiveCount)}
+              helper={`${data.summary.maintenanceCompletedCount} pekerjaan selesai`}
+              tone="green"
+              icon={<Wrench size={18} />}
+            />
+          </StaggerItem>
+        </StaggerGroup>
 
-        {(error || notice) && (
-          <div
-            role="alert"
-            className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
-              error
-                ? 'border-red-500/40 bg-red-500/10 text-red-300'
-                : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-            }`}
-          >
-            <span>{error || notice}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                setNotice(null);
-              }}
-              className="text-[11px] font-bold underline"
+        <AnimatePresence>
+          {(error || notice) && (
+            <motion.div
+              key={error || notice || 'alert'}
+              role="alert"
+              variants={alertVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
+                error
+                  ? 'border-red-500/40 bg-red-500/10 text-red-300'
+                  : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+              }`}
             >
-              Tutup
-            </button>
-          </div>
-        )}
+              <span>{error || notice}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setNotice(null);
+                }}
+                className="text-[11px] font-bold underline cursor-pointer"
+              >
+                Tutup
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Group Selector & Global Action Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] px-3.5 py-2.5">
@@ -311,32 +344,51 @@ export default function InfrastructureCenter() {
                 setGroupFilter('ALL');
                 setAssetTypeFilter('ALL');
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              className={`relative rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                 groupFilter === 'ALL'
-                  ? 'bg-[#0F4C81] text-white'
+                  ? 'text-white'
                   : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)]'
               }`}
             >
-              Semua ({data.summary.totalAssets})
+              {groupFilter === 'ALL' && (
+                <motion.span
+                  layoutId={isMinimal ? undefined : 'simaset-group-pill'}
+                  transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                  className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+                />
+              )}
+              <span className="relative z-10">Semua ({data.summary.totalAssets})</span>
             </button>
-            {ASSET_GROUP_ORDER.map((g) => (
-              <button
-                key={g}
-                type="button"
-                data-testid={`simaset-group-${g}`}
-                onClick={() => {
-                  setGroupFilter(g);
-                  setAssetTypeFilter('ALL');
-                }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  groupFilter === g
-                    ? 'bg-[#0F4C81] text-white'
-                    : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)]'
-                }`}
-              >
-                {ASSET_GROUP_META[g].shortLabel} ({data.summary.byGroup[g] || 0})
-              </button>
-            ))}
+            {ASSET_GROUP_ORDER.map((g) => {
+              const isSelected = groupFilter === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  data-testid={`simaset-group-${g}`}
+                  onClick={() => {
+                    setGroupFilter(g);
+                    setAssetTypeFilter('ALL');
+                  }}
+                  className={`relative rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'text-white'
+                      : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={isMinimal ? undefined : 'simaset-group-pill'}
+                      transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                      className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {ASSET_GROUP_META[g].shortLabel} ({data.summary.byGroup[g] || 0})
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -346,7 +398,7 @@ export default function InfrastructureCenter() {
                   type="button"
                   onClick={handleOpenCreateModal}
                   data-testid="cc-add-asset-btn"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00] active:scale-95 cursor-pointer"
                 >
                   <Plus size={14} /> Daftarkan Aset
                 </button>
@@ -354,14 +406,14 @@ export default function InfrastructureCenter() {
                   type="button"
                   onClick={() => setShowImportModal(true)}
                   data-testid="simaset-import-geo-btn"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--cc-text)] hover:border-[#F4B400]/60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--cc-text)] hover:border-[#F4B400]/60 transition-transform active:scale-95 cursor-pointer"
                 >
                   <FileUp size={13} /> Impor Spasial
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowRefModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--cc-text)] hover:border-[#F4B400]/60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--cc-text)] hover:border-[#F4B400]/60 transition-transform active:scale-95 cursor-pointer"
                 >
                   <Sparkles size={13} /> + Klasifikasi
                 </button>
@@ -370,7 +422,7 @@ export default function InfrastructureCenter() {
             <a
               href={exportUrl}
               download="simaset-pupr-garut.geojson"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-sky-300 hover:border-sky-400/60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-1.5 text-xs font-bold text-sky-300 hover:border-sky-400/60 transition-transform active:scale-95"
             >
               <Download size={13} /> Ekspor GeoJSON
             </a>
@@ -403,25 +455,36 @@ export default function InfrastructureCenter() {
                 <MapPin key="t5" size={14} />,
               ],
             ] as Array<[WorkspaceTab, string, React.ReactNode]>
-          ).map(([id, label, icon]) => (
-            <button
-              key={id}
-              type="button"
-              data-testid={`simaset-tab-${id}`}
-              onClick={() => setActiveTab(id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
-                activeTab === id
-                  ? 'bg-[#F4B400] text-[#071326]'
-                  : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)] hover:text-[var(--cc-text)]'
-              }`}
-            >
-              {icon}
-              <span>{label}</span>
-            </button>
-          ))}
+          ).map(([id, label, icon]) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                data-testid={`simaset-tab-${id}`}
+                onClick={() => setActiveTab(id)}
+                className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-[#071326]'
+                    : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-2)] hover:text-[var(--cc-text)]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId={isMinimal ? undefined : 'simaset-workspace-pill'}
+                    transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                    className="absolute inset-0 rounded-lg bg-[#F4B400]"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center">{icon}</span>
+                <span className="relative z-10">{label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* TAB 1: WEBGIS & INVENTARIS */}
+        {/* TAB 1: WEBGIS & INVENTARIS (Leaflet-safe fadeOnly morphing) */}
+        <MorphingPanel activeKey={activeTab} variant="fadeOnly">
         {activeTab === 'webgis' && (
           <div className="space-y-4">
             <div className="grid gap-2.5 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3 sm:grid-cols-2 lg:grid-cols-6">
@@ -853,6 +916,7 @@ export default function InfrastructureCenter() {
             </CcPanel>
           </div>
         )}
+        </MorphingPanel>
       </div>
 
       {/* Registration / Edit Asset Modal (kept mounted & CSS-hidden while drawing on map!) */}

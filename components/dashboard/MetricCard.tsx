@@ -1,7 +1,12 @@
+'use client';
+
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { THEME_COLORS } from '@/constants/theme';
+import { AnimatedCard } from '@/components/ui/animated-card';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
 
 interface MetricCardProps {
   title: string;
@@ -16,12 +21,15 @@ interface MetricCardProps {
 }
 
 export function MetricCard({ title, subtitle, value, trend, sla, slaTarget, icon, color, data }: MetricCardProps) {
+  const { isMinimal } = useMotionPreferences();
   const chartData = (data && data.length > 0 ? data : [10, 20, 15, 25, 30]).map((val, i) => ({
     step: `Point ${i + 1}`,
     value: val,
   }));
 
   const sanitizedId = title.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+  const numericCandidate = Number(value.replace(/[^\d.-]/g, '').replace(/\./g, ''));
+  const isPureNumeric = /^\d[\d.,]*$/.test(value.trim()) && Number.isFinite(numericCandidate);
 
   const getChartColor = (colorStr: string) => {
     if (colorStr.includes('blue')) return THEME_COLORS.garutBlue;
@@ -37,9 +45,9 @@ export function MetricCard({ title, subtitle, value, trend, sla, slaTarget, icon
   const strokeColor = getChartColor(color);
 
   return (
-    <div className="glass-card p-4 flex flex-col justify-between hover:border-slate-300 transition-all group relative overflow-hidden">
+    <AnimatedCard className="p-4 flex flex-col justify-between group overflow-hidden">
       <div className="flex items-start gap-3">
-        <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-xs', color)}>
+        <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-xs transition-transform duration-150 group-hover:scale-105', color)}>
           {icon}
         </div>
         <div className="flex-col overflow-hidden">
@@ -49,7 +57,9 @@ export function MetricCard({ title, subtitle, value, trend, sla, slaTarget, icon
       </div>
 
       <div className="mt-4 flex items-end justify-between">
-        <div className="text-2xl font-bold text-slate-900 font-mono">{value}</div>
+        <div className="text-2xl font-bold text-slate-900 font-mono">
+          {isPureNumeric ? <AnimatedNumber value={numericCandidate} /> : value}
+        </div>
         <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700">
           <span className="text-[10px]">▲</span> {trend}
         </div>
@@ -88,13 +98,13 @@ export function MetricCard({ title, subtitle, value, trend, sla, slaTarget, icon
               fillOpacity={1}
               fill={`url(#gradient-${sanitizedId})`}
               strokeWidth={2}
-              isAnimationActive={true}
-              animationDuration={900}
+              isAnimationActive={!isMinimal}
+              animationDuration={650}
               activeDot={{ r: 3.5, fill: strokeColor, stroke: '#FFFFFF', strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </AnimatedCard>
   );
 }

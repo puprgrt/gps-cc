@@ -26,6 +26,17 @@ import {
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { Area, AreaChart, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import {
+  ENTRANCE_VARIANTS,
+  TRANSITION_PRESETS,
+  getMinimalVariants,
+  resolveTransition,
+} from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
+import { StaggerGroup, StaggerItem, StatusIndicator } from '@/components/motion/MotionPrimitives';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
 
 const BIDANG_PUPR_LIST = [
   { id: 'ALL', label: 'Semua Bidang', badge: '🏛️ Semua', color: 'bg-slate-500/20 text-slate-700 border-slate-500/30' },
@@ -126,6 +137,16 @@ const PUPR_QUICK_RESPONSES: QuickResponseTemplate[] = [
 
 export function WhatsAppDashboard() {
   const router = useRouter();
+  const { isMinimal } = useMotionPreferences();
+  const alertVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
+  const bubbleVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.messageBubble)
+    : ENTRANCE_VARIANTS.messageBubble;
+  const dropdownVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
   const { 
     connectionStatus, 
     conversations, 
@@ -268,11 +289,20 @@ export function WhatsAppDashboard() {
 
   return (
     <div className="space-y-4 pb-8">
-      {whatsappError && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-50 px-4 py-2.5 text-xs text-rose-700 flex items-center justify-between gap-3">
-          <span>⚠️ {whatsappError}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {whatsappError && (
+          <motion.div
+            key={whatsappError}
+            variants={alertVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="rounded-xl border border-rose-500/40 bg-rose-50 px-4 py-2.5 text-xs text-rose-700 flex items-center justify-between gap-3"
+          >
+            <span>⚠️ {whatsappError}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* ------------------------------------------------------------- */}
       {/* 1. SLEEK SMART FRONT OFFICE HEADER BAR                         */}
       {/* ------------------------------------------------------------- */}
@@ -286,10 +316,12 @@ export function WhatsAppDashboard() {
               <h1 className="text-base font-extrabold text-slate-900 tracking-tight">
                 Smart Front Office — WhatsApp Center PUPR Garut
               </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                24/7 ONLINE
-              </span>
+              <StatusIndicator statusKey="wa-online">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  24/7 ONLINE
+                </span>
+              </StatusIndicator>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/20 text-[#0F4C81] border border-blue-500/30">
                 ⚡ 6-Tier AI Routing
               </span>
@@ -303,7 +335,7 @@ export function WhatsAppDashboard() {
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           {/* Server Connection Pill */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span className="text-slate-700 font-mono text-[11px]">
               {connectionStatus?.phoneNumber || '+62 812-3456-7890'}
             </span>
@@ -345,47 +377,61 @@ export function WhatsAppDashboard() {
       {/* ------------------------------------------------------------- */}
       {/* 2. CLEAN MINIMAL 4-CARD STATUS BAR (BERSIH & ELEGAN)           */}
       {/* ------------------------------------------------------------- */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="glass-card p-4 border border-slate-200 flex items-center justify-between">
-          <div>
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TOTAL ANTREAN CHAT</div>
-            <div className="text-xl font-extrabold text-slate-900 font-mono mt-0.5">{totalChatCount}</div>
+      <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <StaggerItem>
+          <div className="glass-card glass-card-interactive p-4 border border-slate-200 flex items-center justify-between h-full">
+            <div>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TOTAL ANTREAN CHAT</div>
+              <div className="text-xl font-extrabold text-slate-900 font-mono mt-0.5 tabular-nums">
+                <AnimatedNumber value={totalChatCount} />
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#0F4C81] border border-blue-200 flex items-center justify-center">
+              <MessageSquare className="w-4 h-4" />
+            </div>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#0F4C81] border border-blue-200 flex items-center justify-center">
-            <MessageSquare className="w-4 h-4" />
-          </div>
-        </div>
+        </StaggerItem>
 
-        <div className="glass-card p-4 border border-slate-200 flex items-center justify-between">
-          <div>
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">DIJAWAB OTOMATIS AI PURI</div>
-            <div className="text-xl font-extrabold text-[#2E7D32] font-mono mt-0.5">{aiCount}</div>
+        <StaggerItem>
+          <div className="glass-card glass-card-interactive p-4 border border-slate-200 flex items-center justify-between h-full">
+            <div>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">DIJAWAB OTOMATIS AI PURI</div>
+              <div className="text-xl font-extrabold text-[#2E7D32] font-mono mt-0.5 tabular-nums">
+                <AnimatedNumber value={aiCount} />
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-[#2E7D32] border border-emerald-200 flex items-center justify-center">
+              <Sparkles className="w-4 h-4" />
+            </div>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-emerald-50 text-[#2E7D32] border border-emerald-200 flex items-center justify-center">
-            <Sparkles className="w-4 h-4" />
-          </div>
-        </div>
+        </StaggerItem>
 
-        <div className="glass-card p-4 border border-slate-200 flex items-center justify-between">
-          <div>
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">DITANGANI OPERATOR</div>
-            <div className="text-xl font-extrabold text-sky-700 font-mono mt-0.5">{operatorCount}</div>
+        <StaggerItem>
+          <div className="glass-card glass-card-interactive p-4 border border-slate-200 flex items-center justify-between h-full">
+            <div>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">DITANGANI OPERATOR</div>
+              <div className="text-xl font-extrabold text-sky-700 font-mono mt-0.5 tabular-nums">
+                <AnimatedNumber value={operatorCount} />
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center">
+              <UserCheck className="w-4 h-4" />
+            </div>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center">
-            <UserCheck className="w-4 h-4" />
-          </div>
-        </div>
+        </StaggerItem>
 
-        <div className="glass-card p-4 border border-slate-200 flex items-center justify-between">
-          <div>
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">RATA-RATA RESPON SLA</div>
-            <div className="text-xl font-extrabold text-[#0F4C81] font-mono mt-0.5">2m 34s</div>
+        <StaggerItem>
+          <div className="glass-card glass-card-interactive p-4 border border-slate-200 flex items-center justify-between h-full">
+            <div>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">RATA-RATA RESPON SLA</div>
+              <div className="text-xl font-extrabold text-[#0F4C81] font-mono mt-0.5">2m 34s</div>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+              <Clock className="w-4 h-4" />
+            </div>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
-            <Clock className="w-4 h-4" />
-          </div>
-        </div>
-      </div>
+        </StaggerItem>
+      </StaggerGroup>
 
       {/* ------------------------------------------------------------- */}
       {/* 3. SLEEK SEGMENTED VIEW SWITCHER                               */}
@@ -393,16 +439,24 @@ export function WhatsAppDashboard() {
       <div className="flex items-center justify-between bg-white border border-slate-200 p-1.5 rounded-xl text-xs shadow-2xs overflow-x-auto">
         <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={() => setDashboardView('chats')}
-            className={`py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`relative py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
               dashboardView === 'chats'
-                ? 'bg-[#0F4C81] text-white'
+                ? 'text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Ruang Percakapan</span>
-            <span className={`px-1.5 py-0.2 text-[10px] rounded font-mono font-bold ${
+            {dashboardView === 'chats' && (
+              <motion.span
+                layoutId={isMinimal ? undefined : 'wa-dashboard-view-pill'}
+                transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+              />
+            )}
+            <MessageSquare className="relative z-10 w-3.5 h-3.5" />
+            <span className="relative z-10">Ruang Percakapan</span>
+            <span className={`relative z-10 px-1.5 py-0.2 text-[10px] rounded font-mono font-bold ${
               dashboardView === 'chats' ? 'bg-white/20 text-white' : 'bg-emerald-50 text-[#2E7D32]'
             }`}>
               {filteredConversations.length}
@@ -410,16 +464,24 @@ export function WhatsAppDashboard() {
           </button>
 
           <button
+            type="button"
             onClick={() => setDashboardView('bidang_forwarding')}
-            className={`py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`relative py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
               dashboardView === 'bidang_forwarding'
-                ? 'bg-[#0F4C81] text-white'
+                ? 'text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Nomor WA 7 Bidang &amp; Disposisi</span>
-            <span className={`px-1.5 py-0.2 text-[10px] rounded font-mono font-bold ${
+            {dashboardView === 'bidang_forwarding' && (
+              <motion.span
+                layoutId={isMinimal ? undefined : 'wa-dashboard-view-pill'}
+                transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+              />
+            )}
+            <Building2 className="relative z-10 w-3.5 h-3.5" />
+            <span className="relative z-10">Nomor WA 7 Bidang &amp; Disposisi</span>
+            <span className={`relative z-10 px-1.5 py-0.2 text-[10px] rounded font-mono font-bold ${
               dashboardView === 'bidang_forwarding' ? 'bg-white/20 text-white' : 'bg-blue-50 text-[#0F4C81]'
             }`}>
               7 Bidang
@@ -427,28 +489,44 @@ export function WhatsAppDashboard() {
           </button>
 
           <button
+            type="button"
             onClick={() => setDashboardView('bot_settings')}
-            className={`py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`relative py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
               dashboardView === 'bot_settings'
-                ? 'bg-[#2E7D32] text-white'
+                ? 'text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Bot className="w-3.5 h-3.5" />
-            <span>Pengaturan Bot PURI</span>
+            {dashboardView === 'bot_settings' && (
+              <motion.span
+                layoutId={isMinimal ? undefined : 'wa-dashboard-view-pill'}
+                transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                className="absolute inset-0 rounded-lg bg-[#2E7D32]"
+              />
+            )}
+            <Bot className="relative z-10 w-3.5 h-3.5" />
+            <span className="relative z-10">Pengaturan Bot PURI</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setDashboardView('logs')}
-            className={`py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`relative py-1.5 px-3.5 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
               dashboardView === 'logs'
-                ? 'bg-[#0F4C81] text-white'
+                ? 'text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Terminal className="w-3.5 h-3.5" />
-            <span>Terminal Log</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            {dashboardView === 'logs' && (
+              <motion.span
+                layoutId={isMinimal ? undefined : 'wa-dashboard-view-pill'}
+                transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+              />
+            )}
+            <Terminal className="relative z-10 w-3.5 h-3.5" />
+            <span className="relative z-10">Terminal Log</span>
+            <span className="relative z-10 w-2 h-2 rounded-full bg-emerald-400" />
           </button>
         </div>
 
@@ -458,19 +536,20 @@ export function WhatsAppDashboard() {
         </div>
       </div>
 
+      <MorphingPanel activeKey={dashboardView} variant="fadeOnly">
       {dashboardView === 'bidang_forwarding' ? (
         /* Tab Nomor WA 7 Bidang */
-        <div className="animate-fade-in space-y-4">
+        <div className="space-y-4">
           <BidangForwardingTab />
         </div>
       ) : dashboardView === 'bot_settings' ? (
         /* Tab Pengaturan Bot PURI */
-        <div className="animate-fade-in space-y-4">
+        <div className="space-y-4">
           <WhatsAppBotSettingsModal onBack={() => setDashboardView('chats')} />
         </div>
       ) : dashboardView === 'logs' ? (
         /* Full-width Log Viewer View */
-        <div className="animate-fade-in">
+        <div>
           <WhatsAppLogViewer />
         </div>
       ) : (
@@ -672,7 +751,7 @@ export function WhatsAppDashboard() {
 
                           {/* PURI Priority / Emergency badge */}
                           {conv.prioritas === 'KRITIS' && (
-                            <span className="text-[9px] bg-rose-500/30 text-rose-700 border border-rose-500/50 px-1.5 py-0.2 rounded font-bold animate-pulse flex items-center gap-0.5">
+                            <span className="text-[9px] bg-rose-500/30 text-rose-700 border border-rose-500/50 px-1.5 py-0.2 rounded font-bold flex items-center gap-0.5">
                               ⚡ KRITIS
                             </span>
                           )}
@@ -846,8 +925,11 @@ export function WhatsAppDashboard() {
                     const isUser = msg.sender === 'user';
                     const isBot = msg.sender === 'bot';
                     return (
-                      <div
+                      <motion.div
                         key={msg.id}
+                        variants={bubbleVariants}
+                        initial="hidden"
+                        animate="visible"
                         className={`flex flex-col ${isUser ? 'items-start' : 'items-end'}`}
                       >
                         <div
@@ -998,7 +1080,7 @@ export function WhatsAppDashboard() {
                             {!isUser && <Check className="w-3.5 h-3.5 text-[#2E7D32]" />}
                           </div>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })
                 ) : (
@@ -1044,8 +1126,16 @@ export function WhatsAppDashboard() {
 
                 {replyMode === 'reply' ? (
                   <form onSubmit={handleSendMessage} className="space-y-2.5 relative">
+                    <AnimatePresence>
                     {showQuickTemplates && (
-                      <div className="absolute bottom-full left-0 mb-2 w-full bg-white border border-slate-200 rounded-2xl p-3 shadow-xl z-50 max-h-64 overflow-y-auto">
+                      <motion.div
+                        key="quick-templates"
+                        variants={dropdownVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        className="absolute bottom-full left-0 mb-2 w-full bg-white border border-slate-200 rounded-2xl p-3 shadow-xl z-50 max-h-64 overflow-y-auto"
+                      >
                         <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
                           <span className="text-xs font-bold text-purple-700 flex items-center gap-1.5">
                             ⚡ Balasan Cepat (Template Resmi PUPR Garut)
@@ -1082,8 +1172,9 @@ export function WhatsAppDashboard() {
                             </div>
                           ))}
                         </div>
-                      </div>
+                      </motion.div>
                     )}
+                    </AnimatePresence>
                     <ChatFormattingToolbar
                       value={messageText}
                       onChange={setMessageText}
@@ -1227,6 +1318,7 @@ export function WhatsAppDashboard() {
             </button>
           </div>
 
+          <MorphingPanel activeKey={rightPanelTab} variant="fadeOnly">
           {rightPanelTab === 'qr' ? (
             /* Render QR & Link Code Panel directly in right tab without modal */
             <WhatsAppRightQrPanel />
@@ -1305,7 +1397,7 @@ export function WhatsAppDashboard() {
                   <div className="h-28 w-full relative flex items-center justify-center min-w-0 min-h-0">
                     <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                       <PieChart>
-                        <Pie data={donutData} innerRadius={28} outerRadius={42} paddingAngle={3} dataKey="value">
+                        <Pie data={donutData} innerRadius={28} outerRadius={42} paddingAngle={3} dataKey="value" isAnimationActive={!isMinimal}>
                           {donutData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
                           ))}
@@ -1475,24 +1567,33 @@ export function WhatsAppDashboard() {
               </div>
             </>
           )}
+          </MorphingPanel>
 
         </div>
       </div>
       </div>
       )}
+      </MorphingPanel>
 
       {/* MODAL MULAI CHAT BARU */}
-      {showNewChatModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="my-auto glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+      <AnimatedDialog
+        open={showNewChatModal}
+        onClose={() => setShowNewChatModal(false)}
+        ariaLabel="Mulai Kirim Pesan ke Nomor Baru"
+        zIndexClass="z-50"
+        panelClassName="my-auto w-full max-w-md"
+      >
+          <div className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200 w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-[#2E7D32]" />
                 Mulai Kirim Pesan ke Nomor Baru
               </h3>
               <button
+                type="button"
                 onClick={() => setShowNewChatModal(false)}
-                className="text-slate-500 hover:text-slate-900 p-1 rounded-lg bg-slate-50 hover:bg-slate-100"
+                aria-label="Tutup modal chat baru"
+                className="text-slate-500 hover:text-slate-900 p-1 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer"
               >
                 ✕
               </button>
@@ -1541,13 +1642,13 @@ export function WhatsAppDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowNewChatModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 cursor-pointer transition-transform active:scale-95"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Mulai Percakapan</span>
@@ -1555,11 +1656,10 @@ export function WhatsAppDashboard() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </AnimatedDialog>
 
       {/* FORWARD KE BIDANG MODAL */}
-      {showForwardModal && activeConversation && (
+      {activeConversation && (
         <ForwardToBidangModal
           isOpen={showForwardModal}
           onClose={() => setShowForwardModal(false)}

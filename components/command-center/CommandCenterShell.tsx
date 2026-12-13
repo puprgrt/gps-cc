@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   Bot,
@@ -19,9 +20,14 @@ import {
   RefreshCw,
   Server,
   ShieldCheck,
+  Sparkles,
   Sun,
+  ZapOff,
 } from 'lucide-react';
 import { formatClock } from '@/components/command-center/CommandCenterPrimitives';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { MotionPageContainer } from '@/components/motion/MotionPrimitives';
+import { TRANSITION_PRESETS, resolveTransition } from '@/lib/motion/tokens';
 
 const NAV_ITEMS = [
   { href: '/command-center', label: 'Ikhtisar', icon: LayoutDashboard },
@@ -117,6 +123,7 @@ export function CommandCenterShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || '/command-center';
+  const { isMinimal, toggleMode } = useMotionPreferences();
 
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const isFullscreen = useSyncExternalStore(
@@ -242,7 +249,7 @@ export function CommandCenterShell({
     <div
       data-cc-theme={theme}
       data-fullscreen={isFullscreen ? 'true' : 'false'}
-      className={`command-center-theme min-h-screen w-full transition-colors ${
+      className={`command-center-theme min-h-screen w-full transition-colors duration-300 ${
         isFullscreen ? 'cc-kiosk-active' : ''
       }`}
     >
@@ -261,7 +268,7 @@ export function CommandCenterShell({
                 }
               }}
               title="Kembali ke Portal Utama"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:border-[#F4B400] hover:text-[#F4B400]"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:border-[#F4B400] hover:text-[#F4B400] active:scale-95"
             >
               <ArrowLeft size={15} />
             </Link>
@@ -297,14 +304,24 @@ export function CommandCenterShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                    active
-                      ? 'bg-[#0F4C81] text-white ring-1 ring-[#F4B400]/70'
-                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                    active ? 'text-white' : 'text-slate-200 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <Icon size={14} className={active ? 'text-[#F4B400]' : 'text-slate-300'} />
-                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId={isMinimal ? undefined : 'cc-shell-nav-pill'}
+                      transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                      className="absolute inset-0 rounded-lg bg-[#0F4C81] ring-1 ring-[#F4B400]/75"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Icon
+                    size={14}
+                    className={`relative z-10 ${active ? 'text-[#F4B400]' : 'text-slate-300'}`}
+                  />
+                  <span className="relative z-10">{item.label}</span>
                 </Link>
               );
             })}
@@ -344,11 +361,27 @@ export function CommandCenterShell({
 
             <button
               type="button"
+              onClick={toggleMode}
+              data-testid="cc-motion-mode-btn"
+              aria-pressed={isMinimal}
+              title={isMinimal ? 'Animasi Minimal Aktif' : 'Animasi Standar Aktif'}
+              aria-label={isMinimal ? 'Aktifkan Animasi Standar' : 'Aktifkan Mode Animasi Minimal'}
+              className={`grid h-8 w-8 place-items-center rounded-lg border transition active:scale-95 ${
+                isMinimal
+                  ? 'border-[#F4B400] bg-[#F4B400]/20 text-[#F4B400]'
+                  : 'border-white/15 bg-white/10 text-white hover:border-[#F4B400] hover:text-[#F4B400]'
+              }`}
+            >
+              {isMinimal ? <ZapOff size={14} /> : <Sparkles size={14} />}
+            </button>
+
+            <button
+              type="button"
               onClick={toggleTheme}
               data-testid="cc-theme-btn"
               title={theme === 'dark' ? 'Ubah ke Tema Terang PUPR' : 'Ubah ke Tema Gelap NOC'}
               aria-label={theme === 'dark' ? 'Tema Terang' : 'Tema Gelap'}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:border-[#F4B400] hover:text-[#F4B400]"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:border-[#F4B400] hover:text-[#F4B400] active:scale-95"
             >
               {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             </button>
@@ -358,7 +391,7 @@ export function CommandCenterShell({
               onClick={() => void toggleFullscreen()}
               data-testid="cc-fullscreen-btn"
               title={isFullscreen ? 'Keluar Layar Penuh (Esc)' : 'Tampilan Layar Penuh'}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-2.5 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-2.5 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00] active:scale-95"
             >
               {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
               <span className="hidden md:inline">{isFullscreen ? 'Keluar' : 'Layar Penuh'}</span>
@@ -379,7 +412,9 @@ export function CommandCenterShell({
             )}
           </div>
         )}
-        {children}
+        <MotionPageContainer key={pathname} variant="fadeOnly">
+          {children}
+        </MotionPageContainer>
       </main>
 
       {/* Footer */}

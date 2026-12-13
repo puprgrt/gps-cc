@@ -28,6 +28,7 @@ import type {
   ServiceOutageRecord,
   UnitReadinessItem,
 } from '@/lib/operationsMonitoring';
+import { AnimatePresence, motion } from 'motion/react';
 import { CommandCenterShell } from '@/components/command-center/CommandCenterShell';
 import {
   CcEmptyState,
@@ -40,6 +41,8 @@ import {
   formatNumber,
 } from '@/components/command-center/CommandCenterPrimitives';
 import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
+import { CollapsibleSection, StaggerGroup, StaggerItem, useMotionPreferences } from '@/components/motion';
+import { ENTRANCE_VARIANTS, TRANSITION_PRESETS } from '@/lib/motion';
 
 interface OperationsPayload {
   outages: ServiceOutageRecord[];
@@ -53,6 +56,7 @@ interface OperationsPayload {
 }
 
 export default function ServerOperationsHub() {
+  const { isMinimal } = useMotionPreferences();
   const { data, monitor, error, monitorError, refreshing, lastUpdated, reload, setError } =
     useCommandCenterData({ includeMonitor: true, refreshIntervalMs: 15000 });
 
@@ -257,59 +261,84 @@ export default function ServerOperationsHub() {
       onRefresh={() => void handleRefreshAll()}
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <CcMetricCard
-            label="Aplikasi Web GPS-CC"
-            value={webOnline ? 'ONLINE' : 'OFFLINE'}
-            helper={
-              monitor?.web
-                ? `Uptime ${formatDuration(monitor.web.uptimeSeconds)} · ${rssMb} MB RSS`
-                : 'Memeriksa probe server…'
-            }
-            tone={webOnline ? 'green' : 'red'}
-            icon={<Server size={18} />}
-          />
-          <CcMetricCard
-            label="Koneksi WhatsApp PURI"
-            value={waOnline ? 'ONLINE' : 'TERPUTUS'}
-            helper={
-              monitor?.baileys
-                ? `State ${monitor.baileys.waConnectionState} · ${monitor.baileys.latencyMs} ms`
-                : monitorError || 'Gateway belum terhubung'
-            }
-            tone={waOnline ? 'green' : 'gold'}
-            icon={<Wifi size={18} />}
-          />
-          <CcMetricCard
-            label="Ketersediaan & MTTR"
-            value={`${mttrSummary.availabilityPct}%`}
-            helper={`Rata-rata pemulihan ${mttrSummary.mttrMinutes} menit (${mttrSummary.activeOutages} aktif)`}
-            tone={mttrSummary.activeOutages > 0 ? 'red' : 'blue'}
-            icon={<Clock size={18} />}
-          />
-          <CcMetricCard
-            label="Petugas Lapangan Aktif"
-            value={formatNumber(officerActivities.filter((a) => a.status !== 'SELESAI').length)}
-            helper={`${formatNumber(alerts.length)} peringatan layanan aktif`}
-            tone="gold"
-            icon={<Users size={18} />}
-          />
-        </div>
+        <StaggerGroup className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StaggerItem>
+            <CcMetricCard
+              label="Aplikasi Web GPS-CC"
+              value={webOnline ? 'ONLINE' : 'OFFLINE'}
+              helper={
+                monitor?.web
+                  ? `Uptime ${formatDuration(monitor.web.uptimeSeconds)} · ${rssMb} MB RSS`
+                  : 'Memeriksa probe server…'
+              }
+              tone={webOnline ? 'green' : 'red'}
+              icon={<Server size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Koneksi WhatsApp PURI"
+              value={waOnline ? 'ONLINE' : 'TERPUTUS'}
+              helper={
+                monitor?.baileys
+                  ? `State ${monitor.baileys.waConnectionState} · ${monitor.baileys.latencyMs} ms`
+                  : monitorError || 'Gateway belum terhubung'
+              }
+              tone={waOnline ? 'green' : 'gold'}
+              icon={<Wifi size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Ketersediaan & MTTR"
+              value={`${mttrSummary.availabilityPct}%`}
+              helper={`Rata-rata pemulihan ${mttrSummary.mttrMinutes} menit (${mttrSummary.activeOutages} aktif)`}
+              tone={mttrSummary.activeOutages > 0 ? 'red' : 'blue'}
+              icon={<Clock size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Petugas Lapangan Aktif"
+              value={formatNumber(officerActivities.filter((a) => a.status !== 'SELESAI').length)}
+              numericValue={officerActivities.filter((a) => a.status !== 'SELESAI').length}
+              helper={`${formatNumber(alerts.length)} peringatan layanan aktif`}
+              tone="gold"
+              icon={<Users size={18} />}
+            />
+          </StaggerItem>
+        </StaggerGroup>
 
-        {(error || monitorError) && (
-          <div
-            role="alert"
-            className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-amber)]"
-          >
-            {error || monitorError}
-          </div>
-        )}
+        <AnimatePresence>
+          {(error || monitorError) && (
+            <motion.div
+              key="ops-err"
+              role="alert"
+              variants={isMinimal ? ENTRANCE_VARIANTS.fadeOnly : ENTRANCE_VARIANTS.fadeUp}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={TRANSITION_PRESETS.micro}
+              className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-amber)]"
+            >
+              {error || monitorError}
+            </motion.div>
+          )}
 
-        {notice && (
-          <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-green)]">
-            {notice}
-          </div>
-        )}
+          {notice && (
+            <motion.div
+              key="ops-notice"
+              variants={isMinimal ? ENTRANCE_VARIANTS.fadeOnly : ENTRANCE_VARIANTS.fadeUp}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={TRANSITION_PRESETS.micro}
+              className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-green)]"
+            >
+              {notice}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Automatic Disconnection Alerts */}
         {alerts.length > 0 && (
@@ -436,7 +465,7 @@ export default function ServerOperationsHub() {
                 </button>
               }
             >
-              {showOutageForm && (
+              <CollapsibleSection open={showOutageForm}>
                 <form
                   onSubmit={(e) => void handleRecordOutage(e)}
                   className="mb-3 space-y-2.5 rounded-xl border border-[#F4B400]/40 bg-[var(--cc-surface-2)] p-3 text-xs"
@@ -486,13 +515,13 @@ export default function ServerOperationsHub() {
                     <button
                       type="submit"
                       disabled={savingOutage}
-                      className="rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326]"
+                      className="rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00] active:scale-[0.98]"
                     >
                       {savingOutage ? 'Menyimpan…' : 'Simpan Gangguan'}
                     </button>
                   </div>
                 </form>
-              )}
+              </CollapsibleSection>
 
               {outages.length > 0 ? (
                 <div className="divide-y divide-[var(--cc-border)]">
@@ -719,7 +748,10 @@ export default function ServerOperationsHub() {
                       </div>
                     </div>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded bg-[var(--cc-surface)]">
-                      <div
+                      <motion.div
+                        initial={isMinimal ? { width: `${b.readinessScore}%` } : { width: 0 }}
+                        animate={{ width: `${b.readinessScore}%` }}
+                        transition={isMinimal ? { duration: 0 } : TRANSITION_PRESETS.morph}
                         className={`h-full ${
                           b.readinessScore >= 82
                             ? 'bg-emerald-500'
@@ -727,7 +759,6 @@ export default function ServerOperationsHub() {
                               ? 'bg-[#F4B400]'
                               : 'bg-red-500'
                         }`}
-                        style={{ width: `${b.readinessScore}%` }}
                       />
                     </div>
                     <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-[var(--cc-text-muted)] tabular-nums">

@@ -11,6 +11,9 @@ import {
 import type { ComplaintTicket, ComplaintPriority, ComplaintStatus, BidangPUPR } from '@/domain/models';
 import { ForwardToBidangModal } from '@/components/whatsapp/ForwardToBidangModal';
 import { ApiService } from '@/services/apiService';
+import { CollapsibleSection, StatusIndicator } from '@/components/motion/MotionPrimitives';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
 
 interface ComplaintDetailPanelProps {
   ticket: ComplaintTicket | null;
@@ -29,7 +32,7 @@ const PRIORITY_CONFIG: Record<ComplaintPriority, { label: string; badgeBg: strin
 
 const STATUS_CONFIG: Record<ComplaintStatus, { label: string; icon: React.ReactNode; badgeBg: string; badgeText: string }> = {
   PENDING: { label: 'Menunggu', icon: <Clock className="w-3 h-3" />, badgeBg: 'bg-amber-50 border border-amber-200', badgeText: 'text-amber-800' },
-  DIPROSES: { label: 'Diproses', icon: <Loader2 className="w-3 h-3 animate-spin" />, badgeBg: 'bg-sky-50 border border-sky-200', badgeText: 'text-sky-700' },
+  DIPROSES: { label: 'Diproses', icon: <Clock className="w-3 h-3" />, badgeBg: 'bg-sky-50 border border-sky-200', badgeText: 'text-sky-700' },
   SELESAI: { label: 'Selesai', icon: <CheckCircle className="w-3 h-3" />, badgeBg: 'bg-emerald-50 border border-emerald-200', badgeText: 'text-[#2E7D32]' },
   DITOLAK: { label: 'Ditolak', icon: <XCircle className="w-3 h-3" />, badgeBg: 'bg-rose-50 border border-rose-200', badgeText: 'text-rose-700' },
 };
@@ -62,20 +65,8 @@ export function ComplaintDetailPanel({
   const [notifyCitizen, setNotifyCitizen] = useState(true);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
-  if (!ticket) {
-    return (
-      <div className="glass-card p-6 flex flex-col items-center justify-center h-[700px] text-center gap-3">
-        <FileText className="w-11 h-11 text-slate-300" />
-        <span className="text-sm text-slate-700 font-semibold">Pilih Tiket Pengaduan</span>
-        <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
-          Klik salah satu tiket di daftar sebelah kiri untuk meninjau rincian pengaduan warga dan memperbarui status tindak lanjut.
-        </p>
-      </div>
-    );
-  }
-
-  const pri = PRIORITY_CONFIG[ticket.prioritas] || PRIORITY_CONFIG.NORMAL;
-  const sts = STATUS_CONFIG[ticket.status] || STATUS_CONFIG.PENDING;
+  const pri = ticket ? PRIORITY_CONFIG[ticket.prioritas] || PRIORITY_CONFIG.NORMAL : PRIORITY_CONFIG.NORMAL;
+  const sts = ticket ? STATUS_CONFIG[ticket.status] || STATUS_CONFIG.PENDING : STATUS_CONFIG.PENDING;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -135,28 +126,43 @@ export function ComplaintDetailPanel({
     }
   };
 
-  const hasResolution = !!(ticket.tindakLanjut || (ticket.buktiLampiran && ticket.buktiLampiran.length > 0));
+  const hasResolution = Boolean(ticket && (ticket.tindakLanjut || (ticket.buktiLampiran && ticket.buktiLampiran.length > 0)));
 
   return (
-    <div className="glass-card p-5 flex flex-col h-[700px] overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-mono text-[#0F4C81] font-bold">{ticket.nomorTiket}</span>
-          <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${pri.badgeBg} ${pri.badgeText}`}>
-            {ticket.prioritas}
-          </span>
-          <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded flex items-center gap-0.5 ${sts.badgeBg} ${sts.badgeText}`}>
-            {sts.icon} {sts.label}
-          </span>
+    <MorphingPanel activeKey={ticket?.id || 'empty'} variant="fadeOnly">
+      {!ticket ? (
+        <div className="glass-card p-6 flex flex-col items-center justify-center h-[700px] text-center gap-3">
+          <FileText className="w-11 h-11 text-slate-300" />
+          <span className="text-sm text-slate-700 font-semibold">Pilih Tiket Pengaduan</span>
+          <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
+            Klik salah satu tiket di daftar sebelah kiri untuk meninjau rincian pengaduan warga dan memperbarui status tindak lanjut.
+          </p>
         </div>
-        <button
-          onClick={onClose}
-          className="text-xs text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer font-medium"
-        >
-          Tutup
-        </button>
-      </div>
+      ) : (
+        <div className="glass-card p-5 flex flex-col h-[700px] overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-mono text-[#0F4C81] font-bold">{ticket.nomorTiket}</span>
+              <StatusIndicator statusKey={ticket.prioritas}>
+                <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${pri.badgeBg} ${pri.badgeText}`}>
+                  {ticket.prioritas}
+                </span>
+              </StatusIndicator>
+              <StatusIndicator statusKey={ticket.status}>
+                <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded flex items-center gap-0.5 ${sts.badgeBg} ${sts.badgeText}`}>
+                  {sts.icon} {sts.label}
+                </span>
+              </StatusIndicator>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-xs text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 transition-all active:scale-95 cursor-pointer font-medium"
+            >
+              Tutup
+            </button>
+          </div>
 
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto space-y-3.5 py-3 pr-1 custom-scrollbar">
@@ -335,17 +341,19 @@ export function ComplaintDetailPanel({
         {ticket.ringkasanBot && (
           <div className="border border-slate-200 rounded-xl overflow-hidden">
             <button
+              type="button"
               onClick={() => setShowBotSummary(!showBotSummary)}
+              aria-expanded={showBotSummary}
               className="w-full flex items-center justify-between px-3 py-2 bg-slate-50 hover:bg-slate-100 text-left text-[10px] font-bold text-slate-700 transition-colors cursor-pointer"
             >
               <span>Ringkasan AI PURI Lengkap</span>
               {showBotSummary ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             </button>
-            {showBotSummary && (
+            <CollapsibleSection open={showBotSummary}>
               <div className="p-3 bg-white text-[10px] text-slate-700 font-mono whitespace-pre-wrap leading-relaxed max-h-52 overflow-y-auto border-t border-slate-200">
                 {ticket.ringkasanBot}
               </div>
-            )}
+            </CollapsibleSection>
           </div>
         )}
       </div>
@@ -403,15 +411,28 @@ export function ComplaintDetailPanel({
       </div>
 
       {/* MODAL JAWAB & LAMPIRKAN BUKTI PENANGANAN */}
-      {isAnswerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl p-5 space-y-4 text-slate-900 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <AnimatedDialog
+        open={isAnswerModalOpen}
+        onClose={isSubmittingAnswer ? undefined : () => setIsAnswerModalOpen(false)}
+        closeOnBackdrop={!isSubmittingAnswer}
+        closeOnEscape={!isSubmittingAnswer}
+        ariaLabel="Jawab Laporan dan Lampirkan Bukti"
+        zIndexClass="z-50"
+        panelClassName="my-auto w-full max-w-lg"
+      >
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl p-5 space-y-4 text-slate-900 w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-[#2E7D32]" />
                 <h3 className="text-sm font-bold text-slate-900">Jawab Laporan &amp; Lampirkan Bukti</h3>
               </div>
-              <button onClick={() => setIsAnswerModalOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setIsAnswerModalOpen(false)}
+                disabled={isSubmittingAnswer}
+                aria-label="Tutup modal jawaban"
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -511,52 +532,60 @@ export function ComplaintDetailPanel({
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </AnimatedDialog>
 
       {/* LIGHTBOX PREVIEW */}
-      {previewImageUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-xs" onClick={() => setPreviewImageUrl(null)}>
-          <div className="relative max-w-3xl max-h-[85vh] p-2 flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+      <AnimatedDialog
+        open={Boolean(previewImageUrl)}
+        onClose={() => setPreviewImageUrl(null)}
+        ariaLabel="Pratinjau Foto Bukti Lapangan"
+        zIndexClass="z-50"
+        overlayClassName="bg-slate-900/80"
+        panelClassName="relative max-w-3xl max-h-[85vh] p-2 flex flex-col items-center"
+      >
+        {previewImageUrl && (
+          <>
             <img
               src={previewImageUrl}
               alt="Foto Bukti Lapangan"
               className="max-h-[80vh] w-auto rounded-xl object-contain shadow-2xl border border-slate-200"
             />
             <button
+              type="button"
               onClick={() => setPreviewImageUrl(null)}
-              className="absolute -top-3 -right-3 p-2 bg-white border border-slate-200 text-white rounded-full hover:bg-rose-600 hover:text-white transition-colors shadow-lg cursor-pointer"
+              aria-label="Tutup pratinjau foto"
+              className="absolute -top-3 -right-3 p-2 bg-white border border-slate-200 text-slate-700 rounded-full hover:bg-rose-600 hover:text-white transition-colors shadow-lg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
-          </div>
+          </>
+        )}
+      </AnimatedDialog>
+
+      <ForwardToBidangModal
+        isOpen={isForwardModalOpen}
+        onClose={() => setIsForwardModalOpen(false)}
+        onSuccess={() => {}}
+        initialData={{
+          type: ticket.prioritas === 'KRITIS' ? 'DARURAT' : 'PENGADUAN',
+          bidang: (ticket.bidang as BidangPUPR) || 'BINA_MARGA',
+          ticketNumber: ticket.nomorTiket,
+          conversationId: ticket.conversationId,
+          pelaporName: ticket.pelapor,
+          pelaporPhone: ticket.nomorKontak,
+          lokasi: ticket.lokasi,
+          kecamatan: ticket.kecamatan,
+          layanan: ticket.kategori,
+          judul: ticket.judul || '',
+          deskripsi: ticket.deskripsi || ticket.judul || '-',
+          prioritas: ticket.prioritas,
+          langkahPenanganan: ticket.langkahPenanganan,
+          catatanDisposisi: ticket.catatanPetugas
+        }}
+      />
         </div>
       )}
-
-      {isForwardModalOpen && (
-        <ForwardToBidangModal
-          isOpen={isForwardModalOpen}
-          onClose={() => setIsForwardModalOpen(false)}
-          onSuccess={() => {}}
-          initialData={{
-            type: ticket.prioritas === 'KRITIS' ? 'DARURAT' : 'PENGADUAN',
-            bidang: (ticket.bidang as BidangPUPR) || 'BINA_MARGA',
-            ticketNumber: ticket.nomorTiket,
-            conversationId: ticket.conversationId,
-            pelaporName: ticket.pelapor,
-            pelaporPhone: ticket.nomorKontak,
-            lokasi: ticket.lokasi,
-            kecamatan: ticket.kecamatan,
-            layanan: ticket.kategori,
-            judul: ticket.judul || '',
-            deskripsi: ticket.deskripsi || ticket.judul || '-',
-            prioritas: ticket.prioritas,
-            langkahPenanganan: ticket.langkahPenanganan,
-            catatanDisposisi: ticket.catatanPetugas
-          }}
-        />
-      )}
-    </div>
+    </MorphingPanel>
   );
 }
 

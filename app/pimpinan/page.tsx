@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Building2, CheckCircle2, Loader2, ShieldAlert, BarChart3 } from 'lucide-react';
 import { usePimpinanDashboard } from '@/hooks/usePimpinanDashboard';
 import { PimpinanHeader } from '@/components/pimpinan/PimpinanHeader';
@@ -12,6 +13,9 @@ import { PimpinanSimasetPanel } from '@/components/pimpinan/PimpinanSimasetPanel
 import { useSimasetData } from '@/components/command-center/simaset/useSimasetData';
 import type { PimpinanMode } from '@/domain/models';
 import { cn } from '@/lib/utils';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
+import { TRANSITION_PRESETS, resolveTransition } from '@/lib/motion/tokens';
 
 type PimpinanTab = 'eskalasi' | 'kinerja' | 'simaset';
 
@@ -20,6 +24,7 @@ function PimpinanDashboardContent() {
   const router = useRouter();
   const modeParam = searchParams.get('mode') as PimpinanMode | null;
   const [activeTab, setActiveTab] = useState<PimpinanTab>('eskalasi');
+  const { isMinimal } = useMotionPreferences();
 
   const {
     dashboard,
@@ -105,91 +110,107 @@ function PimpinanDashboardContent() {
         onExportCsv={handleExportCsv}
       />
 
-      {feedback && (
-        <div
-          className={cn(
-            'p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3',
-            feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
-          )}
-        >
-          <span className="flex items-center gap-2 font-medium">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-[#2E7D32] shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+      <AnimatePresence initial={false}>
+        {feedback && (
+          <motion.div
+            initial={isMinimal ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            animate={isMinimal ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={resolveTransition(TRANSITION_PRESETS.dropdown, isMinimal)}
+            className={cn(
+              'p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3',
+              feedback.type === 'success'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-rose-50 border-rose-200 text-rose-800'
             )}
-            {feedback.message}
-          </span>
-          <button type="button" onClick={clearFeedback} className="text-[11px] font-semibold underline cursor-pointer">
-            Tutup
-          </button>
-        </div>
-      )}
+          >
+            <span className="flex items-center gap-2 font-medium">
+              {feedback.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 text-[#2E7D32] shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              )}
+              {feedback.message}
+            </span>
+            <button type="button" onClick={clearFeedback} className="text-[11px] font-semibold underline cursor-pointer">
+              Tutup
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <PimpinanExecutiveKpis summary={dashboard.summary} mode={dashboard.mode} />
 
       {/* Focused 3-Tab Navigation */}
       <div className="flex flex-wrap items-center gap-4 border-b border-slate-200">
-        <button
-          type="button"
-          onClick={() => setActiveTab('eskalasi')}
-          className={cn(
-            'inline-flex items-center gap-2 pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer -mb-px',
-            activeTab === 'eskalasi'
-              ? 'border-[#0F4C81] text-[#0F4C81]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          )}
-        >
-          <ShieldAlert className="w-3.5 h-3.5" />
-          <span>Prioritas &amp; Arahan Pimpinan ({dashboard.priorityEscalations.length})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('kinerja')}
-          className={cn(
-            'inline-flex items-center gap-2 pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer -mb-px',
-            activeTab === 'kinerja'
-              ? 'border-[#0F4C81] text-[#0F4C81]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          )}
-        >
-          <BarChart3 className="w-3.5 h-3.5" />
-          <span>Kinerja 7 Bidang &amp; Wilayah</span>
-        </button>
-        <button
-          type="button"
-          data-testid="pimpinan-tab-simaset"
-          onClick={() => setActiveTab('simaset')}
-          className={cn(
-            'inline-flex items-center gap-2 pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer -mb-px',
-            activeTab === 'simaset'
-              ? 'border-[#0F4C81] text-[#0F4C81]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          )}
-        >
-          <Building2 className="w-3.5 h-3.5" />
-          <span>Aset &amp; Pemeliharaan (SIMASET · {simasetData.summary.totalAssets})</span>
-        </button>
+        {(
+          [
+            {
+              id: 'eskalasi',
+              icon: ShieldAlert,
+              label: `Prioritas & Arahan Pimpinan (${dashboard.priorityEscalations.length})`,
+              testId: 'pimpinan-tab-eskalasi',
+            },
+            {
+              id: 'kinerja',
+              icon: BarChart3,
+              label: 'Kinerja 7 Bidang & Wilayah',
+              testId: 'pimpinan-tab-kinerja',
+            },
+            {
+              id: 'simaset',
+              icon: Building2,
+              label: `Aset & Pemeliharaan (SIMASET · ${simasetData.summary.totalAssets})`,
+              testId: 'pimpinan-tab-simaset',
+            },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              data-testid={tab.testId}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                'relative inline-flex items-center gap-2 pb-2.5 text-xs font-semibold transition-colors cursor-pointer',
+                active ? 'text-[#0F4C81]' : 'text-slate-500 hover:text-slate-900'
+              )}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+              {active && (
+                <motion.span
+                  layoutId={isMinimal ? undefined : 'pimpinan-tab-underline'}
+                  transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                  className="absolute bottom-0 inset-x-0 h-0.5 bg-[#0F4C81] rounded-full"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {activeTab === 'eskalasi' ? (
-        <PimpinanEscalationPanel
-          mode={dashboard.mode}
-          escalations={dashboard.priorityEscalations}
-          recentDispositions={dashboard.recentDispositions}
-          isSubmitting={isSubmitting}
-          onSubmitInstruction={sendInstruction}
-        />
-      ) : activeTab === 'kinerja' ? (
-        <PimpinanBidangMatrix
-          rows={dashboard.bidangPerformance}
-          hotspots={dashboard.kecamatanHotspots}
-        />
-      ) : (
-        <PimpinanSimasetPanel summary={simasetData.summary} loading={simasetLoading} />
-      )}
+      <MorphingPanel activeKey={activeTab} variant="fadeUp">
+        {activeTab === 'eskalasi' ? (
+          <PimpinanEscalationPanel
+            mode={dashboard.mode}
+            escalations={dashboard.priorityEscalations}
+            recentDispositions={dashboard.recentDispositions}
+            isSubmitting={isSubmitting}
+            onSubmitInstruction={sendInstruction}
+          />
+        ) : activeTab === 'kinerja' ? (
+          <PimpinanBidangMatrix
+            rows={dashboard.bidangPerformance}
+            hotspots={dashboard.kecamatanHotspots}
+          />
+        ) : (
+          <PimpinanSimasetPanel summary={simasetData.summary} loading={simasetLoading} />
+        )}
+      </MorphingPanel>
     </div>
   );
 }

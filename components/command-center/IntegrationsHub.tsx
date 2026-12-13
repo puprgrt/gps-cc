@@ -2,22 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Bell,
-  CheckCircle2,
   ExternalLink,
   Globe,
   Mail,
-  Map,
   MessageSquare,
   Network,
-  Radio,
   RefreshCw,
   Send,
-  Shield,
-  Users,
-  Wifi,
-  X,
 } from 'lucide-react';
 import type {
   ExternalConnectorConfig,
@@ -33,6 +27,9 @@ import {
   formatNumber,
 } from '@/components/command-center/CommandCenterPrimitives';
 import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
+import { StaggerGroup, StaggerItem, useMotionPreferences } from '@/components/motion';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
+import { ENTRANCE_VARIANTS, TRANSITION_PRESETS } from '@/lib/motion';
 
 interface IntegrationsPayload {
   connectors: ExternalConnectorConfig[];
@@ -40,6 +37,7 @@ interface IntegrationsPayload {
 }
 
 export default function IntegrationsHub() {
+  const { isMinimal } = useMotionPreferences();
   const { data: ccData, refreshing, lastUpdated, reload } = useCommandCenterData({
     refreshIntervalMs: 40000,
   });
@@ -160,36 +158,46 @@ export default function IntegrationsHub() {
     >
       <div className="space-y-4">
         {/* Top Metric Cards */}
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <CcMetricCard
-            label="Konektor Aktif"
-            value={`${connectedCount} / ${connectors.length}`}
-            helper="PUPR-ID, WA Gateway, GIS Pemda, Lintas OPD"
-            tone="blue"
-            icon={<Network size={18} />}
-          />
-          <CcMetricCard
-            label="Rekor Data Tersinkron"
-            value={formatNumber(totalSynced)}
-            helper="Pertukaran data berkala dengan portal eksternal"
-            tone="green"
-            icon={<RefreshCw size={18} />}
-          />
-          <CcMetricCard
-            label="Notifikasi Terkirim"
-            value={formatNumber(notifications.length)}
-            helper="Kanal WhatsApp & email broadcast petugas/warga"
-            tone="gold"
-            icon={<Bell size={18} />}
-          />
-          <CcMetricCard
-            label="Portal Publik Terbuka"
-            value="ONLINE"
-            helper="Lacak tiket & informasi infrastruktur publik"
-            tone="green"
-            icon={<Globe size={18} />}
-          />
-        </div>
+        <StaggerGroup className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StaggerItem>
+            <CcMetricCard
+              label="Konektor Aktif"
+              value={`${connectedCount} / ${connectors.length}`}
+              helper="PUPR-ID, WA Gateway, GIS Pemda, Lintas OPD"
+              tone="blue"
+              icon={<Network size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Rekor Data Tersinkron"
+              value={formatNumber(totalSynced)}
+              numericValue={totalSynced}
+              helper="Pertukaran data berkala dengan portal eksternal"
+              tone="green"
+              icon={<RefreshCw size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Notifikasi Terkirim"
+              value={formatNumber(notifications.length)}
+              numericValue={notifications.length}
+              helper="Kanal WhatsApp & email broadcast petugas/warga"
+              tone="gold"
+              icon={<Bell size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Portal Publik Terbuka"
+              value="ONLINE"
+              helper="Lacak tiket & informasi infrastruktur publik"
+              tone="green"
+              icon={<Globe size={18} />}
+            />
+          </StaggerItem>
+        </StaggerGroup>
 
         {/* Public Portal Banner */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-xs text-[var(--cc-text)]">
@@ -210,26 +218,42 @@ export default function IntegrationsHub() {
             href="/publik"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 font-bold text-white transition hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 font-bold text-white transition hover:bg-emerald-700 active:scale-[0.98]"
           >
             Buka Portal Publik <ExternalLink size={12} />
           </Link>
         </div>
 
-        {errorMsg && (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-red)]"
-          >
-            {errorMsg}
-          </div>
-        )}
+        <AnimatePresence>
+          {errorMsg && (
+            <motion.div
+              key="intg-err"
+              role="alert"
+              variants={isMinimal ? ENTRANCE_VARIANTS.fadeOnly : ENTRANCE_VARIANTS.fadeUp}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={TRANSITION_PRESETS.micro}
+              className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-red)]"
+            >
+              {errorMsg}
+            </motion.div>
+          )}
 
-        {notice && (
-          <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-green)]">
-            {notice}
-          </div>
-        )}
+          {notice && (
+            <motion.div
+              key="intg-notice"
+              variants={isMinimal ? ENTRANCE_VARIANTS.fadeOnly : ENTRANCE_VARIANTS.fadeUp}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={TRANSITION_PRESETS.micro}
+              className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-green)]"
+            >
+              {notice}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* 4 Strategic Connectors Grid */}
         <CcPanel
@@ -240,9 +264,11 @@ export default function IntegrationsHub() {
             {connectors.map((conn) => {
               const isSyncing = syncingKey === conn.key || syncingKey === conn.id;
               return (
-                <div
+                <motion.div
                   key={conn.id}
-                  className="flex flex-col justify-between rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-4 text-xs"
+                  whileHover={isMinimal ? undefined : { y: -2, borderRadius: 16 }}
+                  transition={TRANSITION_PRESETS.hover}
+                  className="flex flex-col justify-between rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-2)] p-4 text-xs transition-shadow hover:shadow-md hover:border-[var(--cc-border-strong)]"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -276,13 +302,13 @@ export default function IntegrationsHub() {
                       disabled={isSyncing}
                       onClick={() => void handleSyncConnector(conn.key)}
                       data-testid={`cc-sync-conn-${conn.key}`}
-                      className="inline-flex items-center gap-1 rounded-md bg-[#0F4C81] px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-[#0B3A63] disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-md bg-[#0F4C81] px-2.5 py-1 text-[11px] font-extrabold text-white transition hover:bg-[#0B3A63] active:scale-[0.98] disabled:opacity-50"
                     >
                       <RefreshCw size={11} className={isSyncing ? 'animate-spin' : ''} />
                       {isSyncing ? 'Sinkron…' : 'Sinkronkan'}
                     </button>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -348,106 +374,111 @@ export default function IntegrationsHub() {
       </div>
 
       {/* Modal Kirim Notifikasi Manual */}
-      {showNotifModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Kirim Notifikasi Manual"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-3 backdrop-blur-sm overflow-y-auto"
+      <AnimatedDialog
+        open={showNotifModal}
+        onClose={() => setShowNotifModal(false)}
+        ariaLabel="Kirim Notifikasi Manual"
+        className="max-w-[480px]"
+        zIndexClassName="z-[1000]"
+      >
+        <form
+          onSubmit={(e) => void handleDispatchNotification(e)}
+          className="my-auto w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl text-[var(--cc-text)]"
         >
-          <form
-            onSubmit={(e) => void handleDispatchNotification(e)}
-            className="my-auto w-full max-w-[480px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
-          >
-            <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div>
               <h3 className="text-base font-extrabold text-[var(--cc-text)]">
                 Kirim Notifikasi Manual
               </h3>
-              <button
-                type="button"
-                onClick={() => setShowNotifModal(false)}
-                className="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
-              >
-                <X size={16} />
-              </button>
+              <p className="text-[11px] text-[var(--cc-text-muted)]">
+                Siarkan pesan WhatsApp Business atau email kedinasan ke warga dan petugas.
+              </p>
             </div>
-            <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2">
-                <label className="font-semibold text-[var(--cc-text-muted)]">
-                  Kanal Transmisi
-                  <select
-                    value={notifChannel}
-                    onChange={(e) => setNotifChannel(e.target.value as any)}
-                    className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
-                  >
-                    <option value="WHATSAPP">WhatsApp Business</option>
-                    <option value="EMAIL">Email Kedinasan</option>
-                  </select>
-                </label>
-                <label className="font-semibold text-[var(--cc-text-muted)]">
-                  Ref Tiket / Aset (Opsional)
-                  <input
-                    value={notifRef}
-                    onChange={(e) => setNotifRef(e.target.value)}
-                    placeholder="TKT-20261210-024"
-                    className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 font-mono text-xs text-[var(--cc-text)] outline-none"
-                  />
-                </label>
-              </div>
-
-              <label className="block font-semibold text-[var(--cc-text-muted)]">
-                Tujuan (No. HP / Email) *
+            <button
+              type="button"
+              onClick={() => setShowNotifModal(false)}
+              aria-label="Tutup modal"
+              className="rounded-lg p-1 text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="space-y-3 text-xs">
+            <div className="grid grid-cols-2 gap-2">
+              <label className="font-semibold text-[var(--cc-text-muted)]">
+                Kanal Transmisi
+                <select
+                  value={notifChannel}
+                  onChange={(e) => setNotifChannel(e.target.value as 'WHATSAPP' | 'EMAIL')}
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
+                >
+                  <option value="WHATSAPP">WhatsApp Business</option>
+                  <option value="EMAIL">Email Kedinasan</option>
+                </select>
+              </label>
+              <label className="font-semibold text-[var(--cc-text-muted)]">
+                Ref Tiket / Aset (Opsional)
                 <input
-                  required
-                  value={notifRecipient}
-                  onChange={(e) => setNotifRecipient(e.target.value)}
-                  placeholder={notifChannel === 'WHATSAPP' ? '0812xxxxxxxx' : 'nama@garutkab.go.id'}
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
-                />
-              </label>
-
-              <label className="block font-semibold text-[var(--cc-text-muted)]">
-                Subjek Notifikasi *
-                <input
-                  required
-                  value={notifSubject}
-                  onChange={(e) => setNotifSubject(e.target.value)}
-                  placeholder="Contoh: Pembaruan Status Penanganan Tiket Pengaduan"
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
-                />
-              </label>
-
-              <label className="block font-semibold text-[var(--cc-text-muted)]">
-                Isi Pesan *
-                <textarea
-                  required
-                  rows={3}
-                  value={notifMessage}
-                  onChange={(e) => setNotifMessage(e.target.value)}
-                  placeholder="Tulis pesan lengkap yang akan dikirim…"
-                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
+                  value={notifRef}
+                  onChange={(e) => setNotifRef(e.target.value)}
+                  placeholder="TKT-20261210-024"
+                  className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 font-mono text-xs text-[var(--cc-text)] outline-none"
                 />
               </label>
             </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowNotifModal(false)}
-                className="rounded-lg border border-[var(--cc-border)] px-3.5 py-2 text-xs font-bold text-[var(--cc-text-muted)]"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={sendingNotif}
-                className="rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] hover:bg-[#D99F00] disabled:opacity-50"
-              >
-                {sendingNotif ? 'Mengirim…' : 'Kirim Notifikasi'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+
+            <label className="block font-semibold text-[var(--cc-text-muted)]">
+              Tujuan (No. HP / Email) *
+              <input
+                required
+                value={notifRecipient}
+                onChange={(e) => setNotifRecipient(e.target.value)}
+                placeholder={notifChannel === 'WHATSAPP' ? '0812xxxxxxxx' : 'nama@garutkab.go.id'}
+                className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
+              />
+            </label>
+
+            <label className="block font-semibold text-[var(--cc-text-muted)]">
+              Subjek Notifikasi *
+              <input
+                required
+                value={notifSubject}
+                onChange={(e) => setNotifSubject(e.target.value)}
+                placeholder="Contoh: Pembaruan Status Penanganan Tiket Pengaduan"
+                className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
+              />
+            </label>
+
+            <label className="block font-semibold text-[var(--cc-text-muted)]">
+              Isi Pesan *
+              <textarea
+                required
+                rows={3}
+                value={notifMessage}
+                onChange={(e) => setNotifMessage(e.target.value)}
+                placeholder="Tulis pesan lengkap yang akan dikirim…"
+                className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
+              />
+            </label>
+          </div>
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowNotifModal(false)}
+              className="rounded-lg border border-[var(--cc-border)] px-3.5 py-2 text-xs font-bold text-[var(--cc-text-muted)] transition hover:bg-[var(--cc-surface-2)]"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={sendingNotif}
+              className="rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00] active:scale-[0.98] disabled:opacity-50"
+            >
+              {sendingNotif ? 'Mengirim…' : 'Kirim Notifikasi'}
+            </button>
+          </div>
+        </form>
+      </AnimatedDialog>
     </CommandCenterShell>
   );
 }

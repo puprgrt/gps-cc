@@ -1,9 +1,12 @@
 'use client';
 
 import React from 'react';
+import { motion } from 'motion/react';
 import { Building2, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
 import type { SimasetDashboardSummary } from '@/domain/simaset';
 import { ASSET_GROUP_META, ASSET_GROUP_ORDER } from '@/lib/simasetCore';
+import { AnimatedNumber, StaggerGroup, StaggerItem, useMotionPreferences } from '@/components/motion';
+import { TRANSITION_PRESETS } from '@/lib/motion';
 
 interface PimpinanSimasetPanelProps {
   summary: SimasetDashboardSummary;
@@ -11,6 +14,7 @@ interface PimpinanSimasetPanelProps {
 }
 
 export function PimpinanSimasetPanel({ summary, loading = false }: PimpinanSimasetPanelProps) {
+  const { isMinimal } = useMotionPreferences();
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-12 gap-3 bg-white/80 rounded-2xl border border-slate-200">
@@ -54,18 +58,18 @@ export function PimpinanSimasetPanel({ summary, loading = false }: PimpinanSimas
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
               <CheckCircle2 className="w-4 h-4" />
-              {goodCount} Kondisi Baik
+              <AnimatedNumber value={goodCount} /> Kondisi Baik
             </span>
             {criticalCount > 0 && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200 animate-pulse">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold border border-rose-300 shadow-xs">
                 <ShieldAlert className="w-4 h-4" />
-                {criticalCount} Kondisi Kritis
+                <AnimatedNumber value={criticalCount} /> Kondisi Kritis
               </span>
             )}
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2">
+        <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2">
           {ASSET_GROUP_ORDER.map((groupKey) => {
             const meta = ASSET_GROUP_META[groupKey];
             const groupTotal = byGroup[groupKey] ?? 0;
@@ -73,35 +77,38 @@ export function PimpinanSimasetPanel({ summary, loading = false }: PimpinanSimas
               (p) => p.asset_group === groupKey && p.condition === 'CRITICAL'
             ).length;
             return (
-              <div
-                key={groupKey}
-                className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold" style={{ color: meta.color }}>
-                    {meta.label}
-                  </span>
-                  <span className="text-xs font-extrabold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                    {groupTotal}
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-600 line-clamp-2">{meta.description}</p>
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 text-xs">
-                  <span className="text-slate-600 font-semibold">Bidang {meta.defaultBidang}</span>
-                  <span
-                    className={
-                      groupCritical > 0
-                        ? 'text-rose-700 font-bold flex items-center gap-1'
-                        : 'text-slate-400 flex items-center gap-1'
-                    }
-                  >
-                    <ShieldAlert className="w-3.5 h-3.5" /> {groupCritical} Kritis
-                  </span>
-                </div>
-              </div>
+              <StaggerItem key={groupKey}>
+                <motion.div
+                  whileHover={isMinimal ? undefined : { y: -2, borderRadius: 16 }}
+                  transition={TRANSITION_PRESETS.hover}
+                  className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3 h-full transition-shadow hover:shadow-md hover:border-slate-300"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold" style={{ color: meta.color }}>
+                      {meta.label}
+                    </span>
+                    <span className="text-xs font-extrabold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 tabular-nums">
+                      <AnimatedNumber value={groupTotal} />
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 line-clamp-2">{meta.description}</p>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 text-xs">
+                    <span className="text-slate-600 font-semibold">Bidang {meta.defaultBidang}</span>
+                    <span
+                      className={
+                        groupCritical > 0
+                          ? 'text-rose-700 font-bold flex items-center gap-1'
+                          : 'text-slate-400 flex items-center gap-1'
+                      }
+                    >
+                      <ShieldAlert className="w-3.5 h-3.5" /> {groupCritical} Kritis
+                    </span>
+                  </div>
+                </motion.div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGroup>
       </div>
 
       {priorityHandling.length > 0 && (

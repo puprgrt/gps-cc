@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { Save, Plus, Trash2, GripVertical, AlertCircle, CheckCircle2, Loader2, Link as LinkIcon, Copy } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { SPMSSurveyService } from '@/services/spmsSurveyService';
 import type { SurveySettings, SurveyQuestion, PersonalDataField } from '@/domain/spms';
+import { TRANSITION_PRESETS } from '@/lib/motion';
 
 export default function SPMSSettingsPage() {
   const [settings, setSettings] = useState<SurveySettings | null>(null);
@@ -181,20 +182,25 @@ export default function SPMSSettingsPage() {
           </button>
         </div>
 
-        {alert && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`p-4 rounded-xl flex items-center gap-3 border ${
-              alert.type === 'success' 
-                ? 'bg-emerald-500/10 border-emerald-500/20 text-[#2E7D32]' 
-                : 'bg-rose-500/10 border-rose-500/20 text-rose-700'
-            }`}
-          >
-            {alert.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
-            <p className="text-sm font-medium">{alert.message}</p>
-          </motion.div>
-        )}
+        <AnimatePresence>
+          {alert && (
+            <motion.div
+              key="spms-settings-alert"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={TRANSITION_PRESETS.micro}
+              className={`p-4 rounded-xl flex items-center gap-3 border ${
+                alert.type === 'success' 
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-[#2E7D32]' 
+                  : 'bg-rose-500/10 border-rose-500/20 text-rose-700'
+              }`}
+            >
+              {alert.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
+              <p className="text-sm font-medium">{alert.message}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Konten Utama */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

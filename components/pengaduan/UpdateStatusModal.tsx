@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Loader2, MessageSquare, Send } from 'lucide-react';
 import type { ComplaintTicket, ComplaintStatus } from '@/domain/models';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
 
 interface UpdateStatusModalProps {
   isOpen: boolean;
@@ -43,8 +44,6 @@ export function UpdateStatusModal({
   const [catatan, setCatatan] = useState('');
   const [notifyCitizen, setNotifyCitizen] = useState(true);
 
-  if (!isOpen || !ticket) return null;
-
   const presets = PRESET_NOTES[targetStatus] || [];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -60,11 +59,22 @@ export function UpdateStatusModal({
         : 'bg-rose-50 text-rose-700 border-rose-200';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
-      <div className="my-auto bg-white max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xl relative">
+    <AnimatedDialog
+      open={Boolean(isOpen && ticket)}
+      onClose={isUpdating ? undefined : onClose}
+      closeOnBackdrop={!isUpdating}
+      closeOnEscape={!isUpdating}
+      ariaLabel="Perbarui Status Penanganan Tiket"
+      zIndexClass="z-50"
+      panelClassName="my-auto w-full max-w-lg"
+    >
+      {ticket && (
+      <div className="bg-white w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xl relative">
         <button
+          type="button"
           onClick={onClose}
           disabled={isUpdating}
+          aria-label="Tutup modal"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -137,14 +147,14 @@ export function UpdateStatusModal({
               type="button"
               onClick={onClose}
               disabled={isUpdating}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 font-semibold rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 font-semibold rounded-lg transition-all active:scale-95 cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isUpdating}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] disabled:opacity-50 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] disabled:opacity-50 text-white text-xs font-bold rounded-lg transition-all active:scale-95 cursor-pointer"
             >
               {isUpdating ? (
                 <>
@@ -159,6 +169,7 @@ export function UpdateStatusModal({
           </div>
         </form>
       </div>
-    </div>
+      )}
+    </AnimatedDialog>
   );
 }

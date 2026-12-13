@@ -1,7 +1,15 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Loader2, MapPin, PencilRuler, Save, X } from 'lucide-react';
+import {
+  ENTRANCE_VARIANTS,
+  TRANSITION_PRESETS,
+  getMinimalVariants,
+  resolveTransition,
+} from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
 import type {
   AssetCondition,
   AssetGeometryType,
@@ -45,6 +53,7 @@ function SimasetAssetFormInner({
   onClose,
   onSaved,
 }: Omit<SimasetAssetFormModalProps, 'open'>) {
+  const { isMinimal } = useMotionPreferences();
   const refPool = references && references.length > 0 ? references : DEFAULT_ASSET_REFERENCES;
 
   const [name, setName] = useState(editingAsset?.name || '');
@@ -93,7 +102,24 @@ function SimasetAssetFormInner({
     [activeGeo]
   );
 
-  if (minimized) return null;
+  useEffect(() => {
+    if (minimized) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [minimized, saving, onClose]);
+
+  const panelVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.scaleFade)
+    : ENTRANCE_VARIANTS.scaleFade;
+  const errorVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
 
   const handleSave = async () => {
     if (!name.trim()) {
@@ -161,12 +187,29 @@ function SimasetAssetFormInner({
   };
 
   return (
-    <div
+    <motion.div
       role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
+      aria-modal={!minimized}
+      aria-hidden={Boolean(minimized)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: minimized ? 0 : 1 }}
+      exit={{ opacity: 0 }}
+      transition={resolveTransition(TRANSITION_PRESETS.modal, isMinimal)}
+      onClick={(e) => {
+        if (!minimized && !saving && e.target === e.currentTarget) onClose();
+      }}
+      className={`fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto ${
+        minimized ? 'pointer-events-none select-none' : ''
+      }`}
     >
-      <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl space-y-4">
+      <motion.div
+        variants={panelVariants}
+        initial="hidden"
+        animate={minimized ? 'exit' : 'visible'}
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl space-y-4"
+      >
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
             <h3 className="text-sm sm:text-base font-bold text-slate-900">
@@ -417,19 +460,28 @@ function SimasetAssetFormInner({
           />
         </div>
 
-        {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              key={error}
+              variants={errorVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-200">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition-transform active:scale-95"
           >
             Batal
           </button>
@@ -437,7 +489,7 @@ function SimasetAssetFormInner({
             type="button"
             disabled={saving}
             onClick={() => void handleSave()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C81] px-4 py-2 text-xs font-bold text-white hover:bg-[#0d3f6d] disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C81] px-4 py-2 text-xs font-bold text-white hover:bg-[#0d3f6d] disabled:opacity-50 cursor-pointer transition-transform active:scale-95"
           >
             {saving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -447,23 +499,26 @@ function SimasetAssetFormInner({
             {saving ? 'Menyimpan…' : 'Simpan Aset'}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
 export function SimasetAssetFormModal(props: SimasetAssetFormModalProps) {
-  if (!props.open) return null;
   return (
-    <SimasetAssetFormInner
-      key={props.editingAsset?.id || 'create'}
-      minimized={props.minimized}
-      editingAsset={props.editingAsset}
-      references={props.references}
-      drawnGeoJson={props.drawnGeoJson}
-      onStartMapDraw={props.onStartMapDraw}
-      onClose={props.onClose}
-      onSaved={props.onSaved}
-    />
+    <AnimatePresence>
+      {props.open && (
+        <SimasetAssetFormInner
+          key={props.editingAsset?.id || 'create'}
+          minimized={props.minimized}
+          editingAsset={props.editingAsset}
+          references={props.references}
+          drawnGeoJson={props.drawnGeoJson}
+          onStartMapDraw={props.onStartMapDraw}
+          onClose={props.onClose}
+          onSaved={props.onSaved}
+        />
+      )}
+    </AnimatePresence>
   );
 }

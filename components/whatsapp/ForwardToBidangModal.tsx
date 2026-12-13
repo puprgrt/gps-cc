@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Send, X, Building2, Phone, ShieldAlert, CheckCircle2, 
-  AlertTriangle, MessageSquare, Loader2, Sparkles, Copy, Check 
+import {
+  Send, X, Phone, CheckCircle2,
+  AlertTriangle, MessageSquare, Loader2, Copy, Check
 } from 'lucide-react';
 import { WhatsAppService } from '@/services/whatsappService';
+import { ENTRANCE_VARIANTS, getMinimalVariants } from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
 import type { BidangPUPR } from '@/domain/aiRouting';
 import type { 
   BidangWhatsAppContact, 
@@ -53,6 +56,7 @@ export function ForwardToBidangModal({
   onSuccess,
   initialData
 }: ForwardToBidangModalProps) {
+  const { isMinimal } = useMotionPreferences();
   const [selectedBidang, setSelectedBidang] = useState<BidangPUPR>(initialData.bidang || 'BINA_MARGA');
   const [catatanDisposisi, setCatatanDisposisi] = useState(initialData.catatanDisposisi || '');
   const [notifyCitizen, setNotifyCitizen] = useState(true);
@@ -63,17 +67,7 @@ export function ForwardToBidangModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      setSelectedBidang(initialData.bidang || 'BINA_MARGA');
-      setCatatanDisposisi(initialData.catatanDisposisi || '');
-      setSendResult(null);
-      setErrorMessage(null);
-      loadBidangSettings();
-    }
-  }, [isOpen, initialData]);
-
-  const loadBidangSettings = async () => {
+  const loadBidangSettings = useCallback(async () => {
     setIsLoadingSettings(true);
     try {
       const res = await WhatsAppService.getBidangContacts();
@@ -85,7 +79,23 @@ export function ForwardToBidangModal({
     } finally {
       setIsLoadingSettings(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => {
+      setSelectedBidang(initialData.bidang || 'BINA_MARGA');
+      setCatatanDisposisi(initialData.catatanDisposisi || '');
+      setSendResult(null);
+      setErrorMessage(null);
+      void loadBidangSettings();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, initialData, loadBidangSettings]);
+
+  const alertVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
 
   const currentContact: BidangWhatsAppContact | undefined = settings?.contacts?.[selectedBidang];
 
@@ -168,16 +178,17 @@ export function ForwardToBidangModal({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 backdrop-blur-sm p-4 overflow-y-auto">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-2xl bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-      >
+    <AnimatedDialog
+      open={isOpen}
+      onClose={isSending ? undefined : onClose}
+      closeOnBackdrop={!isSending}
+      closeOnEscape={!isSending}
+      ariaLabel="Forward Disposisi ke WhatsApp Bidang"
+      zIndexClass="z-50"
+      panelClassName="my-auto w-full max-w-2xl"
+    >
+      <div className="w-full bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5">
@@ -209,30 +220,44 @@ export function ForwardToBidangModal({
         {/* Content Body */}
         <div className="p-6 space-y-4 overflow-y-auto flex-1">
           {/* Success Banner */}
-          {sendResult && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="p-4 rounded-xl bg-emerald-50 border border-emerald-500/40 text-[#2E7D32] text-xs space-y-1.5"
-            >
-              <div className="flex items-center gap-2 font-bold text-[#2E7D32]">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Pesan Berhasil Terkirim ke WhatsApp Bidang!</span>
-              </div>
-              <p className="text-[11px] text-slate-700">
-                Disposisi telah diteruskan ke nomor <strong>+{sendResult.targetWa}</strong> ({sendResult.targetName}).
-                {sendResult.citizenNotified && ' Notifikasi konfirmasi juga telah dikirimkan ke nomor WhatsApp pelapor.'}
-              </p>
-            </motion.div>
-          )}
+          <AnimatePresence>
+            {sendResult && (
+              <motion.div
+                key="send-ok"
+                variants={alertVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="p-4 rounded-xl bg-emerald-50 border border-emerald-500/40 text-[#2E7D32] text-xs space-y-1.5"
+              >
+                <div className="flex items-center gap-2 font-bold text-[#2E7D32]">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Pesan Berhasil Terkirim ke WhatsApp Bidang!</span>
+                </div>
+                <p className="text-[11px] text-slate-700">
+                  Disposisi telah diteruskan ke nomor <strong>+{sendResult.targetWa}</strong> ({sendResult.targetName}).
+                  {sendResult.citizenNotified && ' Notifikasi konfirmasi juga telah dikirimkan ke nomor WhatsApp pelapor.'}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Error Banner */}
-          {errorMessage && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-500/40 text-rose-700 text-xs flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {errorMessage && (
+              <motion.div
+                key={errorMessage}
+                variants={alertVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="p-3 rounded-xl bg-rose-50 border border-rose-500/40 text-rose-700 text-xs flex items-center gap-2"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700" />
+                <span>{errorMessage}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Bidang Selector */}
           <div>
@@ -325,7 +350,7 @@ export function ForwardToBidangModal({
                 <span>{copied ? 'Tersalin' : 'Salin Teks'}</span>
               </button>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#0B141A] border border-slate-200 text-xs font-mono text-slate-800 whitespace-pre-wrap leading-relaxed max-h-52 overflow-y-auto shadow-inner">
+            <div className="p-3.5 rounded-xl bg-[#0B141A] border border-slate-700 text-xs font-mono text-slate-100 whitespace-pre-wrap leading-relaxed max-h-52 overflow-y-auto shadow-inner">
               {generatePreviewText()}
             </div>
           </div>
@@ -359,7 +384,7 @@ export function ForwardToBidangModal({
             type="button"
             disabled={isSending || isLoadingSettings || !currentContact?.nomorWa}
             onClick={handleSendForward}
-            className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-emerald-900/30 cursor-pointer disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 text-white text-xs font-bold rounded-xl transition-all active:scale-95 shadow-md shadow-emerald-900/30 cursor-pointer disabled:cursor-not-allowed"
           >
             {isSending ? (
               <>
@@ -379,7 +404,7 @@ export function ForwardToBidangModal({
             )}
           </button>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </AnimatedDialog>
   );
 }

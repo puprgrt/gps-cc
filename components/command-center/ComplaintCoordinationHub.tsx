@@ -4,10 +4,20 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ENTRANCE_VARIANTS,
+  TRANSITION_PRESETS,
+  getMinimalVariants,
+  resolveTransition,
+} from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { StaggerGroup, StaggerItem } from '@/components/motion/MotionPrimitives';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
 import {
   AlertTriangle,
   Camera,
-  CheckCircle2,
   ClipboardList,
   Clock,
   ExternalLink,
@@ -98,12 +108,20 @@ const COMPLETION_PHOTO_PRESETS = [
 ];
 
 export default function ComplaintCoordinationHub() {
+  const { isMinimal } = useMotionPreferences();
   const searchParams = useSearchParams();
   const initialTicketParam = searchParams.get('ticket') || '';
 
   const { data, error, refreshing, lastUpdated, reload, setError } = useCommandCenterData({
     refreshIntervalMs: 25000,
   });
+
+  const alertVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
+  const bubbleVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.messageBubble)
+    : ENTRANCE_VARIANTS.messageBubble;
 
   const [viewMode, setViewMode] = useState<'queue' | 'map'>('queue');
   const [search, setSearch] = useState('');
@@ -556,36 +574,44 @@ export default function ComplaintCoordinationHub() {
       onRefresh={() => void reload()}
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <CcMetricCard
-            label="Total Pengaduan"
-            value={formatNumber(data.stats.total)}
-            helper={`${formatNumber(filteredIncidents.length)} sesuai filter aktif`}
-            tone="blue"
-            icon={<ClipboardList size={18} />}
-          />
-          <CcMetricCard
-            label="Terlambat SLA"
-            value={formatNumber(overdueCount)}
-            helper={`${formatNumber(data.stats.pending)} menunggu · ${formatNumber(waitingApprovalCount)} tunggu persetujuan`}
-            tone={overdueCount > 0 ? 'red' : 'gold'}
-            icon={<Clock size={18} />}
-          />
-          <CcMetricCard
-            label="Dalam Penanganan"
-            value={formatNumber(data.stats.active)}
-            helper={`${formatNumber(data.stats.didisposisikan)} disposisi · ${formatNumber(data.stats.diproses)} proses`}
-            tone="gold"
-            icon={<MessageSquare size={18} />}
-          />
-          <CcMetricCard
-            label="Klaster Berulang"
-            value={formatNumber(repeatClusters.length)}
-            helper={`Selesai ${data.stats.completionRatePct}% (${formatNumber(data.stats.resolved)} tiket)`}
-            tone="green"
-            icon={<TrendingUp size={18} />}
-          />
-        </div>
+        <StaggerGroup className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StaggerItem>
+            <CcMetricCard
+              label="Total Pengaduan"
+              value={formatNumber(data.stats.total)}
+              helper={`${formatNumber(filteredIncidents.length)} sesuai filter aktif`}
+              tone="blue"
+              icon={<ClipboardList size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Terlambat SLA"
+              value={formatNumber(overdueCount)}
+              helper={`${formatNumber(data.stats.pending)} menunggu · ${formatNumber(waitingApprovalCount)} tunggu persetujuan`}
+              tone={overdueCount > 0 ? 'red' : 'gold'}
+              icon={<Clock size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Dalam Penanganan"
+              value={formatNumber(data.stats.active)}
+              helper={`${formatNumber(data.stats.didisposisikan)} disposisi · ${formatNumber(data.stats.diproses)} proses`}
+              tone="gold"
+              icon={<MessageSquare size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Klaster Berulang"
+              value={formatNumber(repeatClusters.length)}
+              helper={`Selesai ${data.stats.completionRatePct}% (${formatNumber(data.stats.resolved)} tiket)`}
+              tone="green"
+              icon={<TrendingUp size={18} />}
+            />
+          </StaggerItem>
+        </StaggerGroup>
 
         {/* View Switch + SLA Auto Escalation Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] px-4 py-2.5">
@@ -594,25 +620,43 @@ export default function ComplaintCoordinationHub() {
               type="button"
               onClick={() => setViewMode('queue')}
               data-testid="cc-view-queue-btn"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition whitespace-nowrap shrink-0 ${
+              className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'queue'
-                  ? 'bg-[#0F4C81] text-white'
+                  ? 'text-white'
                   : 'text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]'
               }`}
             >
-              <ClipboardList size={14} /> Antrean & Kendali Pekerjaan
+              {viewMode === 'queue' && (
+                <motion.span
+                  layoutId={isMinimal ? undefined : 'cc-complaints-view-pill'}
+                  transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                  className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+                />
+              )}
+              <ClipboardList size={14} className="relative z-10" />
+              <span className="relative z-10">Antrean &amp; Kendali Pekerjaan</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('map')}
               data-testid="cc-view-map-btn"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition whitespace-nowrap shrink-0 ${
+              className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'map'
-                  ? 'bg-[#0F4C81] text-white'
+                  ? 'text-white'
                   : 'text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]'
               }`}
             >
-              <Layers size={14} /> Peta Sebaran & Pengaduan Berulang ({repeatClusters.length})
+              {viewMode === 'map' && (
+                <motion.span
+                  layoutId={isMinimal ? undefined : 'cc-complaints-view-pill'}
+                  transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                  className="absolute inset-0 rounded-lg bg-[#0F4C81]"
+                />
+              )}
+              <Layers size={14} className="relative z-10" />
+              <span className="relative z-10">
+                Peta Sebaran &amp; Pengaduan Berulang ({repeatClusters.length})
+              </span>
             </button>
           </div>
 
@@ -622,7 +666,7 @@ export default function ComplaintCoordinationHub() {
               onClick={() => void handleRunSlaEscalation()}
               disabled={runningEscalation}
               data-testid="cc-run-sla-escalation-btn"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-[#F4B400] transition hover:bg-amber-500/25 disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-[#F4B400] transition hover:bg-amber-500/25 active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <AlertTriangle size={13} />
               <span>{runningEscalation ? 'Memeriksa SLA…' : 'Cek & Eskalasi SLA Otomatis'}</span>
@@ -631,28 +675,45 @@ export default function ComplaintCoordinationHub() {
               type="button"
               onClick={() => setShowCreateModal(true)}
               data-testid="cc-create-ticket-btn"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-3 py-1.5 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00] active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus size={14} /> Tiket Manual
             </button>
           </div>
         </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-red)]"
-          >
-            {error}
-          </div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              key={error}
+              role="alert"
+              variants={alertVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-red)]"
+            >
+              {error}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {actionNotice && (
-          <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-green)]">
-            {actionNotice}
-          </div>
-        )}
+        <AnimatePresence>
+          {actionNotice && (
+            <motion.div
+              key={actionNotice}
+              variants={alertVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-[var(--cc-pupr-green)]"
+            >
+              {actionNotice}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
+        <MorphingPanel activeKey={viewMode} variant="fadeOnly">
         {viewMode === 'map' ? (
           <div className="grid gap-4 xl:grid-cols-12">
             <CcPanel
@@ -893,7 +954,8 @@ export default function ComplaintCoordinationHub() {
             </CcPanel>
 
             {/* Right Detail, SLA, Hierarchical Disposition, Completion Proof & Chat Column */}
-            <div className="space-y-4 xl:col-span-7">
+            <div className="xl:col-span-7">
+              <MorphingPanel activeKey={selectedTicket?.id || 'none'} variant="fadeOnly" className="space-y-4">
               {selectedTicket ? (
                 <>
                   <CcPanel
@@ -1342,8 +1404,11 @@ export default function ComplaintCoordinationHub() {
                         </p>
                         <div className="space-y-1.5">
                           {dispositionChain.map((step) => (
-                            <div
+                            <motion.div
                               key={step.id}
+                              variants={bubbleVariants}
+                              initial="hidden"
+                              animate="visible"
                               className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1357,12 +1422,15 @@ export default function ComplaintCoordinationHub() {
                                 </span>
                               </div>
                               <p className="mt-1 text-[var(--cc-text)]">{step.instruction}</p>
-                            </div>
+                            </motion.div>
                           ))}
                           {dispositionChain.length === 0 &&
                             assignments.slice(0, 4).map((a) => (
-                              <div
+                              <motion.div
                                 key={a.id}
+                                variants={bubbleVariants}
+                                initial="hidden"
+                                animate="visible"
                                 className="rounded-lg border border-[#F4B400]/30 bg-[#F4B400]/10 px-3 py-2 text-xs"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1375,7 +1443,7 @@ export default function ComplaintCoordinationHub() {
                                   </span>
                                 </div>
                                 <p className="mt-1 text-[var(--cc-text)]">{a.instruction}</p>
-                              </div>
+                              </motion.div>
                             ))}
                         </div>
                       </div>
@@ -1388,8 +1456,11 @@ export default function ComplaintCoordinationHub() {
                         </p>
                       ) : messages.length > 0 ? (
                         messages.map((msg) => (
-                          <div
+                          <motion.div
                             key={msg.id}
+                            variants={bubbleVariants}
+                            initial="hidden"
+                            animate="visible"
                             className={`rounded-lg border p-2.5 text-xs ${
                               msg.audience === 'REPORTER'
                                 ? 'border-emerald-500/35 bg-emerald-500/10'
@@ -1415,7 +1486,7 @@ export default function ComplaintCoordinationHub() {
                             <p className="mt-1 whitespace-pre-wrap text-[var(--cc-text-secondary)]">
                               {msg.body}
                             </p>
-                          </div>
+                          </motion.div>
                         ))
                       ) : (
                         <p className="py-6 text-center text-xs text-[var(--cc-text-faint)]">
@@ -1474,22 +1545,25 @@ export default function ComplaintCoordinationHub() {
                   />
                 </CcPanel>
               )}
+              </MorphingPanel>
             </div>
           </div>
         )}
+        </MorphingPanel>
       </div>
 
       {/* Create Ticket Modal */}
-      {showCreateModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Buat Tiket Pengaduan Manual"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto"
-        >
+      <AnimatedDialog
+        open={showCreateModal}
+        onClose={creatingTicket ? undefined : () => setShowCreateModal(false)}
+        closeOnBackdrop={!creatingTicket}
+        closeOnEscape={!creatingTicket}
+        ariaLabel="Buat Tiket Pengaduan Manual"
+        panelClassName="my-auto w-full max-w-[540px]"
+      >
           <form
             onSubmit={(e) => void handleCreateTicket(e)}
-            className="my-auto w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
+            className="w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[var(--cc-text)]">
@@ -1498,8 +1572,9 @@ export default function ComplaintCoordinationHub() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
+                disabled={creatingTicket}
                 aria-label="Tutup form tiket"
-                className="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
+                className="text-[var(--cc-text-muted)] hover:text-[var(--cc-text)] cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1628,21 +1703,21 @@ export default function ComplaintCoordinationHub() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-lg border border-[var(--cc-border)] px-3.5 py-2 text-xs font-bold text-[var(--cc-text-muted)]"
+                disabled={creatingTicket}
+                className="rounded-lg border border-[var(--cc-border)] px-3.5 py-2 text-xs font-bold text-[var(--cc-text-muted)] cursor-pointer transition-transform active:scale-95"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={creatingTicket}
-                className="rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] hover:bg-[#D99F00] disabled:opacity-50"
+                className="rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] hover:bg-[#D99F00] disabled:opacity-50 cursor-pointer transition-transform active:scale-95"
               >
                 {creatingTicket ? 'Menyimpan…' : 'Simpan Tiket'}
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </AnimatedDialog>
     </CommandCenterShell>
   );
 }

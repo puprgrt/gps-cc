@@ -54,6 +54,8 @@ import {
   formatNumber,
 } from '@/components/command-center/CommandCenterPrimitives';
 import { useCommandCenterData } from '@/components/command-center/useCommandCenterData';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
+import { StaggerGroup, StaggerItem } from '@/components/motion';
 
 const InfrastructureLeafletMap = dynamic(
   () => import('@/components/command-center/InfrastructureLeafletMap'),
@@ -329,40 +331,48 @@ export default function PerformanceBudgetHub() {
     >
       <div className="space-y-4">
         {/* Top Metric Cards */}
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <CcMetricCard
-            label="Pagu Anggaran 2026"
-            value={`Rp ${formatNumber(Math.round((overall?.totalPagu ?? 9280000000) / 1000000000))} M`}
-            helper={`Realisasi Rp ${formatNumber(Math.round((overall?.totalFinancialRealized ?? 7280000000) / 1000000000))} M (${overall?.financialPct ?? 78.4}%)`}
-            tone="blue"
-            icon={<DollarSign size={18} />}
-          />
-          <CcMetricCard
-            label="Realisasi Fisik Rata-rata"
-            value={`${overall?.avgRealizedPhysical ?? 82.8}%`}
-            helper={`Target rencana ${overall?.avgTargetPhysical ?? 86.8}%`}
-            tone="green"
-            icon={<Percent size={18} />}
-          />
-          <CcMetricCard
-            label="Deviasi Rencana vs Realisasi"
-            value={`${overall?.physicalDeviationPct ?? -4.0}%`}
-            helper={
-              (overall?.physicalDeviationPct ?? 0) < 0
-                ? 'Keterlambatan fisik rata-rata'
-                : 'Melampaui target rencana'
-            }
-            tone={(overall?.physicalDeviationPct ?? 0) <= -5 ? 'red' : 'gold'}
-            icon={<TrendingDown size={18} />}
-          />
-          <CcMetricCard
-            label="Paket Deviasi Kritis"
-            value={formatNumber(overall?.criticalDeviationPackages ?? 1)}
-            helper={`Dari ${formatNumber(overall?.totalPackages ?? 4)} paket pekerjaan aktif`}
-            tone={Number(overall?.criticalDeviationPackages ?? 0) > 0 ? 'red' : 'green'}
-            icon={<AlertTriangle size={18} />}
-          />
-        </div>
+        <StaggerGroup className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StaggerItem>
+            <CcMetricCard
+              label="Pagu Anggaran 2026"
+              value={`Rp ${formatNumber(Math.round((overall?.totalPagu ?? 9280000000) / 1000000000))} M`}
+              helper={`Realisasi Rp ${formatNumber(Math.round((overall?.totalFinancialRealized ?? 7280000000) / 1000000000))} M (${overall?.financialPct ?? 78.4}%)`}
+              tone="blue"
+              icon={<DollarSign size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Realisasi Fisik Rata-rata"
+              value={`${overall?.avgRealizedPhysical ?? 82.8}%`}
+              helper={`Target rencana ${overall?.avgTargetPhysical ?? 86.8}%`}
+              tone="green"
+              icon={<Percent size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Deviasi Rencana vs Realisasi"
+              value={`${overall?.physicalDeviationPct ?? -4.0}%`}
+              helper={
+                (overall?.physicalDeviationPct ?? 0) < 0
+                  ? 'Keterlambatan fisik rata-rata'
+                  : 'Melampaui target rencana'
+              }
+              tone={(overall?.physicalDeviationPct ?? 0) <= -5 ? 'red' : 'gold'}
+              icon={<TrendingDown size={18} />}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <CcMetricCard
+              label="Paket Deviasi Kritis"
+              value={formatNumber(overall?.criticalDeviationPackages ?? 1)}
+              helper={`Dari ${formatNumber(overall?.totalPackages ?? 4)} paket pekerjaan aktif`}
+              tone={Number(overall?.criticalDeviationPackages ?? 0) > 0 ? 'red' : 'green'}
+              icon={<AlertTriangle size={18} />}
+            />
+          </StaggerItem>
+        </StaggerGroup>
 
         {errorMsg && (
           <div
@@ -721,17 +731,17 @@ export default function PerformanceBudgetHub() {
       </div>
 
       {/* Modal Tambah Rencana Kegiatan */}
-      {showPlanModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Tambah Rencana Kegiatan"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-3 backdrop-blur-sm overflow-y-auto"
+      <AnimatedDialog
+        open={showPlanModal}
+        onClose={() => setShowPlanModal(false)}
+        ariaLabel="Tambah Rencana Kegiatan"
+        className="max-w-[500px]"
+        zIndexClassName="z-[1000]"
+      >
+        <form
+          onSubmit={(e) => void handleCreatePlan(e)}
+          className="my-auto w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
         >
-          <form
-            onSubmit={(e) => void handleCreatePlan(e)}
-            className="my-auto w-full max-w-[500px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
-          >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[var(--cc-text)]">
                 Tambah Rencana Kegiatan DPA/RKA
@@ -817,20 +827,20 @@ export default function PerformanceBudgetHub() {
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </AnimatedDialog>
 
       {/* Modal Update Progres Paket */}
-      {showProgressModal && selectedPkg && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Update Progres Paket Pekerjaan"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-3 backdrop-blur-sm overflow-y-auto"
-        >
+      <AnimatedDialog
+        open={Boolean(showProgressModal && selectedPkg)}
+        onClose={() => setShowProgressModal(false)}
+        ariaLabel="Update Progres Paket Pekerjaan"
+        className="max-w-[480px]"
+        zIndexClassName="z-[1000]"
+      >
+        {selectedPkg && (
           <form
             onSubmit={(e) => void handleUpdatePackageProgress(e)}
-            className="my-auto w-full max-w-[480px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
+            className="my-auto w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <div>
@@ -915,21 +925,21 @@ export default function PerformanceBudgetHub() {
               </button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </AnimatedDialog>
 
       {/* Modal Tambah Dokumen Kontrak / Berita Acara */}
-      {showDocModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Catat Dokumen Kontrak"
-          className="fixed inset-0 z-[1000] grid place-items-center bg-black/70 p-3 backdrop-blur-sm overflow-y-auto"
+      <AnimatedDialog
+        open={showDocModal}
+        onClose={() => setShowDocModal(false)}
+        ariaLabel="Catat Dokumen Kontrak"
+        className="max-w-[480px]"
+        zIndexClassName="z-[1000]"
+      >
+        <form
+          onSubmit={(e) => void handleAddContractDoc(e)}
+          className="my-auto w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
         >
-          <form
-            onSubmit={(e) => void handleAddContractDoc(e)}
-            className="my-auto w-full max-w-[480px] max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--cc-border-strong)] bg-[var(--cc-surface)] p-4 sm:p-5 shadow-2xl"
-          >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[var(--cc-text)]">
                 Arsipkan Dokumen / Berita Acara
@@ -1034,8 +1044,7 @@ export default function PerformanceBudgetHub() {
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </AnimatedDialog>
     </CommandCenterShell>
   );
 }

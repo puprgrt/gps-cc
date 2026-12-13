@@ -1,8 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { X, PlusCircle, Loader2 } from 'lucide-react';
 import type { ComplaintTicket, ComplaintPriority, BidangPUPR } from '@/domain/models';
+import { ENTRANCE_VARIANTS, getMinimalVariants } from '@/lib/motion/tokens';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { AnimatedDialog } from '@/components/ui/animated-dialog';
 
 interface CreateComplaintModalProps {
   isOpen: boolean;
@@ -37,6 +41,7 @@ export function CreateComplaintModal({
   onClose,
   onSubmit,
 }: CreateComplaintModalProps) {
+  const { isMinimal } = useMotionPreferences();
   const [pelapor, setPelapor] = useState('');
   const [nomorKontak, setNomorKontak] = useState('');
   const [lokasi, setLokasi] = useState('');
@@ -49,7 +54,9 @@ export function CreateComplaintModal({
   const [assignedOperator, setAssignedOperator] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
-  if (!isOpen) return null;
+  const errorVariants = isMinimal
+    ? getMinimalVariants(ENTRANCE_VARIANTS.fadeUp)
+    : ENTRANCE_VARIANTS.fadeUp;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,11 +97,21 @@ export function CreateComplaintModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white max-w-2xl w-full p-6 rounded-2xl border border-slate-200 shadow-xl relative max-h-[90vh] overflow-y-auto">
+    <AnimatedDialog
+      open={isOpen}
+      onClose={isSubmitting ? undefined : onClose}
+      closeOnBackdrop={!isSubmitting}
+      closeOnEscape={!isSubmitting}
+      ariaLabel="Catat Pengaduan Warga Baru"
+      zIndexClass="z-50"
+      panelClassName="my-auto w-full max-w-2xl"
+    >
+      <div className="bg-white w-full p-6 rounded-2xl border border-slate-200 shadow-xl relative max-h-[90vh] overflow-y-auto">
         <button
+          type="button"
           onClick={onClose}
           disabled={isSubmitting}
+          aria-label="Tutup modal pengaduan"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -108,11 +125,20 @@ export function CreateComplaintModal({
           Pendaftaran tiket pengaduan manual oleh operator Dinas PUPR Kabupaten Garut.
         </p>
 
-        {formError && (
-          <div className="p-3 mb-4 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
-            {formError}
-          </div>
-        )}
+        <AnimatePresence>
+          {formError && (
+            <motion.div
+              key={formError}
+              variants={errorVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="p-3 mb-4 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700"
+            >
+              {formError}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -272,14 +298,14 @@ export function CreateComplaintModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors cursor-pointer"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-all active:scale-95 cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 px-5 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] disabled:opacity-50 text-white font-bold rounded-lg transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-5 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] disabled:opacity-50 text-white font-bold rounded-lg transition-all active:scale-95 cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -294,6 +320,6 @@ export function CreateComplaintModal({
           </div>
         </form>
       </div>
-    </div>
+    </AnimatedDialog>
   );
 }

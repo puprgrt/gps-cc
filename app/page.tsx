@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import { MetricCard } from '@/components/dashboard/MetricCard';
 import { AIAssistantWidget } from '@/components/dashboard/AIAssistantWidget';
 import {
@@ -38,6 +39,12 @@ import {
 } from 'recharts';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMotionPreferences } from '@/components/motion/MotionProvider';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
+import { StaggerGroup, StaggerItem } from '@/components/motion/MotionPrimitives';
+import { AnimatedCard } from '@/components/ui/animated-card';
+import { MorphingPanel } from '@/components/ui/morphing-panel';
+import { TRANSITION_PRESETS, resolveTransition } from '@/lib/motion/tokens';
 
 const trendData = [
   { name: 'Des 2023', Masuk: 2000, Selesai: 1500 },
@@ -67,6 +74,7 @@ type DashboardTab = 'ringkasan' | 'layanan' | 'wilayah';
 export default function Dashboard() {
   const { metrics, layanan, recentComplaints, isLiveSyncing, lastUpdated, refetch } = useDashboard();
   const [activeTab, setActiveTab] = useState<DashboardTab>('ringkasan');
+  const { isMinimal } = useMotionPreferences();
 
   const getLayananData = (nama: string) => {
     const item = layanan.find((l) => l.nama.toLowerCase() === nama.toLowerCase());
@@ -127,96 +135,106 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Minimalist Focus Tabs (Mengurangi kepadatan 1 layar) */}
+      {/* Minimalist Focus Tabs with shared layoutId indicator */}
       <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('ringkasan')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-            activeTab === 'ringkasan'
-              ? 'border-[#0F4C81] text-[#0F4C81]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4" /> Ringkasan Utama
-        </button>
-        <button
-          onClick={() => setActiveTab('layanan')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-            activeTab === 'layanan'
-              ? 'border-[#0F4C81] text-[#0F4C81]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <Layers className="w-4 h-4" /> 8 Layanan Teknis
-        </button>
-        <button
-          onClick={() => setActiveTab('wilayah')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-            activeTab === 'wilayah'
-              ? 'border-[#0F4C81] text-[#0F4C81]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <BarChart3 className="w-4 h-4" /> Peta Wilayah &amp; Sentimen
-        </button>
+        {(
+          [
+            { id: 'ringkasan', label: 'Ringkasan Utama', icon: LayoutDashboard },
+            { id: 'layanan', label: '8 Layanan Teknis', icon: Layers },
+            { id: 'wilayah', label: 'Peta Wilayah & Sentimen', icon: BarChart3 },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative flex items-center gap-2 px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                isActive ? 'text-[#0F4C81]' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+              {isActive && (
+                <motion.span
+                  layoutId={isMinimal ? undefined : 'dashboard-tab-underline'}
+                  transition={resolveTransition(TRANSITION_PRESETS.morph, isMinimal)}
+                  className="absolute bottom-0 inset-x-0 h-0.5 bg-[#0F4C81] rounded-full"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: RINGKASAN UTAMA (Clean 4 KPIs + 2 Focused Panels) */}
-      {activeTab === 'ringkasan' && (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="glass-card p-5 border-l-4 border-l-[#0F4C81]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Permohonan</span>
-                <Calendar className="w-4 h-4 text-[#0F4C81]" />
-              </div>
-              <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
-                {metrics ? metrics.totalPermohonan.toLocaleString('id-ID') : '0'}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Masuk hari ini: <strong className="text-slate-800">{metrics?.hariIni ?? 0}</strong> berkas
-              </p>
-            </div>
+      <MorphingPanel activeKey={activeTab} variant="fadeUp">
+        {activeTab === 'ringkasan' && (
+          <div className="space-y-5">
+            <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <StaggerItem>
+                <AnimatedCard className="p-5 border-l-4 border-l-[#0F4C81]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Permohonan</span>
+                    <Calendar className="w-4 h-4 text-[#0F4C81]" />
+                  </div>
+                  <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
+                    <AnimatedNumber value={metrics?.totalPermohonan ?? 0} />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Masuk hari ini: <strong className="text-slate-800">{metrics?.hariIni ?? 0}</strong> berkas
+                  </p>
+                </AnimatedCard>
+              </StaggerItem>
 
-            <div className="glass-card p-5 border-l-4 border-l-[#2E7D32]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Penyelesaian SLA</span>
-                <CheckCircle className="w-4 h-4 text-[#2E7D32]" />
-              </div>
-              <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
-                {metrics?.persentasePenyelesaian ?? 0}%
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                <strong className="text-[#2E7D32]">{selesaiCount.toLocaleString('id-ID')}</strong> selesai • {prosesCount.toLocaleString('id-ID')} proses
-              </p>
-            </div>
+              <StaggerItem>
+                <AnimatedCard className="p-5 border-l-4 border-l-[#2E7D32]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Penyelesaian SLA</span>
+                    <CheckCircle className="w-4 h-4 text-[#2E7D32]" />
+                  </div>
+                  <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
+                    <AnimatedNumber value={metrics?.persentasePenyelesaian ?? 0} suffix="%" />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    <strong className="text-[#2E7D32]">{selesaiCount.toLocaleString('id-ID')}</strong> selesai • {prosesCount.toLocaleString('id-ID')} proses
+                  </p>
+                </AnimatedCard>
+              </StaggerItem>
 
-            <div className="glass-card p-5 border-l-4 border-l-[#F4B400]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengaduan Warga</span>
-                <AlertCircle className="w-4 h-4 text-amber-600" />
-              </div>
-              <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
-                {metrics?.totalPengaduan ? metrics.totalPengaduan.toLocaleString('id-ID') : '0'}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Dominan: <strong className="text-slate-800">{metrics?.totalPengaduan ? 'Jalan & Drainase' : 'Belum Ada'}</strong>
-              </p>
-            </div>
+              <StaggerItem>
+                <AnimatedCard className="p-5 border-l-4 border-l-[#F4B400]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengaduan Warga</span>
+                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
+                    <AnimatedNumber value={metrics?.totalPengaduan ?? 0} />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Dominan: <strong className="text-slate-800">{metrics?.totalPengaduan ? 'Jalan & Drainase' : 'Belum Ada'}</strong>
+                  </p>
+                </AnimatedCard>
+              </StaggerItem>
 
-            <div className="glass-card p-5 border-l-4 border-l-sky-600">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">IKM &amp; Respons AI</span>
-                <Clock className="w-4 h-4 text-sky-600" />
-              </div>
-              <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
-                {metrics?.ikm ?? 0}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Aktivitas PURI AI: <strong className="text-[#0F4C81]">{metrics?.aiActivity ?? 0}</strong> respons
-              </p>
-            </div>
-          </div>
+              <StaggerItem>
+                <AnimatedCard className="p-5 border-l-4 border-l-sky-600">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">IKM &amp; Respons AI</span>
+                    <Clock className="w-4 h-4 text-sky-600" />
+                  </div>
+                  <div className="text-3xl font-bold text-slate-900 font-mono mt-2">
+                    <AnimatedNumber value={metrics?.ikm ?? 0} decimals={metrics?.ikm && metrics.ikm % 1 !== 0 ? 1 : 0} />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Aktivitas PURI AI: <strong className="text-[#0F4C81]">{metrics?.aiActivity ?? 0}</strong> respons
+                  </p>
+                </AnimatedCard>
+              </StaggerItem>
+            </StaggerGroup>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Tren Permohonan */}
@@ -311,7 +329,7 @@ export default function Dashboard() {
 
       {/* TAB 2: 8 LAYANAN TEKNIS */}
       {activeTab === 'layanan' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="KRK"
             subtitle="Keterangan Rencana Kota"
@@ -400,7 +418,7 @@ export default function Dashboard() {
             color="bg-teal-600"
             data={[5, 8, 9, 11, 14]}
           />
-        </div>
+        </StaggerGroup>
       )}
 
       {/* TAB 3: PETA WILAYAH & SENTIMEN */}
@@ -500,6 +518,7 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+      </MorphingPanel>
 
       <AIAssistantWidget />
     </div>
