@@ -15,26 +15,43 @@ export class ApiService {
       const liveConversations = convCount ?? 0;
       const liveMessages = msgCount ?? 0;
 
-      // Ambil jumlah pengaduan riil dari API pengaduan
-      let totalPengaduanCount = liveConversations;
+      let totalPengaduanCount = 0;
+      let selesaiCount = 0;
       try {
         const res = await fetch('/api/pengaduan?limit=1');
         if (res.ok) {
           const json = await res.json();
           if (json.stats && typeof json.stats.total === 'number') {
             totalPengaduanCount = json.stats.total;
+            selesaiCount = Number(json.stats.selesai || 0);
           }
         }
       } catch {}
 
+      let realIkm = 0;
+      try {
+        const { data: spmsRow } = await supabase
+          .from('spms_metrics')
+          .select('ikm')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (spmsRow && typeof spmsRow.ikm === 'number') {
+          realIkm = spmsRow.ikm;
+        }
+      } catch {}
+
+      const realCompletionPct =
+        totalPengaduanCount > 0 ? Number(((selesaiCount / totalPengaduanCount) * 100).toFixed(1)) : 0;
+
       return {
-        totalPermohonan: liveConversations,
-        slaKepatuhan: liveConversations > 0 ? 94.5 : 0,
+        totalPermohonan: liveConversations || totalPengaduanCount,
+        slaKepatuhan: realCompletionPct,
         hariIni: liveConversations,
-        bulanIni: liveConversations,
-        tahunIni: liveConversations,
-        persentasePenyelesaian: liveConversations > 0 ? 88.2 : 0,
-        ikm: liveConversations > 0 ? 86.4 : 0,
+        bulanIni: totalPengaduanCount,
+        tahunIni: totalPengaduanCount,
+        persentasePenyelesaian: realCompletionPct,
+        ikm: realIkm,
         totalPengaduan: totalPengaduanCount,
         aiActivity: liveMessages,
       };

@@ -29,13 +29,6 @@ import {
   computeGeometryMetrics,
   validateGeometry,
 } from '@/lib/simasetGeo';
-import {
-  SEED_SIMASET_ASSETS,
-  SEED_SIMASET_DOCUMENTS,
-  SEED_SIMASET_INSPECTIONS,
-  SEED_SIMASET_MAINTENANCE,
-  SEED_SIMASET_WA_REPORTS,
-} from '@/lib/puprSeedData';
 import { assessAssetDamage } from '@/lib/simasetLifecycle';
 
 const STORE_PATH = path.join(process.cwd(), 'server/data/cc_simaset_store.json');
@@ -96,29 +89,8 @@ export function readSimasetLocalStore(): SimasetLocalStore {
   try {
     if (fs.existsSync(STORE_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8')) as Partial<SimasetLocalStore>;
-      const existingAssets = parsed.assets || [];
-      if (existingAssets.length <= 1 && (parsed.inspections || []).length === 0) {
-        const mergedIds = new Set(existingAssets.map((a) => a.id));
-        const seededAssets = [
-          ...existingAssets,
-          ...SEED_SIMASET_ASSETS.filter((a) => !mergedIds.has(a.id)),
-        ];
-        const hydrated: SimasetLocalStore = {
-          assets: seededAssets,
-          references: (parsed.references as AssetReferenceItem[]) || [],
-          components: parsed.components || [],
-          geometry_history: (parsed.geometry_history as SimasetGeometryHistoryRecord[]) || [],
-          inspections: [...SEED_SIMASET_INSPECTIONS, ...(parsed.inspections || [])],
-          documents: [...SEED_SIMASET_DOCUMENTS, ...(parsed.documents || [])],
-          maintenance: [...SEED_SIMASET_MAINTENANCE, ...(parsed.maintenance || [])],
-          responsibilities: parsed.responsibilities || [],
-          wa_reports: [...SEED_SIMASET_WA_REPORTS, ...(parsed.wa_reports || [])],
-        };
-        writeSimasetLocalStore(hydrated);
-        return hydrated;
-      }
       return {
-        assets: existingAssets,
+        assets: parsed.assets || [],
         references: (parsed.references as AssetReferenceItem[]) || [],
         components: parsed.components || [],
         geometry_history: (parsed.geometry_history as SimasetGeometryHistoryRecord[]) || [],
@@ -132,20 +104,7 @@ export function readSimasetLocalStore(): SimasetLocalStore {
   } catch (err) {
     console.warn('[simasetServer] Gagal membaca cc_simaset_store.json:', err);
   }
-  const initialSeed: SimasetLocalStore = {
-    ...EMPTY_STORE,
-    assets: [...SEED_SIMASET_ASSETS],
-    references: [],
-    components: [],
-    geometry_history: [],
-    inspections: [...SEED_SIMASET_INSPECTIONS],
-    documents: [...SEED_SIMASET_DOCUMENTS],
-    maintenance: [...SEED_SIMASET_MAINTENANCE],
-    responsibilities: [],
-    wa_reports: [...SEED_SIMASET_WA_REPORTS],
-  };
-  writeSimasetLocalStore(initialSeed);
-  return initialSeed;
+  return { ...EMPTY_STORE };
 }
 
 export function writeSimasetLocalStore(store: SimasetLocalStore): void {

@@ -1,23 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FileText,
   ShieldCheck,
   AlertTriangle,
-  TrendingUp,
   Clock,
   CheckCircle2,
   Copy,
   Printer,
   X,
   Sparkles,
-  Building2,
-  Share2,
   Check,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
+import type { PSICConversation, PSICReputationIndex } from '@/domain/psic';
 
 interface ExecutiveBriefingModalProps {
   isOpen: boolean;
@@ -26,10 +24,47 @@ interface ExecutiveBriefingModalProps {
 
 export function ExecutiveBriefingModal({ isOpen, onClose }: ExecutiveBriefingModalProps) {
   const [copied, setCopied] = useState(false);
+  const [reputation, setReputation] = useState<PSICReputationIndex | null>(null);
+  const [conversations, setConversations] = useState<PSICConversation[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    fetch('/api/psic/omnichannel')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.data) {
+          if (json.data.reputation) setReputation(json.data.reputation);
+          if (Array.isArray(json.data.conversations)) setConversations(json.data.conversations);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
+  const score = reputation?.score ?? 0;
+  const slaRate = reputation?.slaComplianceRate ?? 0;
+  const totalConv = reputation?.totalConversations ?? conversations.length;
+  const resolvedAi = reputation?.totalResolvedByAI ?? 0;
+  const resolvedOp = reputation?.totalResolvedByOperator ?? 0;
+  const aiRatioPct = totalConv > 0 ? ((resolvedAi / totalConv) * 100).toFixed(1) : '0.0';
+  const topIssues = conversations.slice(0, 3);
+
   const handleCopyWA = () => {
+    const issueLines =
+      topIssues.length > 0
+        ? topIssues
+            .map(
+              (c, idx) =>
+                `${idx + 1}. *[${c.priority}]* ${c.title} (${c.bidang}) - ${c.status}`
+            )
+            .join('\n')
+        : 'Belum ada isu aktif tercatat hari ini.';
+
     const text = `*🏛️ LAPORAN EKSEKUTIF HARIAN PSIC - DINAS PUPR KABUPATEN GARUT*
 *Tanggal:* ${new Date().toLocaleDateString('id-ID', {
       weekday: 'long',
@@ -37,24 +72,18 @@ export function ExecutiveBriefingModal({ isOpen, onClose }: ExecutiveBriefingMod
       month: 'long',
       day: 'numeric',
     })}
-*AI Digital Reputation Index:* 88.5 / 100 (SANGAT BAIK)
-*Kepatuhan SLA Operator:* 96.2%
+*AI Digital Reputation Index:* ${score.toFixed(1)} / 100
+*Kepatuhan SLA Operator:* ${slaRate.toFixed(1)}%
 
-*🚨 TOP 3 ISU INFRASTRUKTUR DARURAT HARI INI:*
-1. *[KRITIS - SLA 2 Jam]* Jembatan Penghubung Cikajang Amblas (Bidang SDA & Bina Marga) - Satgas Dalam Perjalanan
-2. *[TINGGI - SLA 6 Jam]* Jalan Raya Tarogong Depan Bundaran Berlubang (Bidang Bina Marga) - Dalam Jadwal Tambal
-3. *[NORMAL]* Pertanyaan Syarat PBG Rumah Tinggal (Bidang Bangunan) - Diselesaikan AI Bot (99.1% Akurat)
+*🚨 ISU INFRASTRUKTUR TERKINI:*
+${issueLines}
 
-*📊 STATISTIK PELAYANAN OMNICHANNEL (11 KANAL):*
-• Total Percakapan Masuk: 142 Tiket
-• Diselesaikan Otomatis oleh AI: 115 Tiket (81%)
-• Ditangani Operator Bidang: 27 Tiket (19%)
+*📊 STATISTIK PELAYANAN OMNICHANNEL:*
+• Total Percakapan Masuk: ${totalConv} Tiket
+• Diselesaikan Otomatis oleh AI: ${resolvedAi} Tiket (${aiRatioPct}%)
+• Ditangani Operator Bidang: ${resolvedOp} Tiket
 
-*💡 REKOMENDASI TINDAKAN STRATEGIS KADIS:*
-1. Menerbitkan instruksi siaga alat berat di zona selatan (Cikajang-Cisompet) untuk mitigasi curah hujan tinggi.
-2. Mempercepat proses PBG daring dengan integrasi loket MPP Garut.
-
-_Dibuat otomatis oleh PURI Social Intelligence Center (PSIC) SMCC Dinas PUPR Kab. Garut_`;
+_Dihasilkan oleh PURI Social Intelligence Center (PSIC) GPS-CC Dinas PUPR Kab. Garut_`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -118,12 +147,12 @@ _Dibuat otomatis oleh PURI Social Intelligence Center (PSIC) SMCC Dinas PUPR Kab
                 <ShieldCheck className="w-4 h-4 text-[#2E7D32]" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-slate-900">88.5</span>
+                <span className="text-3xl font-extrabold text-slate-900">{score.toFixed(1)}</span>
                 <span className="text-xs text-[#2E7D32] font-semibold">/ 100</span>
               </div>
-              <p className="text-[11px] text-[#2E7D32] mt-2 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Status: SANGAT BAIK (TERPERCAYA)
+              <p className="text-[11px] text-slate-500 mt-2 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2E7D32]" />
+                {score > 0 ? 'Status terhitung dari kanal aktif' : 'Belum ada data indeks hari ini'}
               </p>
             </div>
 
@@ -133,11 +162,11 @@ _Dibuat otomatis oleh PURI Social Intelligence Center (PSIC) SMCC Dinas PUPR Kab
                 <Clock className="w-4 h-4 text-[#0F4C81]" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-slate-900">96.2%</span>
+                <span className="text-3xl font-extrabold text-slate-900">{slaRate.toFixed(1)}%</span>
                 <span className="text-xs text-slate-500">Tepat Waktu</span>
               </div>
               <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mt-3">
-                <div className="bg-blue-500 h-full w-[96.2%]" />
+                <div className="bg-blue-500 h-full" style={{ width: `${Math.min(100, slaRate)}%` }} />
               </div>
             </div>
 
@@ -147,117 +176,54 @@ _Dibuat otomatis oleh PURI Social Intelligence Center (PSIC) SMCC Dinas PUPR Kab
                 <Sparkles className="w-4 h-4 text-purple-700" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-slate-900">81.0%</span>
-                <span className="text-xs text-purple-700">115 dari 142 Tiket</span>
+                <span className="text-3xl font-extrabold text-slate-900">{aiRatioPct}%</span>
+                <span className="text-xs text-purple-700">{resolvedAi} dari {totalConv} Tiket</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-2">
-                Menghemat ±18.5 jam kerja operator bidang
+                Ditangani operator: {resolvedOp} tiket
               </p>
             </div>
           </div>
 
-          {/* Top 3 Isu Darurat Infrastruktur */}
+          {/* Top Isu Darurat Infrastruktur */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-500" />
-              <span>Top 3 Isu Infrastruktur Urgent Hari Ini</span>
+              <span>Isu Infrastruktur Terkini (Data Live Omnichannel)</span>
             </h4>
 
-            <div className="space-y-2">
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-500/30 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge className="bg-rose-500/20 text-rose-700 border-rose-500/30 text-[10px]">
-                      KRITIS (SLA 2 JAM)
-                    </Badge>
-                    <span className="text-xs font-bold text-slate-900">
-                      Jembatan Penghubung Cikajang Amblas
-                    </span>
+            {topIssues.length > 0 ? (
+              <div className="space-y-2">
+                {topIssues.map((issue) => (
+                  <div
+                    key={issue.id}
+                    className="p-3.5 rounded-xl bg-slate-100 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge className="bg-blue-500/20 text-[#0F4C81] border-blue-500/30 text-[10px]">
+                          {issue.priority}
+                        </Badge>
+                        <span className="text-xs font-bold text-slate-900">{issue.title}</span>
+                      </div>
+                      <p className="text-xs text-slate-700">
+                        Kanal: {issue.channelType} • Pelapor: {issue.author?.name || issue.author?.username || '-'}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <Badge className="bg-slate-200 text-slate-700 border-slate-300 text-[10px]">
+                        {issue.bidang}
+                      </Badge>
+                      <p className="text-[10px] text-slate-600 mt-1 font-semibold">{issue.status}</p>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-700">
-                    Banjir bandang memutus akses jalan raya utama. Pelapor: Warga Instagram (@asep_cikajang)
-                  </p>
-                </div>
-                <div className="text-right">
-                  <Badge className="bg-slate-100 text-slate-700 border-slate-200 text-[10px]">
-                    Bidang SDA & Bina Marga
-                  </Badge>
-                  <p className="text-[10px] text-[#2E7D32] mt-1 font-semibold">
-                    Satgas Dalam Perjalanan
-                  </p>
-                </div>
+                ))}
               </div>
-
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-500/30 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">
-                      TINGGI (SLA 6 JAM)
-                    </Badge>
-                    <span className="text-xs font-bold text-slate-900">
-                      Jalan Berlubang Dalam Simpang Lima Tarogong
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-700">
-                    Membahayakan pengendara motor saat hujan. Pelapor: Warga Instagram (@asep_garut99)
-                  </p>
-                </div>
-                <div className="text-right">
-                  <Badge className="bg-slate-100 text-slate-700 border-slate-200 text-[10px]">
-                    Bidang Bina Marga
-                  </Badge>
-                  <p className="text-[10px] text-[#0F4C81] mt-1 font-semibold">
-                    Jadwal Tambal Cepat
-                  </p>
-                </div>
+            ) : (
+              <div className="p-6 rounded-xl bg-slate-100 border border-slate-200 text-center text-xs text-slate-500">
+                Belum ada isu aktif dari kanal media sosial untuk hari ini.
               </div>
-
-              <div className="p-3.5 rounded-xl bg-slate-100 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge className="bg-blue-500/20 text-[#0F4C81] border-blue-500/30 text-[10px]">
-                      NORMAL (SLA 12 JAM)
-                    </Badge>
-                    <span className="text-xs font-bold text-slate-900">
-                      Pertanyaan Persyaratan PBG & SLF Rumah Tinggal
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-700">
-                    Konsultasi izin mendirikan bangunan 2 lantai. Pelapor: Warga WhatsApp (+62812...)
-                  </p>
-                </div>
-                <div className="text-right">
-                  <Badge className="bg-slate-100 text-slate-700 border-slate-200 text-[10px]">
-                    Bidang Bangunan
-                  </Badge>
-                  <p className="text-[10px] text-purple-700 mt-1 font-semibold">
-                    Diselesaikan Otomatis AI (99.1%)
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* AI Strategic Policy Recommendations */}
-          <div className="p-4 rounded-xl bg-white border-t-4 border-t-[#0F4C81] border border-purple-500/30 space-y-3">
-            <h4 className="text-xs font-bold text-purple-700 uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-700" />
-              <span>Rekomendasi Tindakan Strategis Kepala Dinas (AI PURI Insights)</span>
-            </h4>
-            <ul className="space-y-2 text-xs text-slate-800">
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-1.5 shrink-0" />
-                <span>
-                  <strong>Siaga Alat Berat Wilayah Selatan:</strong> Intensitas curah hujan tinggi memicu risiko jembatan dan tebing longsor di Cikajang-Cisompet. Rekomendasi penempatan ekskavator di posko wilayah selatan.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 shrink-0" />
-                <span>
-                  <strong>Edukasi Daring PBG di Media Sosial:</strong> Tingginya pertanyaan terkait PBG (18% dari total tiket) mengindikasikan perlunya infografis alur SIMBG di Instagram dan Facebook PUPR Garut.
-                </span>
-              </li>
-            </ul>
+            )}
           </div>
         </div>
 

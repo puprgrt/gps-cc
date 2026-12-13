@@ -37,7 +37,9 @@ export async function GET(
         namaBangunan: permohonan.bangunan?.nama_bangunan,
         tanggalTerbit: permohonan.created_at,
         tteKadisHash: permohonan.history?.tte_kadis_hash || 'BSrE-PUPR-VERIFIED-LEGAL',
-        downloadLink: `https://drive.google.com/uc?export=download&id=${permohonan.surat_hasil_gdrive_id || 'sample_drive_file'}`,
+        downloadLink: permohonan.surat_hasil_gdrive_id
+          ? `https://drive.google.com/uc?export=download&id=${permohonan.surat_hasil_gdrive_id}`
+          : null,
       },
     });
   } catch (err: unknown) {

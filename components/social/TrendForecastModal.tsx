@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   TrendingUp,
   TrendingDown,
@@ -21,7 +21,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   TrendForecastService,
   type TrendForecastReport,
-  type BidangForecast,
+  type TrendComplaintSample,
 } from '@/services/trendForecastService';
 
 interface TrendForecastModalProps {
@@ -32,37 +32,46 @@ interface TrendForecastModalProps {
 export function TrendForecastModal({ isOpen, onClose }: TrendForecastModalProps) {
   const [period, setPeriod] = useState<7 | 14 | 30>(14);
   const [copied, setCopied] = useState<boolean>(false);
+  const [complaints, setComplaints] = useState<TrendComplaintSample[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    fetch('/api/pengaduan?limit=200')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.success && Array.isArray(json.data)) {
+          setComplaints(json.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const report: TrendForecastReport = TrendForecastService.getForecast(period);
+  const report: TrendForecastReport = TrendForecastService.getForecast(period, complaints);
 
   const handleCopyWA = () => {
-    const text = `*📈 LAPORAN PREDIKSI TREN AI (${report.forecastPeriodDays} HARI KE DEPAN)*
+    const text = `*📈 LAPORAN ANALISIS TREN PENGADUAN (${report.forecastPeriodDays} HARI)*
 *Dinas PUPR Kabupaten Garut - PSIC Command Center*
-*Indeks Risiko Hidrometeorologi:* ${report.weatherRiskIndex} / 100 (SIAGA 1)
-*Prakiraan BMKG:* ${report.weatherCondition}
+*Total Laporan Periode:* ${report.totalPredictedVolume} tiket (${
+      report.changeVsPreviousPeriod >= 0 ? `+${report.changeVsPreviousPeriod}%` : `${report.changeVsPreviousPeriod}%`
+    })
 
-*📊 PROYEKSI LONJAKAN PENGADUAN PUBLIK:*
-• Volume Saat Ini: ±142 tiket/minggu
-• Prediksi Lonjakan: +${report.changeVsPreviousPeriod}% (${report.totalPredictedVolume} tiket)
-
-*🚨 SOROTAN RISIKO BIDANG PUPR:*
+*📊 RINCIAN PER BIDANG PUPR:*
 ${report.bidangForecasts
   .map(
     (b) =>
       `• *[${b.riskLevel}] ${b.bidangLabel}:* ${b.currentWeeklyVolume} -> *${b.predictedWeeklyVolume} tiket (${
         b.changePercentage >= 0 ? `+${b.changePercentage}%` : `${b.changePercentage}%`
-      })*\n  _Pemicu:_ ${b.primaryDriver}`
+      })*\n  _Catatan:_ ${b.primaryDriver}`
   )
   .join('\n\n')}
 
-*💡 REKOMENDASI MITIGASI STRATEGIS KADIS:*
-1. Siaga alat berat ekskavator di posko Cikajang (SDA).
-2. Stok aspal dingin untuk penambalan 2 jam jalur arteri raya (Bina Marga).
-3. Penguatan SIAGA 1 armada tangki air bersih (AMPL).
-
-_Dihasilkan oleh PURI AI Time-Series Forecasting Engine v2.0_`;
+_Dihasilkan oleh GPS-CC Dinas PUPR Garut_`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -156,9 +165,9 @@ _Dihasilkan oleh PURI AI Time-Series Forecasting Engine v2.0_`;
             ))}
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-500/40 text-rose-700 text-xs font-semibold">
-            <CloudRain className="w-4 h-4 text-rose-700 animate-pulse" />
-            <span>Indeks Hidrometeorologi: {report.weatherRiskIndex}/100 (SIAGA 1)</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">
+            <CloudRain className="w-4 h-4 text-slate-500" />
+            <span>{report.weatherCondition}</span>
           </div>
         </div>
 

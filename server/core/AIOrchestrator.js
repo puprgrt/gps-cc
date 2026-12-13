@@ -1854,18 +1854,19 @@ class AIOrchestrator {
     }
 
     const cacheStats = cacheService.getStats();
-    const baseTotal = 1428 + totalReqs + (cacheStats.totalCacheHits || 0);
-    const baseCacheHits = 611 + (cacheStats.totalCacheHits || 0);
-    const baseCloudReqs = 789 + cloudReqs;
-    const baseLocalReqs = 28 + localReqs;
-    const cacheRatio = baseTotal > 0 ? ((baseCacheHits / baseTotal) * 100).toFixed(1) : '42.8';
-    const cloudRatio = baseTotal > 0 ? ((baseCloudReqs / baseTotal) * 100).toFixed(1) : '55.2';
-    const localRatio = baseTotal > 0 ? ((baseLocalReqs / baseTotal) * 100).toFixed(1) : '2.0';
-    const aiEfficiencyRate = baseTotal > 0 ? (((baseCacheHits + baseLocalReqs) / baseTotal) * 100).toFixed(1) : '85.4';
+    const cacheHits = cacheStats.totalCacheHits || 0;
+    const baseTotal = totalReqs + cacheHits;
+    const baseCacheHits = cacheHits;
+    const baseCloudReqs = cloudReqs;
+    const baseLocalReqs = localReqs;
+    const cacheRatio = baseTotal > 0 ? ((baseCacheHits / baseTotal) * 100).toFixed(1) : '0.0';
+    const cloudRatio = baseTotal > 0 ? ((baseCloudReqs / baseTotal) * 100).toFixed(1) : '0.0';
+    const localRatio = baseTotal > 0 ? ((baseLocalReqs / baseTotal) * 100).toFixed(1) : '0.0';
+    const aiEfficiencyRate = baseTotal > 0 ? (((baseCacheHits + baseLocalReqs) / baseTotal) * 100).toFixed(1) : '0.0';
     const totalFallbacks = Object.values(this.metricsMap).reduce((acc, v) => acc + (v.fallbackCount || 0), 0);
-    const fallbackRate = totalReqs > 0 ? ((totalFallbacks / totalReqs) * 100).toFixed(1) : '1.2';
-    const accuracy = totalReqs > 0 ? ((totalSuccess / totalReqs) * 100).toFixed(1) : '96.4';
-    const avgLatency = latencyCount > 0 ? Math.round(totalLatency / latencyCount) : 284;
+    const fallbackRate = totalReqs > 0 ? ((totalFallbacks / totalReqs) * 100).toFixed(1) : '0.0';
+    const accuracy = totalReqs > 0 ? ((totalSuccess / totalReqs) * 100).toFixed(1) : '0.0';
+    const avgLatency = latencyCount > 0 ? Math.round(totalLatency / latencyCount) : 0;
 
     return {
       providers: summary,
@@ -1878,9 +1879,9 @@ class AIOrchestrator {
         cacheRatio,
         cloudRatio,
         localRatio,
-        aiEfficiencyRate: `${aiEfficiencyRate}%`, // PURI Efficiency Target (not anti-limit)
-        fallbackRate: `${fallbackRate}%`, // Point 21: Tingkat fallback
-        accuracy: `${accuracy}%`, // Point 21: Akurasi jawaban
+        aiEfficiencyRate: `${aiEfficiencyRate}%`,
+        fallbackRate: `${fallbackRate}%`,
+        accuracy: `${accuracy}%`,
         avgLatency,
       },
     };

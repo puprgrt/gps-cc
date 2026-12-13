@@ -19,11 +19,6 @@ import { resolveWhatsAppTarget } from '@/lib/whatsappTargetResolver';
 import type { ComplaintTicket } from '@/domain/complaint';
 import type { BidangPUPR } from '@/domain/models';
 import {
-  SEED_CAMERAS,
-  SEED_OFFICER_ACTIVITIES,
-  SEED_OUTAGES,
-} from '@/lib/puprSeedData';
-import {
   canApproveCompletion,
   computeSlaDueAt,
   evaluateTicketSla,
@@ -256,26 +251,6 @@ function buildDefaultIntegrations(): CommandCenterIntegrationRecord[] {
   ];
 }
 
-const DEFAULT_REGISTERED_CAMERAS: CommandCenterCameraRecord[] = [
-  {
-    id: 'cam-shinobi-garut-suci',
-    external_id: 'shinobi-garut-suci',
-    name: 'CCTV Simpang Suci (Shinobi Garut)',
-    provider: 'DISKOMINFO',
-    stream_type: 'MP4',
-    playback_url:
-      'https://shinobi.garutkab.go.id/DiDBfpnNM5aXISsEM5ZD4nrdEC8tav/mp4/garut/suci/s.mp4',
-    address: 'Kawasan Suci / Jl. Raya Garut-Wanaraja',
-    district: 'Karangpawitan',
-    latitude: null,
-    longitude: null,
-    status: 'ONLINE',
-    last_seen_at: '2026-12-11T07:00:00.000Z',
-    last_checked_at: '2026-12-11T07:00:00.000Z',
-    metadata: { source: 'shinobi.garutkab.go.id', format: 'mp4' },
-  },
-];
-
 const DISTRICT_CENTROIDS: Record<string, [number, number]> = {
   'garut kota': [-7.2195, 107.9052],
   'tarogong kidul': [-7.2138, 107.8965],
@@ -313,36 +288,11 @@ function inferDistrictCoords(district?: string | null, seedKey = ''): [number, n
 
 function readLocalOperationalStore(): LocalOperationalStore {
   const store = readJsonFile<Partial<LocalOperationalStore>>(LOCAL_STORE_PATH, {});
-  const existingCameras = Array.isArray(store.cameras) ? store.cameras : [];
-  let cameras = existingCameras;
-  let needsWrite = false;
-  if (existingCameras.length <= 1) {
-    const existingById = new Map(existingCameras.map((c) => [c.id, c]));
-    cameras = SEED_CAMERAS.map((seedCam) => {
-      const prev = existingById.get(seedCam.id);
-      return prev
-        ? {
-            ...seedCam,
-            ...prev,
-            latitude: prev.latitude ?? seedCam.latitude,
-            longitude: prev.longitude ?? seedCam.longitude,
-          }
-        : seedCam;
-    });
-    needsWrite = true;
-  }
-  const outages =
-    Array.isArray(store.outages) && store.outages.length > 0 ? store.outages : [...SEED_OUTAGES];
-  const officer_activities =
-    Array.isArray(store.officer_activities) && store.officer_activities.length > 0
-      ? store.officer_activities
-      : [...SEED_OFFICER_ACTIVITIES];
+  const cameras = Array.isArray(store.cameras) ? store.cameras : [];
+  const outages = Array.isArray(store.outages) ? store.outages : [];
+  const officer_activities = Array.isArray(store.officer_activities) ? store.officer_activities : [];
 
-  if (!Array.isArray(store.outages) || !Array.isArray(store.officer_activities)) {
-    needsWrite = true;
-  }
-
-  const normalized: LocalOperationalStore = {
+  return {
     assets: Array.isArray(store.assets) ? store.assets : [],
     cameras,
     heartbeats: Array.isArray(store.heartbeats) ? store.heartbeats : [],
@@ -356,10 +306,6 @@ function readLocalOperationalStore(): LocalOperationalStore {
     outages,
     officer_activities,
   };
-  if (needsWrite) {
-    writeLocalOperationalStore(normalized);
-  }
-  return normalized;
 }
 
 function writeLocalOperationalStore(store: LocalOperationalStore): void {

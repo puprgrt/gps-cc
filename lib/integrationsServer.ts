@@ -2,11 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import type { CommandCenterActor } from '@/lib/commandCenterServer';
 import { appendAuditEvent } from '@/lib/commandCenterServer';
-import {
-  SEED_EXTERNAL_CONNECTORS,
-  SEED_NOTIFICATIONS,
-  type ExternalConnectorConfig,
-  type NotificationDispatchRecord,
+import type {
+  ExternalConnectorConfig,
+  NotificationDispatchRecord,
 } from '@/lib/puprSeedData';
 import { getBaileysConfig } from '@/lib/uptWorkspaceServer';
 
@@ -22,26 +20,18 @@ export function readIntegrationsStore(): IntegrationsStore {
     if (fs.existsSync(INTEGRATIONS_STORE_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(INTEGRATIONS_STORE_PATH, 'utf8')) as Partial<IntegrationsStore>;
       return {
-        connectors:
-          Array.isArray(parsed.connectors) && parsed.connectors.length > 0
-            ? parsed.connectors
-            : [...SEED_EXTERNAL_CONNECTORS],
-        notifications:
-          Array.isArray(parsed.notifications) && parsed.notifications.length > 0
-            ? parsed.notifications
-            : [...SEED_NOTIFICATIONS],
+        connectors: Array.isArray(parsed.connectors) ? parsed.connectors : [],
+        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
       };
     }
   } catch (err) {
     console.warn('[integrationsServer] Gagal membaca cc_integrations_store.json:', err);
   }
 
-  const seeded: IntegrationsStore = {
-    connectors: [...SEED_EXTERNAL_CONNECTORS],
-    notifications: [...SEED_NOTIFICATIONS],
+  return {
+    connectors: [],
+    notifications: [],
   };
-  writeIntegrationsStore(seeded);
-  return seeded;
 }
 
 export function writeIntegrationsStore(store: IntegrationsStore): void {

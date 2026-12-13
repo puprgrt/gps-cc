@@ -119,10 +119,10 @@ export function MeetingCard({ meeting, onJoin, onCancel, className }: MeetingCar
               {meeting.participantCount} peserta
             </span>
             <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-700">
-              ID: <strong className="text-[#0F4C81]">{meeting.meetingIdDisplay || '849 203 1192'}</strong>
+              ID: <strong className="text-[#0F4C81]">{meeting.meetingIdDisplay || '-'}</strong>
             </span>
             <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-700">
-              Passcode: <strong className="text-[#2E7D32]">{meeting.passcode || '789123'}</strong>
+              Passcode: <strong className="text-[#2E7D32]">{meeting.passcode || '-'}</strong>
             </span>
           </div>
         </div>

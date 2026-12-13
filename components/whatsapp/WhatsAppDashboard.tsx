@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
-import { Area, AreaChart, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import {
   ENTRANCE_VARIANTS,
   TRANSITION_PRESETS,
@@ -249,25 +249,18 @@ export function WhatsAppDashboard() {
     setInternalNoteText('');
   };
 
-  // Analytics Donut Chart Data
-  const donutData = [
-    { name: 'AI', value: 108, color: '#2E7D32' },
-    { name: 'Operator', value: 34, color: '#0F4C81' },
-    { name: 'Belum Dibalas', value: 14, color: '#F6B100' },
-  ];
-
   // Real Analytics Data based on `conversations`
   const totalChatCount = conversations.length;
   const pendingCount = conversations.filter(c => c.status === 'pending').length;
   const aiCount = conversations.filter(c => c.status === 'bot_handling').length;
   const operatorCount = conversations.filter(c => c.status === 'active' || c.status === 'resolved').length;
-  
-  // Keep sparkline visual mock data for now, but update the big numbers
-  const totalChatSpark = [110, 115, 118, 122, 126, 124, 126.5];
-  const pendingSpark = [90, 88, 85, 82, 80, 79, 78];
-  const aiSpark = [650, 700, 740, 780, 810, 830, 856];
-  const operatorSpark = [290, 295, 305, 312, 320, 328, 331];
-  const responseTimeSpark = [3.5, 3.2, 3.0, 2.8, 2.6, 2.5, 2.34];
+
+  const donutData = [
+    { name: 'AI', value: aiCount, color: '#2E7D32' },
+    { name: 'Operator', value: operatorCount, color: '#0F4C81' },
+    { name: 'Belum Dibalas', value: pendingCount, color: '#F6B100' },
+  ];
+  const pctOf = (count: number) => (totalChatCount > 0 ? Math.round((count / totalChatCount) * 100) : 0);
 
   // Render Front QR Gateway when not logged in / not connected
   if (connectionStatus?.status !== 'connected') {
@@ -337,7 +330,7 @@ export function WhatsAppDashboard() {
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span className="text-slate-700 font-mono text-[11px]">
-              {connectionStatus?.phoneNumber || '+62 812-3456-7890'}
+              {connectionStatus?.phoneNumber || 'Belum Terhubung'}
             </span>
             <button
               onClick={() => {
@@ -424,7 +417,7 @@ export function WhatsAppDashboard() {
           <div className="glass-card glass-card-interactive p-4 border border-slate-200 flex items-center justify-between h-full">
             <div>
               <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">RATA-RATA RESPON SLA</div>
-              <div className="text-xl font-extrabold text-[#0F4C81] font-mono mt-0.5">2m 34s</div>
+              <div className="text-xl font-extrabold text-[#0F4C81] font-mono mt-0.5">-</div>
             </div>
             <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
               <Clock className="w-4 h-4" />
@@ -1380,11 +1373,11 @@ export function WhatsAppDashboard() {
                 </div>
 
                 <p className="text-xs text-slate-800 leading-relaxed bg-slate-100 p-2.5 rounded-lg border border-slate-200 font-mono whitespace-pre-line max-h-36 overflow-y-auto">
-                  {activeConversation?.aiSuggestedReply?.text || 'Waalaikumsalam, terima kasih telah menghubungi Dinas PUPR Kabupaten Garut.'}
+                  {activeConversation?.aiSuggestedReply?.text || 'Belum ada draf balasan AI untuk percakapan ini.'}
                 </p>
 
                 <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1">
-                  <span>Confidence Score: <strong className="text-[#2E7D32]">{activeConversation?.aiSuggestedReply?.confidence || 95}%</strong></span>
+                  <span>Confidence Score: <strong className="text-[#2E7D32]">{activeConversation?.aiSuggestedReply?.confidence ?? 0}%</strong></span>
                   <RefreshCw className="w-3 h-3 text-slate-500 cursor-pointer hover:rotate-180 transition-transform" />
                 </div>
               </div>
@@ -1395,32 +1388,34 @@ export function WhatsAppDashboard() {
                 <div className="glass-card p-3.5 rounded-xl border border-slate-200 shadow-card flex flex-col justify-between">
                   <h4 className="text-[11px] font-bold text-slate-900 uppercase tracking-wider mb-2">STATISTIK HARI INI</h4>
                   <div className="h-28 w-full relative flex items-center justify-center min-w-0 min-h-0">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                      <PieChart>
-                        <Pie data={donutData} innerRadius={28} outerRadius={42} paddingAngle={3} dataKey="value" isAnimationActive={!isMinimal}>
-                          {donutData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                      </PieChart>
-                    </ResponsiveContainer>
+                    {totalChatCount > 0 ? (
+                      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+                        <PieChart>
+                          <Pie data={donutData} innerRadius={28} outerRadius={42} paddingAngle={3} dataKey="value" isAnimationActive={!isMinimal}>
+                            {donutData.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={entry.color} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                    ) : null}
                     <div className="absolute text-center">
-                      <span className="text-xs font-bold text-slate-900 block leading-none">156</span>
+                      <span className="text-xs font-bold text-slate-900 block leading-none">{totalChatCount}</span>
                       <span className="text-[8px] text-slate-500">Total Chat</span>
                     </div>
                   </div>
                   <div className="space-y-1 text-[10px] text-slate-700 mt-1">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-600"></span> AI</span>
-                      <span>108 (69%)</span>
+                      <span>{aiCount} ({pctOf(aiCount)}%)</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-600"></span> Operator</span>
-                      <span>34 (22%)</span>
+                      <span>{operatorCount} ({pctOf(operatorCount)}%)</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500"></span> Belum Dibalas</span>
-                      <span>14 (9%)</span>
+                      <span>{pendingCount} ({pctOf(pendingCount)}%)</span>
                     </div>
                   </div>
                 </div>
@@ -1688,58 +1683,4 @@ export function WhatsAppDashboard() {
   );
 }
 
-// Sparkline KPI Subcomponent
-function KpiCard({ 
-  title, 
-  value, 
-  trend, 
-  trendType, 
-  data, 
-  color 
-}: { 
-  title: string; 
-  value: string; 
-  trend: string; 
-  trendType: 'up' | 'down'; 
-  data: number[]; 
-  color: string;
-}) {
-  const chartData = data.map((val, i) => ({ name: i, value: val }));
-  const sanitizedId = title.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
 
-  return (
-    <div className="glass-card p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between shadow-card relative overflow-hidden">
-      <div>
-        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{title}</span>
-        <div className="flex items-baseline justify-between mt-1">
-          <span className="text-xl font-bold text-slate-900 font-mono">{value}</span>
-          <span className={`text-[10px] font-bold flex items-center ${trendType === 'up' ? 'text-[#2E7D32]' : 'text-amber-700'}`}>
-            {trendType === 'up' ? '▲' : '▼'} {trend}
-          </span>
-        </div>
-        <span className="text-[9px] text-slate-500">dari kemarin</span>
-      </div>
-
-      <div className="h-8 mt-2 -mx-2 -mb-2 min-w-0 min-h-0">
-        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-          <AreaChart data={chartData}>
-            <defs>
-              <linearGradient id={`kpi-grad-${sanitizedId}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={color} stopOpacity={0.4}/>
-                <stop offset="95%" stopColor={color} stopOpacity={0}/>
-              </linearGradient>
-            </defs>
-            <Area 
-              type="monotone" 
-              dataKey="value" 
-              stroke={color} 
-              fillOpacity={1} 
-              fill={`url(#kpi-grad-${sanitizedId})`} 
-              strokeWidth={1.5}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
-  );
-}

@@ -106,11 +106,11 @@ export function BidangForwardingTab() {
   // Test Simulator State
   const [simBidang, setSimBidang] = useState<BidangPUPR>('BINA_MARGA');
   const [simType, setSimType] = useState<'PENGADUAN' | 'PERMOHONAN'>('PENGADUAN');
-  const [simTicket, setSimTicket] = useState('TKT-2026-TEST-01');
-  const [simPelapor, setSimPelapor] = useState('Budi Santoso');
-  const [simPhone, setSimPhone] = useState('081234567890');
-  const [simLokasi, setSimLokasi] = useState('Jl. Cimanuk, Tarogong Kidul');
-  const [simDeskripsi, setSimDeskripsi] = useState('Jalan berlubang cukup dalam di dekat jembatan, membahayakan pengendara roda dua.');
+  const [simTicket, setSimTicket] = useState('');
+  const [simPelapor, setSimPelapor] = useState('');
+  const [simPhone, setSimPhone] = useState('');
+  const [simLokasi, setSimLokasi] = useState('');
+  const [simDeskripsi, setSimDeskripsi] = useState('');
   const [simPrioritas, setSimPrioritas] = useState('TINGGI');
   const [isSimulating, setIsSimulating] = useState(false);
   const [simResult, setSimResult] = useState<ForwardDispatchResult | null>(null);
@@ -765,6 +765,7 @@ export function BidangForwardingTab() {
                 type="text"
                 value={simPelapor}
                 onChange={(e) => setSimPelapor(e.target.value)}
+                placeholder="Nama pelapor..."
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-blue-500"
               />
             </div>
@@ -777,6 +778,7 @@ export function BidangForwardingTab() {
                 type="text"
                 value={simPhone}
                 onChange={(e) => setSimPhone(e.target.value)}
+                placeholder="08xxxxxxxxxx"
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-blue-500"
               />
             </div>
@@ -789,6 +791,7 @@ export function BidangForwardingTab() {
                 rows={3}
                 value={simDeskripsi}
                 onChange={(e) => setSimDeskripsi(e.target.value)}
+                placeholder="Tulis rincian aduan untuk uji kirim ke WhatsApp bidang..."
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-blue-500"
               />
             </div>

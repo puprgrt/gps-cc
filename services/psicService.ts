@@ -20,267 +20,19 @@ import type {
 import type { BidangPUPR } from '@/domain/aiRouting';
 
 // ============================================================================
-// SAMPLE FALLBACK DATA (Jika Supabase belum diseed / koneksi offline)
+// EMPTY DEFAULT REPUTATION (Ketika belum ada data di Supabase)
 // ============================================================================
 
-const DEFAULT_CONVERSATIONS: PSICConversation[] = [
-  {
-    id: 'conv-ig-101',
-    channelType: 'instagram',
-    externalId: 'ig_post_001',
-    title: 'Laporan Jalan Berlubang Depan Bundaran Simpang Lima Tarogong',
-    author: {
-      id: 'ig_user_1',
-      name: 'Kang Asep Garut',
-      username: 'asep_garut99',
-      isVerified: false,
-      isInfluencer: true,
-      followersCount: 15400,
-    },
-    bidang: 'BINA_MARGA',
-    intent: 'PENGADUAN',
-    smartLabel: 'Jalan',
-    priority: 'TINGGI',
-    sentiment: 'NEGATIF',
-    emotion: 'MARAH',
-    feedCategory: 'PENGADUAN',
-    confidenceScore: 97.5,
-    status: 'IN_PROGRESS',
-    isSlaBreached: false,
-    location: {
-      kecamatan: 'Tarogong Kidul',
-      desa: 'Sukagalih',
-      addressDetail: 'Jl. Raya Tarogong Simpang Lima dekat Lampu Merah',
-    },
-    lastMessageAt: new Date(Date.now() - 1000 * 60 * 8).toISOString(),
-    createdAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
-    updatedAt: new Date(Date.now() - 1000 * 60 * 8).toISOString(),
-  },
-  {
-    id: 'conv-wa-102',
-    channelType: 'whatsapp',
-    externalId: 'wa_chat_002',
-    title: 'Pertanyaan Syarat Izin PBG & SLF Rumah Tinggal',
-    author: {
-      id: 'wa_user_2',
-      name: 'Hj. Siti Rahma',
-      username: '6281234567890',
-      isVerified: true,
-      isInfluencer: false,
-    },
-    bidang: 'BANGUNAN_GEDUNG',
-    intent: 'PERSYARATAN',
-    smartLabel: 'PBG',
-    priority: 'NORMAL',
-    sentiment: 'POSITIF',
-    emotion: 'SENANG',
-    feedCategory: 'PERTANYAAN',
-    confidenceScore: 99.1,
-    status: 'AI_AUTO_RESOLVED',
-    isSlaBreached: false,
-    location: {
-      kecamatan: 'Garut Kota',
-      desa: 'Regol',
-    },
-    lastMessageAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
-    createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    updatedAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
-  },
-  {
-    id: 'conv-fb-103',
-    channelType: 'facebook',
-    externalId: 'fb_comment_003',
-    title: 'Gorong-gorong Mampet di Samarang Menyebabkan Genangan',
-    author: {
-      id: 'fb_user_3',
-      name: 'Budi Santoso',
-      username: 'budi.santoso.garut',
-      isVerified: false,
-    },
-    bidang: 'SDA',
-    intent: 'PENGADUAN',
-    smartLabel: 'Drainase',
-    priority: 'TINGGI',
-    sentiment: 'NEGATIF',
-    emotion: 'MENDESAK',
-    feedCategory: 'PENGADUAN',
-    confidenceScore: 94.2,
-    status: 'WAITING_OPERATOR',
-    isSlaBreached: false,
-    location: {
-      kecamatan: 'Samarang',
-      desa: 'Samarang',
-      addressDetail: 'Dusun Karangmulya dekat SD Negeri Samarang 1',
-    },
-    lastMessageAt: new Date(Date.now() - 1000 * 60 * 22).toISOString(),
-    createdAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-    updatedAt: new Date(Date.now() - 1000 * 60 * 22).toISOString(),
-  },
-  {
-    id: 'conv-tiktok-104',
-    channelType: 'tiktok',
-    externalId: 'tt_video_004',
-    title: 'Apresiasi Perbaikan Jembatan Gantung Cimanuk yang Cepat',
-    author: {
-      id: 'tt_user_4',
-      name: 'Garut Pride Official',
-      username: 'garut.pride',
-      isVerified: true,
-      isInfluencer: true,
-      followersCount: 89000,
-    },
-    bidang: 'BINA_MARGA',
-    intent: 'APRESIASI',
-    smartLabel: 'Jembatan',
-    priority: 'NORMAL',
-    sentiment: 'POSITIF',
-    emotion: 'TERIMA_KASIH',
-    feedCategory: 'APRESIASI',
-    confidenceScore: 98.8,
-    status: 'RESOLVED',
-    isSlaBreached: false,
-    location: {
-      kecamatan: 'Bayongbong',
-      desa: 'Banyuresmi',
-    },
-    lastMessageAt: new Date(Date.now() - 1000 * 60 * 40).toISOString(),
-    createdAt: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
-    updatedAt: new Date(Date.now() - 1000 * 60 * 40).toISOString(),
-  },
-  {
-    id: 'conv-tw-105',
-    channelType: 'twitter',
-    externalId: 'tw_tweet_005',
-    title: 'Tanya Jadwal Pemeliharaan Jalan Raya Wanaja-Cikajang',
-    author: {
-      id: 'tw_user_5',
-      name: 'Warga Garut Selatan',
-      username: 'warga_garsel',
-      isVerified: false,
-    },
-    bidang: 'BINA_MARGA',
-    intent: 'INFORMASI',
-    smartLabel: 'Jalan',
-    priority: 'NORMAL',
-    sentiment: 'NETRAL',
-    emotion: 'BINGUNG',
-    feedCategory: 'PERTANYAAN',
-    confidenceScore: 92.0,
-    status: 'WAITING_SUPERVISOR_APPROVAL',
-    isSlaBreached: false,
-    location: {
-      kecamatan: 'Cikajang',
-      desa: 'Cikajang',
-    },
-    lastMessageAt: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
-    createdAt: new Date(Date.now() - 1000 * 60 * 200).toISOString(),
-    updatedAt: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
-  },
-];
-
-const DEFAULT_MESSAGES: Record<string, PSICMessage[]> = {
-  'conv-ig-101': [
-    {
-      id: 'msg-101-1',
-      conversationId: 'conv-ig-101',
-      senderType: 'USER',
-      senderName: 'Kang Asep Garut',
-      content: 'Min @puprgarut, jalan di Raya Tarogong dekat Simpang Lima bolong parah. Udah 2 motor jatuh tadi malam. Tolong dong dinas PU segera tindak lanjuti!',
-      attachmentType: 'text',
-      sentiment: 'NEGATIF',
-      emotion: 'MARAH',
-      createdAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
-    },
-    {
-      id: 'msg-101-2',
-      conversationId: 'conv-ig-101',
-      senderType: 'AI_BOT',
-      senderName: 'PURI (AI Bot)',
-      content: 'Hatur nuhun Kang Asep atas laporannya. 🙏\n\nAI PURI telah mencatat pengaduan jalan berlubang di Jl. Raya Tarogong (Simpang Lima) dan meneruskannya ke **Bidang Bina Marga** dengan prioritas **TINGGI** (Tiket: #BM-99812).\n\nTim UPTD Bina Marga wilayah Tarogong akan melakukan pengecekan lapangan hari ini.',
-      attachmentType: 'text',
-      sentiment: 'POSITIF',
-      emotion: 'SENANG',
-      createdAt: new Date(Date.now() - 1000 * 60 * 59).toISOString(),
-    },
-    {
-      id: 'msg-101-3',
-      conversationId: 'conv-ig-101',
-      senderType: 'OPERATOR',
-      senderName: 'Ir. Ahmad (Operator Bina Marga)',
-      content: 'Halo Kang Asep, tim satgas tanggap darurat Bina Marga sedang menuju lokasi Simpang Lima dengan bahan tambal dingin (cold mix). Terima kasih atas kewaspadaannya.',
-      attachmentType: 'text',
-      sentiment: 'POSITIF',
-      emotion: 'SENANG',
-      createdAt: new Date(Date.now() - 1000 * 60 * 8).toISOString(),
-    },
-  ],
-  'conv-wa-102': [
-    {
-      id: 'msg-102-1',
-      conversationId: 'conv-wa-102',
-      senderType: 'USER',
-      senderName: 'Hj. Siti Rahma',
-      content: 'Assalamu alaikum min, mau tanya kalau dokumen SLF (Sertifikat Laik Fungsi) ruko 2 lantai apa saja syarat yang harus diupload ke SIMBG?',
-      attachmentType: 'text',
-      sentiment: 'POSITIF',
-      emotion: 'SENANG',
-      createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    },
-    {
-      id: 'msg-102-2',
-      conversationId: 'conv-wa-102',
-      senderType: 'AI_BOT',
-      senderName: 'PURI (AI Bot)',
-      content: 'Wa alaikum salam Hj. Siti Rahma. 😊\n\nUntuk pengurusan **SLF Ruko 2 Lantai** via SIMBG, berikut syarat dokumen yang diperlukan (Sesuai Perda PUPR Garut):\n1. Bukti kepemilikan tanah & IMB/PBG asal.\n2. Gambar as-built drawing arsitektur & struktur.\n3. Laporan kajian teknis keandalan bangunan dari pengkaji teknis/konsultan bersertifikat.\n4. Sertifikat SLO instalasi listrik & damkar.\n\nJika butuh pendampingan langsung, Ibu dapat menjadwalkan **PURI Meet** dengan tim Bidang Bangunan.',
-      attachmentType: 'text',
-      sentiment: 'POSITIF',
-      emotion: 'SENANG',
-      createdAt: new Date(Date.now() - 1000 * 60 * 44).toISOString(),
-    },
-  ],
-};
-
-const DEFAULT_ISSUES: PSICIssue[] = [
-  {
-    id: 'issue-001',
-    title: 'Lubang Jalan Raya Tarogong - Simpang Lima',
-    keyword: 'Jalan Rusak',
-    bidang: 'BINA_MARGA',
-    totalMentions: 68,
-    timeWindowHours: 24,
-    sentimentTrend: 'NEGATIF',
-    isCrisisAlert: false,
-    affectedKecamatan: ['Tarogong Kidul', 'Tarogong Kaler'],
-    status: 'INVESTIGATING',
-    createdAt: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'issue-002',
-    title: 'Genangan Air Drainase Simpang Samarang Pasca Hujan',
-    keyword: 'Banjir / Drainase',
-    bidang: 'SDA',
-    totalMentions: 42,
-    timeWindowHours: 12,
-    sentimentTrend: 'NEGATIF',
-    isCrisisAlert: false,
-    affectedKecamatan: ['Samarang', 'Bayongbong'],
-    status: 'MONITORING',
-    createdAt: new Date(Date.now() - 1000 * 60 * 300).toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
-
-const DEFAULT_REPUTATION: PSICReputationIndex = {
-  id: 'rep-today',
-  score: 88.5,
-  positivePercentage: 78.0,
-  neutralPercentage: 14.0,
-  negativePercentage: 8.0,
-  slaComplianceRate: 96.2,
-  totalConversations: 142,
-  totalResolvedByAI: 115,
-  totalResolvedByOperator: 27,
+const EMPTY_REPUTATION: PSICReputationIndex = {
+  id: 'rep-empty',
+  score: 0,
+  positivePercentage: 0,
+  neutralPercentage: 0,
+  negativePercentage: 0,
+  slaComplianceRate: 0,
+  totalConversations: 0,
+  totalResolvedByAI: 0,
+  totalResolvedByOperator: 0,
   periodDate: new Date().toISOString().split('T')[0],
   createdAt: new Date().toISOString(),
 };
@@ -314,8 +66,7 @@ export class PSICService {
 
       const { data, error } = await query;
       if (error || !data || data.length === 0) {
-        // Fallback ke sampel rich data
-        return this.filterDefaultConversations(filters);
+        return [];
       }
 
       return data.map((item: any) => ({
@@ -339,7 +90,7 @@ export class PSICService {
         sentiment: item.sentiment,
         emotion: item.emotion,
         feedCategory: item.feed_category,
-        confidenceScore: Number(item.confidence_score || 95),
+        confidenceScore: Number(item.confidence_score || 0),
         status: item.status,
         slaDeadline: item.sla_deadline,
         isSlaBreached: Boolean(item.is_sla_breached),
@@ -353,23 +104,9 @@ export class PSICService {
         updatedAt: item.updated_at,
       }));
     } catch (e) {
-      console.warn('Supabase fetchConversations error, using default fallback:', e);
-      return this.filterDefaultConversations(filters);
+      console.warn('Supabase fetchConversations error:', e);
+      return [];
     }
-  }
-
-  private static filterDefaultConversations(filters?: {
-    channelType?: string;
-    bidang?: string;
-  }): PSICConversation[] {
-    let result = [...DEFAULT_CONVERSATIONS];
-    if (filters?.channelType && filters.channelType !== 'ALL') {
-      result = result.filter((c) => c.channelType === filters.channelType);
-    }
-    if (filters?.bidang && filters.bidang !== 'ALL') {
-      result = result.filter((c) => c.bidang === filters.bidang);
-    }
-    return result;
   }
 
   /**
@@ -384,7 +121,7 @@ export class PSICService {
         .order('created_at', { ascending: true });
 
       if (error || !data || data.length === 0) {
-        return DEFAULT_MESSAGES[conversationId] || [];
+        return [];
       }
 
       return data.map((item: any) => ({
@@ -403,7 +140,7 @@ export class PSICService {
         createdAt: item.created_at,
       }));
     } catch {
-      return DEFAULT_MESSAGES[conversationId] || [];
+      return [];
     }
   }
 
@@ -418,7 +155,7 @@ export class PSICService {
         .order('total_mentions', { ascending: false });
 
       if (error || !data || data.length === 0) {
-        return DEFAULT_ISSUES;
+        return [];
       }
 
       return data.map((item: any) => ({
@@ -436,7 +173,7 @@ export class PSICService {
         updatedAt: item.updated_at,
       }));
     } catch {
-      return DEFAULT_ISSUES;
+      return [];
     }
   }
 
@@ -453,7 +190,7 @@ export class PSICService {
         .single();
 
       if (error || !data) {
-        return DEFAULT_REPUTATION;
+        return EMPTY_REPUTATION;
       }
 
       return {
@@ -470,7 +207,7 @@ export class PSICService {
         createdAt: data.created_at,
       };
     } catch {
-      return DEFAULT_REPUTATION;
+      return EMPTY_REPUTATION;
     }
   }
 }

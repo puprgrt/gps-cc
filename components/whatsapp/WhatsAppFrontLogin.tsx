@@ -30,7 +30,7 @@ export function WhatsAppFrontLogin({
   logs
 }: WhatsAppFrontLoginProps) {
   const [countdown, setCountdown] = useState(45);
-  const [phoneNumberInput, setPhoneNumberInput] = useState('+62 812-3456-7890');
+  const [phoneNumberInput, setPhoneNumberInput] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 

@@ -20,7 +20,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
     disconnect 
   } = useWhatsAppStore();
 
-  const [phoneInput, setPhoneInput] = useState('+62 812-3456-7890');
+  const [phoneInput, setPhoneInput] = useState('');
   const [copied, setCopied] = useState(false);
   const [countdown, setCountdown] = useState(45);
   const [isRefreshing, setIsRefreshing] = useState(false);

@@ -101,12 +101,6 @@ const DISPOSITION_TIERS: Array<{ value: DispositionTier; label: string }> = [
   { value: 'TIM_LAPANGAN', label: 'Tim Reaksi Cepat Lapangan' },
 ];
 
-const COMPLETION_PHOTO_PRESETS = [
-  { label: 'Foto Perbaikan Lapangan Garut', url: '/simaset-uploads/proof-completion-garut.svg' },
-  { label: 'Foto Pengaspalan Ruas Jalan', url: '/simaset-uploads/after-jalan-cikajang.svg' },
-  { label: 'Foto Normalisasi Irigasi/Bendung', url: '/simaset-uploads/after-bendung-copong.svg' },
-];
-
 export default function ComplaintCoordinationHub() {
   const { isMinimal } = useMotionPreferences();
   const searchParams = useSearchParams();
@@ -157,9 +151,9 @@ export default function ComplaintCoordinationHub() {
   const [savingDisposition, setSavingDisposition] = useState(false);
 
   // Completion proof & Official approval
-  const [proofPhotoUrl, setProofPhotoUrl] = useState(COMPLETION_PHOTO_PRESETS[0].url);
-  const [proofLat, setProofLat] = useState('-7.2145');
-  const [proofLng, setProofLng] = useState('107.9062');
+  const [proofPhotoUrl, setProofPhotoUrl] = useState('');
+  const [proofLat, setProofLat] = useState('');
+  const [proofLng, setProofLng] = useState('');
   const [proofNotes, setProofNotes] = useState('');
   const [submittingProof, setSubmittingProof] = useState(false);
 
@@ -1243,30 +1237,15 @@ export default function ComplaintCoordinationHub() {
                         </div>
 
                         <label className="block text-[11px] font-semibold text-[var(--cc-text-muted)]">
-                          Pilih Preset / URL Foto Lapangan *
-                          <select
-                            value={COMPLETION_PHOTO_PRESETS.some((p) => p.url === proofPhotoUrl) ? proofPhotoUrl : 'custom'}
-                            onChange={(e) => {
-                              if (e.target.value !== 'custom') setProofPhotoUrl(e.target.value);
-                            }}
-                            className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2.5 py-1.5 text-xs text-[var(--cc-text)] outline-none"
-                          >
-                            {COMPLETION_PHOTO_PRESETS.map((p) => (
-                              <option key={p.url} value={p.url}>
-                                {p.label}
-                              </option>
-                            ))}
-                            <option value="custom">URL Foto Kustom</option>
-                          </select>
+                          URL Foto Lapangan *
+                          <input
+                            required
+                            value={proofPhotoUrl}
+                            onChange={(e) => setProofPhotoUrl(e.target.value)}
+                            placeholder="https://... atau URL foto bukti penyelesaian"
+                            className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--cc-text)] outline-none"
+                          />
                         </label>
-
-                        <input
-                          required
-                          value={proofPhotoUrl}
-                          onChange={(e) => setProofPhotoUrl(e.target.value)}
-                          placeholder="/simaset-uploads/proof-completion-garut.svg"
-                          className="w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--cc-text)] outline-none"
-                        />
 
                         <div className="grid grid-cols-2 gap-2">
                           <label className="text-[11px] font-semibold text-[var(--cc-text-muted)]">
@@ -1275,6 +1254,7 @@ export default function ComplaintCoordinationHub() {
                               type="number"
                               step="any"
                               required
+                              placeholder="-7.xxxx"
                               value={proofLat}
                               onChange={(e) => setProofLat(e.target.value)}
                               className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--cc-text)] outline-none"
@@ -1286,6 +1266,7 @@ export default function ComplaintCoordinationHub() {
                               type="number"
                               step="any"
                               required
+                              placeholder="107.xxxx"
                               value={proofLng}
                               onChange={(e) => setProofLng(e.target.value)}
                               className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--cc-text)] outline-none"

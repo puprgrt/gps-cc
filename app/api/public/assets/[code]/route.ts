@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSimasetAssetDetail, readSimasetLocalStore } from '@/lib/simasetServer';
 import { buildPermanentAssetDossier } from '@/lib/simasetLifecycle';
-import { SEED_WORK_PACKAGES } from '@/lib/puprSeedData';
+import { readPerformanceBudgetStore } from '@/lib/performanceBudgetServer';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +34,8 @@ export async function GET(
     waReports,
   });
 
-  const publicPackages = SEED_WORK_PACKAGES.filter(
+  const budgetStore = readPerformanceBudgetStore();
+  const publicPackages = budgetStore.packages.filter(
     (pkg) =>
       (pkg.asset_id === asset.id || pkg.asset_code === asset.asset_code) &&
       pkg.is_public_publishable !== false

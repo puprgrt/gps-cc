@@ -69,8 +69,8 @@ export const useSPMS = create<SPMSStore>((set, get) => ({
       if (metrics) {
         sss = {
           ...SPMSService.calculateSmartServiceScore(metrics),
-          previousScore: 82.5, // Mock previous score
-          trend: 5.4,          // Mock trend
+          previousScore: 0,
+          trend: 0,
           calculatedAt: new Date().toISOString()
         };
       }

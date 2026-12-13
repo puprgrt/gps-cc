@@ -563,8 +563,8 @@ export class PuriMeetService {
       minute: '2-digit',
     });
 
-    const meetingId = meeting.meetingIdDisplay || '849 203 1192';
-    const passcode = meeting.passcode || '789123';
+    const meetingId = meeting.meetingIdDisplay || '-';
+    const passcode = meeting.passcode || '-';
 
     return `*PEMERINTAH KABUPATEN GARUT*
 *DINAS PEKERJAAN UMUM DAN PENATAAN RUANG*

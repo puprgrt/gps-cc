@@ -43,11 +43,8 @@ export default function SocialMediaCommandCenter() {
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#2E7D32] text-[10px] font-bold">
             <Radio className="w-3 h-3" /> PSIC LIVE
           </span>
-          <span className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold uppercase">
-            Darurat SLA 2 Jam
-          </span>
           <span className="text-xs font-semibold text-slate-800">
-            Pantauan Jembatan Penghubung Cikajang (Bidang SDA &amp; Bina Marga)
+            Pemantauan Kanal Publik &amp; Respon Pengaduan Dinas PUPR Kabupaten Garut
           </span>
         </div>
 

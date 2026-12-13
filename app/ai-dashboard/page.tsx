@@ -66,16 +66,26 @@ export default function AIOrchestratorDashboard() {
   const [activeTab, setActiveTab] = useState<string>('health');
   const [isLoadingHealth, setIsLoadingHealth] = useState<boolean>(false);
   const [healthList, setHealthList] = useState<AIProviderHealthStatus[]>([]);
-  const [realMetrics, setRealMetrics] = useState<any>({
-    totalRequests: 1428,
-    cacheHits: 611,
-    cloudRequests: 789,
-    localRequests: 28,
-    cacheRatio: '42.8',
-    cloudRatio: '55.2',
-    localRatio: '2.0',
-    accuracy: '96.4',
-    avgLatency: 284,
+  const [realMetrics, setRealMetrics] = useState<{
+    totalRequests: number;
+    cacheHits: number;
+    cloudRequests: number;
+    localRequests: number;
+    cacheRatio: string;
+    cloudRatio: string;
+    localRatio: string;
+    accuracy: string;
+    avgLatency: number;
+  }>({
+    totalRequests: 0,
+    cacheHits: 0,
+    cloudRequests: 0,
+    localRequests: 0,
+    cacheRatio: '0.0',
+    cloudRatio: '0.0',
+    localRatio: '0.0',
+    accuracy: '0.0',
+    avgLatency: 0,
   });
 
   // Comprehensive AI Settings state
@@ -89,7 +99,7 @@ export default function AIOrchestratorDashboard() {
   const [settingsSuccessMsg, setSettingsSuccessMsg] = useState<string | null>(null);
   
   // Simulator state
-  const [simInput, setSimInput] = useState<string>('Jalan menuju Kampung Cisarua rusak berat dan berlubang');
+  const [simInput, setSimInput] = useState<string>('');
   const [isSimulating, setIsSimulating] = useState<boolean>(false);
   const [simResult, setSimResult] = useState<AIOrchestratorResponse | null>(null);
   const [simError, setSimError] = useState<string | null>(null);
@@ -104,7 +114,7 @@ export default function AIOrchestratorDashboard() {
       icon: <Cpu className="h-5 w-5 text-[#0F4C81]" />,
       freeTier: 'Ya (Konteks Sangat Panjang)',
       defaultStatus: aiSettings.GEMINI?.isActive === false ? 'offline' : 'healthy',
-      defaultLatency: 380,
+      defaultLatency: 0,
     },
     {
       id: 'NVIDIA',
@@ -114,7 +124,7 @@ export default function AIOrchestratorDashboard() {
       icon: <Sparkles className="h-5 w-5 text-[#2E7D32]" />,
       freeTier: 'NVIDIA NIM API Cloud (High Throughput)',
       defaultStatus: aiSettings.NVIDIA?.isActive === false ? 'offline' : 'healthy',
-      defaultLatency: 420,
+      defaultLatency: 0,
     },
     {
       id: 'KIMI',
@@ -124,7 +134,7 @@ export default function AIOrchestratorDashboard() {
       icon: <Code2 className="h-5 w-5 text-purple-700" />,
       freeTier: 'Ya (Kapasitas Tinggi & Penalaran)',
       defaultStatus: aiSettings.KIMI?.isActive === false ? 'offline' : 'healthy',
-      defaultLatency: 450,
+      defaultLatency: 0,
     },
     {
       id: 'LOCAL',
@@ -134,7 +144,7 @@ export default function AIOrchestratorDashboard() {
       icon: <Server className="h-5 w-5 text-teal-700" />,
       freeTier: '100% Open Weight (Zero Cloud Cost)',
       defaultStatus: aiSettings.LOCAL?.isActive === false ? 'offline' : 'healthy',
-      defaultLatency: 85,
+      defaultLatency: 0,
     },
     {
       id: 'CACHE',
@@ -144,7 +154,7 @@ export default function AIOrchestratorDashboard() {
       icon: <Database className="h-5 w-5 text-amber-700" />,
       freeTier: '0 Token AI (< 5ms Latency)',
       defaultStatus: 'healthy',
-      defaultLatency: 3,
+      defaultLatency: 0,
     },
   ];
 
@@ -256,9 +266,10 @@ export default function AIOrchestratorDashboard() {
     }
   };
 
-  const getProviderLatency = (id: string, defaultVal: number) => {
+  const getProviderLatency = (id: string, _defaultVal: number) => {
     const found = healthList.find((h) => h.provider === id);
-    return found ? `${found.latencyMs} ms` : `${defaultVal} ms`;
+    if (found) return `${found.latencyMs} ms`;
+    return id === 'CACHE' ? '< 5 ms' : 'Belum dicek';
   };
 
   const getProviderStatusBadge = (id: string) => {
@@ -366,12 +377,14 @@ export default function AIOrchestratorDashboard() {
               <MessageSquare className="h-4 w-4 text-[#0F4C81]" />
             </CardDescription>
             <CardTitle className="text-2xl font-bold text-slate-900">
-              {Number(realMetrics.totalRequests || 1428).toLocaleString()}
+              {Number(realMetrics.totalRequests ?? 0).toLocaleString()}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-[#2E7D32] font-medium">
-              +18.4% bulan ini • Terdistribusi otomatis
+              {Number(realMetrics.totalRequests ?? 0) > 0
+                ? 'Terdistribusi otomatis lintas engine'
+                : 'Belum ada permintaan AI pada sesi ini'}
             </p>
           </CardContent>
         </Card>
@@ -383,12 +396,12 @@ export default function AIOrchestratorDashboard() {
               <Database className="h-4 w-4 text-amber-700" />
             </CardDescription>
             <CardTitle className="text-2xl font-bold text-amber-700">
-              {realMetrics.cacheRatio || '42.8'}%
+              {String(realMetrics.cacheRatio ?? '0.0').replace(/%$/, '')}%
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-slate-500">
-              {Number(realMetrics.cacheHits || 611).toLocaleString()} FAQ dijawab langsung (<span className="text-[#2E7D32] font-semibold">0 Token Cost</span>)
+              {Number(realMetrics.cacheHits ?? 0).toLocaleString()} FAQ dijawab langsung (<span className="text-[#2E7D32] font-semibold">0 Token Cost</span>)
             </p>
           </CardContent>
         </Card>
@@ -400,7 +413,7 @@ export default function AIOrchestratorDashboard() {
               <Layers className="h-4 w-4 text-purple-700" />
             </CardDescription>
             <CardTitle className="text-2xl font-bold text-slate-900">
-              {realMetrics.accuracy || '96.4'}%
+              {String(realMetrics.accuracy ?? '0.0').replace(/%$/, '')}%
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -413,14 +426,18 @@ export default function AIOrchestratorDashboard() {
         <Card className="bg-white border-slate-200 shadow-md">
           <CardHeader className="pb-2">
             <CardDescription className="text-slate-500 flex items-center justify-between">
-              Resilience & Uptime
+              Kesiapan Engine Aktif
               <ShieldCheck className="h-4 w-4 text-[#2E7D32]" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-[#2E7D32]">100%</CardTitle>
+            <CardTitle className="text-2xl font-bold text-[#2E7D32]">
+              {healthList.length > 0
+                ? `${healthList.filter((h) => h.status === 'healthy').length}/${healthList.length} Engine`
+                : 'Siap'}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-slate-500">
-              Zero Downtime (Cloud Fallback + Local Ollama)
+              Cloud Multi-Provider + Local Ollama Fallback
             </p>
           </CardContent>
         </Card>
@@ -517,18 +534,29 @@ export default function AIOrchestratorDashboard() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {[
-                  { label: 'Chat Pelayanan, PDF & Vision (Gemini 3.6 / Cache)', percentage: 55, color: 'bg-blue-500' },
-                  { label: 'Pelayanan & Penalaran Lanjutan (NVIDIA NIM Cloud)', percentage: 25, color: 'bg-emerald-500' },
-                  { label: 'Coding, IFC/BIM & GIS Spasial (Kimi K2.6)', percentage: 12, color: 'bg-purple-500' },
-                  { label: 'Pengaduan Kritis Darurat & Fallback Lokal (Ollama)', percentage: 8, color: 'bg-red-500' },
+                  {
+                    label: '0-Token Cache Engine (FAQ & Exact Memory)',
+                    percentage: Number.parseFloat(String(realMetrics.cacheRatio ?? '0')) || 0,
+                    color: 'bg-amber-500',
+                  },
+                  {
+                    label: 'Cloud AI Engines (Gemini / NVIDIA NIM / Kimi)',
+                    percentage: Number.parseFloat(String(realMetrics.cloudRatio ?? '0')) || 0,
+                    color: 'bg-blue-500',
+                  },
+                  {
+                    label: 'Fallback Lokal Open-Weight (Ollama)',
+                    percentage: Number.parseFloat(String(realMetrics.localRatio ?? '0')) || 0,
+                    color: 'bg-teal-500',
+                  },
                 ].map((item, idx) => (
                   <div key={idx} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-medium text-slate-700">
                       <span>{item.label}</span>
-                      <span className="font-mono font-bold text-slate-900">{item.percentage}%</span>
+                      <span className="font-mono font-bold text-slate-900">{item.percentage.toFixed(1)}%</span>
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                      <div className={cn('h-full rounded-full transition-all duration-500', item.color)} style={{ width: `${item.percentage}%` }} />
+                      <div className={cn('h-full rounded-full transition-all duration-500', item.color)} style={{ width: `${Math.min(100, item.percentage)}%` }} />
                     </div>
                   </div>
                 ))}
@@ -548,27 +576,27 @@ export default function AIOrchestratorDashboard() {
               <CardContent className="space-y-4 text-sm">
                 <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Total Permohonan Bulan Ini</span>
+                    <span className="text-slate-500">Total Permohonan Tercatat</span>
                     <span className="font-bold text-slate-900">
-                      {Number(realMetrics.totalRequests || 1428).toLocaleString()} Permohonan
+                      {Number(realMetrics.totalRequests ?? 0).toLocaleString()} Permohonan
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Dijawab dari Cache (0 Token AI)</span>
                     <span className="font-bold text-amber-700">
-                      {Number(realMetrics.cacheHits || 611).toLocaleString()} Permohonan ({realMetrics.cacheRatio || '42.8'}%)
+                      {Number(realMetrics.cacheHits ?? 0).toLocaleString()} Permohonan ({String(realMetrics.cacheRatio ?? '0.0').replace(/%$/, '')}%)
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Dijawab Model Cloud Free Tier</span>
                     <span className="font-bold text-[#2E7D32]">
-                      {Number(realMetrics.cloudRequests || 789).toLocaleString()} Permohonan ({realMetrics.cloudRatio || '55.2'}%)
+                      {Number(realMetrics.cloudRequests ?? 0).toLocaleString()} Permohonan ({String(realMetrics.cloudRatio ?? '0.0').replace(/%$/, '')}%)
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Fallback ke Local AI (Ollama)</span>
                     <span className="font-bold text-[#0F4C81]">
-                      {Number(realMetrics.localRequests || 28).toLocaleString()} Permohonan ({realMetrics.localRatio || '2.0'}%)
+                      {Number(realMetrics.localRequests ?? 0).toLocaleString()} Permohonan ({String(realMetrics.localRatio ?? '0.0').replace(/%$/, '')}%)
                     </span>
                   </div>
                 </div>
@@ -601,7 +629,7 @@ export default function AIOrchestratorDashboard() {
                 <Input
                   value={simInput}
                   onChange={(e) => setSimInput(e.target.value)}
-                  placeholder="Contoh: Jalan menuju Kampung Cisarua rusak berat..."
+                  placeholder="Ketik pertanyaan warga atau laporan infrastruktur untuk diuji..."
                   className="flex-1 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-500 h-11"
                 />
                 <Button

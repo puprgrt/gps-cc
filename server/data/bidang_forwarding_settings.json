@@ -437,34 +437,6 @@
       "dispatchedBy": "AI PURI Auto-Forward Engine",
       "status": "SUCCESS",
       "createdAt": "2026-10-12T01:56:39.146Z"
-    },
-    {
-      "id": "hist-1791336919422-987",
-      "ticketNumber": "TEST-PING-6901",
-      "type": "PENGADUAN",
-      "bidang": "JASA_KONSTRUKSI",
-      "targetNomorWa": "6289519225314",
-      "targetName": "Eri Nurjanah",
-      "pelaporName": "Command Center Testing Engine",
-      "judul": "Uji Coba Integrasi Forwarding WhatsApp Bidang",
-      "prioritas": "NORMAL",
-      "dispatchedBy": "Operator Command Center",
-      "status": "SUCCESS",
-      "createdAt": "2026-10-07T01:35:19.422Z"
-    },
-    {
-      "id": "hist-1791336760276-64",
-      "ticketNumber": "TEST-PING-8101",
-      "type": "PENGADUAN",
-      "bidang": "AMPL",
-      "targetNomorWa": "6285222214222",
-      "targetName": "Henri",
-      "pelaporName": "Command Center Testing Engine",
-      "judul": "Uji Coba Integrasi Forwarding WhatsApp Bidang",
-      "prioritas": "NORMAL",
-      "dispatchedBy": "Operator Command Center",
-      "status": "SUCCESS",
-      "createdAt": "2026-10-07T01:32:40.276Z"
     }
   ],
   "updatedAt": "2026-12-10T02:50:26.423Z",

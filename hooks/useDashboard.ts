@@ -8,6 +8,7 @@ export function useDashboard() {
   const [layanan, setLayanan] = useState<LayananKinerja[]>([]);
   const [complaints, setComplaints] = useState<ComplaintData[]>([]);
   const [recentComplaints, setRecentComplaints] = useState<ComplaintTicket[]>([]);
+  const [allComplaints, setAllComplaints] = useState<ComplaintTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isLiveSyncing, setIsLiveSyncing] = useState(true);
@@ -18,17 +19,19 @@ export function useDashboard() {
 
     const loadData = async () => {
       try {
-        const [metricsData, layananData, complaintsData, recentComplaintsData] = await Promise.all([
+        const [metricsData, layananData, complaintsData, allRes] = await Promise.all([
           ApiService.getDashboardMetrics(),
           ApiService.getLayananKinerja(),
           ApiService.getComplaintData(),
-          ApiService.getRecentComplaints(5),
+          ApiService.getAllComplaints(),
         ]);
         if (isMounted) {
+          const allList = allRes.complaints || [];
           setMetrics(metricsData);
           setLayanan(layananData);
           setComplaints(complaintsData);
-          setRecentComplaints(recentComplaintsData);
+          setAllComplaints(allList);
+          setRecentComplaints(allList.slice(0, 5));
           setLastUpdated(new Date());
           setLoading(false);
         }
@@ -76,16 +79,18 @@ export function useDashboard() {
     setLoading(true);
     setError(null);
     try {
-      const [metricsData, layananData, complaintsData, recentComplaintsData] = await Promise.all([
+      const [metricsData, layananData, complaintsData, allRes] = await Promise.all([
         ApiService.getDashboardMetrics(),
         ApiService.getLayananKinerja(),
         ApiService.getComplaintData(),
-        ApiService.getRecentComplaints(5),
+        ApiService.getAllComplaints(),
       ]);
+      const allList = allRes.complaints || [];
       setMetrics(metricsData);
       setLayanan(layananData);
       setComplaints(complaintsData);
-      setRecentComplaints(recentComplaintsData);
+      setAllComplaints(allList);
+      setRecentComplaints(allList.slice(0, 5));
       setLastUpdated(new Date());
     } catch {
       setError('Gagal memuat data dashboard');
@@ -99,6 +104,7 @@ export function useDashboard() {
     layanan, 
     complaints, 
     recentComplaints,
+    allComplaints,
     loading, 
     error, 
     isLiveSyncing, 

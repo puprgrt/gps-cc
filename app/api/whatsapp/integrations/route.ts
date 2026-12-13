@@ -15,166 +15,50 @@ const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
 const DEFAULT_SETTINGS: WhatsAppIntegrationSettings = {
   chatwoot: {
-    isActive: true,
-    baseUrl: process.env.CHATWOOT_BASE_URL || 'https://app.chatwoot.com',
+    isActive: Boolean(process.env.CHATWOOT_BASE_URL && process.env.CHATWOOT_API_TOKEN),
+    baseUrl: process.env.CHATWOOT_BASE_URL || '',
     apiAccessToken: process.env.CHATWOOT_API_TOKEN || '',
-    accountId: process.env.CHATWOOT_ACCOUNT_ID || '1',
-    inboxId: '1',
+    accountId: process.env.CHATWOOT_ACCOUNT_ID || '',
+    inboxId: '',
     syncLabels: true,
     syncPrivateNotes: true,
     autoAssignOperator: true,
-    status: 'CONFIGURED',
-    lastSyncAt: new Date().toISOString()
+    status: process.env.CHATWOOT_BASE_URL && process.env.CHATWOOT_API_TOKEN ? 'CONFIGURED' : 'DISCONNECTED',
   },
-  webhooks: [
-    {
-      id: 'wh-n8n-garut',
-      name: 'n8n Automation Engine PUPR',
-      targetUrl: 'https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr',
-      secretToken: 'whsec_pupr_garut_smart_2026',
-      events: ['message_received', 'critical_emergency_complaint', 'ai_routing_decision'],
-      maxRetries: 3,
-      timeoutSeconds: 10,
-      isActive: true,
-      status: 'CONNECTED',
-      lastTriggeredAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-      lastStatusCode: 200,
-      totalDeliveries: 1420,
-      failedDeliveries: 4
-    },
-    {
-      id: 'wh-lapor-sp4n',
-      name: 'SP4N LAPOR & SIAP Garut Bridge',
-      targetUrl: 'https://lapor.garutkab.go.id/api/v2/ingest/pupr-wa',
-      secretToken: 'whsec_sp4n_lapor_secure',
-      events: ['critical_emergency_complaint', 'operator_handoff'],
-      maxRetries: 5,
-      timeoutSeconds: 15,
-      isActive: true,
-      status: 'CONNECTED',
-      lastTriggeredAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-      lastStatusCode: 200,
-      totalDeliveries: 388,
-      failedDeliveries: 1
-    }
-  ],
-  apiKeys: [
-    {
-      id: 'key-simbg-sync',
-      name: 'SIMBG Perizinan PUPR Garut Sync',
-      keyPrefix: 'pupr_live_simbg',
-      maskedKey: 'pupr_live_simbg_••••••••••••94f2',
-      role: 'full_access',
-      allowedBidang: ['BANGUNAN_GEDUNG', 'PENATAAN_RUANG'],
-      rateLimitPerMinute: 120,
-      isActive: true,
-      createdAt: '2026-01-15T08:30:00.000Z',
-      lastUsedAt: new Date(Date.now() - 1000 * 60 * 5).toISOString()
-    },
-    {
-      id: 'key-gis-notif',
-      name: 'Web GIS & Peta Sebaran Notifier',
-      keyPrefix: 'pupr_live_gis',
-      maskedKey: 'pupr_live_gis_••••••••••••e81b',
-      role: 'send_only',
-      allowedBidang: ['BINA_MARGA', 'SDA'],
-      rateLimitPerMinute: 60,
-      isActive: true,
-      createdAt: '2026-02-01T10:00:00.000Z',
-      lastUsedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString()
-    }
-  ],
+  webhooks: [],
+  apiKeys: [],
   telegramBridge: {
-    isActive: true,
-    botToken: '6829104821:AAHkL78w9aBcDeFgHiJkLmNoPqRsTuVwXyZ',
-    chatId: '-1002938475821',
-    channelName: 'Tim Reaksi Cepat (TRC) PUPR Garut',
+    isActive: false,
+    botToken: '',
+    chatId: '',
+    channelName: '',
     notifyOnlyCriticalEmergency: true,
     includeMediaPreview: true,
-    status: 'CONNECTED',
-    lastNotificationSentAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString()
+    status: 'DISCONNECTED',
   },
   customAiGateway: {
     isActive: false,
-    providerName: 'Dify.ai / Custom FastAPI',
-    endpointUrl: 'https://ai-orchestrator.garutkab.go.id/v1/chat-messages',
-    apiKey: 'app-dify-pupr-garut-2026',
-    modelName: 'qwen2.5-72b-garut-custom',
+    providerName: '',
+    endpointUrl: '',
+    apiKey: '',
+    modelName: '',
     timeoutMs: 15000,
     fallbackToPuriBuiltin: true,
-    status: 'CONFIGURED'
+    status: 'DISCONNECTED',
   },
   simbgBridge: {
-    isActive: true,
-    endpointUrl: 'https://simbg.pu.go.id/api/garut-kab/v1/updates',
-    apiKey: 'simbg_sec_garut_live_8910',
-    syncPermohonanPbgSlf: true,
-    autoSendWaNotificationOnStatusChange: true,
-    status: 'CONNECTED',
-    lastSyncAt: new Date(Date.now() - 1000 * 60 * 20).toISOString()
+    isActive: false,
+    endpointUrl: '',
+    apiKey: '',
+    syncPermohonanPbgSlf: false,
+    autoSendWaNotificationOnStatusChange: false,
+    status: 'DISCONNECTED',
   },
   updatedAt: new Date().toISOString(),
-  updatedBy: 'Admin Komando PUPR'
+  updatedBy: 'Sistem',
 };
 
-const SAMPLE_DELIVERY_LOGS: WebhookDeliveryLog[] = [
-  {
-    id: 'log-1',
-    webhookId: 'wh-n8n-garut',
-    webhookName: 'n8n Automation Engine PUPR',
-    event: 'critical_emergency_complaint',
-    endpointUrl: 'https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr',
-    httpStatus: 200,
-    requestPayload: JSON.stringify({
-      event: 'critical_emergency_complaint',
-      ticketId: 'ADU-2026-0831-01',
-      bidang: 'BINA_MARGA',
-      priority: 'KRITIS',
-      senderPhone: '+6281234567890',
-      message: 'Jalan longsor di Samarang Garut putus total!'
-    }, null, 2),
-    responseBody: JSON.stringify({ success: true, workflowId: 'wf_trc_escalation_01', status: 'dispatched' }),
-    latencyMs: 184,
-    isSuccess: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString()
-  },
-  {
-    id: 'log-2',
-    webhookId: 'wh-lapor-sp4n',
-    webhookName: 'SP4N LAPOR & SIAP Garut Bridge',
-    event: 'critical_emergency_complaint',
-    endpointUrl: 'https://lapor.garutkab.go.id/api/v2/ingest/pupr-wa',
-    httpStatus: 200,
-    requestPayload: JSON.stringify({
-      event: 'critical_emergency_complaint',
-      ticketId: 'ADU-2026-0831-01',
-      source: 'WHATSAPP_PURI_GARUT',
-      severity: 'CRITICAL'
-    }, null, 2),
-    responseBody: JSON.stringify({ ticketCreated: true, laporId: 'LPR-GARUT-9941' }),
-    latencyMs: 242,
-    isSuccess: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString()
-  },
-  {
-    id: 'log-3',
-    webhookId: 'wh-n8n-garut',
-    webhookName: 'n8n Automation Engine PUPR',
-    event: 'ai_routing_decision',
-    endpointUrl: 'https://n8n.garutkab.go.id/webhook/whatsapp-inbound-pupr',
-    httpStatus: 200,
-    requestPayload: JSON.stringify({
-      event: 'ai_routing_decision',
-      bidang: 'BANGUNAN_GEDUNG',
-      layanan: 'PBG',
-      confidence: 98
-    }, null, 2),
-    responseBody: JSON.stringify({ status: 'received' }),
-    latencyMs: 145,
-    isSuccess: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 90).toISOString()
-  }
-];
+const EMPTY_DELIVERY_LOGS: WebhookDeliveryLog[] = [];
 
 export async function GET() {
   try {
@@ -191,21 +75,35 @@ export async function GET() {
         settings = data.settings_data;
       }
     } catch {
-      // Fallback ke default settings
+      // Fallback ke default settings kosong tanpa data palsu
     }
+
+    const webhooksList = Array.isArray(settings.webhooks) ? settings.webhooks : [];
+    const apiKeysList = Array.isArray(settings.apiKeys) ? settings.apiKeys : [];
+    const totalDeliveriesSum = webhooksList.reduce(
+      (acc: number, w: OutboundWebhookConfig) => acc + (w.totalDeliveries || 0),
+      0
+    );
+    const failedDeliveriesSum = webhooksList.reduce(
+      (acc: number, w: OutboundWebhookConfig) => acc + (w.failedDeliveries || 0),
+      0
+    );
 
     const summary = {
       totalActiveConnectors: [
         settings.chatwoot?.isActive,
-        ...settings.webhooks.map((w: OutboundWebhookConfig) => w.isActive),
+        ...webhooksList.map((w: OutboundWebhookConfig) => w.isActive),
         settings.telegramBridge?.isActive,
         settings.simbgBridge?.isActive,
         settings.customAiGateway?.isActive
       ].filter(Boolean).length,
-      totalWebhooksSent24h: 1808,
-      webhookSuccessRatePercent: 99.7,
-      avgDeliveryLatencyMs: 185,
-      activeApiKeysCount: settings.apiKeys.filter((k: RestApiKeyItem) => k.isActive).length,
+      totalWebhooksSent24h: totalDeliveriesSum,
+      webhookSuccessRatePercent:
+        totalDeliveriesSum > 0
+          ? Number((((totalDeliveriesSum - failedDeliveriesSum) / totalDeliveriesSum) * 100).toFixed(1))
+          : 0,
+      avgDeliveryLatencyMs: 0,
+      activeApiKeysCount: apiKeysList.filter((k: RestApiKeyItem) => k.isActive).length,
       isChatwootConnected: settings.chatwoot?.isActive && settings.chatwoot?.status === 'CONNECTED',
       isTelegramBridgeActive: settings.telegramBridge?.isActive && settings.telegramBridge?.status === 'CONNECTED'
     };
@@ -214,7 +112,7 @@ export async function GET() {
       success: true,
       settings,
       summary,
-      logs: SAMPLE_DELIVERY_LOGS
+      logs: EMPTY_DELIVERY_LOGS
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Internal Server Error';

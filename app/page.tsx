@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { MetricCard } from '@/components/dashboard/MetricCard';
@@ -46,35 +46,66 @@ import { AnimatedCard } from '@/components/ui/animated-card';
 import { MorphingPanel } from '@/components/ui/morphing-panel';
 import { TRANSITION_PRESETS, resolveTransition } from '@/lib/motion/tokens';
 
-const trendData = [
-  { name: 'Des 2023', Masuk: 2000, Selesai: 1500 },
-  { name: 'Jan 2024', Masuk: 3000, Selesai: 2500 },
-  { name: 'Feb 2024', Masuk: 4000, Selesai: 3200 },
-  { name: 'Mar 2024', Masuk: 5500, Selesai: 4800 },
-  { name: 'Apr 2024', Masuk: 6500, Selesai: 6000 },
-  { name: 'Mei 2024', Masuk: 7500, Selesai: 7000 },
-];
-
-const topKecamatanData = [
-  { name: 'Tarogong Kidul', value: 1254 },
-  { name: 'Tarogong Kaler', value: 892 },
-  { name: 'Garut Kota', value: 743 },
-  { name: 'Banyuresmi', value: 612 },
-  { name: 'Cibatu', value: 489 },
-];
-
-const sentimentData = [
-  { name: 'Positif', value: 612, color: '#2E7D32' },
-  { name: 'Netral', value: 207, color: '#F4B400' },
-  { name: 'Negatif', value: 81, color: '#DC2626' },
-];
-
 type DashboardTab = 'ringkasan' | 'layanan' | 'wilayah';
 
 export default function Dashboard() {
-  const { metrics, layanan, recentComplaints, isLiveSyncing, lastUpdated, refetch } = useDashboard();
+  const { metrics, layanan, recentComplaints, allComplaints, isLiveSyncing, lastUpdated, refetch } = useDashboard();
   const [activeTab, setActiveTab] = useState<DashboardTab>('ringkasan');
   const { isMinimal } = useMotionPreferences();
+
+  const trendData = useMemo(() => {
+    if (!allComplaints || allComplaints.length === 0) return [];
+    const buckets = new Map<string, { sortKey: string; name: string; Masuk: number; Selesai: number }>();
+    for (const item of allComplaints) {
+      const d = item.createdAt ? new Date(item.createdAt) : null;
+      if (!d || Number.isNaN(d.getTime())) continue;
+      const sortKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const name = d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+      const prev = buckets.get(sortKey) || { sortKey, name, Masuk: 0, Selesai: 0 };
+      prev.Masuk += 1;
+      if (String(item.status || '').toUpperCase() === 'SELESAI') {
+        prev.Selesai += 1;
+      }
+      buckets.set(sortKey, prev);
+    }
+    return Array.from(buckets.values())
+      .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+      .slice(-6)
+      .map(({ name, Masuk, Selesai }) => ({ name, Masuk, Selesai }));
+  }, [allComplaints]);
+
+  const topKecamatanData = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of allComplaints || []) {
+      const kec = String(item.kecamatan || '').trim();
+      if (!kec || kec === '-' || kec.toLowerCase() === 'tidak diketahui') continue;
+      counts.set(kec, (counts.get(kec) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
+  }, [allComplaints]);
+
+  const statusBreakdown = useMemo(() => {
+    const total = allComplaints?.length || 0;
+    if (total === 0) return [];
+    let selesai = 0;
+    let diproses = 0;
+    let pending = 0;
+    for (const item of allComplaints) {
+      const s = String(item.status || 'PENDING').toUpperCase();
+      if (s === 'SELESAI') selesai += 1;
+      else if (s === 'PENDING' || s === 'BARU') pending += 1;
+      else diproses += 1;
+    }
+    return [
+      { name: 'Selesai', value: selesai, color: '#2E7D32' },
+      { name: 'Diproses', value: diproses, color: '#F4B400' },
+      { name: 'Menunggu', value: pending, color: '#DC2626' },
+    ];
+  }, [allComplaints]);
+  const totalBreakdownCount = statusBreakdown.reduce((sum, item) => sum + item.value, 0);
 
   const getLayananData = (nama: string) => {
     const item = layanan.find((l) => l.nama.toLowerCase() === nama.toLowerCase());
@@ -249,19 +280,23 @@ export default function Dashboard() {
                   <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#2E7D32]" /> Selesai</span>
                 </div>
               </div>
-              <div className="h-[290px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={trendData} margin={{ top: 10, right: 16, left: -12, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 11 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 11 }} tickFormatter={(value) => `${value / 1000}K`} />
-                    <Tooltip
-                      contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', color: '#0F172A', fontSize: '12px' }}
-                    />
-                    <Line type="monotone" dataKey="Masuk" stroke="#0F4C81" strokeWidth={2.5} dot={{ r: 4, fill: '#0F4C81' }} />
-                    <Line type="monotone" dataKey="Selesai" stroke="#2E7D32" strokeWidth={2.5} dot={{ r: 4, fill: '#2E7D32' }} />
-                  </LineChart>
-                </ResponsiveContainer>
+              <div className="h-[290px] w-full flex items-center justify-center">
+                {trendData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={trendData} margin={{ top: 10, right: 16, left: -12, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 11 }} />
+                      <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 11 }} />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', color: '#0F172A', fontSize: '12px' }}
+                      />
+                      <Line type="monotone" dataKey="Masuk" stroke="#0F4C81" strokeWidth={2.5} dot={{ r: 4, fill: '#0F4C81' }} />
+                      <Line type="monotone" dataKey="Selesai" stroke="#2E7D32" strokeWidth={2.5} dot={{ r: 4, fill: '#2E7D32' }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <p className="text-xs text-slate-500">Belum ada histori permohonan/pengaduan untuk ditampilkan.</p>
+                )}
               </div>
             </div>
 
@@ -339,7 +374,7 @@ export default function Dashboard() {
             slaTarget="98%"
             icon={<MapIcon className="w-4 h-4 text-white" />}
             color="bg-[#0F4C81]"
-            data={[12, 18, 15, 22, 26]}
+            data={[]}
           />
           <MetricCard
             title="PKKPR"
@@ -350,7 +385,7 @@ export default function Dashboard() {
             slaTarget="96%"
             icon={<FileCheck className="w-4 h-4 text-white" />}
             color="bg-[#2E7D32]"
-            data={[8, 14, 19, 17, 23]}
+            data={[]}
           />
           <MetricCard
             title="Peil Banjir"
@@ -361,7 +396,7 @@ export default function Dashboard() {
             slaTarget="97%"
             icon={<Droplet className="w-4 h-4 text-white" />}
             color="bg-sky-600"
-            data={[6, 11, 10, 15, 18]}
+            data={[]}
           />
           <MetricCard
             title="Irigasi"
@@ -372,7 +407,7 @@ export default function Dashboard() {
             slaTarget="98%"
             icon={<Waves className="w-4 h-4 text-white" />}
             color="bg-blue-700"
-            data={[5, 9, 13, 12, 16]}
+            data={[]}
           />
           <MetricCard
             title="RUMIJA"
@@ -383,7 +418,7 @@ export default function Dashboard() {
             slaTarget="98%"
             icon={<MapPin className="w-4 h-4 text-white" />}
             color="bg-amber-600"
-            data={[7, 10, 14, 16, 20]}
+            data={[]}
           />
           <MetricCard
             title="Siteplan"
@@ -394,7 +429,7 @@ export default function Dashboard() {
             slaTarget="97%"
             icon={<FileSignature className="w-4 h-4 text-white" />}
             color="bg-orange-600"
-            data={[9, 12, 11, 15, 19]}
+            data={[]}
           />
           <MetricCard
             title="PBG"
@@ -405,7 +440,7 @@ export default function Dashboard() {
             slaTarget="97%"
             icon={<Building className="w-4 h-4 text-white" />}
             color="bg-rose-600"
-            data={[14, 19, 21, 24, 28]}
+            data={[]}
           />
           <MetricCard
             title="SLF"
@@ -416,38 +451,48 @@ export default function Dashboard() {
             slaTarget="97%"
             icon={<FileBadge className="w-4 h-4 text-white" />}
             color="bg-teal-600"
-            data={[5, 8, 9, 11, 14]}
+            data={[]}
           />
         </StaggerGroup>
       )}
 
-      {/* TAB 3: PETA WILAYAH & SENTIMEN */}
+      {/* TAB 3: PETA WILAYAH & PENANGANAN */}
       {activeTab === 'wilayah' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Peta Sebaran */}
+          {/* Ringkasan Spasial Wilayah */}
           <div className="lg:col-span-6 glass-card p-5 flex flex-col justify-between min-h-[340px]">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Sebaran Wilayah Kabupaten Garut</h2>
-                <p className="text-xs text-slate-500">Titik aktif permohonan &amp; pengaduan infrastruktur</p>
+                <p className="text-xs text-slate-500">Laporan terpetakan dari data pengaduan masuk aktif</p>
               </div>
               <Link href="/gis" className="text-xs font-semibold text-[#0F4C81] hover:underline">
-                Buka GIS →
+                Buka Peta GIS Interaktif →
               </Link>
             </div>
-            <div className="relative flex-1 min-h-[240px] rounded-xl bg-slate-100 border border-slate-200 overflow-hidden">
-              <div className="absolute inset-0 opacity-25 bg-[url('https://upload.wikimedia.org/wikipedia/commons/4/4b/Garut_Regency_in_West_Java.svg')] bg-center bg-no-repeat bg-contain" />
-              <div className="absolute top-1/4 left-1/4 flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#2E7D32]" />
-                <span className="text-[10px] font-semibold bg-white/90 text-slate-800 px-1.5 py-0.5 rounded border border-slate-200">Pamulihan</span>
-              </div>
-              <div className="absolute top-1/2 left-1/2 flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-[#F4B400]" />
-                <span className="text-[10px] font-semibold bg-white/90 text-slate-800 px-1.5 py-0.5 rounded border border-slate-200">Garut Kota</span>
-              </div>
-              <div className="absolute bottom-1/3 right-1/4 flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-rose-600" />
-                <span className="text-[10px] font-semibold bg-white/90 text-slate-800 px-1.5 py-0.5 rounded border border-slate-200">Tarogong Kidul</span>
+            <div className="flex-1 min-h-[240px] rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+              {topKecamatanData.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {topKecamatanData.map((kec) => (
+                    <div key={kec.name} className="rounded-lg bg-white border border-slate-200 p-3 flex items-center justify-between">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <MapPin className="w-4 h-4 text-[#0F4C81] shrink-0" />
+                        <span className="text-xs font-semibold text-slate-800 truncate">{kec.name}</span>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-[#0F4C81]">{kec.value} laporan</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex-1 flex items-center justify-center text-xs text-slate-500">
+                  Belum ada data sebaran kecamatan yang tercatat.
+                </div>
+              )}
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <span>Pemetaan koordinat lengkap tersedia di modul Web GIS.</span>
+                <Link href="/command-center/pusat-infrastruktur" className="font-semibold text-[#0F4C81] hover:underline">
+                  Command Center GIS →
+                </Link>
               </div>
             </div>
           </div>
@@ -456,65 +501,77 @@ export default function Dashboard() {
           <div className="lg:col-span-3 glass-card p-5 flex flex-col justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 mb-1">Top 5 Kecamatan</h2>
-              <p className="text-xs text-slate-500 mb-4">Volume permohonan tertinggi</p>
-              <div className="space-y-4">
-                {topKecamatanData.map((item) => (
-                  <div key={item.name} className="space-y-1.5">
-                    <div className="flex justify-between text-xs">
-                      <span className="font-medium text-slate-700">{item.name}</span>
-                      <span className="font-mono font-bold text-slate-900">{item.value}</span>
+              <p className="text-xs text-slate-500 mb-4">Volume laporan masuk tertinggi</p>
+              {topKecamatanData.length > 0 ? (
+                <div className="space-y-4">
+                  {topKecamatanData.map((item) => (
+                    <div key={item.name} className="space-y-1.5">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-medium text-slate-700">{item.name}</span>
+                        <span className="font-mono font-bold text-slate-900">{item.value}</span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#0F4C81] rounded-full"
+                          style={{ width: `${(item.value / topKecamatanData[0].value) * 100}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#0F4C81] rounded-full"
-                        style={{ width: `${(item.value / topKecamatanData[0].value) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 py-8 text-center">Belum ada data kecamatan.</p>
+              )}
             </div>
           </div>
 
-          {/* Sentimen Masyarakat */}
+          {/* Status Penanganan Laporan */}
           <div className="lg:col-span-3 glass-card p-5 flex flex-col justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 mb-1">Sentimen Masyarakat</h2>
-              <p className="text-xs text-slate-500 mb-3">7 hari terakhir (900 interaksi)</p>
-              <div className="h-40 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={sentimentData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={42}
-                      outerRadius={60}
-                      paddingAngle={2}
-                      dataKey="value"
-                      stroke="none"
-                    >
-                      {sentimentData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-            <div className="space-y-2 border-t border-slate-100 pt-3">
-              {sentimentData.map((item) => (
-                <div key={item.name} className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-2 text-slate-700">
-                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                    {item.name}
-                  </span>
-                  <span className="font-mono font-bold text-slate-900">
-                    {Math.round((item.value / 900) * 100)}% <span className="text-slate-400 font-normal">({item.value})</span>
-                  </span>
+              <h2 className="text-sm font-bold text-slate-900 mb-1">Status Penanganan</h2>
+              <p className="text-xs text-slate-500 mb-3">Berdasarkan {totalBreakdownCount} laporan tersimpan</p>
+              {totalBreakdownCount > 0 ? (
+                <div className="h-40 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={statusBreakdown}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={42}
+                        outerRadius={60}
+                        paddingAngle={2}
+                        dataKey="value"
+                        stroke="none"
+                      >
+                        {statusBreakdown.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
                 </div>
-              ))}
+              ) : (
+                <div className="h-40 flex items-center justify-center text-xs text-slate-500">
+                  Belum ada laporan masuk.
+                </div>
+              )}
             </div>
+            {totalBreakdownCount > 0 && (
+              <div className="space-y-2 border-t border-slate-100 pt-3">
+                {statusBreakdown.map((item) => (
+                  <div key={item.name} className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 text-slate-700">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                      {item.name}
+                    </span>
+                    <span className="font-mono font-bold text-slate-900">
+                      {Math.round((item.value / totalBreakdownCount) * 100)}% <span className="text-slate-400 font-normal">({item.value})</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -42,10 +42,6 @@ export class SPMSSurveyService {
 
       if (error) {
         console.error('Error submitting survey:', error);
-        if (error.code === '42P01') {
-          console.warn('Tabel spms_survey_responses tidak ditemukan, menggunakan mock mode');
-          return { success: true };
-        }
         return { success: false, error: error.message };
       }
 
@@ -109,13 +105,6 @@ export class SPMSSurveyService {
         .upsert(payload, { onConflict: 'id' });
 
       if (error) {
-        if (error.code === '42P01') {
-          // Table doesn't exist yet, simulate success for development
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('spms_survey_settings_mock', JSON.stringify(settings));
-          }
-          return { success: true };
-        }
         return { success: false, error: error.message };
       }
 
@@ -126,14 +115,6 @@ export class SPMSSurveyService {
   }
 
   private static getDefaultSettings() {
-    // Cek local storage mock jika ada (untuk development tanpa DB table)
-    if (typeof window !== 'undefined') {
-      const mock = localStorage.getItem('spms_survey_settings_mock');
-      if (mock) {
-        try { return JSON.parse(mock); } catch(e) {}
-      }
-    }
-
     return {
       id: 'default',
       title: 'Survei Kepuasan Masyarakat',

@@ -32,98 +32,88 @@ export interface TrendForecastReport {
   executiveSummary: string;
 }
 
+export interface TrendComplaintSample {
+  bidang?: string;
+  createdAt?: string;
+}
+
 export class TrendForecastService {
   /**
-   * Menghasilkan laporan prakiraan tren AI untuk jangka waktu tertentu
+   * Menghasilkan ringkasan tren berbasis data pengaduan aktual.
    */
-  static getForecast(days: 7 | 14 | 30 = 14): TrendForecastReport {
-    // Proyeksi berbasis simulasi model deret waktu musiman Garut
-    const isRainySeason = true; // Curah hujan tinggi di Garut (Oktober - April)
+  static getForecast(
+    days: 7 | 14 | 30 = 14,
+    complaints: TrendComplaintSample[] = []
+  ): TrendForecastReport {
+    const now = Date.now();
+    const msWindow = days * 24 * 60 * 60 * 1000;
+    const recent = complaints.filter((c) => {
+      if (!c.createdAt) return true;
+      const t = new Date(c.createdAt).getTime();
+      return !Number.isNaN(t) && now - t <= msWindow;
+    });
+    const prev = complaints.filter((c) => {
+      if (!c.createdAt) return false;
+      const t = new Date(c.createdAt).getTime();
+      return !Number.isNaN(t) && now - t > msWindow && now - t <= msWindow * 2;
+    });
 
-    const bidangForecasts: BidangForecast[] = [
-      {
-        bidang: 'SDA',
-        bidangLabel: 'Bidang Sumber Daya Air (SDA)',
-        currentWeeklyVolume: 32,
-        predictedWeeklyVolume: 48,
-        changePercentage: 50.0,
-        trendDirection: 'UP',
-        riskLevel: 'KRITIS',
-        primaryDriver:
-          'Curah hujan ekstrem (rata-rata 75-90 mm/hari) di wilayah Garut Selatan & Tarogong memicu sedimentasi saluran irigasi dan ancaman luapan air.',
-        mitigationRecommendation:
-          'Pengerahan ekskavator di posko Cikajang dan pembersihan rutin inlet gorong-gorong Jalan Tarogong-Samarang.',
-      },
-      {
-        bidang: 'BINA_MARGA',
-        bidangLabel: 'Bidang Bina Marga',
-        currentWeeklyVolume: 58,
-        predictedWeeklyVolume: 74,
-        changePercentage: 27.6,
-        trendDirection: 'UP',
-        riskLevel: 'TINGGI',
-        primaryDriver:
-          'Genangan air hujan mengikis lapisan aspal panas pada arteri raya perkotaan (Jl. Otto Iskandardinata & Jl. Cimanuk).',
-        mitigationRecommendation:
-          'Penyiapan stok aspal dingin (cold mix asphalt) untuk tambal darurat 2 jam pada jalur utama pergerakan ekonomi.',
-      },
-      {
-        bidang: 'BANGUNAN_GEDUNG',
-        bidangLabel: 'Bidang Bangunan (SIMBG)',
-        currentWeeklyVolume: 24,
-        predictedWeeklyVolume: 25,
-        changePercentage: 4.1,
-        trendDirection: 'STABLE',
-        riskLevel: 'NORMAL',
-        primaryDriver:
-          'Konsultasi masyarakat terkait syarat Persetujuan Bangunan Gedung (PBG) untuk hunian bertingkat.',
-        mitigationRecommendation:
-          'Penguatan respons otomatis AI Bot PURI dengan menyertakan tautan panduan bergambar SIMBG.',
-      },
-      {
-        bidang: 'PENATAAN_RUANG',
-        bidangLabel: 'Bidang Penataan Ruang',
-        currentWeeklyVolume: 14,
-        predictedWeeklyVolume: 12,
-        changePercentage: -14.3,
-        trendDirection: 'DOWN',
-        riskLevel: 'NORMAL',
-        primaryDriver:
-          'Penurunan pengajuan pengecekan zona tata ruang (PKKPR) pada akhir bulan.',
-        mitigationRecommendation:
-          'Pertahankan akurasi verifikasi peta RDTR GIS Kabupaten Garut.',
-      },
-      {
-        bidang: 'AMPL',
-        bidangLabel: 'Bidang AMPL (Sanitasi & Air Minum)',
-        currentWeeklyVolume: 14,
-        predictedWeeklyVolume: 18,
-        changePercentage: 28.5,
-        trendDirection: 'UP',
-        riskLevel: 'TINGGI',
-        primaryDriver:
-          'Potensi kontaminasi lumpur pada jaringan pipa transmisi air bersih perdesaan saat hujan deras.',
-        mitigationRecommendation:
-          'Koordinasi siaga armada tangki air bersih bersama PDAM Tirta Intan Garut.',
-      },
+    const bidangDefs = [
+      { bidang: 'SDA', label: 'Bidang Sumber Daya Air (SDA)' },
+      { bidang: 'BINA_MARGA', label: 'Bidang Bina Marga' },
+      { bidang: 'BANGUNAN_GEDUNG', label: 'Bidang Bangunan (SIMBG)' },
+      { bidang: 'PENATAAN_RUANG', label: 'Bidang Penataan Ruang' },
+      { bidang: 'AMPL', label: 'Bidang AMPL (Sanitasi & Air Minum)' },
     ];
+
+    const bidangForecasts: BidangForecast[] = bidangDefs.map((def) => {
+      const currentCount = recent.filter((c) => String(c.bidang || '').toUpperCase() === def.bidang).length;
+      const prevCount = prev.filter((c) => String(c.bidang || '').toUpperCase() === def.bidang).length;
+      const changePct =
+        prevCount > 0 ? Number((((currentCount - prevCount) / prevCount) * 100).toFixed(1)) : 0;
+      const trendDirection: 'UP' | 'DOWN' | 'STABLE' =
+        changePct > 5 ? 'UP' : changePct < -5 ? 'DOWN' : 'STABLE';
+      const riskLevel: 'KRITIS' | 'TINGGI' | 'NORMAL' =
+        currentCount >= 10 ? 'KRITIS' : currentCount >= 5 ? 'TINGGI' : 'NORMAL';
+
+      return {
+        bidang: def.bidang,
+        bidangLabel: def.label,
+        currentWeeklyVolume: prevCount,
+        predictedWeeklyVolume: currentCount,
+        changePercentage: changePct,
+        trendDirection,
+        riskLevel,
+        primaryDriver:
+          currentCount > 0
+            ? `${currentCount} laporan tercatat pada periode ${days} hari terakhir.`
+            : 'Belum ada laporan masuk pada periode ini.',
+        mitigationRecommendation:
+          currentCount > 0
+            ? 'Pantau antrean tiket dan kepatuhan SLA bidang secara berkala.'
+            : 'Siaga operasional standar.',
+      };
+    });
 
     const totalCurrent = bidangForecasts.reduce((sum, b) => sum + b.currentWeeklyVolume, 0);
     const totalPredicted = bidangForecasts.reduce((sum, b) => sum + b.predictedWeeklyVolume, 0);
-    const overallChange = Number(
-      (((totalPredicted - totalCurrent) / totalCurrent) * 100).toFixed(1)
-    );
+    const overallChange =
+      totalCurrent > 0
+        ? Number((((totalPredicted - totalCurrent) / totalCurrent) * 100).toFixed(1))
+        : 0;
 
     return {
       forecastPeriodDays: days,
       generatedAt: new Date().toISOString(),
-      weatherRiskIndex: 84, // Risiko Hidrometeorologi Tinggi
-      weatherCondition: 'Peringatan Dini: Hujan Lebat Disertai Angin Kencang (BMKG Garut)',
+      weatherRiskIndex: 0,
+      weatherCondition: 'Belum terhubung ke feed sensor cuaca BMKG',
       totalPredictedVolume: totalPredicted,
       changeVsPreviousPeriod: overallChange,
       bidangForecasts,
       executiveSummary:
-        'Model prediksi deret waktu PSIC menunjukkan kenaikan volume laporan publik sebesar +24.6% dalam 14 hari ke depan, dipicu oleh puncak curah hujan di zona selatan Kabupaten Garut. Bidang SDA dan Bina Marga direkomendasikan berada dalam status SIAGA 1.',
+        complaints.length > 0
+          ? `Analisis berdasarkan ${complaints.length} laporan aktual tersimpan pada sistem GPS-CC.`
+          : 'Belum ada data historis pengaduan untuk melakukan proyeksi tren.',
     };
   }
 }

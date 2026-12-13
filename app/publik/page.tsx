@@ -559,7 +559,7 @@ function PublicPortalContent() {
                     value={ticketQuery}
                     onChange={(e) => setTicketQuery(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && void handleSearchTicket()}
-                    placeholder="Masukkan Nomor Tiket (contoh: TKT-20261210-024 atau TKT-20261210-025)..."
+                    placeholder="Masukkan Nomor Tiket pengaduan Anda..."
                     className="w-full rounded-xl border border-slate-700 bg-slate-900/90 py-3 pl-11 pr-4 text-sm font-mono text-white placeholder-slate-500 focus:border-[#F4B400] focus:outline-none focus:ring-1 focus:ring-[#F4B400]"
                   />
                 </div>
@@ -572,24 +572,6 @@ function PublicPortalContent() {
                   <Search size={16} />
                   <span>{searchingTicket ? 'Mencari...' : 'Periksa Tiket'}</span>
                 </button>
-              </div>
-
-              {/* Sample Ticket Chips */}
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-slate-400">Contoh tiket aktif untuk diuji:</span>
-                {['TKT-20261210-024', 'TKT-20261210-025', 'TKT-20261208-011'].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => {
-                      setTicketQuery(c);
-                      void handleSearchTicket(c);
-                    }}
-                    className="rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-amber-300 hover:border-amber-400 hover:bg-slate-700"
-                  >
-                    {c}
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -744,8 +726,7 @@ function PublicPortalContent() {
                             alt="Bukti Pekerjaan Selesai"
                             className="h-44 w-full object-cover"
                             onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src =
-                                '/simaset-uploads/sample-jalan-after.svg';
+                              (e.currentTarget as HTMLImageElement).style.display = 'none';
                             }}
                           />
                         </div>
@@ -1064,7 +1045,7 @@ function PublicPortalContent() {
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    Semua ({portalData?.assets?.length || 0 + (portalData?.packages?.length || 0)})
+                    Semua ({(portalData?.assets?.length || 0) + (portalData?.packages?.length || 0)})
                   </button>
                   <button
                     type="button"

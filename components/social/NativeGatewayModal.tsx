@@ -26,11 +26,9 @@ interface NativeGatewayModalProps {
 
 export function NativeGatewayModal({ isOpen, onClose }: NativeGatewayModalProps) {
   const [channel, setChannel] = useState<'whatsapp' | 'telegram' | 'website' | 'portal_pengaduan'>('whatsapp');
-  const [senderName, setSenderName] = useState('Dedi Mulyana');
+  const [senderName, setSenderName] = useState('');
   const [kecamatan, setKecamatan] = useState('Tarogong Kidul');
-  const [content, setContent] = useState(
-    'Lapor Pak, jembatan gantung penghubung desa di Cikajang amblas tergerus banjir bandang semalam. Mohon penanganan darurat!'
-  );
+  const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<any>(null);
 
@@ -233,6 +231,7 @@ export function NativeGatewayModal({ isOpen, onClose }: NativeGatewayModalProps)
                     type="text"
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
+                    placeholder="Masukkan nama warga pelapor..."
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
                   />
                 </div>

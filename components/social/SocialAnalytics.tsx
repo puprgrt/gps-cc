@@ -10,10 +10,11 @@ import {
   Building2,
   Share2,
 } from 'lucide-react';
-import type { PSICReputationIndex } from '@/domain/psic';
+import type { PSICConversation, PSICReputationIndex } from '@/domain/psic';
 
 export function SocialAnalytics() {
   const [reputation, setReputation] = useState<PSICReputationIndex | null>(null);
+  const [conversations, setConversations] = useState<PSICConversation[]>([]);
 
   useEffect(() => {
     let mounted = true;
@@ -21,11 +22,12 @@ export function SocialAnalytics() {
       try {
         const res = await fetch('/api/psic/omnichannel');
         const json = await res.json();
-        if (mounted && json?.data?.reputation) {
-          setReputation(json.data.reputation);
+        if (mounted && json?.data) {
+          if (json.data.reputation) setReputation(json.data.reputation);
+          if (Array.isArray(json.data.conversations)) setConversations(json.data.conversations);
         }
       } catch {
-        // Offline / fallback silently
+        // Offline / empty silently
       }
     }
     loadData();
@@ -34,9 +36,40 @@ export function SocialAnalytics() {
     };
   }, []);
 
-  const pos = reputation?.positivePercentage ?? 78.0;
-  const neu = reputation?.neutralPercentage ?? 14.0;
-  const neg = reputation?.negativePercentage ?? 8.0;
+  const pos = reputation?.positivePercentage ?? 0;
+  const neu = reputation?.neutralPercentage ?? 0;
+  const neg = reputation?.negativePercentage ?? 0;
+  const score = reputation?.score ?? 0;
+  const totalConv = conversations.length;
+
+  const pct = (count: number) => (totalConv > 0 ? Math.round((count / totalConv) * 100) : 0);
+  const bidangRows = [
+    { topic: 'Bina Marga (Jalan & Jembatan)', key: 'BINA_MARGA', color: 'bg-blue-500' },
+    { topic: 'SDA (Irigasi, Drainase, Banjir)', key: 'SDA', color: 'bg-cyan-500' },
+    { topic: 'Bangunan (PBG & SLF)', key: 'BANGUNAN_GEDUNG', color: 'bg-indigo-500' },
+    { topic: 'Penataan Ruang (KRK & Tata Ruang)', key: 'PENATAAN_RUANG', color: 'bg-purple-500' },
+    { topic: 'AMPL & Jasa Konstruksi / Sekretariat', key: 'OTHER', color: 'bg-emerald-500' },
+  ].map((row) => {
+    const count =
+      row.key === 'OTHER'
+        ? conversations.filter((c) => !['BINA_MARGA', 'SDA', 'BANGUNAN_GEDUNG', 'PENATAAN_RUANG'].includes(String(c.bidang))).length
+        : conversations.filter((c) => String(c.bidang) === row.key).length;
+    return { ...row, percent: pct(count) };
+  });
+
+  const channelCounts = conversations.reduce<Record<string, number>>((acc, c) => {
+    const key = String(c.channelType || 'lainnya').toUpperCase();
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const topChannel = Object.entries(channelCounts).sort((a, b) => b[1] - a[1])[0];
+
+  const districtCounts = conversations.reduce<Record<string, number>>((acc, c) => {
+    const kec = c.location?.kecamatan;
+    if (kec) acc[kec] = (acc[kec] || 0) + 1;
+    return acc;
+  }, {});
+  const topDistrict = Object.entries(districtCounts).sort((a, b) => b[1] - a[1])[0];
 
   return (
     <div className="space-y-4">
@@ -47,13 +80,7 @@ export function SocialAnalytics() {
           <span>Distribusi Aduan 7 Bidang PUPR</span>
         </h3>
         <div className="space-y-2.5">
-          {[
-            { topic: 'Bina Marga (Jalan & Jembatan)', percent: 38, color: 'bg-blue-500' },
-            { topic: 'SDA (Irigasi, Drainase, Banjir)', percent: 24, color: 'bg-cyan-500' },
-            { topic: 'Bangunan (PBG & SLF)', percent: 18, color: 'bg-indigo-500' },
-            { topic: 'Penataan Ruang (KRK & Tata Ruang)', percent: 10, color: 'bg-purple-500' },
-            { topic: 'AMPL & Jasa Konstruksi / Sekretariat', percent: 10, color: 'bg-emerald-500' },
-          ].map((item, i) => (
+          {bidangRows.map((item, i) => (
             <div key={i}>
               <div className="flex justify-between text-[11px] text-slate-700 mb-1">
                 <span className="font-medium">{item.topic}</span>
@@ -103,7 +130,13 @@ export function SocialAnalytics() {
           </div>
         </div>
         <p className="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-200 text-center leading-normal">
-          Indeks Reputasi Dinas PUPR Garut berada di zona <strong className="text-[#2E7D32]">Sangat Baik ({reputation?.score ?? 88.5}/100)</strong>.
+          {score > 0 ? (
+            <>
+              Indeks Reputasi Dinas PUPR Garut berada di skor <strong className="text-[#2E7D32]">{score}/100</strong>.
+            </>
+          ) : (
+            'Belum ada data indeks reputasi untuk hari ini.'
+          )}
         </p>
       </div>
 
@@ -114,7 +147,7 @@ export function SocialAnalytics() {
             <Share2 className="w-4 h-4 text-purple-700" />
             <span>Top Kanal & Wilayah</span>
           </span>
-          <span className="text-[10px] text-slate-500 font-normal">11 Kanal Aktif</span>
+          <span className="text-[10px] text-slate-500 font-normal">{totalConv} Percakapan</span>
         </h3>
 
         <div className="grid grid-cols-2 gap-2 text-xs pt-2">
@@ -122,18 +155,22 @@ export function SocialAnalytics() {
             <span className="text-[10px] text-slate-500 block mb-1">Kanal Teraktif</span>
             <div className="font-bold text-slate-900 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>WhatsApp (42%)</span>
+              <span>{topChannel ? `${topChannel[0]} (${pct(topChannel[1])}%)` : 'Belum ada data'}</span>
             </div>
-            <span className="text-[10px] text-slate-700 block mt-0.5">IG (28%) • FB (15%)</span>
+            <span className="text-[10px] text-slate-700 block mt-0.5">
+              {topChannel ? `${topChannel[1]} interaksi` : '-'}
+            </span>
           </div>
 
           <div className="bg-slate-100 p-2.5 rounded-lg border border-slate-200">
             <span className="text-[10px] text-slate-500 block mb-1">Wilayah Terbanyak</span>
             <div className="font-bold text-slate-900 flex items-center gap-1.5">
               <MapPin className="w-3 h-3 text-rose-700" />
-              <span>Tarogong Kidul</span>
+              <span>{topDistrict ? topDistrict[0] : 'Belum ada data'}</span>
             </div>
-            <span className="text-[10px] text-slate-700 block mt-0.5">68 Aduan Aktif</span>
+            <span className="text-[10px] text-slate-700 block mt-0.5">
+              {topDistrict ? `${topDistrict[1]} aduan aktif` : '-'}
+            </span>
           </div>
         </div>
       </div>

@@ -37,8 +37,8 @@ export async function GET() {
       status: conv.status,
       timestamp: conv.lastMessageAt,
       location: conv.location,
-      likes: Math.floor(Math.random() * 50) + 5,
-      retweets: Math.floor(Math.random() * 10) + 1,
+      likes: 0,
+      retweets: 0,
     }));
 
     // Calculate trending topics dari smartLabel / bidang

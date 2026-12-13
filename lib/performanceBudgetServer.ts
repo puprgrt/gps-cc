@@ -10,12 +10,6 @@ import type {
   MonthlySCurvePoint,
   WorkPackageRecord,
 } from '@/lib/performanceBudget';
-import {
-  SEED_ANNUAL_PLANS,
-  SEED_CONTRACT_DOCS,
-  SEED_MONTHLY_SCURVE,
-  SEED_WORK_PACKAGES,
-} from '@/lib/puprSeedData';
 
 const BUDGET_STORE_PATH = path.join(process.cwd(), 'server/data/cc_budget_store.json');
 
@@ -31,31 +25,22 @@ export function readPerformanceBudgetStore(): PerformanceBudgetStore {
     if (fs.existsSync(BUDGET_STORE_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(BUDGET_STORE_PATH, 'utf8')) as Partial<PerformanceBudgetStore>;
       return {
-        plans: Array.isArray(parsed.plans) && parsed.plans.length > 0 ? parsed.plans : [...SEED_ANNUAL_PLANS],
-        packages:
-          Array.isArray(parsed.packages) && parsed.packages.length > 0
-            ? parsed.packages
-            : [...SEED_WORK_PACKAGES],
-        sCurve:
-          Array.isArray(parsed.sCurve) && parsed.sCurve.length > 0 ? parsed.sCurve : [...SEED_MONTHLY_SCURVE],
-        documents:
-          Array.isArray(parsed.documents) && parsed.documents.length > 0
-            ? parsed.documents
-            : [...SEED_CONTRACT_DOCS],
+        plans: Array.isArray(parsed.plans) ? parsed.plans : [],
+        packages: Array.isArray(parsed.packages) ? parsed.packages : [],
+        sCurve: Array.isArray(parsed.sCurve) ? parsed.sCurve : [],
+        documents: Array.isArray(parsed.documents) ? parsed.documents : [],
       };
     }
   } catch (err) {
     console.warn('[performanceBudgetServer] Gagal membaca cc_budget_store.json:', err);
   }
 
-  const seeded: PerformanceBudgetStore = {
-    plans: [...SEED_ANNUAL_PLANS],
-    packages: [...SEED_WORK_PACKAGES],
-    sCurve: [...SEED_MONTHLY_SCURVE],
-    documents: [...SEED_CONTRACT_DOCS],
+  return {
+    plans: [],
+    packages: [],
+    sCurve: [],
+    documents: [],
   };
-  writePerformanceBudgetStore(seeded);
-  return seeded;
 }
 
 export function writePerformanceBudgetStore(store: PerformanceBudgetStore): void {
