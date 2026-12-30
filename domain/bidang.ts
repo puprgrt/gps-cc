@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * DOMAIN MODEL: PORTAL KERJA ROLE BIDANG (7 BIDANG DINAS PUPR GARUT)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * DOMAIN MODEL: PORTAL KERJA ROLE BIDANG (7 BIDANG DINAS PUTR GARUT)
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Pure TypeScript interfaces & types (Clean Architecture - No external imports)

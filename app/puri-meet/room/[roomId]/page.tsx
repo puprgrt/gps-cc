@@ -28,7 +28,7 @@ export default function MeetingRoomPage() {
 
   // TODO: Use real auth session
   const currentUser = {
-    name: 'Operator PUPR (Host)',
+    name: 'Operator PUTR (Host)',
     email: 'operator@pupr.garutkab.go.id'
   };
 
@@ -131,7 +131,7 @@ export default function MeetingRoomPage() {
 
         <div className="flex items-center gap-2">
           <a
-            href={`https://meet.jit.si/${activeMeeting.roomId}#userInfo.displayName="${encodeURIComponent('Operator PUPR (Host)')}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`}
+            href={`https://meet.jit.si/${activeMeeting.roomId}#userInfo.displayName="${encodeURIComponent('Operator PUTR (Host)')}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`}
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 border border-blue-500/30 flex items-center gap-1.5 transition-colors"

@@ -3,8 +3,8 @@ import { SurveyPublicForm } from '@/components/spms/SurveyPublicForm';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Survei Kepuasan Masyarakat (SKM) | Dinas PUPR Garut',
-  description: 'Form survei penilaian kepuasan masyarakat terhadap layanan Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut.',
+  title: 'Survei Kepuasan Masyarakat (SKM) | Dinas PUTR Garut',
+  description: 'Form survei penilaian kepuasan masyarakat terhadap layanan Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut.',
 };
 
 export default function SPMSPublicSurveyPage() {
@@ -18,7 +18,7 @@ export default function SPMSPublicSurveyPage() {
       
       {/* Footer */}
       <div className="mt-12 text-center text-xs text-slate-500 pb-8">
-        &copy; {new Date().getFullYear()} GPS-CC Dinas PUPR Kab. Garut. All rights reserved.
+        &copy; {new Date().getFullYear()} GPS-CC Dinas PUTR Kab. Garut. All rights reserved.
       </div>
     </div>
   );

@@ -26,11 +26,11 @@ export async function GET() {
       avatarUrl: conv.author.avatarUrl,
       isVerified: conv.author.isVerified,
       isInfluencer: conv.author.isInfluencer,
-      content: conv.title || 'Laporan Infrastruktur PUPR',
+      content: conv.title || 'Laporan Infrastruktur PUTR',
       sentiment: conv.sentiment.toLowerCase() as 'positive' | 'negative' | 'neutral',
       sentimentRaw: conv.sentiment,
       emotion: conv.emotion,
-      topic: conv.smartLabel || conv.bidang || 'PUPR Garut',
+      topic: conv.smartLabel || conv.bidang || 'PUTR Garut',
       bidang: conv.bidang,
       intent: conv.intent,
       priority: conv.priority,
@@ -43,7 +43,7 @@ export async function GET() {
 
     // Calculate trending topics dari smartLabel / bidang
     const topics = mentions.reduce((acc: Record<string, number>, mention) => {
-      const topicName = mention.topic || 'PUPR Garut';
+      const topicName = mention.topic || 'PUTR Garut';
       acc[topicName] = (acc[topicName] || 0) + 1;
       return acc;
     }, {});

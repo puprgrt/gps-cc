@@ -70,7 +70,7 @@ export function DaftarSimakMandiriForm() {
 
   // Form State
   const [formData, setFormData] = useState<DaftarSimakMandiriData>({
-    namaInstansi: 'Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut',
+    namaInstansi: 'Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut',
     kodeOpd: '',
     namaBangunan: '',
     nupBarang: '',
@@ -789,7 +789,7 @@ export function DaftarSimakMandiriForm() {
               <div className="p-2.5 rounded-xl bg-blue-50/90 border border-blue-200 flex items-start gap-2 text-[11px] text-[#1E3A8A]">
                 <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
                 <span>
-                  <strong>Kop Surat Otomatis:</strong> Nama instansi ini otomatis digunakan pada Kop Surat Permohonan Resmi, Berita Acara, dan TTE DPUPR.
+                  <strong>Kop Surat Otomatis:</strong> Nama instansi ini otomatis digunakan pada Kop Surat Permohonan Resmi, Berita Acara, dan TTE DPUTR.
                 </span>
               </div>
             </div>
@@ -1067,7 +1067,7 @@ export function DaftarSimakMandiriForm() {
               </div>
               <div className="space-y-0.5">
                 <h4 className="text-xs font-bold text-rose-900 uppercase tracking-wide">
-                  KOMPONEN STRUKTUR UTAMA (BOBOT KRITIS 50% PUPR)
+                  KOMPONEN STRUKTUR UTAMA (BOBOT KRITIS 50% PUTR)
                 </h4>
                 <p className="text-[11px] text-rose-700 leading-relaxed">
                   Komponen pemikul beban utama (Pondasi, Kolom, Balok, Pelat Lantai, Rangka Atap). Retak geser diagonal 45° pada kolom/balok &gt; 2mm wajib difoto dan dicatat sebagai kerusakan berat.
@@ -1333,7 +1333,7 @@ export function DaftarSimakMandiriForm() {
             </div>
             <div className="space-y-0.5">
               <h4 className="text-xs font-bold text-amber-900 uppercase tracking-wide">
-                ELEMEN ARSITEKTUR EKSTERIOR & INTERIOR (BOBOT 30% PUPR)
+                ELEMEN ARSITEKTUR EKSTERIOR & INTERIOR (BOBOT 30% PUTR)
               </h4>
               <p className="text-[11px] text-amber-800 leading-relaxed">
                 Evaluasi dinding pengisi batu bata, plafon gypsum/kalsiboard, penutup genteng atap, lantai keramik, kusen pintu/jendela, serta pengecatan.
@@ -1472,7 +1472,7 @@ export function DaftarSimakMandiriForm() {
             </div>
             <div className="space-y-0.5">
               <h4 className="text-xs font-bold text-emerald-900 uppercase tracking-wide">
-                ELEMEN UTILITAS & MEP (BOBOT 20% PUPR)
+                ELEMEN UTILITAS & MEP (BOBOT 20% PUTR)
               </h4>
               <p className="text-[11px] text-emerald-800 leading-relaxed">
                 Evaluasi keselamatan instalasi daya listrik, MCB, kebocoran suplai air bersih, dan kelancaran sistem drainase tapak.
@@ -1640,7 +1640,7 @@ export function DaftarSimakMandiriForm() {
                 <div className="text-right">
                   <p>Garut, {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</p>
                   <p>Kepada Yth.</p>
-                  <p className="font-bold">Kepala Dinas PUPR Kabupaten Garut</p>
+                  <p className="font-bold">Kepala Dinas PUTR Kabupaten Garut</p>
                 </div>
               </div>
 

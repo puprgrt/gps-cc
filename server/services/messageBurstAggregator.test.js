@@ -17,7 +17,7 @@ test('mergeBurstItems combines texts, removes bare media placeholders, and keeps
       senderJid: '628111111111@s.whatsapp.net',
       text: 'Assalamualaikum pak',
       type: 'text',
-      pushName: 'Warga PUPR',
+      pushName: 'Warga PUTR',
       receivedAt: 1000,
     },
     {

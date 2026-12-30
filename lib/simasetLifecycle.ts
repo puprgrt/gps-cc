@@ -372,7 +372,7 @@ export function analyzeMaintenanceNeeds(
       recommendedType,
       estimatedCostRupiah,
       programLinked: Boolean(asset.program_name || asset.program_code),
-      programName: asset.program_name || 'Program Pemeliharaan Infrastruktur PUPR',
+      programName: asset.program_name || 'Program Pemeliharaan Infrastruktur PUTR',
       rationale: reasons.join(' · '),
     });
   }

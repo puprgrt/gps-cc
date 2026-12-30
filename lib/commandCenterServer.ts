@@ -169,7 +169,7 @@ export async function getCommandCenterActor(): Promise<CommandCenterActor | null
   }
   return {
     id: String(raw.id),
-    name: String(raw.name || raw.email || 'Petugas PUPR'),
+    name: String(raw.name || raw.email || 'Petugas PUTR'),
     email: String(raw.email || ''),
     role,
     bidang: String(raw.bidang || 'SEKRETARIAT').toUpperCase(),
@@ -845,7 +845,7 @@ export async function updateCanonicalIncident(params: {
         VERIFIKASI: 'DALAM VERIFIKASI',
       };
       const textMessage =
-        `PURI PUPR Garut\nNomor tiket: ${existing.ticket_number}\nStatus: ${labels[nextStatus] || nextStatus}\n` +
+        `PURI PUTR Garut\nNomor tiket: ${existing.ticket_number}\nStatus: ${labels[nextStatus] || nextStatus}\n` +
         (nextNote ? `Catatan: ${String(nextNote)}` : '');
       try {
         await fetch(`${base.replace(/\/$/, '')}/api/send-message`, {

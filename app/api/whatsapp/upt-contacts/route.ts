@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
           pelaporPhone: '628000000000',
           judul: 'Uji Coba Pengiriman Disposisi WA PIC UPT Kecamatan',
           deskripsi:
-            'Pesan uji coba konektivitas WhatsApp dari Pengaturan Admin UPT Kecamatan Dinas PUPR Garut.',
+            'Pesan uji coba konektivitas WhatsApp dari Pengaturan Admin UPT Kecamatan Dinas PUTR Garut.',
           prioritas: 'NORMAL',
           isUptTest: true,
           dispatchedBy: user.name || user.email || 'Admin Command Center',

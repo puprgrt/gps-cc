@@ -22,7 +22,7 @@ export function PimpinanBidangMatrix({ rows, hotspots }: PimpinanBidangMatrixPro
         <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Kinerja &amp; Beban Kerja 7 Bidang PUPR Garut
+              Kinerja &amp; Beban Kerja 7 Bidang PUTR Garut
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Monitoring antrean tiket, penyelesaian, PIC pejabat, dan disposisi WA per bidang.

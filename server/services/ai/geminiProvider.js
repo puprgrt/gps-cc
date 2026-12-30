@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * GEMINI AI PROVIDER (2026 EDITION)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Google Gemini adapter using official @google/genai SDK.
@@ -79,7 +79,7 @@ class GeminiProvider extends AIProviderInterface {
     }
 
     const primaryModel = this.migrateModelName(options.model || this.defaultModel);
-    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUPR Kabupaten Garut.';
+    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUTR Kabupaten Garut.';
     const userText = payload.userText || '';
     const media = payload.media;
     const mediaList = Array.isArray(payload.mediaList) && payload.mediaList.length > 0

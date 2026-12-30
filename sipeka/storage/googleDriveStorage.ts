@@ -2,7 +2,7 @@
  * SIPEKA DELEGATED GOOGLE DRIVE STORAGE SERVICE
  * Mekanisme Delegated Storage:
  * Berkas dokumentasi foto dan PDF tersimpan langsung pada Google Drive milik Pengelola BG / Sekolah.
- * Kuota Storage Dinas PUPR Garut tetap 0 MB terpakai.
+ * Kuota Storage Dinas PUTR Garut tetap 0 MB terpakai.
  * Hanya metadata (file_id, view_link, md5_checksum) yang disimpan di PostgreSQL.
  */
 

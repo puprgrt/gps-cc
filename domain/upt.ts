@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * DOMAIN MODEL: PORTAL UPT PUPR KECAMATAN (42 KECAMATAN KABUPATEN GARUT)
+ * DOMAIN MODEL: PORTAL UPT PUTR KECAMATAN (42 KECAMATAN KABUPATEN GARUT)
  * ============================================================================
  * Pure TypeScript interfaces & types (No external imports)
  */

@@ -76,7 +76,7 @@ export function Sidebar() {
       { icon: Activity, label: 'Command Center Terpadu', href: '/command-center', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
       { icon: Map, label: 'SIMASET WebGIS', href: '/command-center/pusat-infrastruktur', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
       { icon: FileSpreadsheet, label: 'Kinerja & Anggaran', href: '/command-center/kinerja-anggaran', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang'] },
-      { icon: Bot, label: 'PURI AI PUPR', href: '/command-center/puri-ai', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
+      { icon: Bot, label: 'PURI AI PUTR', href: '/command-center/puri-ai', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
       { icon: Network, label: 'Integrasi Data', href: '/command-center/integrasi', roles: ['super_admin', 'admin', 'operator'] },
       { icon: Globe, label: 'Portal Publik Warga', href: '/publik', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas', 'operator', 'bidang', 'upt'] },
       { icon: Crown, label: userRole === 'kepala_dinas' ? 'Dashboard Kadis' : userRole === 'sekretaris_dinas' ? 'Dashboard Sekdis' : 'Dashboard Pimpinan', href: '/pimpinan', roles: ['super_admin', 'admin', 'kepala_dinas', 'sekretaris_dinas'] },
@@ -168,7 +168,7 @@ export function Sidebar() {
           isCollapsed ? 'w-[76px]' : 'w-[252px]'
         )}
       >
-        {/* PUPR & Kab. Garut Top Identity Bar */}
+        {/* PUTR & Kab. Garut Top Identity Bar */}
         <div className="h-1 w-full bg-gradient-to-r from-[#0F4C81] via-[#F4B400] to-[#2E7D32] shrink-0" />
 
         {/* Logo Area */}
@@ -183,7 +183,7 @@ export function Sidebar() {
             transition={resolveTransition(TRANSITION_PRESETS.micro, isMinimal)}
             className="w-10 h-10 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-slate-50 p-1 flex items-center justify-center"
           >
-            <img src="/favicon.ico" alt="Logo PUPR Kab. Garut" className="w-full h-full object-contain" />
+            <img src="/favicon.ico" alt="Logo PUTR Kab. Garut" className="w-full h-full object-contain" />
           </motion.div>
 
           <AnimatePresence initial={false}>
@@ -196,7 +196,7 @@ export function Sidebar() {
                 className="flex flex-col min-w-0"
               >
                 <span className="text-xs font-extrabold text-[#0F4C81] tracking-wide leading-tight truncate">
-                  DINAS PUPR GARUT
+                  DINAS PUTR GARUT
                 </span>
                 <span className="text-[11px] text-slate-500 font-medium leading-tight mt-0.5 truncate">
                   Smart Command Center

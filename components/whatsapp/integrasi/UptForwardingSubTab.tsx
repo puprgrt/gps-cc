@@ -142,7 +142,7 @@ export function UptForwardingSubTab() {
   if (isLoading) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-        Memuat pengaturan 42 UPT PUPR Kecamatan Kabupaten Garut...
+        Memuat pengaturan 42 UPT PUTR Kecamatan Kabupaten Garut...
       </div>
     );
   }
@@ -183,7 +183,7 @@ export function UptForwardingSubTab() {
           <div>
             <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-[#0F4C81]" />
-              <span>Pengaturan Nomor WA &amp; Akun 42 UPT PUPR Kecamatan</span>
+              <span>Pengaturan Nomor WA &amp; Akun 42 UPT PUTR Kecamatan</span>
             </h4>
             <p className="text-xs text-slate-500 mt-0.5">
               Setiap pengaduan Bina Marga, SDA, dan AMPL di suatu kecamatan otomatis diteruskan ke PIC UPT Kecamatan terkait selain ke PIC Bidang ({configuredCount}/42 nomor terisi).

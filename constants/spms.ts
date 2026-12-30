@@ -2,7 +2,7 @@
  * ============================================================================
  * SPMS Constants & Configuration
  * Smart Public Service Performance Management System
- * Dinas PUPR Kabupaten Garut
+ * Dinas PUTR Kabupaten Garut
  * ============================================================================
  */
 

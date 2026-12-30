@@ -43,7 +43,7 @@ export function ConversationView({ message }: { message: any | null }) {
           id: '1',
           senderType: 'USER',
           senderName: message?.author?.name || message?.senderName || 'Warga Garut',
-          content: message?.title || message?.preview || 'Laporan Pengaduan PUPR',
+          content: message?.title || message?.preview || 'Laporan Pengaduan PUTR',
           createdAt: message?.createdAt || new Date(Date.now() - 1000 * 60 * 30).toISOString(),
         },
         {
@@ -52,7 +52,7 @@ export function ConversationView({ message }: { message: any | null }) {
           senderName: 'PURI (AI Bot)',
           content: `Halo ${
             message?.author?.name || message?.senderName || 'Warga'
-          }, terima kasih telah menghubungi Dinas PUPR Kabupaten Garut. 🙏\n\nAI PURI telah mengklasifikasikan pesan ini ke **${
+          }, terima kasih telah menghubungi Dinas PUTR Kabupaten Garut. 🙏\n\nAI PURI telah mengklasifikasikan pesan ini ke **${
             message?.bidang || 'Bidang Bina Marga'
           }** dengan prioritas **${message?.priority || 'NORMAL'}**. Tim operator kami akan segera meninjau pesan Anda.`,
           createdAt: new Date(Date.now() - 1000 * 60 * 29).toISOString(),
@@ -121,7 +121,7 @@ export function ConversationView({ message }: { message: any | null }) {
     const newMsg = {
       id: `msg-operator-${Date.now()}`,
       senderType: 'OPERATOR',
-      senderName: 'Operator PUPR Garut',
+      senderName: 'Operator PUTR Garut',
       content: sentText,
       createdAt: new Date().toISOString(),
     };
@@ -138,7 +138,7 @@ export function ConversationView({ message }: { message: any | null }) {
         body: JSON.stringify({
           conversationId: convId,
           content: sentText,
-          senderName: 'Operator PUPR Garut',
+          senderName: 'Operator PUTR Garut',
         }),
       });
     } catch {

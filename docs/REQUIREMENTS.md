@@ -42,7 +42,7 @@
 ### FR-05: AI Customer Service
 - [FR-05.1] Chatbot berbasis Gemini API
 - [FR-05.2] RAG (Retrieval Augmented Generation) dari knowledge base
-- [FR-05.3] Context-aware: memahami konteks layanan PUPR Garut
+- [FR-05.3] Context-aware: memahami konteks layanan PUTR Garut
 - [FR-05.4] Handoff ke operator jika confidence rendah
 - [FR-05.5] Multi-channel: menjawab via WhatsApp & web chat
 

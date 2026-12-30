@@ -6,12 +6,12 @@ let quickTemplates = [
     title: 'Persyaratan PBG Rumah Tinggal',
     category: 'PBG',
     shortcut: '/pbg-rumah',
-    text: `Waalaikumsalam Warahmatullahi Wabarakatuh. Terima kasih telah menghubungi Dinas PUPR Kabupaten Garut.
+    text: `Waalaikumsalam Warahmatullahi Wabarakatuh. Terima kasih telah menghubungi Dinas PUTR Kabupaten Garut.
 
 Berikut Persyaratan Dokumen Persetujuan Bangunan Gedung (PBG) Rumah Tinggal:
 1. Fotokopi KTP Pemohon
 2. Bukti Kepemilikan Tanah (Sertifikat / Letter C)
-3. Keterangan Rencana Kota (KRK) dari Dinas PUPR
+3. Keterangan Rencana Kota (KRK) dari Dinas PUTR
 4. Gambar Teknis Arsitektur & Struktur
 5. Form Surat Pernyataan Pemilik
 
@@ -22,7 +22,7 @@ Pendaftaran dilakukan melalui portal resmi SIMBG: https://simbg.pu.go.id`,
     title: 'Syarat Sertifikat Laik Fungsi (SLF)',
     category: 'SLF',
     shortcut: '/slf-info',
-    text: `Selamat datang di WhatsApp Center Dinas PUPR Kabupaten Garut.
+    text: `Selamat datang di WhatsApp Center Dinas PUTR Kabupaten Garut.
 
 Untuk pengajuan SLF (Sertifikat Laik Fungsi) Bangunan Gedung, dokumen yang diperlukan mencakup:
 1. Dokumen PBG / IMB Terbit
@@ -30,14 +30,14 @@ Untuk pengajuan SLF (Sertifikat Laik Fungsi) Bangunan Gedung, dokumen yang diper
 3. As-Built Drawing (Gambar Terbangun)
 4. Dokumen Sistem Pemadam Kebakaran & Kelistrikan
 
-Informasi lebih lanjut dapat dikonsultasikan di Loket Pelayanan PUPR Garut.`,
+Informasi lebih lanjut dapat dikonsultasikan di Loket Pelayanan PUTR Garut.`,
   },
   {
     id: 'tpl-3',
     title: 'Jam & Lokasi Loket Pelayanan',
     category: 'Umum',
     shortcut: '/jam-pelayanan',
-    text: `Jam Pelayanan Kantor Dinas PUPR Kabupaten Garut:
+    text: `Jam Pelayanan Kantor Dinas PUTR Kabupaten Garut:
 📍 Alamat: Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Kabupaten Garut
 🕒 Senin - Kamis: 08.00 - 15.30 WIB
 🕒 Jumat: 08.00 - 16.00 WIB (Istirahat 11.30 - 13.00 WIB)

@@ -163,7 +163,7 @@ export default function PermohonanDetailPage() {
     setActionLoading(true);
     setMessageNotice(null);
     try {
-      // Sampel penilaian realistis sesuai panduan PUPR
+      // Sampel penilaian realistis sesuai panduan PUTR
       const sampleItems = [
         { kode: 'STR_01', nama: 'Pondasi & Sloof', kategori: 'STRUKTUR', bobotPersen: 12.0, volumeRusakPersen: 20, tingkatKerusakan: 'RUSAK_SEDANG' },
         { kode: 'STR_02', nama: 'Kolom Praktis & Utama', kategori: 'STRUKTUR', bobotPersen: 10.0, volumeRusakPersen: 30, tingkatKerusakan: 'RUSAK_SEDANG' },
@@ -413,7 +413,7 @@ export default function PermohonanDetailPage() {
                   <span>Tahap 5: Input Lembar Penilaian & Kalkulasi 2-Tahap</span>
                 </div>
                 <p className="text-xs text-slate-700">
-                  Tim Teknis menginput volume kerusakan dan derajat keparahan komponen. Sistem akan menjalankan Visual Safety Gate dan perhitungan kuantitatif PUPR.
+                  Tim Teknis menginput volume kerusakan dan derajat keparahan komponen. Sistem akan menjalankan Visual Safety Gate dan perhitungan kuantitatif PUTR.
                 </p>
                 <button
                   onClick={handleExecuteKalkulasi}
@@ -468,15 +468,15 @@ export default function PermohonanDetailPage() {
               </div>
             )}
 
-            {/* Tahap 8: Approval & TTE Kadis PUPR */}
+            {/* Tahap 8: Approval & TTE Kadis PUTR */}
             {(permohonan.status === 'GENERATED_SURAT_HASIL' || permohonan.status === 'APPROVAL_KADIS') && (
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center gap-2 text-[#F2A900] text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Tahap 8: Auto-Generate Surat Hasil Analisis & TTE Kadis PUPR</span>
+                  <span>Tahap 8: Auto-Generate Surat Hasil Analisis & TTE Kadis PUTR</span>
                 </div>
                 <p className="text-xs text-slate-700">
-                  Kepala Dinas PUPR Garut menerbitkan dan menandatangani secara elektronik dokumen legal Surat Hasil Analisis Kerusakan Bangunan Gedung.
+                  Kepala Dinas PUTR Garut menerbitkan dan menandatangani secara elektronik dokumen legal Surat Hasil Analisis Kerusakan Bangunan Gedung.
                 </p>
                 <button
                   onClick={() => handleSignTTE('kadis')}
@@ -484,7 +484,7 @@ export default function PermohonanDetailPage() {
                   className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F2A900] text-[#0A2540] hover:bg-[#D99800] transition-all flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{actionLoading ? 'Menerbitkan...' : 'Terbitkan & Bubuhkan TTE Kadis PUPR'}</span>
+                  <span>{actionLoading ? 'Menerbitkan...' : 'Terbitkan & Bubuhkan TTE Kadis PUTR'}</span>
                 </button>
               </div>
             )}
@@ -497,7 +497,7 @@ export default function PermohonanDetailPage() {
                   <span>Tahap 9: Dokumen Terkunci — Wajib Mengisi Survei Kepuasan (SKM)</span>
                 </div>
                 <p className="text-xs text-slate-800 leading-relaxed">
-                  Surat Hasil Analisis telah ditandatangani oleh Kepala Dinas PUPR. Sesuai PermenPAN-RB No. 14 Tahun 2017, Pengelola Gedung/Sekolah wajib menyelesaikan 9 indikator survei kepuasan masyarakat untuk membuka akses unduh berkas resmi.
+                  Surat Hasil Analisis telah ditandatangani oleh Kepala Dinas PUTR. Sesuai PermenPAN-RB No. 14 Tahun 2017, Pengelola Gedung/Sekolah wajib menyelesaikan 9 indikator survei kepuasan masyarakat untuk membuka akses unduh berkas resmi.
                 </p>
                 <button
                   onClick={() => setIsSKMModalOpen(true)}
@@ -536,7 +536,7 @@ export default function PermohonanDetailPage() {
           {permohonan.history && (
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-4">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 className="text-sm font-bold text-slate-900">Lembar Hasil Analisis Kuantitatif PUPR</h3>
+                <h3 className="text-sm font-bold text-slate-900">Lembar Hasil Analisis Kuantitatif PUTR</h3>
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30">
                   {permohonan.history.kesimpulan_klasifikasi}
                 </span>
@@ -586,7 +586,7 @@ export default function PermohonanDetailPage() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-500">
-                    <span>TTE Kadis PUPR:</span>
+                    <span>TTE Kadis PUTR:</span>
                     <span className="font-mono text-[10px] text-[#2E7D32] truncate max-w-[200px]">
                       {permohonan.history.tte_kadis_hash || 'Menunggu TTE'}
                     </span>
@@ -638,7 +638,7 @@ export default function PermohonanDetailPage() {
                 <h3 className="text-sm font-bold text-slate-900">Delegated Storage Pengelola</h3>
               </div>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-[#2E7D32]">
-                0 MB Kuota PUPR
+                0 MB Kuota PUTR
               </span>
             </div>
 

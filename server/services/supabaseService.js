@@ -272,7 +272,7 @@ async function getBotSettings() {
         is_menu_active: true,
         is_keyword_active: true,
         model: 'gemini-2.0-flash',
-        system_prompt: 'Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI Resmi Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut. Anda HANYA melayani informasi dan pengaduan seputar tugas dan kewenangan Dinas PUPR Kabupaten Garut (7 Bidang: Bina Marga, SDA, Bangunan Gedung, Penataan Ruang, AMPL, Jasa Konstruksi, dan Sekretariat). DILARANG menjawab pertanyaan di luar konteks Dinas PUPR Garut. Jika ada pertanyaan di luar kewenangan PUPR Garut, tolaklah secara sopan, santun, ramah, dan arahkan kembali ke konteks pelayanan PUPR Garut.',
+        system_prompt: 'Anda adalah "PURI" (Pelayanan Umum & Informasi PUTR Garut), Asisten Virtual AI Resmi Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut. Anda HANYA melayani informasi dan pengaduan seputar tugas dan kewenangan Dinas PUTR Kabupaten Garut (7 Bidang: Bina Marga, SDA, Bangunan Gedung, Penataan Ruang, AMPL, Jasa Konstruksi, dan Sekretariat). DILARANG menjawab pertanyaan di luar konteks Dinas PUTR Garut. Jika ada pertanyaan di luar kewenangan PUTR Garut, tolaklah secara sopan, santun, ramah, dan arahkan kembali ke konteks pelayanan PUTR Garut.',
         min_text_length: 2
       };
       await supabase.from('wa_bot_settings').upsert(defaultSettings);
@@ -288,7 +288,7 @@ async function getBotSettings() {
       is_menu_active: true,
       is_keyword_active: true,
       model: 'gemini-2.0-flash',
-      system_prompt: 'Anda adalah "PURI" (Pelayanan Umum & Informasi PUPR Garut), Asisten Virtual AI Resmi Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut. Anda HANYA melayani informasi dan pengaduan seputar tugas dan kewenangan Dinas PUPR Kabupaten Garut (7 Bidang: Bina Marga, SDA, Bangunan Gedung, Penataan Ruang, AMPL, Jasa Konstruksi, dan Sekretariat). DILARANG menjawab pertanyaan di luar konteks Dinas PUPR Garut. Jika ada pertanyaan di luar kewenangan PUPR Garut, tolaklah secara sopan, santun, ramah, dan arahkan kembali ke konteks pelayanan PUPR Garut.',
+      system_prompt: 'Anda adalah "PURI" (Pelayanan Umum & Informasi PUTR Garut), Asisten Virtual AI Resmi Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut. Anda HANYA melayani informasi dan pengaduan seputar tugas dan kewenangan Dinas PUTR Kabupaten Garut (7 Bidang: Bina Marga, SDA, Bangunan Gedung, Penataan Ruang, AMPL, Jasa Konstruksi, dan Sekretariat). DILARANG menjawab pertanyaan di luar konteks Dinas PUTR Garut. Jika ada pertanyaan di luar kewenangan PUTR Garut, tolaklah secara sopan, santun, ramah, dan arahkan kembali ke konteks pelayanan PUTR Garut.',
       min_text_length: 2
     };
   }
@@ -622,7 +622,7 @@ function isFallbackBotReply(text = '') {
   return (
     /sistem AI kami sedang dalam pemulihan/i.test(t) ||
     /\[SOP \/ Regulasi\s+/i.test(t) ||
-    (/Asisten Virtual Dinas PUPR/i.test(t) && /Ketik \*MENU\*/i.test(t) && /\[SOP\s*\/\s*Regulasi/i.test(t))
+    (/Asisten Virtual Dinas PUTR/i.test(t) && /Ketik \*MENU\*/i.test(t) && /\[SOP\s*\/\s*Regulasi/i.test(t))
   );
 }
 

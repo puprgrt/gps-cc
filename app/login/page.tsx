@@ -100,7 +100,7 @@ export default function LoginPage() {
       await loginWithSSO();
     } catch {
       setLoginFeedback('error');
-      setError('Gagal terhubung ke layanan otentikasi PUPR-ID.');
+      setError('Gagal terhubung ke layanan otentikasi PUTR-ID.');
       setIsSubmitting(false);
     }
   };
@@ -111,7 +111,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative w-full min-h-screen flex flex-col items-center justify-center bg-[#F4F6F9] p-4 overflow-x-hidden">
-      {/* Subtle PUPR Navy Top Institutional Header Strip */}
+      {/* Subtle PUTR Navy Top Institutional Header Strip */}
       <div className="fixed top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#0F4C81] via-[#F4B400] to-[#2E7D32] z-20" />
 
       <motion.div
@@ -136,11 +136,11 @@ export default function LoginPage() {
                 transition={resolveTransition(TRANSITION_PRESETS.micro, isMinimal)}
                 className="h-14 w-14 bg-slate-50 p-2 rounded-xl flex items-center justify-center border border-slate-200"
               >
-                <img src="/puri.png" alt="Logo PURI PUPR Garut" className="h-10 w-10 object-contain" />
+                <img src="/puri.png" alt="Logo PURI PUTR Garut" className="h-10 w-10 object-contain" />
               </motion.div>
             </div>
             <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[#0F4C81] text-[11px] font-bold tracking-wide mb-2">
-              DINAS PUPR KABUPATEN GARUT
+              DINAS PUTR KABUPATEN GARUT
             </span>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 text-center tracking-tight">
               Portal GPS-CC
@@ -260,13 +260,13 @@ export default function LoginPage() {
               disabled={isBusy}
             >
               <ShieldCheck className="w-4 h-4 mr-2 shrink-0 text-[#2E7D32]" />
-              <span>Masuk dengan SSO PUPR-ID</span>
+              <span>Masuk dengan SSO PUTR-ID</span>
             </Button>
           </StaggerItem>
 
           <StaggerItem className="w-full">
             <p className="text-center text-slate-500 text-[11px] mt-5 leading-relaxed w-full">
-              Terintegrasi dengan <span className="font-semibold text-[#0F4C81]">Platform Digital Terpadu DPUPR Kab. Garut</span>
+              Terintegrasi dengan <span className="font-semibold text-[#0F4C81]">Platform Digital Terpadu DPUTR Kab. Garut</span>
             </p>
           </StaggerItem>
         </StaggerGroup>

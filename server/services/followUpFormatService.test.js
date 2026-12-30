@@ -19,7 +19,7 @@ function makeTempDir() {
 test('followUpFormatService parses Format Baku accurately and protects Bidang operator relay chat', () => {
   const bakuMsg = followUpFormatService.buildStandardFollowUpTemplate({
     ticketNumber: 'TKT-20261210-001',
-    unitPelapor: 'UPT PUPR Kec. Cikajang',
+    unitPelapor: 'UPT PUTR Kec. Cikajang',
     petugas: 'Dadang S.',
     status: 'PENGERJAAN',
     progres: 75,
@@ -189,7 +189,7 @@ test('MessageHandler executes UPT WA -> GPS records -> Forward to PIC Bidang & P
     sentMessages.length = 0;
     const uptReportText = followUpFormatService.buildStandardFollowUpTemplate({
       ticketNumber: 'TKT-20261210-011',
-      unitPelapor: 'UPT PUPR Kec. Cikajang',
+      unitPelapor: 'UPT PUTR Kec. Cikajang',
       petugas: 'Dadang Koord UPT',
       status: 'PENGERJAAN',
       progres: 60,

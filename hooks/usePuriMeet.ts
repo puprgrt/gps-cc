@@ -126,7 +126,7 @@ export const usePuriMeetStore = create<PuriMeetState>((set, get) => ({
   createMeeting: async (data) => {
     try {
       // TODO: Get actual user from auth context
-      const meeting = await PuriMeetService.createMeeting(data, 'system', 'Operator PUPR');
+      const meeting = await PuriMeetService.createMeeting(data, 'system', 'Operator PUTR');
       if (meeting) {
         set((state) => ({
           meetings: [...state.meetings, meeting].sort(

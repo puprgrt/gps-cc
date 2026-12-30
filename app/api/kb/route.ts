@@ -4,7 +4,7 @@ import cacheService from '@/server/services/cacheService';
 
 /**
  * GET /api/kb
- * Returns all RAG Knowledge Base documents across the 7 PUPR Garut domains
+ * Returns all RAG Knowledge Base documents across the 7 PUTR Garut domains
  * and 0-Token semantic FAQ cache entries.
  */
 export async function GET(req: NextRequest) {

@@ -50,7 +50,7 @@ export default function AICustomerServicePage() {
       id: 'welcome-1',
       sender: 'ai',
       senderName: 'PURI (AI Front Office)',
-      text: '🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\nSelamat datang di Layanan Customer Service Digital 24/7 Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut.\n\nSilakan ajukan pertanyaan seputar pelayanan (PBG, SLF, KRK, PKKPR), laporkan infrastruktur jalan/jembatan rusak, atau konsultasikan informasi teknik sipil Anda.',
+      text: '🏛️ *PURI (Pelayanan Umum & Informasi PUTR Garut)*\n────────────────────────\nSelamat datang di Layanan Customer Service Digital 24/7 Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut.\n\nSilakan ajukan pertanyaan seputar pelayanan (PBG, SLF, KRK, PKKPR), laporkan infrastruktur jalan/jembatan rusak, atau konsultasikan informasi teknik sipil Anda.',
       timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       metadata: {
         providerUsed: 'LOCAL',
@@ -213,7 +213,7 @@ export default function AICustomerServicePage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
-            <img src="/puri.png" alt="Logo PURI PUPR Garut" className="h-full w-full object-contain" />
+            <img src="/puri.png" alt="Logo PURI PUTR Garut" className="h-full w-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -225,7 +225,7 @@ export default function AICustomerServicePage() {
               </Badge>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              6-Tier Hierarchical Routing &amp; Verifikasi Tautan TikTok/Instagram Dinas PUPR Garut
+              6-Tier Hierarchical Routing &amp; Verifikasi Tautan TikTok/Instagram Dinas PUTR Garut
             </p>
           </div>
         </div>
@@ -248,7 +248,7 @@ export default function AICustomerServicePage() {
             <CardContent className="space-y-2">
               {[
                 'Apa syarat PBG persetujuan bangunan gedung?',
-                'Dimana alamat kantor PUPR Garut?',
+                'Dimana alamat kantor PUTR Garut?',
                 'Bagaimana cara lapor jalan rusak?',
                 'Apa perbedaan KRK dengan PKKPR?',
                 'Siapa yang mengelola irigasi persawahan?',
@@ -270,7 +270,7 @@ export default function AICustomerServicePage() {
           <div className="px-5 py-3 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
               <Sparkles className="h-4 w-4 text-[#0F4C81]" />
-              <span>Percakapan Konsultasi Layanan PUPR Garut</span>
+              <span>Percakapan Konsultasi Layanan PUTR Garut</span>
             </div>
             <span className="text-[11px] text-slate-500 font-mono">RAG + Trusted Link Check</span>
           </div>

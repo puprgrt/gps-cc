@@ -149,7 +149,7 @@ const MODES: Array<{
   {
     id: 'leadership_report',
     label: 'Penyusunan Laporan Pimpinan',
-    shortDesc: 'Draf Nota Dinas / Laporan Eksekutif untuk Kepala Dinas PUPR / Bupati Garut',
+    shortDesc: 'Draf Nota Dinas / Laporan Eksekutif untuk Kepala Dinas PUTR / Bupati Garut',
     icon: FileText,
     placeholder: 'Susun laporan mingguan eksekutif penanganan infrastruktur untuk Kepala Dinas…',
     presets: [
@@ -257,7 +257,7 @@ export default function PuriAiWorkspace() {
 
   return (
     <CommandCenterShell
-      title="PURI AI – Asisten Cerdas Dinas PUPR Kabupaten Garut"
+      title="PURI AI – Asisten Cerdas Dinas PUTR Kabupaten Garut"
       subtitle="Analisis kecerdasan buatan berbasis SOP, regulasi ke-PU-an, SIMASET, dan pengendalian anggaran dengan pembatasan hak akses data (RBAC) ketat."
       dataSource={data.dataSource}
       lastUpdated={lastUpdated}
@@ -288,7 +288,7 @@ export default function PuriAiWorkspace() {
                   <p className="mt-0.5 text-[11px] text-[var(--cc-text-muted)]">
                     PURI AI hanya menganalisis dokumen dan rekam jejak yang diizinkan untuk profil akun Anda (Role:{' '}
                     <strong>{data.actor?.role || 'operator'}</strong>, Bidang:{' '}
-                    <strong>{data.actor?.bidang || 'PUPR'}</strong>).
+                    <strong>{data.actor?.bidang || 'PUTR'}</strong>).
                   </p>
                 </div>
               </div>
@@ -470,7 +470,7 @@ export default function PuriAiWorkspace() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4B400] px-4 py-2 text-xs font-extrabold text-[#071326] transition hover:bg-[#D99F00] disabled:opacity-50"
                 >
                   {loading ? (
-                    'Menganalisis Data PUPR…'
+                    'Menganalisis Data PUTR…'
                   ) : (
                     <>
                       <Send size={13} /> Kirim Analisis
@@ -557,7 +557,7 @@ export default function PuriAiWorkspace() {
               <div className="space-y-4 xl:col-span-4">
                 <CcPanel
                   title="Rujukan SOP & Regulasi Resmi"
-                  description="Kutipan dasar hukum dan persyaratan operasional PUPR Garut."
+                  description="Kutipan dasar hukum dan persyaratan operasional PUTR Garut."
                 >
                   {result.ragSources.length > 0 ? (
                     <div className="divide-y divide-[var(--cc-border)]">
@@ -623,7 +623,7 @@ export default function PuriAiWorkspace() {
                 <CcEmptyState
                   icon={<Bot size={24} />}
                   title="Pilih salah satu mode di atas dan ajukan pertanyaan"
-                  description="PURI AI terintegrasi dengan SIMASET, buku tarif retribusi daerah Perda No. 1/2024, SOP SIMBG PBG/SLF, dan realisasi anggaran fisik Dinas PUPR Garut."
+                  description="PURI AI terintegrasi dengan SIMASET, buku tarif retribusi daerah Perda No. 1/2024, SOP SIMBG PBG/SLF, dan realisasi anggaran fisik Dinas PUTR Garut."
                 />
               </CcPanel>
             </motion.div>

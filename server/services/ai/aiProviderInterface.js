@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * AI PROVIDER INTERFACE - BASE CLASS WITH ANTI-LIMIT ENGINE (v2)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Base adapter class for all AI model providers (OpenAI, Gemini, Claude, Kimi, Local).

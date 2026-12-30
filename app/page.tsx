@@ -137,7 +137,7 @@ export default function Dashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-            Ringkasan Pelayanan Publik PUPR Garut
+            Ringkasan Pelayanan Publik PUTR Garut
           </h1>
           <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 font-medium text-[#2E7D32]">
@@ -273,7 +273,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">Tren Permohonan &amp; Penyelesaian</h2>
-                  <p className="text-xs text-slate-500">Rekapitulasi 6 bulan terakhir (Dinas PUPR Garut)</p>
+                  <p className="text-xs text-slate-500">Rekapitulasi 6 bulan terakhir (Dinas PUTR Garut)</p>
                 </div>
                 <div className="flex items-center gap-4 text-xs text-slate-600">
                   <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#0F4C81]" /> Masuk</span>

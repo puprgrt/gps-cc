@@ -169,7 +169,7 @@ export default function PublicAssetPassportPage() {
             </div>
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#F4B400]">
-                Paspor Identitas Permanen SIMASET · DPUPR Kab. Garut
+                Paspor Identitas Permanen SIMASET · DPUTR Kab. Garut
               </p>
               <h1 className="text-base font-extrabold text-white">{asset.name}</h1>
             </div>
@@ -238,7 +238,7 @@ export default function PublicAssetPassportPage() {
                   Rp {Number(asset.budget_pagu_rupiah || 0).toLocaleString('id-ID')}
                 </p>
                 <p className="truncate text-[11px] text-slate-600">
-                  {asset.program_name || 'Pemeliharaan Infrastruktur PUPR'}
+                  {asset.program_name || 'Pemeliharaan Infrastruktur PUTR'}
                 </p>
               </div>
             </div>

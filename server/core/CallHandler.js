@@ -12,7 +12,7 @@ class CallHandler {
         const callType = call.isVideo ? 'Video' : 'Suara';
         
         this.client.addLog('CALL_INCOMING', `Panggilan ${callType} masuk dari ${callerJid}`);
-        console.log(`[PUPR Baileys] Menerima Panggilan ${callType} dari ${callerJid}, menolak otomatis...`);
+        console.log(`[PUTR Baileys] Menerima Panggilan ${callType} dari ${callerJid}, menolak otomatis...`);
 
         try {
           // Reject the call
@@ -20,7 +20,7 @@ class CallHandler {
           this.client.addLog('CALL_REJECTED', `Panggilan ${callType} dari ${callerJid} ditolak secara otomatis`);
 
           // Send an automatic polite reply
-          const replyText = `_🏛️ Sistem Otomatis PURI_\n\nMohon maaf, layanan WhatsApp Center PUPR Garut saat ini tidak dapat menerima Panggilan ${callType}. \n\nSilakan sampaikan pertanyaan atau keluhan Anda melalui pesan teks/media (gambar/dokumen). Admin atau Asisten Virtual kami akan segera merespons Anda. Terima kasih.`;
+          const replyText = `_🏛️ Sistem Otomatis PURI_\n\nMohon maaf, layanan WhatsApp Center PUTR Garut saat ini tidak dapat menerima Panggilan ${callType}. \n\nSilakan sampaikan pertanyaan atau keluhan Anda melalui pesan teks/media (gambar/dokumen). Admin atau Asisten Virtual kami akan segera merespons Anda. Terima kasih.`;
           
           await this.client.sendMessageReliable(callerJid, { text: replyText });
           
@@ -39,7 +39,7 @@ class CallHandler {
           await supabaseService.saveMessage(`conv-${callerJid}`, botMsgObj, { name: cleanPhone, phoneNumber: cleanPhone }).catch(() => {});
           
         } catch (error) {
-          console.error('[PUPR Baileys] Error saat menolak panggilan:', error);
+          console.error('[PUTR Baileys] Error saat menolak panggilan:', error);
           this.client.addLog('CALL_ERROR', `Error saat menolak panggilan: ${error.message}`, 'error');
         }
       }

@@ -1,11 +1,11 @@
 # ⚡ Integrasi Chatwoot Omnichannel & PURI Social Intelligence Center (PSIC)
-**Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut**
+**Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut**
 
 ---
 
 ## 📌 1. Gambaran Umum
 
-Integrasi **Chatwoot + PSIC** memungkinkan Dinas PUPR Kabupaten Garut menghubungkan seluruh kanal komunikasi publik (**WhatsApp, Instagram DM, Facebook Messenger, X/Twitter, Telegram, Email, dan Live Chat Website**) ke dalam satu dasbor komando terpusat yang dilengkapi **6-Tier PURI AI Smart Routing Engine**.
+Integrasi **Chatwoot + PSIC** memungkinkan Dinas PUTR Kabupaten Garut menghubungkan seluruh kanal komunikasi publik (**WhatsApp, Instagram DM, Facebook Messenger, X/Twitter, Telegram, Email, dan Live Chat Website**) ke dalam satu dasbor komando terpusat yang dilengkapi **6-Tier PURI AI Smart Routing Engine**.
 
 ```
 +-------------------------------------------------------------------------------+
@@ -38,7 +38,7 @@ Integrasi **Chatwoot + PSIC** memungkinkan Dinas PUPR Kabupaten Garut menghubung
 +--------------------------------------------------------------------+----------+
 |                  DATABASE SUPABASE (psic_conversations)                       |
 |           • Data real-time tersinkronisasi dengan Executive Dashboard         |
-|           • Indeks Reputasi Digital Dinas PUPR Garut                          |
+|           • Indeks Reputasi Digital Dinas PUTR Garut                          |
 +-------------------------------------------------------------------------------+
 ```
 
@@ -88,7 +88,7 @@ Setiap kali warga mengirim pesan ke salah satu kanal di Chatwoot:
 
 ### 1. **Penerimaan & Klasifikasi (6-Tier PURI Routing)**
    Pesan diklasifikasikan berdasarkan hierarki PURI:
-   - **Bidang PUPR**: `BINA_MARGA`, `SDA`, `BANGUNAN_GEDUNG`, `PENATAAN_RUANG`, `AMPL`, `JASA_KONSTRUKSI`, atau `SEKRETARIAT`.
+   - **Bidang PUTR**: `BINA_MARGA`, `SDA`, `BANGUNAN_GEDUNG`, `PENATAAN_RUANG`, `AMPL`, `JASA_KONSTRUKSI`, atau `SEKRETARIAT`.
    - **Layanan / Intent**: `PENGADUAN`, `PERSYARATAN`, `INFORMASI`, `APRESIASI`, atau `LAINNYA`.
    - **Smart Label**: Contoh: `"Jalan"`, `"Jembatan"`, `"Drainase"`, `"PBG"`, `"SLF"`, `"KRK"`.
    - **Prioritas & SLA**:
@@ -170,7 +170,7 @@ curl -X POST http://localhost:3000/api/psic/chatwoot \
 
 ## 🛡️ 6. Outbound Messaging dari Dasbor PSIC
 
-Ketika Operator Dinas PUPR Garut membalas pesan melalui halaman **Executive Command Center (`/social`)**, permintaan akan dialirkan ke:
+Ketika Operator Dinas PUTR Garut membalas pesan melalui halaman **Executive Command Center (`/social`)**, permintaan akan dialirkan ke:
 ```http
 POST /api/psic/chatwoot/reply
 ```

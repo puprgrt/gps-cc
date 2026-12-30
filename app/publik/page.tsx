@@ -438,7 +438,7 @@ function PublicPortalContent() {
                 </span>
               </div>
               <h1 className="text-sm font-extrabold text-white sm:text-base">
-                Dinas Pekerjaan Umum & Penataan Ruang
+                Dinas Pekerjaan Umum & Tata Ruang
               </h1>
             </div>
           </div>
@@ -481,7 +481,7 @@ function PublicPortalContent() {
         <div className="mx-auto max-w-5xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-[#F4B400]">
             <Sparkles size={14} />
-            <span>Transparansi Infrastruktur & Layanan Cepat Tanggap PUPR Garut</span>
+            <span>Transparansi Infrastruktur & Layanan Cepat Tanggap PUTR Garut</span>
           </div>
 
           <h2 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
@@ -542,7 +542,7 @@ function PublicPortalContent() {
               </div>
               <div className="flex items-center gap-1.5 text-xs text-slate-400">
                 <Clock size={14} className="text-amber-400" />
-                <span>Terhubung langsung ke Command Center Dinas PUPR Garut</span>
+                <span>Terhubung langsung ke Command Center Dinas PUTR Garut</span>
               </div>
             </div>
 
@@ -630,7 +630,7 @@ function PublicPortalContent() {
                     {[
                       { level: 'PIMPINAN', label: '1. Pimpinan Kadis/Sekdis' },
                       { level: 'SEKRETARIAT', label: '2. Sekretariat Dinas' },
-                      { level: 'BIDANG', label: '3. Bidang Teknis PUPR' },
+                      { level: 'BIDANG', label: '3. Bidang Teknis PUTR' },
                       { level: 'UPT', label: '4. Kantor UPT Wilayah' },
                       { level: 'TIM_LAPANGAN', label: '5. Tim Lapangan & Mandor' },
                     ].map((step, idx) => {
@@ -1221,7 +1221,7 @@ function PublicPortalContent() {
       <footer className="border-t border-slate-800 bg-[#0B1A30] py-8 text-xs text-slate-400">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="font-bold text-white">Dinas Pekerjaan Umum dan Penataan Ruang</p>
+            <p className="font-bold text-white">Dinas Pekerjaan Umum dan Tata Ruang</p>
             <p className="text-slate-500">Pemerintah Kabupaten Garut, Provinsi Jawa Barat</p>
           </div>
           <div className="flex items-center gap-4 text-xs">

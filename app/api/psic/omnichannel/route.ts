@@ -116,7 +116,7 @@ export async function POST(request: Request) {
       },
       bidang,
       intent: 'PENGADUAN',
-      smartLabel: bidang === 'BINA_MARGA' ? 'Jalan & Jembatan' : bidang === 'SDA' ? 'Drainase/Irigasi' : 'Pelayanan PUPR',
+      smartLabel: bidang === 'BINA_MARGA' ? 'Jalan & Jembatan' : bidang === 'SDA' ? 'Drainase/Irigasi' : 'Pelayanan PUTR',
       priority,
       sentiment,
       emotion,

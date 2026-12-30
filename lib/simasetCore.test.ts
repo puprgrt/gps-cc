@@ -22,13 +22,13 @@ import type { SimasetAssetRecord } from '@/domain/simaset';
 function makeSampleAsset(overrides: Partial<SimasetAssetRecord> = {}): SimasetAssetRecord {
   return {
     id: overrides.id || 'asset-1',
-    asset_code: overrides.asset_code || 'PUPR-GRT-BM-261212-1001',
+    asset_code: overrides.asset_code || 'PUTR-GRT-BM-261212-1001',
     name: overrides.name || 'Ruas Jalan Garut - Cikajang',
     asset_group: overrides.asset_group || 'BINA_MARGA',
     subgroup: overrides.subgroup || 'Jaringan Jalan',
     asset_type: overrides.asset_type || 'BM_JALAN_KABUPATEN',
     owner_name: 'Pemkab Garut',
-    manager_name: 'Dinas PUPR',
+    manager_name: 'Dinas PUTR',
     bidang: 'BINA_MARGA',
     operational_status: 'OPERATIONAL',
     latitude: overrides.latitude ?? -7.25,
@@ -117,20 +117,20 @@ test('parses KML and exports GeoJSON FeatureCollection', () => {
   const fc = buildGeoJsonFeatureCollection([makeSampleAsset()]);
   assert.equal(fc.type, 'FeatureCollection');
   assert.equal(fc.features.length, 1);
-  assert.equal(fc.features[0].properties.asset_code, 'PUPR-GRT-BM-261212-1001');
+  assert.equal(fc.features[0].properties.asset_code, 'PUTR-GRT-BM-261212-1001');
 });
 
 test('7-tier matching engine resolves code certainty and flags ambiguous reports', () => {
-  const a1 = makeSampleAsset({ id: 'a1', asset_code: 'PUPR-GRT-SDA-261212-0001', name: 'Saluran Irigasi Cimanuk Kiri', asset_group: 'SDA', asset_type: 'SDA_SALURAN_IRIGASI', district: 'Tarogong Kidul', village: 'Jayawaras', aliases: ['Irigasi Cimanuk'] });
-  const a2 = makeSampleAsset({ id: 'a2', asset_code: 'PUPR-GRT-SDA-261212-0002', name: 'Saluran Irigasi Cimanuk Kanan', asset_group: 'SDA', asset_type: 'SDA_SALURAN_IRIGASI', district: 'Tarogong Kidul', village: 'Jayawaras', aliases: ['Cimanuk Kanan'] });
+  const a1 = makeSampleAsset({ id: 'a1', asset_code: 'PUTR-GRT-SDA-261212-0001', name: 'Saluran Irigasi Cimanuk Kiri', asset_group: 'SDA', asset_type: 'SDA_SALURAN_IRIGASI', district: 'Tarogong Kidul', village: 'Jayawaras', aliases: ['Irigasi Cimanuk'] });
+  const a2 = makeSampleAsset({ id: 'a2', asset_code: 'PUTR-GRT-SDA-261212-0002', name: 'Saluran Irigasi Cimanuk Kanan', asset_group: 'SDA', asset_type: 'SDA_SALURAN_IRIGASI', district: 'Tarogong Kidul', village: 'Jayawaras', aliases: ['Cimanuk Kanan'] });
 
   const exactCode = matchAssetForWhatsAppReport({
     assets: [a1, a2],
     extraction: {
-      asset_code: 'PUPR-GRT-SDA-261212-0001',
+      asset_code: 'PUTR-GRT-SDA-261212-0001',
       damage_description: 'Tanggul bocor',
     },
-    rawText: 'Lapor PUPR-GRT-SDA-261212-0001 tanggul bocor',
+    rawText: 'Lapor PUTR-GRT-SDA-261212-0001 tanggul bocor',
     senderPhone: '6281234567890',
   });
   assert.equal(exactCode.certainty, 'CERTAIN');

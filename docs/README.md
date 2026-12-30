@@ -1,8 +1,8 @@
 # GPS-CC (Garut Public Service - Command Center) 🏛️
 
-GPS-CC adalah sistem pelayanan publik terpadu berbasis WhatsApp untuk Dinas PUPR Kabupaten Garut. Sistem ini menggunakan arsitektur bot WhatsApp mandiri (Baileys) yang terintegrasi dengan dashboard Next.js dan Supabase.
+GPS-CC adalah sistem pelayanan publik terpadu berbasis WhatsApp untuk Dinas PUTR Kabupaten Garut. Sistem ini menggunakan arsitektur bot WhatsApp mandiri (Baileys) yang terintegrasi dengan dashboard Next.js dan Supabase.
 
-Bot ini dikenal dengan identitas **"PURI"** (Pelayanan Umum & Informasi PUPR Garut) dan dirancang untuk beroperasi secara mandiri 24/7.
+Bot ini dikenal dengan identitas **"PURI"** (Pelayanan Umum & Informasi PUTR Garut) dan dirancang untuk beroperasi secara mandiri 24/7.
 
 ## 🚀 Instalasi & Menjalankan Sistem
 
@@ -93,7 +93,7 @@ Google AI bisa membatasi atau menonaktifkan API Key (terutama jika key bocor di 
 | File Dokumentasi | Deskripsi |
 |---|---|
 | [PSIC_CONCEPT.md](./PSIC_CONCEPT.md) | **PURI Social Intelligence Center (PSIC)** — Blueprint AI Omnichannel Social Media Command Center |
-| [AI_SMART_ROUTING_ENGINE.md](./AI_SMART_ROUTING_ENGINE.md) | Spesifikasi Teknis & Aturan Hierarchical AI Routing Engine (PURI 6-Tier & 7 Bidang PUPR) |
+| [AI_SMART_ROUTING_ENGINE.md](./AI_SMART_ROUTING_ENGINE.md) | Spesifikasi Teknis & Aturan Hierarchical AI Routing Engine (PURI 6-Tier & 7 Bidang PUTR) |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Arsitektur Sistem & Clean Architecture GPS-CC |
 | [API.md](./API.md) | Dokumentasi API Endpoint |
 | [DATABASE.md](./DATABASE.md) | Skema Database & Tabel Supabase |

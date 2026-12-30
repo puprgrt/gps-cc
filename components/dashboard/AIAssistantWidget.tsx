@@ -19,7 +19,7 @@ export function AIAssistantWidget() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Array<{ sender: 'user' | 'bot'; text: string }>>([
-    { sender: 'bot', text: 'Halo, Admin PUPR 👋 Saya PURI AI Assistant. Ada yang bisa saya bantu terkait permohonan & pengaduan PUPR Garut hari ini?' },
+    { sender: 'bot', text: 'Halo, Admin PUTR 👋 Saya PURI AI Assistant. Ada yang bisa saya bantu terkait permohonan & pengaduan PUTR Garut hari ini?' },
   ]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -226,7 +226,7 @@ export function AIAssistantWidget() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Tanyakan seputar layanan PUPR..."
+                placeholder="Tanyakan seputar layanan PUTR..."
                 disabled={loading}
                 className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#0F4C81]"
               />

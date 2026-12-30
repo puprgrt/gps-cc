@@ -187,7 +187,7 @@ export function SimasetMaintenancePanel({
         )}
       </div>
 
-      {/* Jadwal Pemeliharaan & Perbaikan Aset PUPR */}
+      {/* Jadwal Pemeliharaan & Perbaikan Aset PUTR */}
       <div className="rounded-xl p-6 space-y-4 bg-[var(--cc-surface)] border border-[var(--cc-border)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">

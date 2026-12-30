@@ -65,7 +65,7 @@ export function ExecutiveBriefingModal({ isOpen, onClose }: ExecutiveBriefingMod
             .join('\n')
         : 'Belum ada isu aktif tercatat hari ini.';
 
-    const text = `*🏛️ LAPORAN EKSEKUTIF HARIAN PSIC - DINAS PUPR KABUPATEN GARUT*
+    const text = `*🏛️ LAPORAN EKSEKUTIF HARIAN PSIC - DINAS PUTR KABUPATEN GARUT*
 *Tanggal:* ${new Date().toLocaleDateString('id-ID', {
       weekday: 'long',
       year: 'numeric',
@@ -83,7 +83,7 @@ ${issueLines}
 • Diselesaikan Otomatis oleh AI: ${resolvedAi} Tiket (${aiRatioPct}%)
 • Ditangani Operator Bidang: ${resolvedOp} Tiket
 
-_Dihasilkan oleh PURI Social Intelligence Center (PSIC) GPS-CC Dinas PUPR Kab. Garut_`;
+_Dihasilkan oleh PURI Social Intelligence Center (PSIC) GPS-CC Dinas PUTR Kab. Garut_`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -111,7 +111,7 @@ _Dihasilkan oleh PURI Social Intelligence Center (PSIC) GPS-CC Dinas PUPR Kab. G
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-extrabold text-slate-900">
-                  AI Executive Briefing — Kepala Dinas PUPR Garut
+                  AI Executive Briefing — Kepala Dinas PUTR Garut
                 </h3>
                 <Badge className="bg-purple-500/20 text-purple-700 border-purple-500/30 text-[10px]">
                   Daily Report

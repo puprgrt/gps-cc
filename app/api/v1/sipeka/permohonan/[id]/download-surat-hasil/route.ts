@@ -36,7 +36,7 @@ export async function GET(
         nomorPermohonan: permohonan.nomor_permohonan,
         namaBangunan: permohonan.bangunan?.nama_bangunan,
         tanggalTerbit: permohonan.created_at,
-        tteKadisHash: permohonan.history?.tte_kadis_hash || 'BSrE-PUPR-VERIFIED-LEGAL',
+        tteKadisHash: permohonan.history?.tte_kadis_hash || 'BSrE-PUTR-VERIFIED-LEGAL',
         downloadLink: permohonan.surat_hasil_gdrive_id
           ? `https://drive.google.com/uc?export=download&id=${permohonan.surat_hasil_gdrive_id}`
           : null,

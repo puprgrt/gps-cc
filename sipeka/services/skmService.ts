@@ -63,7 +63,7 @@ export const SKM_INDIKATOR_QUESTIONS = [
   {
     code: 'U4',
     name: 'Biaya / Tarif',
-    pertanyaan: 'Bagaimana kepastian biaya pelayanan penilaian kerusakan bangunan gedung oleh Dinas PUPR Garut (Rp 0 / Bebas Biaya)?',
+    pertanyaan: 'Bagaimana kepastian biaya pelayanan penilaian kerusakan bangunan gedung oleh Dinas PUTR Garut (Rp 0 / Bebas Biaya)?',
     options: [
       { score: 1, label: 'Terdapat Biaya Tidak Resmi' },
       { score: 2, label: 'Kurang Transparan' },
@@ -74,7 +74,7 @@ export const SKM_INDIKATOR_QUESTIONS = [
   {
     code: 'U5',
     name: 'Produk Layanan',
-    pertanyaan: 'Bagaimana pendapat Bapak/Ibu mengenai kesesuaian dan kelengkapan dokumen Surat Hasil Analisis Kerusakan beserta Lampiran Perhitungan Komponen PUPR?',
+    pertanyaan: 'Bagaimana pendapat Bapak/Ibu mengenai kesesuaian dan kelengkapan dokumen Surat Hasil Analisis Kerusakan beserta Lampiran Perhitungan Komponen PUTR?',
     options: [
       { score: 1, label: 'Sangat Tidak Sesuai / Tidak Lengkap' },
       { score: 2, label: 'Kurang Sesuai' },
@@ -85,7 +85,7 @@ export const SKM_INDIKATOR_QUESTIONS = [
   {
     code: 'U6',
     name: 'Kompetensi Pelaksana',
-    pertanyaan: 'Bagaimana pendapat Bapak/Ibu tentang keahlian, kejelasan, dan ketelitian Tim Teknis Dinas PUPR dalam verifikasi berkas maupun survey lapangan?',
+    pertanyaan: 'Bagaimana pendapat Bapak/Ibu tentang keahlian, kejelasan, dan ketelitian Tim Teknis Dinas PUTR dalam verifikasi berkas maupun survey lapangan?',
     options: [
       { score: 1, label: 'Sangat Tidak Kompeten' },
       { score: 2, label: 'Kurang Kompeten' },
@@ -96,7 +96,7 @@ export const SKM_INDIKATOR_QUESTIONS = [
   {
     code: 'U7',
     name: 'Perilaku Pelaksana',
-    pertanyaan: 'Bagaimana pendapat Bapak/Ibu mengenai kesopanan, keramahan, dan sikap responsif petugas Dinas PUPR?',
+    pertanyaan: 'Bagaimana pendapat Bapak/Ibu mengenai kesopanan, keramahan, dan sikap responsif petugas Dinas PUTR?',
     options: [
       { score: 1, label: 'Sangat Tidak Ramah / Tidak Sopan' },
       { score: 2, label: 'Kurang Ramah' },
@@ -107,7 +107,7 @@ export const SKM_INDIKATOR_QUESTIONS = [
   {
     code: 'U8',
     name: 'Maklumat Pelayanan',
-    pertanyaan: 'Bagaimana pendapat Bapak/Ibu mengenai komitmen Dinas PUPR dalam memberikan pelayanan sesuai dengan standar maklumat yang dipublikasikan?',
+    pertanyaan: 'Bagaimana pendapat Bapak/Ibu mengenai komitmen Dinas PUTR dalam memberikan pelayanan sesuai dengan standar maklumat yang dipublikasikan?',
     options: [
       { score: 1, label: 'Sangat Buruk / Tidak Dipatuhi' },
       { score: 2, label: 'Kurang Terlaksana' },

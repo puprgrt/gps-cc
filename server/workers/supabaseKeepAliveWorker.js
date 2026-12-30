@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * SUPABASE KEEP-ALIVE WORKER (ANTI-PAUSE & ULTRA-LOW EGRESS STRATEGY)
- * PUPR Garut - PURI Multi-Modal AI Orchestrator 2026
+ * PUTR Garut - PURI Multi-Modal AI Orchestrator 2026
  * ============================================================================
  * 
  * Strategi:

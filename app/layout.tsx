@@ -16,13 +16,13 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'GPS-CC | Dinas PUPR Kabupaten Garut',
+  title: 'GPS-CC | Dinas PUTR Kabupaten Garut',
   description:
-    'Sistem Informasi & AI Pelayanan Publik Terpadu Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut',
+    'Sistem Informasi & AI Pelayanan Publik Terpadu Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut',
   openGraph: {
     title: 'GPS-CC Dashboard - GARUT PUBLIC SERVICE AI COMMAND CENTER',
     description:
-      'Sistem Informasi & AI Pelayanan Publik Terpadu Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut',
+      'Sistem Informasi & AI Pelayanan Publik Terpadu Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut',
   },
   icons: {
     icon: '/favicon.ico',

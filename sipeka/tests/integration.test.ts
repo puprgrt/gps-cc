@@ -98,7 +98,7 @@ test('E2E Sprint 1: Siklus Penuh 10 Tahapan Workflow SIPEKA', async () => {
   assert.strictEqual(tteKabid.status, 'APPROVAL_KADIS');
   assert.ok(tteKabid.hashTTE.startsWith('BSrE-'));
 
-  // 8. TAHAP 8: TTE Kadis PUPR & Menuju Gerbang Menunggu SKM
+  // 8. TAHAP 8: TTE Kadis PUTR & Menuju Gerbang Menunggu SKM
   const tteKadis = await SipekaService.executeTTE({
     permohonanId: created.id,
     signerRole: 'KADIS_PUPR',

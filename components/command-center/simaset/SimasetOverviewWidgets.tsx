@@ -47,7 +47,7 @@ export function SimasetOverviewWidgets({
           </div>
           <div>
             <h3 className="text-sm font-bold text-[var(--cc-text)]">
-              SIMASET · Inventaris &amp; Pemeliharaan Terpadu PUPR Garut
+              SIMASET · Inventaris &amp; Pemeliharaan Terpadu PUTR Garut
             </h3>
             <p className="text-xs text-[var(--cc-text-muted)]">
               Total <AnimatedNumber value={totalAssets} /> aset infrastruktur terdaftar (SDA, Bina Marga, AMPL, Gedung Negara)

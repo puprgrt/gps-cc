@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * PURI COMPLAINT SERVICE (PENGADUAN OTOMATIS DARI WA BOT & COMMAND CENTER)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  * 
  * Bertanggung jawab menangkap respon "Ringkasan Laporan Pengaduan" dari WA BOT,
@@ -165,14 +165,14 @@ class ComplaintService {
     const langkahMatch = 
       replyText.match(/\*?Langkah Penanganan:\*?\s*\n?([^\n\r]+(?:\n[^\n\r]+)*?)(?=\n\n|\n[A-Z]|$)/i);
 
-    let rawPelapor = cleanVal(pelaporMatch?.[1]) || senderInfo.name || 'Warga PUPR';
+    let rawPelapor = cleanVal(pelaporMatch?.[1]) || senderInfo.name || 'Warga PUTR';
     let rawLokasi = cleanVal(lokasiMatch?.[1]) || 'Kabupaten Garut';
-    let rawJudul = cleanVal(jenisMatch?.[1]) || (userMessageText ? userMessageText.slice(0, 100) : 'Laporan Pengaduan Infrastruktur PUPR');
+    let rawJudul = cleanVal(jenisMatch?.[1]) || (userMessageText ? userMessageText.slice(0, 100) : 'Laporan Pengaduan Infrastruktur PUTR');
     let rawBidang = cleanVal(bidangMatch?.[1]) || routingDecision?.primaryBidang || 'SEKRETARIAT';
     let rawPrioritas = cleanVal(prioritasMatch?.[1]) || routingDecision?.prioritas || 'NORMAL';
     let langkah = cleanVal(langkahMatch?.[1]) || 'Laporan diprioritaskan dan diteruskan kepada Tim Teknis terkait untuk peninjauan lokasi.';
 
-    // Normalisasi Bidang PUPR (urutan spesifik agar Drainase tidak salah masuk ke AMPL)
+    // Normalisasi Bidang PUTR (urutan spesifik agar Drainase tidak salah masuk ke AMPL)
     let bidang = 'SEKRETARIAT';
     let bidangLabel = 'Sekretariat';
     const combinedBidangSource = `${rawBidang} ${rawJudul}`;
@@ -695,7 +695,7 @@ class ComplaintService {
 
   /**
    * Cari tiket berdasarkan nomor registrasi tiket fleksibel
-   * Mendukung: TKT-PUPR-2026-0001, #TKT-0001, TKT-0001, PURI-xxxx
+   * Mendukung: TKT-PUTR-2026-0001, #TKT-0001, TKT-0001, PURI-xxxx
    */
   findComplaintByAnyNumber(rawQuery, existingList = null) {
     if (!rawQuery) return null;
@@ -718,11 +718,11 @@ class ComplaintService {
   }
 
   /**
-   * Catat jawaban / tindak lanjut dari staf / tim teknis lapangan PUPR
+   * Catat jawaban / tindak lanjut dari staf / tim teknis lapangan PUTR
    */
   recordStaffResolution(ticketQuery, {
     jawaban,
-    staffName = 'Staf Teknis Dinas PUPR',
+    staffName = 'Staf Teknis Dinas PUTR',
     staffPhone = '',
     media = null,
     status = 'SELESAI',
@@ -752,7 +752,7 @@ class ComplaintService {
     }
 
     item.tindakLanjut = {
-      jawabanPetugas: jawaban || item.catatanPetugas || 'Laporan telah ditindaklanjuti dan diselesaikan oleh tim teknis lapangan Dinas PUPR Garut.',
+      jawabanPetugas: jawaban || item.catatanPetugas || 'Laporan telah ditindaklanjuti dan diselesaikan oleh tim teknis lapangan Dinas PUTR Garut.',
       namaPetugas: staffName,
       nomorKontakPetugas: staffPhone,
       waktuSelesai: new Date().toISOString(),
@@ -778,9 +778,9 @@ class ComplaintService {
     progresPersen = 50,
     uraianTindakan = '',
     kendala = '',
-    staffName = 'Petugas Lapangan PUPR',
+    staffName = 'Petugas Lapangan PUTR',
     staffPhone = '',
-    unitPelapor = 'UPT PUPR Garut',
+    unitPelapor = 'UPT PUTR Garut',
     reporterRole = 'UPT',
     attachments = [],
     channel = 'WHATSAPP_UPT',

@@ -387,19 +387,19 @@ export async function ingestWhatsAppAssetReport(input: {
   writeSimasetLocalStore(store);
 
   const replyText = isCertainAuthorized
-    ? `✅ *SIMASET PUPR GARUT — LAPORAN ASET TERCATAT*\n` +
+    ? `✅ *SIMASET PUTR GARUT — LAPORAN ASET TERCATAT*\n` +
       `• Kode Aset: *${matchedAsset!.asset_code}*\n` +
       `• Nama Aset: ${matchedAsset!.name}\n` +
       `• Kondisi Terlapor: *${createdInspection?.overall_condition || aiRes.extraction.condition_claim || 'MODERATE'}*\n` +
       `• Jalur Verifikasi: Petugas Terotorisasi (${matchResult.topTier})\n` +
       `Terima kasih *${input.sender_name}*, data pemeriksaan & dokumentasi telah tersimpan permanen di histori SIMASET.`
-    : `📋 *SIMASET PUPR GARUT — ANTREAN VERIFIKASI*\n` +
+    : `📋 *SIMASET PUTR GARUT — ANTREAN VERIFIKASI*\n` +
       `Terima kasih *${input.sender_name}*, laporan kondisi aset Anda telah kami terima (${
         matchResult.candidates.length > 0
           ? `terdeteksi ${matchResult.candidates.length} kandidat aset`
           : 'menunggu identifikasi aset oleh operator'
       }).\n` +
-      `Petugas Dinas PUPR akan memverifikasi laporan ini sebelum kondisi resmi aset diperbarui.`;
+      `Petugas Dinas PUTR akan memverifikasi laporan ini sebelum kondisi resmi aset diperbarui.`;
 
   // Strictly send confirmation ONLY AFTER DB persistence succeeded!
   let replySent = false;

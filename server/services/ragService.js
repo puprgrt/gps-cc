@@ -1,11 +1,11 @@
 /**
  * ============================================================================
  * RAG FIRST SERVICE (KNOWLEDGE BASE RETRIEVAL)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Pre-retrieves domain knowledge (SOP, Regulations, Perda, Technical Docs)
- * for the 7 official PUPR Garut domains before invoking AI generative models.
+ * for the 7 official PUTR Garut domains before invoking AI generative models.
  */
 
 const localDbService = require('./localDbService');
@@ -47,7 +47,7 @@ class RAGService {
   /**
    * Retrieves relevant Knowledge Base snippets for the user query
    * @param {string} query
-   * @param {string} [bidang] - Optional filter by Bidang PUPR
+   * @param {string} [bidang] - Optional filter by Bidang PUTR
    * @returns {{found: boolean, snippets: string[], primaryBidang: string}}
    */
   retrieveContext(query, bidang = null) {
@@ -111,7 +111,7 @@ class RAGService {
   }
 
   /**
-   * Static Knowledge Base rules representing the 7 domains of PUPR Garut
+   * Static Knowledge Base rules representing the 7 domains of PUTR Garut
    */
   initializeKnowledgeBase() {
     return [
@@ -168,7 +168,7 @@ class RAGService {
   }
 
   /**
-   * Get all RAG knowledge base documents for 7 PUPR domains
+   * Get all RAG knowledge base documents for 7 PUTR domains
    * @param {string|null} [bidangFilter]
    * @returns {Array<{id?: string, bidang: string, title: string, keywords: string[], content: string, updatedAt?: string}>}
    */

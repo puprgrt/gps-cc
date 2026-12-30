@@ -71,7 +71,7 @@ exports.handleSendMessage = async (req, res) => {
     const botMsgObj = {
       id: result?.key?.id || `msg-${Date.now()}`,
       sender: sender || 'operator',
-      senderName: sender === 'operator' ? 'Admin PUPR' : 'PURI',
+      senderName: sender === 'operator' ? 'Admin PUTR' : 'PURI',
       text: text,
       timestamp: new Date().toISOString(),
       status: 'sent',
@@ -131,7 +131,7 @@ exports.handleSendMedia = async (req, res) => {
     const botMsgObj = {
       id: result?.key?.id || `msg-${Date.now()}`,
       sender: 'operator',
-      senderName: 'Admin PUPR',
+      senderName: 'Admin PUTR',
       text: caption || `[Mengirim ${type}]`,
       timestamp: new Date().toISOString(),
       status: 'sent',

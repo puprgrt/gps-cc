@@ -9,7 +9,7 @@ function isSimasetAssetReportMessage(text) {
   if (!raw) return false;
   const upper = raw.toUpperCase();
   if (/(^|\s)#(ASET|SIMASET)\b/i.test(raw)) return true;
-  if (/PUPR-GRT-(SDA|BM|AMPL|GN)-/i.test(upper)) return true;
+  if (/PUTR-GRT-(SDA|BM|AMPL|GN)-/i.test(upper)) return true;
   if (/^(ASET|SIMASET|LAPOR\s+ASET)\s*[:\-]/i.test(raw)) return true;
   return false;
 }
@@ -84,8 +84,8 @@ function saveFallbackWaReportToLocalStore(payload) {
     return {
       duplicate: false,
       replyText:
-        `📋 *SIMASET PUPR GARUT — ANTREAN VERIFIKASI*\n` +
-        `Terima kasih *${payload.sender_name}*, laporan kondisi aset Anda telah tercatat di antrean verifikasi SIMASET PUPR Garut.`,
+        `📋 *SIMASET PUTR GARUT — ANTREAN VERIFIKASI*\n` +
+        `Terima kasih *${payload.sender_name}*, laporan kondisi aset Anda telah tercatat di antrean verifikasi SIMASET PUTR Garut.`,
     };
   } catch (err) {
     console.warn('[simasetWaBridge] Fallback local store failed:', err.message);

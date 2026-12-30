@@ -531,7 +531,7 @@ export class PuriMeetService {
       },
       interfaceConfigOverwrite: {
         APP_NAME: 'PURI Meet',
-        PROVIDER_NAME: 'Dinas PUPR Kab. Garut',
+        PROVIDER_NAME: 'Dinas PUTR Kab. Garut',
         DEFAULT_BACKGROUND: '#0D1117',
         DISABLE_FOCUS_INDICATOR: true,
         DISABLE_JOIN_LEAVE_NOTIFICATIONS: false,
@@ -567,7 +567,7 @@ export class PuriMeetService {
     const passcode = meeting.passcode || '-';
 
     return `*PEMERINTAH KABUPATEN GARUT*
-*DINAS PEKERJAAN UMUM DAN PENATAAN RUANG*
+*DINAS PEKERJAAN UMUM DAN TATA RUANG*
 Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Kabupaten Garut
 
 --------------------------------------------------
@@ -597,6 +597,6 @@ ${guestUrl}
 1. Peserta diimbau untuk bergabung 5 (lima) menit sebelum acara dimulai.
 2. Harap menggunakan nama resmi saat memasuki ruangan digital.
 
-_Dinas PUPR Kabupaten Garut - PURI Smart Command Center_`;
+_Dinas PUTR Kabupaten Garut - PURI Smart Command Center_`;
   }
 }

@@ -34,7 +34,7 @@ test('isOperatorRequestMessage matches OPERATOR variants and phrases containing 
   assert.equal(isOperatorRequestMessage('Apa syarat PBG rumah tinggal?'), false);
 });
 
-test('detectTargetBidangForOperatorMessage routes to appropriate PUPR Bidang', () => {
+test('detectTargetBidangForOperatorMessage routes to appropriate PUTR Bidang', () => {
   assert.equal(detectTargetBidangForOperatorMessage('Operator jalan berlubang di cikajang'), 'BINA_MARGA');
   assert.equal(detectTargetBidangForOperatorMessage('Minta operator saluran irigasi jebol'), 'SDA');
   assert.equal(detectTargetBidangForOperatorMessage('Hubungi operator PBG gedung'), 'BANGUNAN_GEDUNG');

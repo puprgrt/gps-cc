@@ -68,7 +68,7 @@ export const UPT_KECAMATAN_LIST: UptKecamatanMeta[] = RAW_GARUT_KECAMATAN.map((i
   return {
     uptId,
     kecamatan: item.name,
-    namaUpt: `UPT PUPR Kec. ${item.name}`,
+    namaUpt: `UPT PUTR Kec. ${item.name}`,
     emailSlug,
     defaultEmail: `upt.${emailSlug}@gps.cc`,
     aliases: Array.from(new Set([item.name.toLowerCase(), ...(item.aliases || [])])),
@@ -84,7 +84,7 @@ export const DEFAULT_UPT_TARGET_BIDANGS: BidangPUPR[] = ['BINA_MARGA', 'SDA', 'A
 export function normalizeKecamatanLookup(raw?: string | null): string {
   return String(raw || '')
     .toLowerCase()
-    .replace(/\b(kecamatan|kec\.?|uptd?|pupr)\b/g, ' ')
+    .replace(/\b(kecamatan|kec\.?|uptd?|pupr|putr)\b/g, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

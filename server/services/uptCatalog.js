@@ -64,7 +64,7 @@ const UPT_KECAMATAN_LIST = RAW_GARUT_KECAMATAN.map((item) => {
   return {
     uptId,
     kecamatan: item.name,
-    namaUpt: `UPT PUPR Kec. ${item.name}`,
+    namaUpt: `UPT PUTR Kec. ${item.name}`,
     emailSlug,
     defaultEmail: `upt.${emailSlug}@gps.cc`,
     aliases: Array.from(new Set([item.name.toLowerCase(), ...(item.aliases || [])])),
@@ -74,7 +74,7 @@ const UPT_KECAMATAN_LIST = RAW_GARUT_KECAMATAN.map((item) => {
 function normalizeKecamatanLookup(raw) {
   return String(raw || '')
     .toLowerCase()
-    .replace(/\b(kecamatan|kec\.?|uptd?|pupr)\b/g, ' ')
+    .replace(/\b(kecamatan|kec\.?|uptd?|pupr|putr)\b/g, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

@@ -50,7 +50,7 @@ export function BidangHeaderBanner({
       <div className="flex items-center gap-2 flex-wrap">
         {workspace.canSwitchBidang && (
           <select
-            aria-label="Pilih Bidang PUPR"
+            aria-label="Pilih Bidang PUTR"
             value={workspace.bidang}
             onChange={(e) => onSwitchBidang(e.target.value as BidangPUPR)}
             className="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 font-semibold focus:outline-none focus:border-[#0F4C81]"

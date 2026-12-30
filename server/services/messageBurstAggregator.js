@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * MESSAGE BURST AGGREGATOR (DEBOUNCE & MULTI-MESSAGE COALESCING)
- * PURI AI Assistant — Dinas PUPR Kabupaten Garut
+ * PURI AI Assistant — Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Menggabungkan beberapa pesan beruntun (teks, foto, dokumen) dari pengirim
@@ -93,7 +93,7 @@ function mergeBurstItems(items = []) {
 
   let bestPushName = latest.pushName || 'Warga Garut';
   for (const item of items) {
-    if (item.pushName && item.pushName !== 'Warga PUPR' && item.pushName !== 'Warga Garut') {
+    if (item.pushName && item.pushName !== 'Warga PUTR' && item.pushName !== 'Warga Garut') {
       bestPushName = item.pushName;
     }
     if (item.messageId) {

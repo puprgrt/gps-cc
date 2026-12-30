@@ -158,7 +158,7 @@ html[data-motion-mode="minimal"] *:not(.leaflet-container *)::after {
 }
 
 
-/* GPS-CC Official PUPR Command Center Design Tokens (NOC Dark Default + PUPR Day Light) */
+/* GPS-CC Official PUTR Command Center Design Tokens (NOC Dark Default + PUTR Day Light) */
 .command-center-theme {
   --cc-canvas: #070D19;
   --cc-header: #0B162B;

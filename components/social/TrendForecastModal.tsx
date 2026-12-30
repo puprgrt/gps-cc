@@ -56,12 +56,12 @@ export function TrendForecastModal({ isOpen, onClose }: TrendForecastModalProps)
 
   const handleCopyWA = () => {
     const text = `*📈 LAPORAN ANALISIS TREN PENGADUAN (${report.forecastPeriodDays} HARI)*
-*Dinas PUPR Kabupaten Garut - PSIC Command Center*
+*Dinas PUTR Kabupaten Garut - PSIC Command Center*
 *Total Laporan Periode:* ${report.totalPredictedVolume} tiket (${
       report.changeVsPreviousPeriod >= 0 ? `+${report.changeVsPreviousPeriod}%` : `${report.changeVsPreviousPeriod}%`
     })
 
-*📊 RINCIAN PER BIDANG PUPR:*
+*📊 RINCIAN PER BIDANG PUTR:*
 ${report.bidangForecasts
   .map(
     (b) =>
@@ -71,7 +71,7 @@ ${report.bidangForecasts
   )
   .join('\n\n')}
 
-_Dihasilkan oleh GPS-CC Dinas PUPR Garut_`;
+_Dihasilkan oleh GPS-CC Dinas PUTR Garut_`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -130,7 +130,7 @@ _Dihasilkan oleh GPS-CC Dinas PUPR Garut_`;
                 </Badge>
               </div>
               <p className="text-xs text-slate-500">
-                Proyeksi lonjakan laporan publik dan pemetaan risiko infrastruktur Dinas PUPR Kab. Garut
+                Proyeksi lonjakan laporan publik dan pemetaan risiko infrastruktur Dinas PUTR Kab. Garut
               </p>
             </div>
           </div>
@@ -190,7 +190,7 @@ _Dihasilkan oleh GPS-CC Dinas PUPR Garut_`;
           {/* Bidang Breakdown Cards */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Proyeksi Beban Kerja & Rekomendasi Mitigasi per Bidang PUPR
+              Proyeksi Beban Kerja & Rekomendasi Mitigasi per Bidang PUTR
             </h4>
 
             <div className="space-y-3">

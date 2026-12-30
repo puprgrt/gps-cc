@@ -200,7 +200,7 @@ export async function POST(req: NextRequest) {
         id: String(baileysSaved.id || `msg-web-${Date.now()}`),
         sender: String(baileysSaved.sender || sender || 'operator'),
         senderName: String(
-          baileysSaved.senderName || (sender === 'operator' ? 'Admin PUPR' : 'PURI')
+          baileysSaved.senderName || (sender === 'operator' ? 'Admin PUTR' : 'PURI')
         ),
         text: String(baileysSaved.text || text),
         timestamp: String(baileysSaved.timestamp || new Date().toISOString()),
@@ -255,7 +255,7 @@ export async function POST(req: NextRequest) {
       const savedMedia = {
         id: String(keyObj.id || `msg-media-${Date.now()}`),
         sender: 'operator',
-        senderName: 'Admin PUPR',
+        senderName: 'Admin PUTR',
         text: String(caption || `[Mengirim ${type || 'media'}]`),
         timestamp: new Date().toISOString(),
         status: 'sent',

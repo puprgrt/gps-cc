@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * ADMIN ALERT SERVICE (PURI AI ORCHESTRATOR 2026)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Sends real-time WhatsApp alerts to admin when critical AI infrastructure

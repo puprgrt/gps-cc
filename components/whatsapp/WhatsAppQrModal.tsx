@@ -109,7 +109,7 @@ export const WhatsAppQrModal: React.FC = () => {
                 </span>
               </h3>
               <p className="text-xs text-slate-500 truncate">
-                Pautkan perangkat WhatsApp Resmi PUPR Garut
+                Pautkan perangkat WhatsApp Resmi PUTR Garut
               </p>
             </div>
           </div>
@@ -199,7 +199,7 @@ export const WhatsAppQrModal: React.FC = () => {
                 <ol className="space-y-2 text-xs sm:text-sm text-slate-700">
                   <li className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                     <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">1</span>
-                    <span>Buka **WhatsApp** di HP resmi PUPR.</span>
+                    <span>Buka **WhatsApp** di HP resmi PUTR.</span>
                   </li>
                   <li className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                     <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">2</span>
@@ -225,7 +225,7 @@ export const WhatsAppQrModal: React.FC = () => {
             <div className="space-y-5">
               <form onSubmit={handleRequestPairing} className="space-y-3">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Masukkan Nomor WhatsApp Resmi PUPR Garut:
+                  Masukkan Nomor WhatsApp Resmi PUTR Garut:
                 </label>
                 <div className="flex gap-2">
                   <input

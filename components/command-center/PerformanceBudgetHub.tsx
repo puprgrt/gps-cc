@@ -319,7 +319,7 @@ export default function PerformanceBudgetHub() {
 
   return (
     <CommandCenterShell
-      title="Manajemen Kinerja, Anggaran & Paket Pekerjaan PUPR"
+      title="Manajemen Kinerja, Anggaran & Paket Pekerjaan PUTR"
       subtitle="Perencanaan DPA/RKA tahunan, monitoring fisik vs keuangan (Kurva-S), pemetaan GIS paket pekerjaan, arsip kontrak/BAST, dan evaluasi kinerja bidang."
       dataSource={ccData.dataSource}
       lastUpdated={lastUpdated}
@@ -1002,7 +1002,7 @@ export default function PerformanceBudgetHub() {
                   required
                   value={docNumber}
                   onChange={(e) => setDocNumber(e.target.value)}
-                  placeholder="Contoh: 620/SPK-014/BM-PUPR/2026"
+                  placeholder="Contoh: 620/SPK-014/BM-PUTR/2026"
                   className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-3 py-2 text-xs text-[var(--cc-text)] outline-none"
                 />
               </label>

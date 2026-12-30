@@ -51,7 +51,7 @@ export function PimpinanSimasetPanel({ summary, loading = false }: PimpinanSimas
                 Ringkasan Eksekutif Aset &amp; Infrastruktur (SIMASET)
               </h3>
               <p className="text-xs text-slate-500">
-                Total {totalAssets} aset terdaftar di Dinas PUPR Kabupaten Garut
+                Total {totalAssets} aset terdaftar di Dinas PUTR Kabupaten Garut
               </p>
             </div>
           </div>

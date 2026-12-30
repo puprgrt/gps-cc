@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * FIELD FOLLOW-UP SERVICE (AUTO WORKFLOW TINDAK LANJUT LAPANGAN UPT & BIDANG)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Alur Utama:
@@ -135,7 +135,7 @@ class FieldFollowUpService {
       // Ignore settings read warning
     }
 
-    // 2. Cek apakah pengirim terdaftar sebagai PIC Bidang PUPR
+    // 2. Cek apakah pengirim terdaftar sebagai PIC Bidang PUTR
     try {
       const bidangSettings = await bidangForwardingService.getSettings();
       const picMatch = operatorRelayService.findPicBidangBySender({
@@ -363,7 +363,7 @@ class FieldFollowUpService {
         : '';
 
     return (
-      `🏛️ *LAPORAN TINDAK LANJUT LAPANGAN UPT — DINAS PUPR GARUT*\n` +
+      `🏛️ *LAPORAN TINDAK LANJUT LAPANGAN UPT — DINAS PUTR GARUT*\n` +
       `────────────────────────\n` +
       `Laporan progres/penanganan lapangan dari *${uptName}* telah dicatat di GPS-CC:\n\n` +
       `📋 *No. Tiket:* ${ticket.nomorTiket}\n` +
@@ -389,7 +389,7 @@ class FieldFollowUpService {
     };
 
     return (
-      `🏛️ *DINAS PEKERJAAN UMUM & PENATAAN RUANG KAB. GARUT*\n` +
+      `🏛️ *DINAS PEKERJAAN UMUM & TATA RUANG KAB. GARUT*\n` +
       `────────────────────────\n` +
       `Yth. Bapak/Ibu *${ticket.pelapor}*,\n\n` +
       `Berikut pembaruan tindak lanjut lapangan untuk laporan pengaduan Anda:\n` +
@@ -408,7 +408,7 @@ class FieldFollowUpService {
 
   formatUptCoordinationText({ ticket, report }) {
     return (
-      `🏛️ *KOORDINASI TINDAK LANJUT BIDANG — DINAS PUPR GARUT*\n` +
+      `🏛️ *KOORDINASI TINDAK LANJUT BIDANG — DINAS PUTR GARUT*\n` +
       `────────────────────────\n` +
       `Informasi pembaruan dari *${report.unitPelapor}* untuk wilayah Kecamatan *${report.kecamatan}*:\n\n` +
       `📋 *No. Tiket:* ${ticket.nomorTiket}\n` +
@@ -455,12 +455,12 @@ class FieldFollowUpService {
 
     const uptId = input.uptId || resolvedUptContact?.uptId || 'garut-kota';
     const kecamatan = input.kecamatan || resolvedUptContact?.kecamatan || ticket.kecamatan || 'Garut Kota';
-    const namaUpt = input.namaUpt || resolvedUptContact?.namaUpt || `UPT PUPR Kec. ${kecamatan}`;
+    const namaUpt = input.namaUpt || resolvedUptContact?.namaUpt || `UPT PUTR Kec. ${kecamatan}`;
     const reporterRole = input.reporterRole === 'BIDANG' ? 'BIDANG' : 'UPT';
     const unitPelapor =
       input.unitPelapor ||
       (reporterRole === 'UPT' ? namaUpt : `Bidang ${ticket.bidangLabel || ticket.bidang}`);
-    const reporterName = input.reporterName || resolvedUptContact?.namaPejabat || 'Petugas Lapangan PUPR';
+    const reporterName = input.reporterName || resolvedUptContact?.namaPejabat || 'Petugas Lapangan PUTR';
     const sourceChannel =
       input.sourceChannel || (reporterRole === 'UPT' ? 'WHATSAPP_UPT' : 'WHATSAPP_BIDANG');
 
@@ -753,7 +753,7 @@ class FieldFollowUpService {
         recipientRole: target.role,
       });
       const msgText =
-        `🏛️ *SOSIALISASI FORMAT BAKU TINDAK LANJUT — DINAS PUPR GARUT*\n` +
+        `🏛️ *SOSIALISASI FORMAT BAKU TINDAK LANJUT — DINAS PUTR GARUT*\n` +
         `────────────────────────\n` +
         `Yth. *${target.petugas}* (${target.name}),\n\n` +
         `Agar AI & Sistem Komando GPS-CC dapat mencatat progres pengerjaan lapangan secara otomatis dan meneruskan ke pihak terkait, mohon gunakan format baku berikut saat melapor via WhatsApp:\n\n` +

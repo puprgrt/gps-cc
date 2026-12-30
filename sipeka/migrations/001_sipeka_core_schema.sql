@@ -1,8 +1,8 @@
 -- ============================================================================
 -- SIPEKA CORE DATABASE SCHEMA (POSTGRESQL 14+)
 -- Sistem Penilaian Kerusakan Bangunan Gedung (SIPEKA)
--- Bidang Bangunan Gedung - Dinas PUPR Kabupaten Garut
--- Architecture: SPBE, IDDS, Permen PUPR No. 24/PRT/M/2008 & PermenPAN-RB No. 14/2017
+-- Bidang Bangunan Gedung - Dinas PUTR Kabupaten Garut
+-- Architecture: SPBE, IDDS, Permen PUTR No. 24/PRT/M/2008 & PermenPAN-RB No. 14/2017
 -- ============================================================================
 
 -- 1. Enable Required Extensions
@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS public.disposisi_log (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 8. Tabel History Penilaian (Engine Kalkulasi 2-Tahap PUPR & TTE Hashes)
+-- 8. Tabel History Penilaian (Engine Kalkulasi 2-Tahap PUTR & TTE Hashes)
 CREATE TABLE IF NOT EXISTS public.history_penilaian (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     permohonan_id UUID NOT NULL UNIQUE REFERENCES public.permohonan_penilaian(id) ON DELETE CASCADE,
@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS public.history_penilaian (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 9. Tabel Detail Penilaian Komponen (Kuantitatif Volume & Bobot PUPR)
+-- 9. Tabel Detail Penilaian Komponen (Kuantitatif Volume & Bobot PUTR)
 CREATE TABLE IF NOT EXISTS public.detail_penilaian_komponen (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     history_penilaian_id UUID NOT NULL REFERENCES public.history_penilaian(id) ON DELETE CASCADE,
@@ -240,13 +240,13 @@ DROP POLICY IF EXISTS "Allow insert for authenticated" ON public.skm_respon;
 CREATE POLICY "Allow insert for authenticated" ON public.skm_respon FOR ALL USING (true);
 
 -- ============================================================================
--- 13. SEED INITIAL DATA (PEJABAT DINAS PUPR & CONTOH INSTANSI)
+-- 13. SEED INITIAL DATA (PEJABAT DINAS PUTR & CONTOH INSTANSI)
 -- ============================================================================
 INSERT INTO public.instansi (id, npsn_kategori, nama_instansi, alamat_lengkap, kecamatan, gdrive_root_folder_id)
 VALUES 
     ('11111111-1111-1111-1111-111111111111', 'NPSN-20224001', 'SD Negeri 1 Tarogong Kidul', 'Jl. Suherman No. 12, Tarogong Kidul', 'Tarogong Kidul', 'gdrive_folder_sdn1_tk'),
     ('22222222-2222-2222-2222-222222222222', 'NPSN-20224055', 'SMP Negeri 2 Garut', 'Jl. Ahmad Yani No. 45, Garut Kota', 'Garut Kota', 'gdrive_folder_smpn2_grt'),
-    ('33333333-3333-3333-3333-333333333333', 'OPD-PUPR-001', 'Dinas Pekerjaan Umum dan Penataan Ruang', 'Jl. Samarang No. 115, Tarogong Kidul', 'Tarogong Kidul', 'gdrive_folder_pupr_garut')
+    ('33333333-3333-3333-3333-333333333333', 'OPD-PUTR-001', 'Dinas Pekerjaan Umum dan Tata Ruang', 'Jl. Samarang No. 115, Tarogong Kidul', 'Tarogong Kidul', 'gdrive_folder_pupr_garut')
 ON CONFLICT (npsn_kategori) DO NOTHING;
 
 INSERT INTO public.users (id, username, email, password_hash, nama_lengkap, nip, role, instansi_id)

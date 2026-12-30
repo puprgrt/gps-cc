@@ -93,9 +93,9 @@ function getDefaultMenuFlows() {
   return [
     {
       menu_key: 'menu',
-      title: 'Menu Utama Layanan PUPR Garut',
+      title: 'Menu Utama Layanan PUTR Garut',
       description: 'Daftar Opsi Utama',
-      reply_text: `🏛️ *SELAMAT DATANG DI WHATSAPP CENTER PUPR GARUT*
+      reply_text: `🏛️ *SELAMAT DATANG DI WHATSAPP CENTER PUTR GARUT*
 
 Silakan ketik nomor angka pilihan layanan yang Anda butuhkan:
 
@@ -150,7 +150,7 @@ Ketik *0* untuk kembali ke Menu Utama.`,
 2. Buat akun pemohon menggunakan Email & KTP.
 3. Klik *Tambah Permohonan PBG*.
 4. Upload seluruh dokumen administratif dan teknis.
-5. Tunggu proses Verifikasi & Sidang TABG Dinas PUPR Garut.
+5. Tunggu proses Verifikasi & Sidang TABG Dinas PUTR Garut.
 6. Penerbitan SKRD Retribusi & Penerbitan Sertifikat PBG.
 
 Ketik *0* untuk kembali ke Menu Utama.`,
@@ -170,7 +170,7 @@ Keterangan Rencana Kabupaten (KRK) digunakan untuk memastikan rencana pembanguna
 • Sertifikat Tanah / Bukti Kepemilikan
 • Koordinat Lokasi Lahan (Shareloc / Titik Koordinat GPS)
 
-*Lokasi Konsultasi:* Bidang Penataan Ruang Dinas PUPR Garut / Mal Pelayanan Publik (MPP) Kabupaten Garut.
+*Lokasi Konsultasi:* Bidang Penataan Ruang Dinas PUTR Garut / Mal Pelayanan Publik (MPP) Kabupaten Garut.
 Ketik *0* untuk kembali ke Menu Utama.`,
       is_active: true,
       display_order: 5
@@ -188,7 +188,7 @@ Untuk melaporkan jalan rusak, jembatan terputus, atau saluran air/drainase tumpa
 3. *Foto/Video Kejadian:*
 4. *Titik Koordinat / Share Location:*
 
-Laporan Anda akan langsung diproses oleh Tim Unit Reaksi Cepat (URC) Dinas PUPR Kabupaten Garut.
+Laporan Anda akan langsung diproses oleh Tim Unit Reaksi Cepat (URC) Dinas PUTR Kabupaten Garut.
 Ketik *0* untuk kembali ke Menu Utama.`,
       is_active: true,
       display_order: 6
@@ -197,7 +197,7 @@ Ketik *0* untuk kembali ke Menu Utama.`,
       menu_key: '4',
       title: 'Lokasi & Jam Kerja',
       description: 'Info Alamat & Kontak',
-      reply_text: `📍 *KANTOR DINAS PUPR KABUPATEN GARUT*
+      reply_text: `📍 *KANTOR DINAS PUTR KABUPATEN GARUT*
 
 • *Alamat:* Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Kabupaten Garut
 • *Jam Operasional:* Senin - Jumat (08:00 - 15:30 WIB)
@@ -213,7 +213,7 @@ Ketik *0* untuk kembali ke Menu Utama.`,
       description: 'Transfer ke Manusia',
       reply_text: `👨‍💼 *MENGHUBUNGKAN KE OPERATOR MANUSIA...*
 
-Pesan Anda telah kami teruskan ke Petugas Operator Dinas PUPR Garut. Silakan tuliskan pertanyaan atau kendala Anda secara lengkap. Petugas kami akan segera membalas pada jam kerja. Terima kasih!`,
+Pesan Anda telah kami teruskan ke Petugas Operator Dinas PUTR Garut. Silakan tuliskan pertanyaan atau kendala Anda secara lengkap. Petugas kami akan segera membalas pada jam kerja. Terima kasih!`,
       is_active: true,
       display_order: 8
     }

@@ -25,7 +25,7 @@ export async function extractWaAssetReportWithGemini(params: {
   latencyMs: number;
 }> {
   const start = Date.now();
-  const codeMatch = /PUPR-GRT-[A-Z]+-\d+-[A-Z0-9]+/i.exec(params.rawText || '');
+  const codeMatch = /PUTR-GRT-[A-Z]+-\d+-[A-Z0-9]+/i.exec(params.rawText || '');
   const client = createGeminiClient();
 
   if (client) {
@@ -33,7 +33,7 @@ export async function extractWaAssetReportWithGemini(params: {
       const parts: Array<{ text?: string; inlineData?: { data: string; mimeType: string } }> = [
         {
           text:
-            `Ekstrak laporan infrastruktur WhatsApp Dinas PUPR Kab. Garut.\n` +
+            `Ekstrak laporan infrastruktur WhatsApp Dinas PUTR Kab. Garut.\n` +
             `Pengirim: ${params.senderName} (${params.senderPhone})\n` +
             `Pesan: "${params.rawText}"\n` +
             `Koordinat lampiran: lat=${params.latitude ?? 'null'}, lng=${params.longitude ?? 'null'}`,

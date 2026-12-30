@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * LOCAL PERSISTENT DATABASE SERVICE (HYBRID DISK + CLOUD FIRESTORE)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Ensures 100% data persistence for Knowledge Base documents and FAQ Cache

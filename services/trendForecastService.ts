@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * AI TREND FORECASTING & TIME-SERIES PREDICTIVE SERVICE
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Layanan pemodelan prediktif untuk memproyeksikan lonjakan laporan pengaduan

@@ -272,7 +272,7 @@ export function SimasetGeoImportModal({
               Impor Data GeoJSON / KML / SHP SIMASET
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Unggah dataset spasial infrastruktur PUPR untuk disimpan &amp; ditampilkan ke WebGIS.
+              Unggah dataset spasial infrastruktur PUTR untuk disimpan &amp; ditampilkan ke WebGIS.
             </p>
           </div>
           <button

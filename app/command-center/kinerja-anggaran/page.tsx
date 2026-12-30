@@ -8,7 +8,7 @@ export default function KinerjaAnggaranPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#070D19] text-xs text-slate-400">
-          Memuat Pusat Kendali Kinerja & Anggaran PUPR…
+          Memuat Pusat Kendali Kinerja & Anggaran PUTR…
         </div>
       }
     >

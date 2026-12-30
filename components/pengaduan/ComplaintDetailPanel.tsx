@@ -103,7 +103,7 @@ export function ComplaintDetailPanel({
         catatanPetugas: answerText,
         tindakLanjut: {
           jawabanPetugas: answerText,
-          namaPetugas: staffName || defaultStaffName || 'Staf Teknis Dinas PUPR',
+          namaPetugas: staffName || defaultStaffName || 'Staf Teknis Dinas PUTR',
           nomorKontakPetugas: '',
           buktiLampiran: attachments
         },
@@ -175,7 +175,7 @@ export function ComplaintDetailPanel({
           <InfoRow icon={<User className="w-3.5 h-3.5" />} label="Pelapor" value={ticket.pelapor} />
           <InfoRow icon={<Phone className="w-3.5 h-3.5" />} label="Kontak WhatsApp" value={ticket.nomorKontak || '-'} />
           <InfoRow icon={<MapPin className="w-3.5 h-3.5" />} label="Lokasi & Kecamatan" value={`${ticket.lokasi} (${ticket.kecamatan || 'Garut'})`} />
-          <InfoRow icon={<AlertTriangle className="w-3.5 h-3.5" />} label="Bidang Dinas PUPR" value={ticket.bidangLabel || ticket.bidang} />
+          <InfoRow icon={<AlertTriangle className="w-3.5 h-3.5" />} label="Bidang Dinas PUTR" value={ticket.bidangLabel || ticket.bidang} />
           <InfoRow icon={<FileText className="w-3.5 h-3.5" />} label="Kategori" value={ticket.kategori} />
           <InfoRow icon={<Clock className="w-3.5 h-3.5" />} label="Waktu Masuk" value={formatDate(ticket.createdAt)} />
           <InfoRow icon={<User className="w-3.5 h-3.5" />} label="Petugas / Operator" value={ticket.assignedOperator || 'Belum ditugaskan'} />
@@ -199,7 +199,7 @@ export function ComplaintDetailPanel({
             <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-emerald-200 pt-2">
               <div>
                 <span className="block">Petugas Penindak:</span>
-                <span className="text-slate-900 font-semibold">{ticket.tindakLanjut?.namaPetugas || ticket.assignedOperator || 'Staf Dinas PUPR'}</span>
+                <span className="text-slate-900 font-semibold">{ticket.tindakLanjut?.namaPetugas || ticket.assignedOperator || 'Staf Dinas PUTR'}</span>
               </div>
               <div>
                 <span className="block">Waktu Selesai:</span>
@@ -363,7 +363,7 @@ export function ComplaintDetailPanel({
         <button
           onClick={() => {
             setAnswerText(ticket.tindakLanjut?.jawabanPetugas || ticket.catatanPetugas || '');
-            setStaffName(ticket.tindakLanjut?.namaPetugas || ticket.assignedOperator || defaultStaffName || 'Staf Teknis Dinas PUPR');
+            setStaffName(ticket.tindakLanjut?.namaPetugas || ticket.assignedOperator || defaultStaffName || 'Staf Teknis Dinas PUTR');
             setIsAnswerModalOpen(true);
           }}
           className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-[#0F4C81] hover:bg-[#0B3A63] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"

@@ -1,8 +1,8 @@
 /**
  * SIPEKA DOMAIN TYPES & INTERFACES
  * Sistem Penilaian Kerusakan Bangunan Gedung (SIPEKA)
- * Bidang Bangunan Gedung - Dinas PUPR Kabupaten Garut
- * Standard: SPBE, Permen PUPR No. 24/PRT/M/2008 & PermenPAN-RB No. 14/2017
+ * Bidang Bangunan Gedung - Dinas PUTR Kabupaten Garut
+ * Standard: SPBE, Permen PUTR No. 24/PRT/M/2008 & PermenPAN-RB No. 14/2017
  */
 
 // 1. Roles & Actors SIPEKA
@@ -31,14 +31,14 @@ export type StatusPermohonan =
   | 'MENUNGGU_SKM'
   | 'SELESAI';
 
-// 3. Klasifikasi Kerusakan Standar PUPR
+// 3. Klasifikasi Kerusakan Standar PUTR
 export type KlasifikasiKerusakan =
   | 'TIDAK_RUSAK'
   | 'RUSAK_RINGAN'
   | 'RUSAK_SEDANG'
   | 'RUSAK_BERAT';
 
-// 4. Tingkat Kerusakan Komponen (7 Klasifikasi PUPR)
+// 4. Tingkat Kerusakan Komponen (7 Klasifikasi PUTR)
 export type TingkatKerusakanKomponen =
   | 'TIDAK_RUSAK'               // Nilai = 0.00
   | 'RUSAK_SANGAT_RINGAN'       // Nilai = 0.20

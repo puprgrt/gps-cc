@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            error: `Nomor tiket "${ticketParam}" tidak ditemukan di pangkalan data Dinas PUPR Garut.`,
+            error: `Nomor tiket "${ticketParam}" tidak ditemukan di pangkalan data Dinas PUTR Garut.`,
           },
           { status: 404 }
         );
@@ -187,8 +187,8 @@ export async function POST(req: NextRequest) {
         {
           channel: 'WHATSAPP',
           recipient: nomorKontak,
-          subject: `Tanda Terima Pengaduan Dinas PUPR Garut [${created.nomorTiket}]`,
-          message: `Halo Bapak/Ibu ${pelapor},\n\nTerima kasih atas kepedulian Anda terhadap infrastruktur Kabupaten Garut.\n\nPengaduan Anda telah tercatat di GPS-CC (Garut Public Service Command Center):\n- Nomor Tiket: ${created.nomorTiket}\n- Perihal: ${judul}\n- Lokasi: ${kecamatan}\n\nAnda dapat memantau perkembangan pekerjaan ini secara transparan di Portal Publik:\nhttps://pupr.garutkab.go.id/publik?ticket=${created.nomorTiket}\n\nSalam Tanggap,\nDinas PUPR Kabupaten Garut`,
+          subject: `Tanda Terima Pengaduan Dinas PUTR Garut [${created.nomorTiket}]`,
+          message: `Halo Bapak/Ibu ${pelapor},\n\nTerima kasih atas kepedulian Anda terhadap infrastruktur Kabupaten Garut.\n\nPengaduan Anda telah tercatat di GPS-CC (Garut Public Service Command Center):\n- Nomor Tiket: ${created.nomorTiket}\n- Perihal: ${judul}\n- Lokasi: ${kecamatan}\n\nAnda dapat memantau perkembangan pekerjaan ini secara transparan di Portal Publik:\nhttps://pupr.garutkab.go.id/publik?ticket=${created.nomorTiket}\n\nSalam Tanggap,\nDinas PUTR Kabupaten Garut`,
           ticket_or_ref: created.nomorTiket,
         },
         {

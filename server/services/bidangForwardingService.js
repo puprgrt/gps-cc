@@ -1,10 +1,10 @@
 /**
  * ============================================================================
- * BIDANG FORWARDING SERVICE (DISPOSISI OTOMATIS KE NOMOR WA BIDANG PUPR)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * BIDANG FORWARDING SERVICE (DISPOSISI OTOMATIS KE NOMOR WA BIDANG PUTR)
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  * 
- * Bertanggung jawab mengelola nomor WhatsApp resmi dari 7 Bidang Dinas PUPR Garut:
+ * Bertanggung jawab mengelola nomor WhatsApp resmi dari 7 Bidang Dinas PUTR Garut:
  * - BINA_MARGA, SDA, BANGUNAN_GEDUNG, PENATAAN_RUANG, AMPL, JASA_KONSTRUKSI, SEKRETARIAT
  * 
  * Melakukan forwarding/disposisi otomatis atau manual:
@@ -53,8 +53,8 @@ class BidangForwardingService {
     return {
       isEnabled: true,
       notifyCitizenOnForward: true,
-      defaultTemplatePengaduan: "🏛️ *DISPOSISI PENGADUAN WARGA - DINAS PUPR KAB. GARUT*\n────────────────────────\nYth. Rekan Tim *{{namaBidang}}*,\nBerikut diteruskan laporan pengaduan masyarakat dari Sistem Komando GPS-CC / AI PURI:\n\n📋 *No. Tiket:* {{nomorTiket}}\n🚨 *Prioritas:* {{prioritas}}\n👤 *Pelapor:* {{pelapor}} ({{kontak}})\n📍 *Lokasi:* {{lokasi}}, Kec. {{kecamatan}}\n🏷️ *Kategori:* {{kategori}}\n\n📝 *Ringkasan Masalah:*\n\"{{deskripsi}}\"\n\n💡 *Rekomendasi Tindak Lanjut:*\n{{langkahPenanganan}}\n\n💬 *Catatan Disposisi Command Center:*\n{{catatanDisposisi}}\n────────────────────────\n_Mohon unit teknis lapangan segera meninjau dan menindaklanjuti sesuai SOP Pelayanan PUPR Garut._",
-      defaultTemplatePermohonan: "🏛️ *DISPOSISI PERMOHONAN LAYANAN - DINAS PUPR KAB. GARUT*\n────────────────────────\nYth. Tim Pelayanan *{{namaBidang}}*,\nTerdapat permohonan layanan / konsultasi teknis warga yang ditujukan ke bidang Anda:\n\n📋 *No. Registrasi / Tiket:* {{nomorTiket}}\n📌 *Layanan:* {{layanan}}\n👤 *Pemohon:* {{pelapor}} ({{kontak}})\n📍 *Lokasi / Objek:* {{lokasi}}\n\n📝 *Rincian Permohonan:*\n\"{{deskripsi}}\"\n\n💬 *Catatan Disposisi Command Center:*\n{{catatanDisposisi}}\n────────────────────────\n_Mohon petugas loket / tim teknis bidang segera memverifikasi kelengkapan berkas pemohon._",
+      defaultTemplatePengaduan: "🏛️ *DISPOSISI PENGADUAN WARGA - DINAS PUTR KAB. GARUT*\n────────────────────────\nYth. Rekan Tim *{{namaBidang}}*,\nBerikut diteruskan laporan pengaduan masyarakat dari Sistem Komando GPS-CC / AI PURI:\n\n📋 *No. Tiket:* {{nomorTiket}}\n🚨 *Prioritas:* {{prioritas}}\n👤 *Pelapor:* {{pelapor}} ({{kontak}})\n📍 *Lokasi:* {{lokasi}}, Kec. {{kecamatan}}\n🏷️ *Kategori:* {{kategori}}\n\n📝 *Ringkasan Masalah:*\n\"{{deskripsi}}\"\n\n💡 *Rekomendasi Tindak Lanjut:*\n{{langkahPenanganan}}\n\n💬 *Catatan Disposisi Command Center:*\n{{catatanDisposisi}}\n────────────────────────\n_Mohon unit teknis lapangan segera meninjau dan menindaklanjuti sesuai SOP Pelayanan PUTR Garut._",
+      defaultTemplatePermohonan: "🏛️ *DISPOSISI PERMOHONAN LAYANAN - DINAS PUTR KAB. GARUT*\n────────────────────────\nYth. Tim Pelayanan *{{namaBidang}}*,\nTerdapat permohonan layanan / konsultasi teknis warga yang ditujukan ke bidang Anda:\n\n📋 *No. Registrasi / Tiket:* {{nomorTiket}}\n📌 *Layanan:* {{layanan}}\n👤 *Pemohon:* {{pelapor}} ({{kontak}})\n📍 *Lokasi / Objek:* {{lokasi}}\n\n📝 *Rincian Permohonan:*\n\"{{deskripsi}}\"\n\n💬 *Catatan Disposisi Command Center:*\n{{catatanDisposisi}}\n────────────────────────\n_Mohon petugas loket / tim teknis bidang segera memverifikasi kelengkapan berkas pemohon._",
       contacts: {
         BINA_MARGA: {
           bidang: 'BINA_MARGA',
@@ -157,7 +157,7 @@ class BidangForwardingService {
       },
       history: [],
       updatedAt: new Date().toISOString(),
-      updatedBy: 'Sistem Inisialisasi PUPR Garut'
+      updatedBy: 'Sistem Inisialisasi PUTR Garut'
     };
   }
 
@@ -383,11 +383,11 @@ class BidangForwardingService {
       '{{lokasi}}': input.lokasi || 'Kabupaten Garut',
       '{{kecamatan}}': input.kecamatan || 'Garut Kota',
       '{{kategori}}': input.kategori || input.layanan || 'Infrastruktur Publik',
-      '{{layanan}}': input.layanan || 'Layanan PUPR',
+      '{{layanan}}': input.layanan || 'Layanan PUTR',
       '{{deskripsi}}': input.deskripsi || input.judul || '-',
       '{{pesanPelapor}}': rawReportText || input.deskripsi || '-',
       '{{langkahPenanganan}}': input.langkahPenanganan || 'Segera lakukan koordinasi lapangan dan verifikasi teknis.',
-      '{{catatanDisposisi}}': input.catatanDisposisi || 'Diteruskan langsung dari Command Center Dinas PUPR Garut.'
+      '{{catatanDisposisi}}': input.catatanDisposisi || 'Diteruskan langsung dari Command Center Dinas PUTR Garut.'
     };
 
     let result = template;
@@ -430,7 +430,7 @@ class BidangForwardingService {
 
   formatCitizenConfirmationMessage(input, contact) {
     return (
-      `🏛️ *DINAS PEKERJAAN UMUM & PENATAAN RUANG KAB. GARUT*\n` +
+      `🏛️ *DINAS PEKERJAAN UMUM & TATA RUANG KAB. GARUT*\n` +
       `────────────────────────\n` +
       `Halo Bapak/Ibu *${input.pelaporName || 'Warga Garut'}*,\n\n` +
       `Laporan/Permohonan Anda [${input.ticketNumber || 'Tiket Terdaftar'}] telah resmi *diteruskan (didisposisikan)* langsung ke tim teknis:\n\n` +

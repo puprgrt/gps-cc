@@ -14,13 +14,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Content is required' }, { status: 400 });
     }
 
-    const customPrompt = `Sebagai Asisten Virtual AI Resmi "PURI" Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut, buatkan draf balasan singkat (1-2 kalimat) untuk komentar masyarakat di kanal ${platform || 'Media Sosial'}.
+    const customPrompt = `Sebagai Asisten Virtual AI Resmi "PURI" Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut, buatkan draf balasan singkat (1-2 kalimat) untuk komentar masyarakat di kanal ${platform || 'Media Sosial'}.
     
     Kategori Aduan/Pertanyaan: ${category || 'Umum'}
     Nama Pengirim: ${senderName || 'Warga'}
     Pesan Warga: "${content}"
     
-    Gunakan bahasa Indonesia yang santun, empati, profesional, serta sesuai regulasi Dinas PUPR Kabupaten Garut.`;
+    Gunakan bahasa Indonesia yang santun, empati, profesional, serta sesuai regulasi Dinas PUTR Kabupaten Garut.`;
 
     // Execute via PURI AI Orchestrator
     const result = await aiOrchestrator.processMessage({

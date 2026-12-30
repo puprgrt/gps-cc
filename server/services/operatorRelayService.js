@@ -1,13 +1,13 @@
 /**
  * ============================================================================
  * OPERATOR RELAY SERVICE (ALERT PIC BIDANG & FORWARD BALASAN KE PELAPOR)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Fitur:
  * 1. Mendeteksi pesan warga yang mengirim "OPERATOR/Operator/operator" atau
  *    mengandung kata "operator" / permintaan operator manusia.
- * 2. Menentukan Bidang PUPR tujuan secara otomatis dari isi pesan / konteks
+ * 2. Menentukan Bidang PUTR tujuan secara otomatis dari isi pesan / konteks
  *    percakapan, lalu mengirim Alert & Pesan ke WhatsApp PIC Bidang terkait.
  * 3. Mencatat pelapor/pengirim terakhir yang tersambung ke masing-masing PIC
  *    secara persisten (file JSON) agar aman bila server restart.
@@ -308,7 +308,7 @@ class OperatorRelayService {
       picPhone: normalizedPic,
       bidang: bidang || 'SEKRETARIAT',
       namaBidang: namaBidang || BIDANG_FALLBACK_NAMES[bidang] || 'Sekretariat',
-      picName: picName || 'PIC Bidang PUPR',
+      picName: picName || 'PIC Bidang PUTR',
       citizenJid: resolvedCitizenJid,
       citizenConvId: citizenConvId || `conv-${resolvedCitizenJid}`,
       citizenPhone: normalizePhoneDigits(citizenPhone || resolvedCitizenJid) || resolvedCitizenJid.split('@')[0],
@@ -439,7 +439,7 @@ class OperatorRelayService {
         : '';
 
     return (
-      `🔔 *PEMBERITAHUAN KOMUNIKASI PIC BIDANG — DINAS PUPR KAB. GARUT*\n` +
+      `🔔 *PEMBERITAHUAN KOMUNIKASI PIC BIDANG — DINAS PUTR KAB. GARUT*\n` +
       `────────────────────────\n` +
       `Yth. *${contact.namaPejabat || 'PIC Bidang'}* (${contact.namaBidang || bidang}),\n\n` +
       `Terdapat *pengadu / pengirim* yang membutuhkan komunikasi langsung dengan *PIC Bidang*:\n` +

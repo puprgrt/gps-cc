@@ -109,7 +109,7 @@ export function hitungKerusakanBG(options: HitungKerusakanOptions): HasilKalkula
 
   // ---------------------------------------------------------------------------
   // PENETAPAN KESIMPULAN KLASIFIKASI KERUSAKAN
-  // Ambang batas Permen PUPR:
+  // Ambang batas Permen PUTR:
   // <= 30% : RUSAK RINGAN
   // > 30% - 45% : RUSAK SEDANG
   // > 45% atau Visual Safety Gate Terpicu : RUSAK BERAT
@@ -152,7 +152,7 @@ export function hitungKerusakanBG(options: HitungKerusakanOptions): HasilKalkula
       `Bangunan dalam kondisi prima tanpa kerusakan berarti. Lakukan pemeliharaan rutin sesuai SOP pemeliharaan gedung dinas.`;
   }
 
-  // Estimasi Biaya Perbaikan (Estimasi Awal PUPR)
+  // Estimasi Biaya Perbaikan (Estimasi Awal PUTR)
   // Biaya = Luas (m2) * HSBGN Garut * (Persentase Kerusakan / 100)
   const effectivePercentage = isKeselamatanTerancam
     ? Math.max(persentaseTotalAritmatika, 50.0) // Minimal 50% jika hazard keselamatan

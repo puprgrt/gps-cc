@@ -43,7 +43,7 @@ app.use(express.json({ limit: '50mb' })); // Increased limit for documents/media
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', service: 'PUPR Garut Baileys Standalone Server', timestamp: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'PUTR Garut Baileys Standalone Server', timestamp: new Date().toISOString() });
 });
 
 app.get('/health', (req, res) => {
@@ -64,14 +64,14 @@ app.use('/api', (req, res, next) => {
     if (isLocalhost) {
       return next();
     }
-    console.warn(`[PUPR Baileys] Unauthorized /api request: key received="${apiKey}", expected="${expectedKey}" from IP: ${req.ip}`);
+    console.warn(`[PUTR Baileys] Unauthorized /api request: key received="${apiKey}", expected="${expectedKey}" from IP: ${req.ip}`);
     return res.status(401).json({ error: 'Unauthorized Service-to-Service Request' });
   }
   next();
 }, baileysRoutes);
 
 app.use((err, req, res, next) => {
-  console.error('[PUPR Baileys] Error:', err.message);
+  console.error('[PUTR Baileys] Error:', err.message);
   res.status(err.status || 500).json({
     error: err.message || 'Internal Server Error',
     timestamp: new Date().toISOString(),
@@ -81,7 +81,7 @@ app.use((err, req, res, next) => {
 const HOST = process.env.BAILEYS_HOST || process.env.HOST || '0.0.0.0'; // Bind to 0.0.0.0 for container/cloud compatibility
 app.listen(PORT, HOST, async () => {
   console.log(`=======================================================`);
-  console.log(`   PUPR GARUT BAILEYS STANDALONE SERVER READY ON :${PORT}  `);
+  console.log(`   PUTR GARUT BAILEYS STANDALONE SERVER READY ON :${PORT}  `);
   console.log(`   CORS Whitelist: ${CORS_WHITELIST.join(', ')}`);
   console.log(`=======================================================`);
   
@@ -90,7 +90,7 @@ app.listen(PORT, HOST, async () => {
   await complaintService.initAndSeedPastComplaints();
 
   // Auto-connect on startup
-  console.log('[PUPR Baileys] Menginisialisasi Client WhatsApp...');
+  console.log('[PUTR Baileys] Menginisialisasi Client WhatsApp...');
   whatsappClient.init();
 
   // Start workers

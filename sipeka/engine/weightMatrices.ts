@@ -1,6 +1,6 @@
 /**
- * SIPEKA ENGINE - MATRIKS PEMBOBOTAN KOMPONEN STANDAR PUPR
- * Berdasarkan Pedoman Pemeliharaan BG Permen PUPR 24/2008 & Panduan Sekolah PUPR 2020
+ * SIPEKA ENGINE - MATRIKS PEMBOBOTAN KOMPONEN STANDAR PUTR
+ * Berdasarkan Pedoman Pemeliharaan BG Permen PUTR 24/2008 & Panduan Sekolah PUTR 2020
  */
 
 import { KategoriElemen, TipeFormAlt, TingkatKerusakanKomponen } from '../types';

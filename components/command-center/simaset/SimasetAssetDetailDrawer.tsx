@@ -870,7 +870,7 @@ export function SimasetAssetDetailDrawer({
                       {activeAsset.program_code || '1.03.10.2.01'}
                     </p>
                     <p className="font-semibold text-slate-800">
-                      {activeAsset.program_name || 'Program Infrastruktur PUPR'}
+                      {activeAsset.program_name || 'Program Infrastruktur PUTR'}
                     </p>
                   </div>
                   <div className="rounded-lg border border-slate-200 bg-white p-2.5">

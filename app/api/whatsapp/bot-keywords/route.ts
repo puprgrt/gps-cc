@@ -90,14 +90,14 @@ function getDefaultKeywords() {
     {
       keyword: 'halo',
       match_type: 'CONTAINS',
-      reply_text: `Halo! Selamat datang di Layanan WhatsApp Center PURI (PUPR Garut). Ketik *menu* untuk melihat daftar layanan utama kami.`,
+      reply_text: `Halo! Selamat datang di Layanan WhatsApp Center PURI (PUTR Garut). Ketik *menu* untuk melihat daftar layanan utama kami.`,
       is_active: true
     },
     {
       keyword: 'pbg',
       match_type: 'CONTAINS',
       reply_text: `🏢 *Informasi Persetujuan Bangunan Gedung (PBG):*
-Pendaftaran PBG & SLF dilakukan secara online mandiri di portal SIMBG Kementerian PUPR: https://simbg.pu.go.id
+Pendaftaran PBG & SLF dilakukan secara online mandiri di portal SIMBG Kementerian PUTR: https://simbg.pu.go.id
 
 Ketik *1.1* untuk melihat rincian syarat berkas teknis PBG.`,
       is_active: true
@@ -105,7 +105,7 @@ Ketik *1.1* untuk melihat rincian syarat berkas teknis PBG.`,
     {
       keyword: 'lokasi',
       match_type: 'CONTAINS',
-      reply_text: `🏛️ *ALAMAT KANTOR DINAS PUPR GARUT*\n\nJl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Kabupaten Garut.\n\n🕒 *Jam Kerja Pelayanan:*\nSenin - Jumat: 08:00 - 15:30 WIB\n\n📌 *Layanan Tatap Muka:*\nMal Pelayanan Publik (MPP) Garut & Kantor Dinas PUPR Garut.`,
+      reply_text: `🏛️ *ALAMAT KANTOR DINAS PUTR GARUT*\n\nJl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Kabupaten Garut.\n\n🕒 *Jam Kerja Pelayanan:*\nSenin - Jumat: 08:00 - 15:30 WIB\n\n📌 *Layanan Tatap Muka:*\nMal Pelayanan Publik (MPP) Garut & Kantor Dinas PUTR Garut.`,
       is_active: true
     },
     {
@@ -119,7 +119,7 @@ Pembayaran retribusi PBG HANYA dilakukan melalui Kode Billing Kas Daerah resmi K
       keyword: 'jalan rusak',
       match_type: 'CONTAINS',
       reply_text: `🚨 *Laporan Pengaduan Jalan Rusak:*
-Mohon kirimkan Lokasi Rinci (Jalan, RT/RW, Desa, Kecamatan) beserta Foto & Share Location. Laporan Anda akan diteruskan ke Tim URC Bina Marga PUPR Garut.`,
+Mohon kirimkan Lokasi Rinci (Jalan, RT/RW, Desa, Kecamatan) beserta Foto & Share Location. Laporan Anda akan diteruskan ke Tim URC Bina Marga PUTR Garut.`,
       is_active: true
     }
   ];

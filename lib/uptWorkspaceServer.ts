@@ -73,7 +73,7 @@ export function buildDefaultUptSettings(): UptForwardingSettings {
       email: meta.defaultEmail,
       nomorWa: '',
       namaPejabat: `PIC ${meta.namaUpt}`,
-      jabatan: `Koordinator UPT PUPR Kec. ${meta.kecamatan}`,
+      jabatan: `Koordinator UPT PUTR Kec. ${meta.kecamatan}`,
       isActive: true,
       autoForwardBidangs: [...DEFAULT_UPT_TARGET_BIDANGS],
       totalForwardedCount: 0,

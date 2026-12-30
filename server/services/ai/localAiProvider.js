@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * LOCAL OPEN-SOURCE MODEL PROVIDER (OLLAMA / vLLM) (2026 EDITION)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Ultimate fallback provider running open-weight models locally via Ollama or vLLM.
@@ -86,7 +86,7 @@ class LocalAIProvider extends AIProviderInterface {
   async generateResponse(payload, options = {}) {
     const start = Date.now();
     const modelName = options.model || process.env.LOCAL_AI_MODEL || this.defaultModel;
-    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUPR Kabupaten Garut.';
+    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUTR Kabupaten Garut.';
     const userText = payload.userText || '';
     const media = payload.media;
 

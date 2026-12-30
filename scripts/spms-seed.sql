@@ -1,7 +1,7 @@
 -- ============================================================================
 -- SPMS (Smart Public Service Performance Management System)
 -- Supabase Schema & Sample Data
--- Dinas PUPR Kabupaten Garut
+-- Dinas PUTR Kabupaten Garut
 -- ============================================================================
 
 -- ============================================================================
@@ -275,7 +275,7 @@ INSERT INTO spms_ai_recommendations (category, priority, title, description, rat
 ('FAQ_UPDATE', 'MEDIUM', 'Perbarui FAQ Persyaratan SLF', 'Pertanyaan tentang persyaratan SLF meningkat 62% namun 40% tidak terjawab dengan tepat oleh AI.', '156 pertanyaan serupa tentang dokumen SLF baru (PP 16/2021) belum masuk knowledge base.', '["Tambahkan 15 FAQ baru tentang persyaratan SLF","Update knowledge base dengan regulasi terbaru","Review jawaban AI untuk topik SLF"]', 'Meningkatkan AI accuracy untuk SLF dari 78% ke 95%', '["BANGUNAN_GEDUNG"]', '["SLF"]'),
 ('SOP_REVISION', 'MEDIUM', 'Revisi SOP Penanganan PKKPR', 'SOP PKKPR saat ini memiliki 3 langkah yang sering menimbulkan kebingungan warga.', 'Survei menunjukkan dimensi "Kemudahan Prosedur" PKKPR hanya 3.2/5, terendah di semua layanan.', '["Sederhanakan form pengajuan PKKPR","Buat infografis alur prosedur","Integrasikan checklist otomatis di WhatsApp"]', 'Meningkatkan skor Kemudahan Prosedur PKKPR dari 3.2 ke 4.0+', '["PENATAAN_RUANG"]', '["PKKPR"]'),
 ('TRAINING', 'LOW', 'Pelatihan Operator Penggunaan AI', 'Tingkat pemanfaatan AI oleh 3 operator masih di bawah 80%.', 'Operator dengan pemanfaatan AI rendah memiliki response time 40% lebih lambat.', '["Jadwalkan pelatihan AI tools untuk operator","Buat panduan best practice pemanfaatan AI","Monitoring mingguan tingkat adopsi AI"]', 'Meningkatkan efisiensi operator 25% dan mengurangi response time rata-rata', '["BINA_MARGA","SDA"]', '[]'),
-('SOCIALIZATION', 'MEDIUM', 'Sosialisasi Layanan Digital PUPR', 'Penggunaan kanal digital baru mencapai 45% dari total interaksi. Masih ada potensi peningkatan.', '55% warga masih datang langsung ke kantor untuk informasi yang bisa dijawab via WhatsApp/Website.', '["Buat video tutorial layanan WhatsApp","Pasang QR Code di kantor kecamatan","Sosialisasi melalui media sosial"]', 'Meningkatkan adopsi kanal digital dari 45% ke 70%', '["SEKRETARIAT"]', '["INFORMASI_PUBLIK"]');
+('SOCIALIZATION', 'MEDIUM', 'Sosialisasi Layanan Digital PUTR', 'Penggunaan kanal digital baru mencapai 45% dari total interaksi. Masih ada potensi peningkatan.', '55% warga masih datang langsung ke kantor untuk informasi yang bisa dijawab via WhatsApp/Website.', '["Buat video tutorial layanan WhatsApp","Pasang QR Code di kantor kecamatan","Sosialisasi melalui media sosial"]', 'Meningkatkan adopsi kanal digital dari 45% ke 70%', '["SEKRETARIAT"]', '["INFORMASI_PUBLIK"]');
 
 -- Heatmap Data (Top 15 Kecamatan)
 INSERT INTO spms_heatmap_kecamatan (id, name, lat, lng, total_pengaduan, total_permohonan, tingkat_kepuasan, sebaran_layanan, prioritas_tindak_lanjut) VALUES

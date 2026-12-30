@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * CACHE ENGINE SERVICE (0-TOKEN FAST ANSWER)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Provides exact & semantic-lite caching for frequently asked questions (FAQ),
@@ -202,23 +202,23 @@ class CacheService {
   }
 
   /**
-   * Preload official PUPR Garut FAQ answers for 0-token instant replies
+   * Preload official PUTR Garut FAQ answers for 0-token instant replies
    */
   seedDefaultFaqCache() {
     const defaultFaqs = [
       {
         q: 'apa syarat pbg persetujuan bangunan gedung',
-        a: '📋 *Persyaratan PBG (Persetujuan Bangunan Gedung) - Dinas PUPR Garut*:\n\n1. Dokumen Administrasi:\n   • KTP Pemohon & NPWP\n   • Bukti Kepemilikan Tanah (Sertifikat/SHM/AJB)\n   • KRK / PKKPR dari Bidang Penataan Ruang\n2. Dokumen Teknis:\n   • Gambar Arsitektur (Denah, Tampak, Potongan)\n   • Gambar Struktur & Perhitungan Struktur\n   • Gambar Utilitas (MEP)\n\n📌 Pengajuan dilakukan secara daring melalui portal resmi SIMBG (simbg.pu.go.id).',
+        a: '📋 *Persyaratan PBG (Persetujuan Bangunan Gedung) - Dinas PUTR Garut*:\n\n1. Dokumen Administrasi:\n   • KTP Pemohon & NPWP\n   • Bukti Kepemilikan Tanah (Sertifikat/SHM/AJB)\n   • KRK / PKKPR dari Bidang Penataan Ruang\n2. Dokumen Teknis:\n   • Gambar Arsitektur (Denah, Tampak, Potongan)\n   • Gambar Struktur & Perhitungan Struktur\n   • Gambar Utilitas (MEP)\n\n📌 Pengajuan dilakukan secara daring melalui portal resmi SIMBG (simbg.pu.go.id).',
         cat: 'CHAT_GENERAL',
       },
       {
         q: 'dimana alamat kantor pupr garut alamat dinas pupr garut',
-        a: '🏛️ *Alamat Kantor Dinas PUPR Kabupaten Garut*:\n\nJl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Kabupaten Garut.\n🕒 *Jam Pelayanan*: Senin - Jumat (08.00 - 15.30 WIB).',
+        a: '🏛️ *Alamat Kantor Dinas PUTR Kabupaten Garut*:\n\nJl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Tarogong Kidul, Kabupaten Garut.\n🕒 *Jam Pelayanan*: Senin - Jumat (08.00 - 15.30 WIB).',
         cat: 'CHAT_GENERAL',
       },
       {
         q: 'bagaimana cara lapor jalan rusak pengaduan jalan rusak',
-        a: '🛣️ *Layanan Pengaduan Jalan Kabupaten (Bidang Bina Marga)*:\n\nSilakan kirimkan laporan Anda dengan format:\n1. *Lokasi Lengkap* (Nama Kampung/Jalan, Desa, Kecamatan)\n2. *Foto Kondisi Jalan/Kerusakan*\n3. *Deskripsi Singkat*\n\nTim Tim Reaksi Cepat (TRC) Bina Marga Dinas PUPR Kabupaten Garut akan segera menindaklanjuti laporan Anda.',
+        a: '🛣️ *Layanan Pengaduan Jalan Kabupaten (Bidang Bina Marga)*:\n\nSilakan kirimkan laporan Anda dengan format:\n1. *Lokasi Lengkap* (Nama Kampung/Jalan, Desa, Kecamatan)\n2. *Foto Kondisi Jalan/Kerusakan*\n3. *Deskripsi Singkat*\n\nTim Tim Reaksi Cepat (TRC) Bina Marga Dinas PUTR Kabupaten Garut akan segera menindaklanjuti laporan Anda.',
         cat: 'CHAT_GENERAL',
       },
     ];

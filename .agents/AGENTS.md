@@ -364,7 +364,7 @@ Semua dokumentasi proyek berada di folder `docs/`:
 Setiap pengembangan fitur percakapan AI atau routing pesan warga WAJIB mengikuti spesifikasi **Hierarchical AI Routing Engine** yang ditetapkan pada [AI_SMART_ROUTING_ENGINE.md](../docs/AI_SMART_ROUTING_ENGINE.md):
 
 1. **6-Tier Classification Hierarchy**: `Bidang → Layanan → Jenis Permohonan → Prioritas → Operator → SLA`.
-2. **7 Bidang Resmi Dinas PUPR Kab. Garut**:
+2. **7 Bidang Resmi Dinas PUTR Kab. Garut**:
    - `SEKRETARIAT`, `PENATAAN_RUANG`, `BANGUNAN_GEDUNG`, `BINA_MARGA`, `SDA`, `JASA_KONSTRUKSI`, `AMPL`.
 3. **AI Decision Rules**:
    - Single-domain: Auto-assign ke operator bidang online dengan beban kerja minimal.

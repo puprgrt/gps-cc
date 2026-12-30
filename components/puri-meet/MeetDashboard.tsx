@@ -41,7 +41,7 @@ export function MeetDashboard() {
     if (meeting.status === 'SCHEDULED') {
       await PuriMeetService.startMeeting(meeting.id);
     }
-    const hostName = encodeURIComponent('Operator PUPR (Host)');
+    const hostName = encodeURIComponent('Operator PUTR (Host)');
     const hostEmail = encodeURIComponent('operator@pupr.garutkab.go.id');
     const jitsiHostUrl = `https://meet.jit.si/${meeting.roomId}#userInfo.displayName="${hostName}"&userInfo.email="${hostEmail}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
     window.open(jitsiHostUrl, '_blank', 'noopener,noreferrer');

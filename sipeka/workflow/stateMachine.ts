@@ -1,7 +1,7 @@
 /**
  * SIPEKA 10-STAGE WORKFLOW STATE MACHINE
  * Alur Bisnis 10 Tahapan Penilaian Kerusakan Bangunan Gedung
- * Bidang Bangunan Gedung - Dinas PUPR Kabupaten Garut
+ * Bidang Bangunan Gedung - Dinas PUTR Kabupaten Garut
  */
 
 import { StatusPermohonan, UserRoleSipeka } from '../types';
@@ -102,7 +102,7 @@ export const WORKFLOW_TRANSITIONS: WorkflowTransitionRule[] = [
     actionName: 'TTE_KABID',
     actionLabel: 'Setujui & TTE Kabid BG',
   },
-  // Tahap 8: Approval & TTE Kepala Dinas PUPR
+  // Tahap 8: Approval & TTE Kepala Dinas PUTR
   {
     from: 'GENERATED_SURAT_HASIL',
     to: 'APPROVAL_KADIS',
@@ -115,7 +115,7 @@ export const WORKFLOW_TRANSITIONS: WorkflowTransitionRule[] = [
     to: 'MENUNGGU_SKM',
     allowedRoles: ['KADIS_PUPR', 'ADMIN_SISTEM'],
     actionName: 'TTE_KADIS',
-    actionLabel: 'Tandatangani Elektronik (TTE Kadis PUPR)',
+    actionLabel: 'Tandatangani Elektronik (TTE Kadis PUTR)',
   },
   // Tahap 9: Mandatory SKM Pengelola BG (Unlocking Gate)
   {

@@ -1,17 +1,17 @@
-# 📚 KNOWLEDGE BASE PELAYANAN PUBLIK DINAS PUPR KABUPATEN GARUT
+# 📚 KNOWLEDGE BASE PELAYANAN PUBLIK DINAS PUTR KABUPATEN GARUT
 
-## Sumber: Google Drive "00. Pelayanan Publik PUPR"
+## Sumber: Google Drive "00. Pelayanan Publik PUTR"
 ## Untuk: PURI AI BOT (Pelayanan Umum Responsif dan Informatif)
 
-> **Dokumen ini adalah Knowledge Base resmi** yang digunakan oleh AI BOT PURI untuk menjawab pertanyaan masyarakat terkait pelayanan publik di Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut.
+> **Dokumen ini adalah Knowledge Base resmi** yang digunakan oleh AI BOT PURI untuk menjawab pertanyaan masyarakat terkait pelayanan publik di Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut.
 >
 > **Status**: IMPLEMENTED — Belum sepenuhnya terverifikasi terhadap dokumen asli PDF karena keterbatasan akses langsung ke konten PDF Google Drive.
 >
-> **Catatan Integritas**: Knowledge ini disusun berdasarkan inventaris file, nama dokumen, struktur folder, dan konteks yang tersedia dari folder Google Drive `1OHEwrRFvizCgdwFFq-u5C8SSu5XWxtfw`. Konten detail PDF perlu diverifikasi manual oleh tim Dinas PUPR.
+> **Catatan Integritas**: Knowledge ini disusun berdasarkan inventaris file, nama dokumen, struktur folder, dan konteks yang tersedia dari folder Google Drive `1OHEwrRFvizCgdwFFq-u5C8SSu5XWxtfw`. Konten detail PDF perlu diverifikasi manual oleh tim Dinas PUTR.
 
 ---
 
-## DAFTAR 8 PELAYANAN PUBLIK DINAS PUPR KABUPATEN GARUT
+## DAFTAR 8 PELAYANAN PUBLIK DINAS PUTR KABUPATEN GARUT
 
 | No | Kode | Nama Pelayanan | Bidang |
 |:--|:--|:--|:--|
@@ -33,7 +33,7 @@
 KRK (Keterangan Rencana Kabupaten) adalah dokumen yang memberikan informasi tentang rencana tata ruang pada suatu lokasi tertentu. KRK memuat informasi mengenai peruntukan lahan, intensitas pemanfaatan ruang (KDB, KLB, KDH), GSB (Garis Sempadan Bangunan), ketinggian bangunan maksimal, dan ketentuan teknis lainnya yang berlaku pada lokasi yang dimohon.
 
 ### Bidang Penanggung Jawab
-**Bidang Penataan Ruang** — Dinas PUPR Kabupaten Garut
+**Bidang Penataan Ruang** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `krk`, `keterangan rencana`, `rencana kabupaten`, `peruntukan lahan`, `kdb`, `klb`, `kdh`, `gsb`, `garis sempadan`, `ketinggian bangunan`, `tata ruang`, `zonasi`
@@ -98,7 +98,7 @@ A: Ya, KRK merupakan salah satu dokumen prasyarat dalam pengajuan PBG.
 PKKPR (Persetujuan Kesesuaian Kegiatan Pemanfaatan Ruang) adalah dokumen yang menyatakan bahwa rencana kegiatan pemanfaatan ruang sesuai dengan rencana tata ruang wilayah. PKKPR menggantikan fungsi Izin Lokasi dan merupakan bagian dari perizinan berusaha melalui sistem OSS (Online Single Submission).
 
 ### Bidang Penanggung Jawab
-**Bidang Penataan Ruang** — Dinas PUPR Kabupaten Garut
+**Bidang Penataan Ruang** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `pkkpr`, `kkpr`, `kesesuaian kegiatan`, `pemanfaatan ruang`, `izin lokasi`, `oss`, `tata ruang`, `peruntukan`, `rtrw`, `rdtr`
@@ -122,7 +122,7 @@ Mengisi Data Permohonan KKPR di OSS
 Upload Dokumen Persyaratan
            │
            ▼
-Verifikasi oleh Petugas Dinas PUPR
+Verifikasi oleh Petugas Dinas PUTR
            │
            ▼
 Pembayaran PNBP (via ATM/Bank)
@@ -157,7 +157,7 @@ Pemohon Download Dokumen PKKPR dari OSS
 A: PKKPR adalah Persetujuan Kesesuaian Kegiatan Pemanfaatan Ruang, yaitu dokumen yang menyatakan rencana kegiatan Anda sesuai dengan rencana tata ruang wilayah. Proses ini dilakukan melalui sistem OSS (oss.go.id).
 
 **Q: Bagaimana cara mengurus KKPR?**
-A: Anda perlu login ke OSS (oss.go.id), mengisi data permohonan, upload dokumen persyaratan, dan melakukan pembayaran PNBP. Setelah diverifikasi oleh Dinas PUPR, PKKPR akan diterbitkan melalui OSS.
+A: Anda perlu login ke OSS (oss.go.id), mengisi data permohonan, upload dokumen persyaratan, dan melakukan pembayaran PNBP. Setelah diverifikasi oleh Dinas PUTR, PKKPR akan diterbitkan melalui OSS.
 
 **Q: Bagaimana cara membayar PNBP untuk KKPR?**
 A: Pembayaran PNBP dapat dilakukan melalui ATM sesuai panduan yang tersedia. Silakan lihat panduan pembayaran PNBP ATM.
@@ -170,7 +170,7 @@ A: Pembayaran PNBP dapat dilakukan melalui ATM sesuai panduan yang tersedia. Sil
 Rekomendasi Peil Banjir adalah surat rekomendasi teknis yang memuat informasi tentang elevasi banjir pada lokasi tertentu. Rekomendasi ini diperlukan sebagai dasar perencanaan pembangunan agar bangunan aman dari dampak banjir.
 
 ### Bidang Penanggung Jawab
-**Bidang Sumber Daya Air (SDA)** — Dinas PUPR Kabupaten Garut
+**Bidang Sumber Daya Air (SDA)** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `peil banjir`, `rekomendasi peil`, `elevasi banjir`, `banjir`, `genangan`, `ketinggian air`, `sda`, `sumber daya air`
@@ -225,7 +225,7 @@ Rekomendasi Peil Banjir Diterbitkan
 ### Contoh FAQ Peil Banjir
 
 **Q: Apa itu Rekomendasi Peil Banjir?**
-A: Rekomendasi Peil Banjir adalah surat rekomendasi teknis dari Dinas PUPR yang memuat informasi tentang elevasi banjir pada lokasi tertentu, sebagai dasar perencanaan pembangunan agar aman dari banjir.
+A: Rekomendasi Peil Banjir adalah surat rekomendasi teknis dari Dinas PUTR yang memuat informasi tentang elevasi banjir pada lokasi tertentu, sebagai dasar perencanaan pembangunan agar aman dari banjir.
 
 **Q: Kapan saya memerlukan Rekomendasi Peil Banjir?**
 A: Rekomendasi Peil Banjir diperlukan saat Anda akan membangun di lokasi yang berpotensi terdampak banjir, terutama sebagai persyaratan pelengkap PBG.
@@ -238,7 +238,7 @@ A: Rekomendasi Peil Banjir diperlukan saat Anda akan membangun di lokasi yang be
 Rekomendasi Teknis Irigasi adalah surat rekomendasi yang diberikan terkait pemanfaatan atau perubahan pada jaringan irigasi teknis. Rekomendasi ini diperlukan untuk memastikan kegiatan pembangunan tidak mengganggu fungsi irigasi.
 
 ### Bidang Penanggung Jawab
-**Bidang Sumber Daya Air (SDA)** — Dinas PUPR Kabupaten Garut
+**Bidang Sumber Daya Air (SDA)** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `irigasi`, `irigasi teknis`, `saluran irigasi`, `rekomendasi irigasi`, `bendung`, `pintu air`, `sawah`, `pengairan`
@@ -269,7 +269,7 @@ A: Rekomendasi Teknis Irigasi diperlukan jika rencana pembangunan Anda berdekata
 Ijin Pemanfaatan Sempadan Jalan adalah izin yang diberikan untuk pemanfaatan ruang sempadan jalan, termasuk pembuatan akses masuk (jalan masuk) dari jalan kabupaten ke properti/lahan pemohon.
 
 ### Bidang Penanggung Jawab
-**Bidang Bina Marga** — Dinas PUPR Kabupaten Garut
+**Bidang Bina Marga** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `sempadan jalan`, `akses masuk`, `jalan masuk`, `ijin sempadan`, `pemanfaatan sempadan`, `bina marga`, `trotoar`, `bahu jalan`
@@ -317,17 +317,17 @@ Penerbitan Rekomendasi/Izin
 A: Ijin Pemanfaatan Sempadan Jalan adalah izin untuk memanfaatkan ruang sempadan jalan, termasuk membuat akses masuk (jalan masuk) dari jalan kabupaten ke lahan Anda. Izin ini dikelola oleh Bidang Bina Marga.
 
 **Q: Apakah saya perlu izin untuk membuat akses masuk dari jalan raya ke rumah saya?**
-A: Ya, pembuatan akses masuk dari jalan kabupaten memerlukan izin pemanfaatan sempadan jalan dari Dinas PUPR Kabupaten Garut, Bidang Bina Marga.
+A: Ya, pembuatan akses masuk dari jalan kabupaten memerlukan izin pemanfaatan sempadan jalan dari Dinas PUTR Kabupaten Garut, Bidang Bina Marga.
 
 ---
 
 ## 05. PENGESAHAN SITEPLAN
 
 ### Definisi
-Pengesahan Siteplan adalah proses pengesahan rencana tapak (site plan) suatu kawasan pembangunan oleh Dinas PUPR. Siteplan memuat tata letak bangunan, jalan internal, saluran drainase, ruang terbuka hijau, dan utilitas dalam suatu kawasan.
+Pengesahan Siteplan adalah proses pengesahan rencana tapak (site plan) suatu kawasan pembangunan oleh Dinas PUTR. Siteplan memuat tata letak bangunan, jalan internal, saluran drainase, ruang terbuka hijau, dan utilitas dalam suatu kawasan.
 
 ### Bidang Penanggung Jawab
-**Bidang Penataan Ruang** — Dinas PUPR Kabupaten Garut
+**Bidang Penataan Ruang** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `siteplan`, `site plan`, `rencana tapak`, `pengesahan siteplan`, `tata letak`, `kawasan`, `perumahan`, `pengembang`, `developer`
@@ -338,23 +338,23 @@ Pengesahan Siteplan adalah proses pengesahan rencana tapak (site plan) suatu kaw
 
 ### Persyaratan Pengesahan Site Plan
 
-1. Fotocopy Keterangan Rencana Kota (KRK) dari Dinas PUPR Kab Garut
+1. Fotocopy Keterangan Rencana Kota (KRK) dari Dinas PUTR Kab Garut
 2. Fotocopy dokumen KKPR atau pernyataan mandiri usaha mikro atau usaha kecil terkait tata ruang
 3. Fotocopy NIB yang telah terbit
 4. Fotocopy Dokumen Lingkungan seperti PKPLH/UKL-UPL/Amdal
 5. Fotocopy Dokumen kepemilikan lahan seperti sertifikat hak milik/SPH/AJB dengan total luas sesuai dengan luasan permohonan site plan
-6. Fotocopy Rekomendasi Peil Banjir dari Dinas PUPR Kab. Garut
+6. Fotocopy Rekomendasi Peil Banjir dari Dinas PUTR Kab. Garut
 7. Fotocopy Rekomendasi Andalalin (dishub dan polres)
 8. Fotocopy Rekomendasi Damkar dari Dinas Pemadam Kebakaran
 9. Fotocopy Rekomendasi atau surat keterangan lahan tidak produktif dari Dinas Pertanian Kab Garut(apabila peruntukan lahan secara tata ruang masuk ke dalam Kawasan pertanian)
-10. Fotocopy Rekomendasi Irigasi Teknis dari Dinas PUPR Kab. Garut(apabila lokasi berada di dekat area irigasi)
+10. Fotocopy Rekomendasi Irigasi Teknis dari Dinas PUTR Kab. Garut(apabila lokasi berada di dekat area irigasi)
 11. Fotocopy surat keterangan penyedian Tempat Pemakaman Umum (sebesar 2% dari luas lahan) dari desa lokasi TPU dengan disertai titik koordinat dan bukti kepemilikan lahan untuk penyediaan TPU
-12. Fotocopy Rekomendasi Pemanfaatan Bagian Jalan dari Dinas PUPR Kab Garut
+12. Fotocopy Rekomendasi Pemanfaatan Bagian Jalan dari Dinas PUTR Kab Garut
 
 ### Contoh FAQ Siteplan
 
 **Q: Apa itu Pengesahan Siteplan?**
-A: Pengesahan Siteplan adalah proses persetujuan rencana tapak suatu kawasan pembangunan oleh Dinas PUPR, memuat tata letak bangunan, jalan, drainase, RTH, dan utilitas.
+A: Pengesahan Siteplan adalah proses persetujuan rencana tapak suatu kawasan pembangunan oleh Dinas PUTR, memuat tata letak bangunan, jalan, drainase, RTH, dan utilitas.
 
 **Q: Siapa yang perlu mengurus Pengesahan Siteplan?**
 A: Pengembang (developer) perumahan, kawasan industri, atau kawasan komersial yang akan membangun pada lahan lebih dari 5.000 m² umumnya memerlukan pengesahan siteplan.
@@ -367,7 +367,7 @@ A: Pengembang (developer) perumahan, kawasan industri, atau kawasan komersial ya
 PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik bangunan gedung untuk membangun baru, mengubah, memperluas, mengurangi, dan/atau merawat bangunan gedung sesuai dengan standar teknis bangunan gedung. PBG menggantikan IMB (Izin Mendirikan Bangunan).
 
 ### Bidang Penanggung Jawab
-**Bidang Bangunan Gedung** — Dinas PUPR Kabupaten Garut
+**Bidang Bangunan Gedung** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `pbg`, `persetujuan bangunan`, `bangunan gedung`, `imb`, `izin mendirikan bangunan`, `simbg`, `bangunan baru`, `renovasi`, `perluasan`, `konstruksi`, `retribusi bangunan`
@@ -422,8 +422,8 @@ PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik
 - Data Penyedia Jasa Perencana: Jasa perencana yang memiliki SKA (Sertifikat Keahlian) untuk perorangan dan/atau SBU (Sertifikat Badan Usaha) untuk badan usaha.
 - Data Persetujuan Lingkungan:
   • Rekomendasi dari Dinas Pemadam Kebakaran.
-  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUPR (Bila dibutuhkan dan sesuai kewenangan jalan).
-- Data Intensitas Bangunan: KRK (Keterangan Rencana Kota) dari Bidang Penataan Ruang Dinas PUPR Kab. Garut.
+  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUTR (Bila dibutuhkan dan sesuai kewenangan jalan).
+- Data Intensitas Bangunan: KRK (Keterangan Rencana Kota) dari Bidang Penataan Ruang Dinas PUTR Kab. Garut.
 - Data Identitas Pemilik Bangunan: Kartu Identitas Pemohon (KTP / KITAS).
 
 ---
@@ -473,7 +473,7 @@ PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik
 
 📁 2. DATA UMUM (Dilengkapi Oleh Pemilik Bangunan)
 - Data Penyedia Jasa Perencana: Jasa perencana yang memiliki SKA (Sertifikat Keahlian) untuk perorangan dan/atau SBU (Sertifikat Badan Usaha) untuk badan usaha.
-- Data Intensitas Bangunan (KKPR/KRK): KRK dari Bidang Penataan Ruang Dinas PUPR Kab. Garut.
+- Data Intensitas Bangunan (KKPR/KRK): KRK dari Bidang Penataan Ruang Dinas PUTR Kab. Garut.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 
 ---
@@ -522,14 +522,14 @@ PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik
 - Data Persetujuan Lingkungan (mengikuti peraturan perundang-undangan yang berlaku):
   • Rekomendasi Lingkungan dari Dinas Lingkungan Hidup / OSS.
   • Rekomendasi dari Dinas Pemadam Kebakaran.
-  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUPR (Sesuai Kewenangan Jalan).
+  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUTR (Sesuai Kewenangan Jalan).
   • Rekomendasi Izin Lalu Lintas dari Dinas Perhubungan (Sesuai Kewenangan Jalan).
-  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUPR.
+  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUTR.
   • Rekomendasi turunan dari KRK (Bila ada).
   • Rekomendasi / Saran Teknis Lalu Lintas dari Polres Garut (Permohonan tertentu).
-  • Site Plan dari Dinas PUPR (Permohonan tertentu).
+  • Site Plan dari Dinas PUTR (Permohonan tertentu).
 - Data Intensitas Bangunan (KKPR/KRK):
-  • KRK dari Bidang Penataan Ruang Dinas PUPR Kab. Garut.
+  • KRK dari Bidang Penataan Ruang Dinas PUTR Kab. Garut.
   • KKPR / Surat Pernyataan Mandiri Tata Ruang dari https://www.oss.go.id.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 
@@ -583,14 +583,14 @@ PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik
 - Data Persetujuan Lingkungan (mengikuti peraturan perundangan yang berlaku):
   • Rekomendasi Lingkungan dari Dinas Lingkungan Hidup / OSS.
   • Rekomendasi dari Dinas Pemadam Kebakaran.
-  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUPR (Sesuai Kewenangan Jalan).
+  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUTR (Sesuai Kewenangan Jalan).
   • Rekomendasi Izin Lalu Lintas dari Dinas Perhubungan (Sesuai Kewenangan Jalan).
-  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUPR.
+  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUTR.
   • Rekomendasi turunan dari KRK (Bila ada).
   • Rekomendasi / Saran Teknis Lalu Lintas dari Polres Garut.
-  • Site Plan dari Dinas PUPR.
+  • Site Plan dari Dinas PUTR.
 - Data Intensitas Bangunan (KKPR/KRK):
-  • KRK dari Bidang Penataan Ruang Dinas PUPR Kab. Garut.
+  • KRK dari Bidang Penataan Ruang Dinas PUTR Kab. Garut.
   • KKPR / Surat Pernyataan Mandiri Tata Ruang dari https://www.oss.go.id.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 
@@ -645,9 +645,9 @@ PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik
 - Data Persetujuan Lingkungan (mengikuti peraturan perundang-undangan yang berlaku):
   • Rekomendasi Lingkungan dari Dinas Lingkungan Hidup / OSS.
   • Rekomendasi Izin Lalu Lintas dari Dinas Perhubungan (Bila dibutuhkan).
-  • Rekomendasi Izin Pemanfaatan Rumija dari Bidang Bina Marga Dinas PUPR (Bila dibutuhkan).
+  • Rekomendasi Izin Pemanfaatan Rumija dari Bidang Bina Marga Dinas PUTR (Bila dibutuhkan).
 - Data Intensitas Bangunan (KKPR/KRK):
-  • KRK dari Bidang Penataan Ruang Dinas PUPR.
+  • KRK dari Bidang Penataan Ruang Dinas PUTR.
   • KKPR / Surat Pernyataan Mandiri Tata Ruang dari https://www.oss.go.id.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 
@@ -684,15 +684,15 @@ PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik
 - Data Persetujuan Lingkungan (mengikuti peraturan perundang-undangan yang berlaku):
   • Rekomendasi Lingkungan dari Dinas Lingkungan Hidup / OSS.
   • Rekomendasi dari Dinas Pemadam Kebakaran.
-  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUPR (Sesuai Kewenangan Jalan).
+  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUTR (Sesuai Kewenangan Jalan).
   • Rekomendasi Izin Lalu Lintas dari Dinas Perhubungan (Sesuai Kewenangan Jalan).
-  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUPR.
+  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUTR.
   • Surat Kerukunan Umat Beragama (SKUB) dari Kemenag.
   • Rekomendasi turunan dari KRK (Bila ada).
   • Rekomendasi / Saran Teknis Lalu Lintas dari Polres Garut (Permohonan tertentu).
-  • Site Plan dari Dinas PUPR (Permohonan tertentu).
+  • Site Plan dari Dinas PUTR (Permohonan tertentu).
 - Data Intensitas Bangunan (KKPR/KRK):
-  • KRK dari Bidang Penataan Ruang Dinas PUPR.
+  • KRK dari Bidang Penataan Ruang Dinas PUTR.
   • KKPR / Surat Pernyataan Mandiri Tata Ruang dari https://www.oss.go.id.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 
@@ -746,14 +746,14 @@ PBG (Persetujuan Bangunan Gedung) adalah perizinan yang diberikan kepada pemilik
 - Data Persetujuan Lingkungan (mengikuti peraturan perundang-undangan yang berlaku):
   • Rekomendasi Lingkungan dari Dinas Lingkungan Hidup / OSS.
   • Rekomendasi dari Dinas Pemadam Kebakaran.
-  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUPR (Sesuai Kewenangan Jalan).
+  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUTR (Sesuai Kewenangan Jalan).
   • Rekomendasi Izin Lalu Lintas dari Dinas Perhubungan (Sesuai Kewenangan Jalan).
-  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUPR.
+  • Rekomendasi Peil Banjir dari Bidang SDA Dinas PUTR.
   • Rekomendasi turunan dari KRK (Bila ada).
   • Rekomendasi / Saran Teknis Lalu Lintas dari Polres Garut (Permohonan tertentu).
-  • Site Plan dari Dinas PUPR (Permohonan tertentu).
+  • Site Plan dari Dinas PUTR (Permohonan tertentu).
 - Data Intensitas Bangunan (KKPR/KRK):
-  • KRK dari Bidang Penataan Ruang Dinas PUPR.
+  • KRK dari Bidang Penataan Ruang Dinas PUTR.
   • KKPR / Surat Pernyataan Mandiri Tata Ruang dari https://www.oss.go.id.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 
@@ -856,7 +856,7 @@ A: Ya, terdapat prosedur khusus PBG MBR (Masyarakat Berpenghasilan Rendah) denga
 SLF (Sertifikat Laik Fungsi) adalah sertifikat yang diterbitkan oleh pemerintah daerah terhadap bangunan gedung yang telah selesai dibangun dan memenuhi persyaratan kelaikan fungsi berdasarkan hasil pemeriksaan kelaikan fungsi bangunan gedung.
 
 ### Bidang Penanggung Jawab
-**Bidang Bangunan Gedung** — Dinas PUPR Kabupaten Garut
+**Bidang Bangunan Gedung** — Dinas PUTR Kabupaten Garut
 
 ### Kata Kunci AI
 `slf`, `sertifikat laik fungsi`, `kelaikan fungsi`, `laik fungsi`, `bangunan laik`, `pemeriksaan bangunan`, `simbg`, `bangunan selesai`
@@ -899,8 +899,8 @@ SLF (Sertifikat Laik Fungsi) adalah sertifikat yang diterbitkan oleh pemerintah 
 👉 Dilengkapi Oleh Pemilik Bangunan:
 - Data Persetujuan Lingkungan (mengikuti peraturan perundangan yang berlaku - untuk hunian tidak sederhana > 90 m²):
   • Rekomendasi dari Dinas Pemadam Kebakaran.
-  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUPR (Bila dibutuhkan dan Sesuai Kewenangan Jalan).
-- Data Intensitas Bangunan (KKPR/KRK): KRK dari Bidang Penataan Ruang Dinas PUPR.
+  • Rekomendasi Jalan Masuk dari Bidang Bina Marga Dinas PUTR (Bila dibutuhkan dan Sesuai Kewenangan Jalan).
+- Data Intensitas Bangunan (KKPR/KRK): KRK dari Bidang Penataan Ruang Dinas PUTR.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 - Data Perizinan Bangunan (IMB/PBG/SLF): Bila sudah memiliki IMB/PBG.
 
@@ -957,9 +957,9 @@ SLF (Sertifikat Laik Fungsi) adalah sertifikat yang diterbitkan oleh pemerintah 
 - Data Persetujuan Lingkungan (mengikuti peraturan perundang-undangan yang berlaku):
   • Rekomendasi Lingkungan dari Dinas Lingkungan Hidup / OSS.
   • Rekomendasi Izin Lalu Lintas dari Dinas Perhubungan (Bila dibutuhkan).
-  • Rekomendasi Izin Pemanfaatan Rumija dari Bidang Bina Marga Dinas PUPR (Bila dibutuhkan).
+  • Rekomendasi Izin Pemanfaatan Rumija dari Bidang Bina Marga Dinas PUTR (Bila dibutuhkan).
 - Data Intensitas Bangunan (KKPR/KRK):
-  • KRK dari Bidang Penataan Ruang Dinas PUPR.
+  • KRK dari Bidang Penataan Ruang Dinas PUTR.
   • KKPR / Surat Pernyataan Mandiri Tata Ruang dari https://www.oss.go.id.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 - Data Perizinan Bangunan (IMB/PBG/SLF): Bila sudah memiliki IMB/PBG.
@@ -1003,14 +1003,14 @@ SLF (Sertifikat Laik Fungsi) adalah sertifikat yang diterbitkan oleh pemerintah 
 - Data Persetujuan Lingkungan (mengikuti peraturan perundang-undangan yang berlaku):
   • Saran Teknis Lingkungan dari Dinas Lingkungan Hidup / OSS.
   • Saran Teknis dari Dinas Pemadam Kebakaran.
-  • Saran Teknis Jalan Masuk dari Bidang Bina Marga Dinas PUPR (Sesuai Kewenangan Jalan).
+  • Saran Teknis Jalan Masuk dari Bidang Bina Marga Dinas PUTR (Sesuai Kewenangan Jalan).
   • Saran Teknis Izin Lalu Lintas dari Dinas Perhubungan (Sesuai Kewenangan Jalan).
-  • Saran Teknis Peil Banjir dari Bidang SDA Dinas PUPR.
+  • Saran Teknis Peil Banjir dari Bidang SDA Dinas PUTR.
   • Saran Teknis / Rekomendasi turunan dari KRK (Bila ada).
   • Saran Teknis Lalu Lintas dari Polres Garut (Permohonan tertentu).
-  • Site Plan dari Dinas PUPR (Permohonan tertentu).
+  • Site Plan dari Dinas PUTR (Permohonan tertentu).
 - Data Intensitas Bangunan (KKPR/KRK):
-  • KRK dari Bidang Penataan Ruang Dinas PUPR.
+  • KRK dari Bidang Penataan Ruang Dinas PUTR.
   • KKPR / Surat Pernyataan Mandiri Tata Ruang dari https://www.oss.go.id.
 - Data Identitas Pemilik Bangunan (KTP/KITAS): Kartu Identitas Pemohon.
 - Data Perizinan Bangunan (IMB/PBG/SLF): Bila sudah memiliki IMB/PBG.
@@ -1107,7 +1107,7 @@ A: PBG adalah izin SEBELUM membangun (persetujuan rencana bangunan), sedangkan S
 ## 08. PERATURAN DAN REGULASI TERKAIT
 
 ### Definisi
-Kumpulan peraturan dan regulasi yang menjadi dasar hukum pelayanan publik Dinas PUPR Kabupaten Garut.
+Kumpulan peraturan dan regulasi yang menjadi dasar hukum pelayanan publik Dinas PUTR Kabupaten Garut.
 
 ### Dokumen Regulasi
 Dari folder **08. PERATURAN**:
@@ -1124,25 +1124,25 @@ Dari folder **08. PERATURAN**:
 | 4 | **UU No. 6/2023 (Cipta Kerja)** | Dasar hukum perubahan IMB menjadi PBG |
 | 5 | **UU No. 26/2007** | Penataan Ruang |
 | 6 | **PP No. 21/2021** | Penyelenggaraan Penataan Ruang |
-| 7 | **Permen PUPR No. 5/2021** | Penyelenggaraan SLF |
-| 8 | **Permen PUPR No. 1/2024** | Standar Teknis PBG |
+| 7 | **Permen PUTR No. 5/2021** | Penyelenggaraan SLF |
+| 8 | **Permen PUTR No. 1/2024** | Standar Teknis PBG |
 | 9 | **Perda Kab. Garut tentang RTRW** | Rencana Tata Ruang Wilayah Kabupaten Garut |
 | 10 | **Perda Kab. Garut tentang RDTR** | Rencana Detail Tata Ruang Kabupaten Garut |
 
-> **⚠️ CATATAN**: Daftar regulasi di atas bersifat referensi umum. Untuk kepastian regulasi yang berlaku terkini, selalu verifikasi dengan Bidang terkait di Dinas PUPR Kabupaten Garut.
+> **⚠️ CATATAN**: Daftar regulasi di atas bersifat referensi umum. Untuk kepastian regulasi yang berlaku terkini, selalu verifikasi dengan Bidang terkait di Dinas PUTR Kabupaten Garut.
 
 ---
 
 ## INFORMASI KONTAK & LAYANAN
 
 ### Hotline PURI 117
-Masyarakat dapat menghubungi layanan informasi melalui **Hotline PURI 117** untuk pertanyaan seputar pelayanan publik Dinas PUPR Kabupaten Garut.
+Masyarakat dapat menghubungi layanan informasi melalui **Hotline PURI 117** untuk pertanyaan seputar pelayanan publik Dinas PUTR Kabupaten Garut.
 
 ### Kanal Pelayanan
 - **WhatsApp Bot PURI**: Pelayanan 24/7 melalui WhatsApp
 - **Website SIMBG**: simbg.pu.go.id (untuk PBG dan SLF)
 - **Website OSS**: oss.go.id (untuk KKPR/PKKPR)
-- **Kantor Dinas PUPR Kabupaten Garut**: Pelayanan langsung pada jam kerja
+- **Kantor Dinas PUTR Kabupaten Garut**: Pelayanan langsung pada jam kerja
 
 ### Jam Pelayanan
 - **Senin - Kamis**: 08:00 - 16:00 WIB
@@ -1185,9 +1185,9 @@ graph TD
 
 ---
 
-## MAPPING BIDANG DINAS PUPR ↔ PELAYANAN
+## MAPPING BIDANG DINAS PUTR ↔ PELAYANAN
 
-| Bidang PUPR | Kode Pelayanan | Pelayanan |
+| Bidang PUTR | Kode Pelayanan | Pelayanan |
 |:--|:--|:--|
 | **Penataan Ruang** | 01.a | KRK |
 | **Penataan Ruang** | 01.b | PKKPR |
@@ -1235,7 +1235,7 @@ AI BOT PURI harus mengenali keyword berikut dan mengarahkan ke knowledge yang te
 
 ```
 🤖 *PURI — Pelayanan Umum Responsif dan Informatif*
-Dinas PUPR Kabupaten Garut
+Dinas PUTR Kabupaten Garut
 
 [JAWABAN SESUAI KNOWLEDGE BASE]
 
@@ -1244,7 +1244,7 @@ Dinas PUPR Kabupaten Garut
 
 ℹ️ Untuk informasi lebih lanjut, silakan hubungi:
 📞 Hotline PURI: 117
-🏢 Kantor Dinas PUPR Kabupaten Garut
+🏢 Kantor Dinas PUTR Kabupaten Garut
 ⏰ Senin-Kamis: 08:00-16:00 | Jumat: 08:00-16:30
 ```
 
@@ -1252,7 +1252,7 @@ Dinas PUPR Kabupaten Garut
 
 ## SOURCE INVENTORY (GOOGLE DRIVE)
 
-### Folder Utama: "00. Pelayanan Publik PUPR"
+### Folder Utama: "00. Pelayanan Publik PUTR"
 **URL**: https://drive.google.com/drive/folders/1OHEwrRFvizCgdwFFq-u5C8SSu5XWxtfw
 
 | Path | Nama File | Tipe |
@@ -1290,5 +1290,5 @@ Dinas PUPR Kabupaten Garut
 ---
 
 > **Dokumen ini terakhir diperbarui**: 22 Oktober 2026
-> **Sumber**: Google Drive Dinas PUPR Kabupaten Garut — Folder "00. Pelayanan Publik PUPR"
+> **Sumber**: Google Drive Dinas PUTR Kabupaten Garut — Folder "00. Pelayanan Publik PUTR"
 > **Status**: IMPLEMENTED — Konten detail PDF memerlukan verifikasi manual

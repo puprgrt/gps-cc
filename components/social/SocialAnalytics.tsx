@@ -73,11 +73,11 @@ export function SocialAnalytics() {
 
   return (
     <div className="space-y-4">
-      {/* Top 7 Bidang PUPR Distribution */}
+      {/* Top 7 Bidang PUTR Distribution */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 shadow-sm">
         <h3 className="text-xs font-bold text-slate-900 mb-3 flex items-center gap-1.5 uppercase tracking-wider">
           <Building2 className="w-4 h-4 text-[#0F4C81]" />
-          <span>Distribusi Aduan 7 Bidang PUPR</span>
+          <span>Distribusi Aduan 7 Bidang PUTR</span>
         </h3>
         <div className="space-y-2.5">
           {bidangRows.map((item, i) => (
@@ -132,7 +132,7 @@ export function SocialAnalytics() {
         <p className="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-200 text-center leading-normal">
           {score > 0 ? (
             <>
-              Indeks Reputasi Dinas PUPR Garut berada di skor <strong className="text-[#2E7D32]">{score}/100</strong>.
+              Indeks Reputasi Dinas PUTR Garut berada di skor <strong className="text-[#2E7D32]">{score}/100</strong>.
             </>
           ) : (
             'Belum ada data indeks reputasi untuk hari ini.'

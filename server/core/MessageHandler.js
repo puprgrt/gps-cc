@@ -68,7 +68,7 @@ class MessageHandler {
     if (cleanText.startsWith('🤖') || cleanText.startsWith('🏛️') || cleanText.startsWith('*PURI') || cleanText.startsWith('PURI:')) {
       return cleanText;
     }
-    return `🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n────────────────────────\n${cleanText}`;
+    return `🏛️ *PURI (Pelayanan Umum & Informasi PUTR Garut)*\n────────────────────────\n${cleanText}`;
   }
 
   async handleIncoming(messages) {
@@ -84,7 +84,7 @@ class MessageHandler {
           continue;
         }
 
-        const pushName = msg.pushName || 'Warga PUPR';
+        const pushName = msg.pushName || 'Warga PUTR';
         let rawDigits = senderJid.split('@')[0].replace(/\D/g, '');
         if (rawDigits.startsWith('0')) {
           rawDigits = '62' + rawDigits.substring(1);
@@ -758,8 +758,8 @@ class MessageHandler {
                 pelaporPhone: cleanPhone,
                 pelaporJid: senderJid,
                 lokasi: 'Kabupaten Garut',
-                layanan: orchestratorResult.routingDecision.layanan || 'Layanan Publik PUPR',
-                judul: `Permohonan ${orchestratorResult.routingDecision.layanan || 'Teknis PUPR'}`,
+                layanan: orchestratorResult.routingDecision.layanan || 'Layanan Publik PUTR',
+                judul: `Permohonan ${orchestratorResult.routingDecision.layanan || 'Teknis PUTR'}`,
                 deskripsi: effectiveMessageText,
                 rawReportText: effectiveMessageText,
                 attachments: inboundAttachments.length > 0 ? inboundAttachments : undefined,
@@ -797,7 +797,7 @@ class MessageHandler {
     senderJid,
     text = '',
     type = 'text',
-    pushName = 'PIC Bidang PUPR',
+    pushName = 'PIC Bidang PUTR',
     cleanPhone = '',
     msgKey = null,
     mediaBuffer = null,
@@ -998,10 +998,10 @@ class MessageHandler {
 
     const picTargetDesc = resolvedPic
       ? `*${resolvedPic.contact.namaPejabat || 'PIC Bidang'}* (${resolvedPic.contact.namaBidang})`
-      : '*Operator Bidang Pelayanan PUPR Garut*';
+      : '*Operator Bidang Pelayanan PUTR Garut*';
 
     const replyText =
-      `🏛️ *PURI (Pelayanan Umum & Informasi PUPR Garut)*\n` +
+      `🏛️ *PURI (Pelayanan Umum & Informasi PUTR Garut)*\n` +
       `────────────────────────\n` +
       `🙏 *PENGALIHAN KE OPERATOR / PIC BIDANG*\n\n` +
       `Pesan Anda telah kami teruskan secara otomatis ${alertDispatched ? 'beserta notifikasi prioritas ' : ''}ke ${picTargetDesc}.\n` +
@@ -1066,7 +1066,7 @@ class MessageHandler {
       const unitName =
         senderCtx.role === 'UPT' ? senderCtx.namaUpt : senderCtx.namaBidang;
       const formatReply =
-        `🏛️ *FORMAT BAKU TINDAK LANJUT LAPANGAN — DINAS PUPR GARUT*\n` +
+        `🏛️ *FORMAT BAKU TINDAK LANJUT LAPANGAN — DINAS PUTR GARUT*\n` +
         `────────────────────────\n` +
         `Yth. *${senderCtx.namaPejabat || pushName}* (${unitName}),\n\n` +
         `${followUpFormatService.buildFormatInstructionBlock({
@@ -1160,9 +1160,9 @@ class MessageHandler {
         ? senderCtx.namaUpt
         : senderCtx?.role === 'BIDANG'
           ? senderCtx.namaBidang
-          : 'Tim Lapangan PUPR');
+          : 'Tim Lapangan PUTR');
     const reporterName =
-      parsed.petugas || senderCtx?.namaPejabat || pushName || 'Petugas Lapangan PUPR';
+      parsed.petugas || senderCtx?.namaPejabat || pushName || 'Petugas Lapangan PUTR';
 
     const result = await fieldFollowUpService.processFieldFollowUp(
       {
@@ -1223,7 +1223,7 @@ class MessageHandler {
       `• GPS Command Center: ✅ Tercatat\n` +
       `• Forward PIC Bidang: ${bidangStatusLine}\n` +
       `• Forward Pelapor: ${pelaporStatusLine}\n\n` +
-      `_Terima kasih atas pelaporan cepat rekan-rekan lapangan Dinas PUPR Garut._ 👷‍♂️✨`;
+      `_Terima kasih atas pelaporan cepat rekan-rekan lapangan Dinas PUTR Garut._ 👷‍♂️✨`;
 
     await this.sendPuriReply(senderJid, staffReply, false);
     return true;

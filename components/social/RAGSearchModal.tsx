@@ -41,7 +41,7 @@ export function RAGSearchModal({ isOpen, onClose, initialQuery = '' }: RAGSearch
         );
 
   const handleCopySOP = (doc: RAGDocument) => {
-    const text = `*📚 KNOWLEDGE BASE SOP - DINAS PUPR KABUPATEN GARUT*
+    const text = `*📚 KNOWLEDGE BASE SOP - DINAS PUTR KABUPATEN GARUT*
 *Kode SOP:* ${doc.code}
 *Judul:* ${doc.title}
 *Bidang Penanggung Jawab:* ${doc.bidang}
@@ -84,7 +84,7 @@ _Disinkronisasi oleh RAG Knowledge Base PURI Social Intelligence Center (PSIC)_`
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-extrabold text-slate-900">
-                  SOP RAG Knowledge Base — Dinas PUPR Garut
+                  SOP RAG Knowledge Base — Dinas PUTR Garut
                 </h3>
                 <Badge className="bg-blue-500/20 text-[#0F4C81] border-blue-500/30 text-[10px]">
                   Semantic Search Engine
@@ -150,7 +150,7 @@ _Disinkronisasi oleh RAG Knowledge Base PURI Social Intelligence Center (PSIC)_`
         <div className="p-6 overflow-y-auto space-y-4 flex-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>
-              Menampilkan <strong>{results.length}</strong> dokumen SOP resmi PUPR Garut
+              Menampilkan <strong>{results.length}</strong> dokumen SOP resmi PUTR Garut
             </span>
             {query && (
               <span className="text-[#0F4C81] font-semibold flex items-center gap-1">
@@ -254,7 +254,7 @@ _Disinkronisasi oleh RAG Knowledge Base PURI Social Intelligence Center (PSIC)_`
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 bg-slate-50">
           <span className="text-xs text-slate-500">
-            PURI Knowledge RAG v2.0 • Data SOP bersumber dari Peraturan Resmi Dinas PUPR Kab. Garut
+            PURI Knowledge RAG v2.0 • Data SOP bersumber dari Peraturan Resmi Dinas PUTR Kab. Garut
           </span>
           <button
             onClick={onClose}

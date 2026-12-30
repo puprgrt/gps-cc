@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { GoogleDriveDelegatedStorage } from './googleDriveStorage';
 
-test('Storage: Struktur Path Otomatis Google Drive Pengelola (0 MB Kuota PUPR)', () => {
+test('Storage: Struktur Path Otomatis Google Drive Pengelola (0 MB Kuota PUTR)', () => {
   const storage = new GoogleDriveDelegatedStorage();
   const tahunIni = new Date().getFullYear();
 

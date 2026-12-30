@@ -253,7 +253,7 @@ export function CommandCenterShell({
         isFullscreen ? 'cc-kiosk-active' : ''
       }`}
     >
-      {/* Top PUPR Header Bar */}
+      {/* Top PUTR Header Bar */}
       <header className="sticky top-0 z-40 border-b border-[var(--cc-border)] bg-[var(--cc-header)] text-white shadow-md">
         <div className="h-[3px] w-full bg-gradient-to-r from-[#0F4C81] via-[#F4B400] to-[#0F4C81]" />
 
@@ -278,7 +278,7 @@ export function CommandCenterShell({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-xs font-extrabold tracking-wide text-white sm:text-sm">
-                  PUPR COMMAND CENTER
+                  PUTR COMMAND CENTER
                 </span>
                 <span className="hidden shrink-0 whitespace-nowrap rounded border border-[#F4B400]/45 bg-[#F4B400]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#F4B400] sm:inline-block">
                   {sourceLabel}
@@ -379,7 +379,7 @@ export function CommandCenterShell({
               type="button"
               onClick={toggleTheme}
               data-testid="cc-theme-btn"
-              title={theme === 'dark' ? 'Ubah ke Tema Terang PUPR' : 'Ubah ke Tema Gelap NOC'}
+              title={theme === 'dark' ? 'Ubah ke Tema Terang PUTR' : 'Ubah ke Tema Gelap NOC'}
               aria-label={theme === 'dark' ? 'Tema Terang' : 'Tema Gelap'}
               className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:border-[#F4B400] hover:text-[#F4B400] active:scale-95"
             >
@@ -421,11 +421,11 @@ export function CommandCenterShell({
       <footer className="mx-auto max-w-[1680px] border-t border-[var(--cc-border)] px-3 py-3 text-[11px] text-[var(--cc-text-faint)] sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span>
-            Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut · Sistem Informasi Pengaduan &
+            Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut · Sistem Informasi Pengaduan &
             Operasional Infrastruktur
           </span>
           <span className="font-mono">
-            Mode {theme === 'dark' ? 'NOC Dark' : 'PUPR Day Light'}
+            Mode {theme === 'dark' ? 'NOC Dark' : 'PUTR Day Light'}
             {isFullscreen ? ' · Layar Penuh Aktif (Tekan Esc untuk keluar)' : ''}
           </span>
         </div>

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * UPT FORWARDING SERVICE (DISPOSISI OTOMATIS KE PIC UPT KECAMATAN GARUT)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Meneruskan pelaporan/pengaduan infrastruktur (khususnya Bidang Bina Marga,
@@ -53,7 +53,7 @@ class UptForwardingService {
         email: meta.defaultEmail,
         nomorWa: '',
         namaPejabat: `PIC ${meta.namaUpt}`,
-        jabatan: `Koordinator UPT PUPR Kec. ${meta.kecamatan}`,
+        jabatan: `Koordinator UPT PUTR Kec. ${meta.kecamatan}`,
         isActive: true,
         autoForwardBidangs: [...DEFAULT_UPT_TARGET_BIDANGS],
         totalForwardedCount: 0,
@@ -248,7 +248,7 @@ class UptForwardingService {
     });
 
     return (
-      `🏛️ *DISPOSISI PENGADUAN UPT KECAMATAN — DINAS PUPR GARUT*\n` +
+      `🏛️ *DISPOSISI PENGADUAN UPT KECAMATAN — DINAS PUTR GARUT*\n` +
       `────────────────────────\n` +
       `Yth. *${uptContact.namaPejabat || uptContact.namaUpt}* (${uptContact.namaUpt}),\n` +
       `Berikut laporan/pengaduan wilayah Kecamatan *${uptContact.kecamatan}* yang diteruskan bersamaan dengan *Bidang ${input.bidang}*:\n\n` +

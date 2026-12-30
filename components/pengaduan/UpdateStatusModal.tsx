@@ -26,7 +26,7 @@ const PRESET_NOTES: Record<ComplaintStatus, string[]> = {
     'Pemasangan rambu pengaman dan perbaikan darurat telah selesai dikerjakan.',
   ],
   DITOLAK: [
-    'Lokasi bukan merupakan kewenangan Dinas PUPR Garut (jalan nasional/provinsi/swasta).',
+    'Lokasi bukan merupakan kewenangan Dinas PUTR Garut (jalan nasional/provinsi/swasta).',
     'Data lokasi atau rincian pengaduan tidak valid setelah dilakukan verifikasi.',
     'Laporan terduplikasi dengan pengaduan warga yang sudah ditangani sebelumnya.',
   ],

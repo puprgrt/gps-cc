@@ -101,7 +101,7 @@ export async function dispatchNotificationRecord(
             headers: { 'Content-Type': 'application/json', 'x-baileys-api-key': apiKey },
             body: JSON.stringify({
               to: cleanRecipient,
-              text: `[GPS-CC PUPR GARUT] ${input.subject}\n\n${input.message}`,
+              text: `[GPS-CC PUTR GARUT] ${input.subject}\n\n${input.message}`,
               sender: actor.name,
             }),
             signal: AbortSignal.timeout(2500),

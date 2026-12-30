@@ -1,5 +1,5 @@
 # 🤖 PURI AI Smart Orchestration & Optimization Engine
-## Pelayanan Umum Responsif dan Informatif (PURI) - Dinas PUPR Kabupaten Garut
+## Pelayanan Umum Responsif dan Informatif (PURI) - Dinas PUTR Kabupaten Garut
 
 > **Spesifikasi Teknis & Arsitektur AI Gateway Resmi**  
 > Strategi utama PURI AI Gateway **bukan membuat sistem "anti-limit" dengan cara menghindari pembatasan penyedia** (yang bertentangan dengan Terms of Service), melainkan membangun **AI Orchestration & Optimization Engine** untuk mencapai **AI Efficiency Rate** tertinggi. Dengan demikian, pemanfaatan Free Tier dan resource cloud menjadi sangat hemat, cepat, dan ketika satu layanan mencapai batas penggunaan, sistem beralih secara otomatis dan legal ke model lain atau model lokal.
@@ -14,7 +14,7 @@ graph TD
     Gateway[" API Gateway / FastAPI / Nginx"]
     Orchestrator[" PURI AI Smart Orchestration Engine"]
     Cache[" Redis / In-Memory Semantic & Exact Cache"]
-    RAG[" Qdrant / Firestore Knowledge Base (7 Bidang PUPR)"]
+    RAG[" Qdrant / Firestore Knowledge Base (7 Bidang PUTR)"]
     Queue[" Rate-Aware Priority Queue (RabbitMQ / Internal)"]
     Router[" Intelligent AI Router (LiteLLM / Multi-Provider)"]
     CloudLLM[" Cloud AI Providers (OpenAI, Gemini, Claude, Kimi)"]
@@ -38,7 +38,7 @@ graph TD
 ## 1. AI Router & 2. RAG First Strategy
 Semua permintaan publik **tidak langsung dikirim ke AI**. Urutan eksekusi:
 1. **Cache Engine (Redis / In-Memory)**: Pengecekan Exact & Semantic Cache (< 10ms, 0 Token).
-2. **Knowledge Base / FAQ (Qdrant / Firestore)**: Retrieval dokumen resmi untuk 7 Bidang PUPR Garut.
+2. **Knowledge Base / FAQ (Qdrant / Firestore)**: Retrieval dokumen resmi untuk 7 Bidang PUTR Garut.
 3. **Perlu AI?**: Jika dokumen FAQ sudah lengkap, jawaban disusun tanpa pemanggilan model LLM berulang.
 4. **Intelligent Model Routing**: Memilih model paling optimal sesuai tugas.
 

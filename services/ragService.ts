@@ -1,11 +1,11 @@
 /**
  * ============================================================================
  * RAG (RETRIEVAL-AUGMENTED GENERATION) KNOWLEDGE BASE SERVICE
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Layanan pencarian cerdas berbasis vektor/kueri untuk SOP, Peraturan Daerah,
- * dan Standar Pelayanan Minimal (SPM) infrastruktur di lingkungan Dinas PUPR
+ * dan Standar Pelayanan Minimal (SPM) infrastruktur di lingkungan Dinas PUTR
  * Kabupaten Garut.
  */
 
@@ -32,7 +32,7 @@ const PUPR_GARUT_KNOWLEDGE_BASE: RAGDocument[] = [
     category: 'SOP_TEKNIS',
     summary:
       'Prosedur teknis penambalan cepat (patching) jalan kabupaten berlubang dan penanganan jalan amblas akibat gerusan air atau beban muatan berlebih.',
-    legalBasis: 'Permen PUPR No. 13/PRT/M/2020 & Perbup Garut No. 45/2023',
+    legalBasis: 'Permen PUTR No. 13/PRT/M/2020 & Perbup Garut No. 45/2023',
     slaHours: 24,
     checklist: [
       'Verifikasi koordinat lokasi jalan rusak (Kecamatan / Desa) dalam 2 jam',
@@ -50,10 +50,10 @@ const PUPR_GARUT_KNOWLEDGE_BASE: RAGDocument[] = [
     category: 'TANGGAP_DARURAT',
     summary:
       'Prosedur siaga darurat 2 jam untuk jembatan yang runtuh, pondasi tergerus banjir bandang, atau akses penghubung desa/kecamatan terputus total.',
-    legalBasis: 'UU No. 24/2007 tentang Penanggulangan Bencana & SOP Tanggap Darurat PUPR',
+    legalBasis: 'UU No. 24/2007 tentang Penanggulangan Bencana & SOP Tanggap Darurat PUTR',
     slaHours: 2,
     checklist: [
-      'Aktivasi Satgas Bencana Infrastruktur Dinas PUPR dalam 60 menit',
+      'Aktivasi Satgas Bencana Infrastruktur Dinas PUTR dalam 60 menit',
       'Penutupan akses lalu lintas bekerja sama dengan Dishub & Polres Garut',
       'Pengiriman alat berat (ekskavator/crane) & jembatan bailey darurat (jika memungkinkan)',
       'Koordinasi jalur alternatif bagi warga terisolasi',
@@ -68,7 +68,7 @@ const PUPR_GARUT_KNOWLEDGE_BASE: RAGDocument[] = [
     category: 'SOP_TEKNIS',
     summary:
       'Prosedur penanganan genangan air di jalan raya perkotaan Garut dan pembersihan sumbatan drainase / saluran irigasi yang meluap.',
-    legalBasis: 'Peraturan Menteri PUPR No. 04/PRT/M/2015 tentang Drainase Perkotaan',
+    legalBasis: 'Peraturan Menteri PUTR No. 04/PRT/M/2015 tentang Drainase Perkotaan',
     slaHours: 6,
     checklist: [
       'Pemeriksaan titik sumbatan sampah atau sedimen pada saluran drainase',

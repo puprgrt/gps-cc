@@ -1,5 +1,5 @@
 -- ============================================================================
--- SUPABASE MIGRATION: SIMASET (Sistem Manajemen Aset & Infrastruktur PUPR Garut)
+-- SUPABASE MIGRATION: SIMASET (Sistem Manajemen Aset & Infrastruktur PUTR Garut)
 -- Tables & Row Level Security (RLS) Configuration
 -- ============================================================================
 
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS cc_simaset_references (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 2. Master Aset Spasial & Atribut Infrastruktur PUPR
+-- 2. Master Aset Spasial & Atribut Infrastruktur PUTR
 CREATE TABLE IF NOT EXISTS cc_simaset_assets (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   asset_code VARCHAR(100) UNIQUE NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS cc_simaset_assets (
   asset_type_label VARCHAR(150),
   description TEXT,
   owner_name VARCHAR(150) DEFAULT 'Pemerintah Kabupaten Garut',
-  manager_name VARCHAR(150) DEFAULT 'Dinas PUPR Kabupaten Garut',
+  manager_name VARCHAR(150) DEFAULT 'Dinas PUTR Kabupaten Garut',
   bidang VARCHAR(50) NOT NULL,
   upt_code VARCHAR(50),
   operational_status VARCHAR(50) DEFAULT 'OPERATIONAL',

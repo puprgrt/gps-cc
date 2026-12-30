@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * PURI MULTI-MODAL AI ORCHESTRATOR 2026 - CORE GATEWAY (ANTI-LIMIT EDITION)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Implements:
@@ -70,7 +70,7 @@ class AIOrchestrator {
   }
 
   /**
-   * Cek apakah pesan pengguna berada di luar kewenangan dan konteks Dinas PUPR Kabupaten Garut.
+   * Cek apakah pesan pengguna berada di luar kewenangan dan konteks Dinas PUTR Kabupaten Garut.
    * Meliputi pertanyaan umum non-dinas (resep, puisi, anime, matematika, coding umum, lelucon, zodiak)
    * atau kewenangan dinas/instansi lain (KTP/Disdukcapil, SIM/Polri, Pajak Kendaraan/Samsat, Kesehatan/BPJS, Sekolah/Disdik, dsb.)
    * @param {string} text
@@ -81,9 +81,9 @@ class AIOrchestrator {
     const lower = text.toLowerCase().trim();
     if (!lower) return false;
 
-    // Kata kunci yang membuktikan ini PASTI urusan PUPR / Dinas Garut (In-Scope bypass)
+    // Kata kunci yang membuktikan ini PASTI urusan PUTR / Dinas Garut (In-Scope bypass)
     const puprKeywords = [
-      'pupr', 'dinas pu', 'kantor pu', 'bina marga', 'tata ruang', 'penataan ruang',
+      'putr', 'pupr', 'dinas pu', 'kantor pu', 'bina marga', 'tata ruang', 'penataan ruang',
       'bangunan gedung', 'sumber daya air', 'jasa konstruksi', 'ampl', 'sekretariat',
       'jalan', 'jembatan', 'trotoar', 'aspal', 'lubang', 'gorong', 'marka', 'bahu jalan', 'amblas',
       'irigasi', 'drainase', 'sungai', 'banjir', 'tanggul', 'bendung', 'embung', 'pintu air', 'saluran',
@@ -91,7 +91,7 @@ class AIOrchestrator {
       'spam', 'sanitasi', 'air bersih', 'air minum', 'tangki septik', 'limbah domestik', 'pamsimas',
       'bujk', 'sertifikasi konstruksi', 'kontraktor', 'tenaga ahli konstruksi',
       'cecep syarifudin', 'lapor', 'pengaduan', 'aduan', 'keluhan', 'musrenbang', 'ppid',
-      'lapor tindak lanjut', 'format tindak lanjut', 'tindak lanjut', 'progres pengerjaan', 'upt pupr'
+      'lapor tindak lanjut', 'format tindak lanjut', 'tindak lanjut', 'progres pengerjaan', 'upt putr', 'upt pupr'
     ];
 
     const hasPuprContext = puprKeywords.some(kw => lower.includes(kw));
@@ -107,7 +107,7 @@ class AIOrchestrator {
       return false;
     }
 
-    // 1. Instansi / Dinas / Direktorat Lain (BUKAN Dinas PUPR Kab. Garut)
+    // 1. Instansi / Dinas / Direktorat Lain (BUKAN Dinas PUTR Kab. Garut)
     const otherAgencyPatterns = [
       // Kependudukan & Catatan Sipil
       /\b(ktp|e-ktp|kartu keluarga|kartu tanda penduduk|akta kelahiran|akta lahir|akta kematian|kia|kartu identitas anak|pindah domisili|disdukcapil|dukcapil|capil)\b/,
@@ -123,7 +123,7 @@ class AIOrchestrator {
       /\b(pajak motor|pajak mobil|pkb|samsat keliling|samsat|bapenda|pajak bumi|pbb(?![\w]))\b/,
       // Bansos / Sosial
       /\b(bansos|blt|pkh|bpnt|dtks|dinsos|dinas sosial|kemensos)\b/,
-      // PDAM / Air Ledeng (beda dari SPAM milik PUPR)
+      // PDAM / Air Ledeng (beda dari SPAM milik PUTR)
       /\b(pdam|air ledeng|tagihan air|tirta intan|tagihan pdam)\b/,
       // Perizinan Usaha / Investasi / DPMPTSP
       /\b(dpmptsp|oss|nib|siup|tdp|izin usaha|perizinan usaha|izin investasi|penanaman modal)\b/,
@@ -135,31 +135,31 @@ class AIOrchestrator {
       /\b(disperindag|dinas perdagangan|dinas perindustrian|pasar tradisional|harga sembako)\b/,
       // Pertanian / Peternakan / Perikanan
       /\b(dinas pertanian|distanak|peternakan|pupuk subsidi|kartu tani|perikanan|dinas perikanan)\b/,
-      // Lingkungan Hidup (beda dari AMPL PUPR)
+      // Lingkungan Hidup (beda dari AMPL PUTR)
       /\b(dlh|dinas lingkungan hidup|pencemaran|limbah pabrik|limbah industri|amdal|sampah kota|tps|tpa)\b/,
       // Ketenagakerjaan
       /\b(disnaker|dinas tenaga kerja|lowongan kerja|kartu kuning|ak-?1|bursa kerja|pengangguran|phk)\b/,
-      // Kecamatan / Kelurahan / Desa (non-PUPR admin)
+      // Kecamatan / Kelurahan / Desa (non-PUTR admin)
       /\b(kecamatan|kelurahan|kantor desa|surat keterangan|surat pengantar|rt[\s/]rw)\b/,
       // Pengadilan / Hukum
       /\b(pengadilan negeri|pengadilan agama|perceraian|sidang|jaksa|kejaksaan|kpk)\b/,
       // Inspektorat / Pengawasan / Ombudsman / APIP / DPRD / Legislatif
       /\b(inspektorat|apip|ombudsman|saber\s*pungli|dprd|dewan(?:\s+perwakilan)?|fraksi|komisi\s+[1-5]|badan\s+kehormatan|bawaslu|kpu)\b/,
-      // Direktorat / Instansi Lain secara umum (bukan PUPR Garut)
+      // Direktorat / Instansi Lain secara umum (bukan PUTR Garut)
       /\b(d[io]rektorat(?!\s+(?:bina\s+marga|cipta\s+karya|sda|sumber\s+daya\s+air|penataan\s+ruang|jasa\s+konstruksi))|dirjen(?!\s+(?:bina\s+marga|cipta\s+karya|sda|sumber\s+daya\s+air)))\b/,
-      // Hotline / Kontak / Nomor dinas/instansi lain (BUKAN PUPR Garut)
+      // Hotline / Kontak / Nomor dinas/instansi lain (BUKAN PUTR Garut)
       /\b(hot\s*line|call\s*center|nomer\s+(?:telp|telepon|hp|wa|whatsapp)\s+(?:dinas|kantor|instansi|pemerintah|d[io]rektorat|inspektorat|ombudsman|dprd|pemkab|bupati|gubernur|camat|lurah))\b/,
-      // Nomer hotline + kata kunci instansi non-PUPR
+      // Nomer hotline + kata kunci instansi non-PUTR
       /(?:nomer|nomor|nomo|no\.?)\s+(?:hot\s*line|telp|telepon|kontak|hp)\s+.{0,30}(?:d[io]rektorat|inspektorat|ombudsman|dprd|kecamatan|kelurahan|desa|bupati|gubernur|pemkab|pemda|pemkot|dinkes|disdik|dishub|dlh|disdukcapil|polres|polsek|samsat|bpn|pengadilan|kejaksaan|disnaker)/,
-      // Cari kontak/hotline secara generik (tanpa spesifik PUPR)
+      // Cari kontak/hotline secara generik (tanpa spesifik PUTR)
       /(?:punya|ada|kasih|beri|minta|cari|tau|tahu)\s+(?:nomer|nomor|no\.?|kontak|hot\s*line|telp|telepon)\s+.{0,30}(?:d[io]rektorat|inspektorat|ombudsman|dprd|dinas(?!\s+pu)|instansi|pemerintah|pemkab|pemda|bupati|gubernur|camat|lurah|kelurahan|kecamatan)/,
-      // Pertanyaan umum tentang instansi/dinas yang bukan PUPR
-      /(?:alamat|dimana|lokasi|jam\s+(?:buka|kerja|operasional)|kontak|telepon|nomer|nomor)\s+(?:kantor\s+)?(?:dinas(?!\s+(?:pu|pupr|pekerjaan\s+umum))|d[io]rektorat|inspektorat|ombudsman|dprd|badan|instansi|lembaga|kementerian)\b/,
+      // Pertanyaan umum tentang instansi/dinas yang bukan PUTR
+      /(?:alamat|dimana|lokasi|jam\s+(?:buka|kerja|operasional)|kontak|telepon|nomer|nomor)\s+(?:kantor\s+)?(?:dinas(?!\s+(?:pu|pupr|putr|pekerjaan\s+umum))|d[io]rektorat|inspektorat|ombudsman|dprd|badan|instansi|lembaga|kementerian)\b/,
     ];
 
     for (const pat of otherAgencyPatterns) {
       if (pat.test(lower)) {
-        // Jika ada konteks PUPR (misal: "apakah syarat PBG butuh KTP?"), jangan anggap out-of-scope!
+        // Jika ada konteks PUTR (misal: "apakah syarat PBG butuh KTP?"), jangan anggap out-of-scope!
         if (hasPuprContext) return false;
         return true;
       }
@@ -183,7 +183,7 @@ class AIOrchestrator {
       /\b(skor bola|jadwal bola|klub bola|liga champion|liga inggris|piala dunia|jadwal pertandingan|klasemen)\b/,
       // Pengetahuan umum dunia / tokoh / politik praktis / hiburan
       /\b(presiden|perdana menteri|ibukota|luas benua|tata surya|planet mars|sejarah dunia|siapa artis|gosip artis|pemilu|pilpres|pilkada|caleg|partai politik)\b/,
-      // Wisata / Travel (bukan urusan PUPR)
+      // Wisata / Travel (bukan urusan PUTR)
       /\b(tempat wisata|objek wisata|tiket masuk|hotel|penginapan|homestay|pantai|gunung|curug|camping|wisata alam)\b/,
       // Belanja / E-Commerce
       /\b(tokopedia|shopee|lazada|bukalapak|marketplace|belanja online|promo|diskon|voucher)\b/,
@@ -204,13 +204,13 @@ class AIOrchestrator {
       }
     }
 
-    // 3. Deteksi permintaan kontak/hotline/nomer instansi NON-PUPR secara heuristik
+    // 3. Deteksi permintaan kontak/hotline/nomer instansi NON-PUTR secara heuristik
     // Misalnya: "Punya nomer hotline dorektorat garut gak?" atau "ada kontak dinas lain?"
     const isAskingForContact =
       /(?:punya|ada|kasih|beri|minta|tau|tahu|cari|tolong|boleh)\s+.{0,40}(?:nomer|nomor|no\.?|kontak|hot\s*line|telp|telepon|hp|wa|whatsapp)/i.test(lower) ||
       /(?:nomer|nomor|no\.?|kontak|hot\s*line|telp|telepon|hp|wa|whatsapp)\s+.{0,30}(?:d[io]rektorat|dinas|instansi|kantor|call\s*center)/i.test(lower);
     const mentionsNonPuprEntity =
-      /(?:d[io]rektorat|inspektorat|ombudsman|dprd|apip|saber\s*pungli|kecamatan|kelurahan|desa|bupati|gubernur|pemkab|pemda|pemkot|dinas(?!\s+(?:pu|pupr|pekerjaan\s+umum))|instansi\s+lain|kantor\s+(?!pu|pupr)|kementerian|lembaga)/i.test(lower);
+      /(?:d[io]rektorat|inspektorat|ombudsman|dprd|apip|saber\s*pungli|kecamatan|kelurahan|desa|bupati|gubernur|pemkab|pemda|pemkot|dinas(?!\s+(?:pu|pupr|putr|pekerjaan\s+umum))|instansi\s+lain|kantor\s+(?!pu|pupr|putr)|kementerian|lembaga)/i.test(lower);
 
     if (isAskingForContact && mentionsNonPuprEntity) {
       if (hasPuprContext && !lower.includes('inspektorat') && !lower.includes('dprd')) return false;
@@ -222,8 +222,8 @@ class AIOrchestrator {
 
   /**
    * Post-processing guardrail: Periksa apakah jawaban AI memberikan informasi
-   * dinas/instansi lain yang bukan kewenangan PUPR Garut (termasuk Inspektorat, Kepolisian, Dinkes, dll).
-   * Jika terdeteksi, ganti jawaban dengan penolakan yang sopan sesuai kewenangan Dinas PUPR.
+   * dinas/instansi lain yang bukan kewenangan PUTR Garut (termasuk Inspektorat, Kepolisian, Dinkes, dll).
+   * Jika terdeteksi, ganti jawaban dengan penolakan yang sopan sesuai kewenangan Dinas PUTR.
    * @param {string} aiResponseText - Jawaban dari AI
    * @param {string} userText - Pertanyaan asli dari pengguna
    * @param {string} taskCategory - Kategori tugas yang terdeteksi
@@ -244,17 +244,17 @@ class AIOrchestrator {
       /(?:alamat|lokasi|kantor)\s+(?:dinas(?!\s+(?:pu|pupr|pekerjaan\s+umum))|d[io]rektorat|inspektorat|ombudsman|apip|dprd|dewan|kementerian|disdukcapil|dinkes|disdik|dishub|samsat|polres|bpn|pengadilan|imigrasi|kejaksaan|dpmptsp|bapenda|pdam|kecamatan|kelurahan)/i,
       // Alamat spesifik atau kontak Inspektorat Garut
       /(?:jl\.\s*pahlawan|wbs\.garutkab|inspektorat@garutkab|\(0262\)\s*233182|\(0262\)\s*232090|inspektorat\s+daerah\s+kabupaten\s+garut)/i,
-      // Prosedur rinci instansi non-PUPR
+      // Prosedur rinci instansi non-PUTR
       /(?:langkah|prosedur|cara|tahapan|persyaratan)\s+(?:(?:membuat|mengurus|perpanjang|daftar)\s+)?(?:ktp|sim|stnk|paspor|akta|kartu\s+keluarga|bpjs|ppdb|nib|siup)/i,
-      // Jam operasional dinas non-PUPR
+      // Jam operasional dinas non-PUTR
       /(?:jam\s+(?:buka|kerja|operasional|pelayanan))\s+(?:dinas(?!\s+(?:pu|pupr|pekerjaan\s+umum))|d[io]rektorat|inspektorat|disdukcapil|dinkes|disdik|dishub|samsat|polres|bpn|kecamatan)/i,
-      // Pola kontak/hotline non-PUPR dengan nomor telp
+      // Pola kontak/hotline non-PUTR dengan nomor telp
       /(?:hot\s*line|call\s*center|telepon|kontak|telp).{0,40}(?:d[io]rektorat|inspektorat|ombudsman|kementerian|polres|polsek|dinkes|disdukcapil|samsat|disdik|dishub).{0,40}(?:\+?62|0\d{2,4})[-\s]?\d{3,}/i,
     ];
 
     for (const pat of strictAgencyLeakPatterns) {
       if (pat.test(lowerResponse)) {
-        console.warn('[AIOrchestrator] Post-processing guardrail: AI response leaks other agency info (Inspektorat/non-PUPR). Replacing with polite refusal.');
+        console.warn('[AIOrchestrator] Post-processing guardrail: AI response leaks other agency info (Inspektorat/non-PUTR). Replacing with polite refusal.');
         return {
           isLeaking: true,
           sanitizedText: this.buildPoliteOutOfScopeReply(userText, senderName),
@@ -274,7 +274,7 @@ class AIOrchestrator {
   classifyTaskCategory(text = '', media = null) {
     const lower = text.toLowerCase();
 
-    // Deteksi Out of Scope (di luar konteks Dinas PUPR Kabupaten Garut)
+    // Deteksi Out of Scope (di luar konteks Dinas PUTR Kabupaten Garut)
     if (this.isOutOfScope(text)) {
       return 'OUT_OF_SCOPE';
     }
@@ -386,7 +386,7 @@ class AIOrchestrator {
     // 1. Primary Bidang (from 7 official domains)
     const primaryBidang = ragResult.primaryBidang || 'SEKRETARIAT';
 
-    // 2. Layanan (8 Pelayanan Publik Resmi PUPR Garut & Turunannya)
+    // 2. Layanan (8 Pelayanan Publik Resmi PUTR Garut & Turunannya)
     let layanan = 'Informasi Publik';
     let smartLabels = ['Informasi'];
     if (primaryBidang === 'BANGUNAN_GEDUNG') {
@@ -445,7 +445,7 @@ class AIOrchestrator {
     let intent = 'INFORMASI';
     if (category === 'OUT_OF_SCOPE' || this.isOutOfScope(userText)) {
       intent = 'DILUAR_KEWENANGAN';
-      layanan = 'Luar Kewenangan Dinas PUPR';
+      layanan = 'Luar Kewenangan Dinas PUTR';
       smartLabels = ['Luar Kewenangan'];
     } else if (category === 'CRITICAL_EMERGENCY' || lower.includes('rusak') || lower.includes('lapor') || lower.includes('banjir')) {
       intent = 'PENGADUAN';
@@ -503,13 +503,13 @@ class AIOrchestrator {
       status: 'AUTO_ASSIGNED',
       draftResponse: {
         text: aiResponseText,
-        knowledgeBaseSource: ragResult.found ? 'Qdrant/Firestore Knowledge Base PUPR Garut' : 'LLM Knowledge',
+        knowledgeBaseSource: ragResult.found ? 'Qdrant/Firestore Knowledge Base PUTR Garut' : 'LLM Knowledge',
       },
     };
   }
 
   /**
-   * Bangun respon santun, ramah, dan solutif untuk pertanyaan di luar kewenangan Dinas PUPR Kabupaten Garut
+   * Bangun respon santun, ramah, dan solutif untuk pertanyaan di luar kewenangan Dinas PUTR Kabupaten Garut
    * @param {string} text
    * @param {string} [senderName]
    * @returns {string}
@@ -518,11 +518,11 @@ class AIOrchestrator {
     const greeting = senderName ? `Bapak/Ibu/Akang/Teteh *${senderName}*` : 'Bapak/Ibu/Akang/Teteh';
 
     return (
-      `🏛️ *PURI — Asisten Virtual Dinas PUPR Kabupaten Garut*\n` +
+      `🏛️ *PURI — Asisten Virtual Dinas PUTR Kabupaten Garut*\n` +
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
       `Mohon maaf sebelumnya, ${greeting}. 🙏\n\n` +
-      `Saya adalah *PURI* (Pelayanan Umum Responsif dan Informatif), asisten virtual resmi *Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut*.\n\n` +
-      `Kapasitas saya hanya dapat melayani informasi, konsultasi, dan pengaduan seputar tugas dan kewenangan *Dinas PUPR Kabupaten Garut*, meliputi:\n` +
+      `Saya adalah *PURI* (Pelayanan Umum Responsif dan Informatif), asisten virtual resmi *Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut*.\n\n` +
+      `Kapasitas saya hanya dapat melayani informasi, konsultasi, dan pengaduan seputar tugas dan kewenangan *Dinas PUTR Kabupaten Garut*, meliputi:\n` +
       `🛣️ *Bina Marga*: Pembangunan, pemeliharaan, & pengaduan jalan dan jembatan kabupaten.\n` +
       `🌊 *Sumber Daya Air (SDA)*: Pengelolaan irigasi, drainase, sungai, dan pengendalian banjir.\n` +
       `🏢 *Bangunan Gedung*: Persetujuan Bangunan Gedung (PBG) & Sertifikat Laik Fungsi (SLF).\n` +
@@ -530,8 +530,8 @@ class AIOrchestrator {
       `🚰 *AMPL*: Sarana air minum pedesaan (SPAM) & sanitasi lingkungan permukiman.\n` +
       `🏗️ *Jasa Konstruksi*: Pembinaan dan sertifikasi tenaga kerja/badan usaha konstruksi.\n` +
       `🏛️ *Sekretariat*: Informasi umum, kontak, dan layanan administrasi dinas.\n\n` +
-      `Mohon maaf, saya tidak dapat memberikan informasi di luar tugas, kewenangan, dan layanan Dinas PUPR Kabupaten Garut.\n\n` +
-      `Apabila ada hal terkait infrastruktur atau pelayanan Dinas PUPR Kabupaten Garut yang dapat saya bantu, silakan sampaikan ya. Terima kasih atas pengertiannya. 🙏😊`
+      `Mohon maaf, saya tidak dapat memberikan informasi di luar tugas, kewenangan, dan layanan Dinas PUTR Kabupaten Garut.\n\n` +
+      `Apabila ada hal terkait infrastruktur atau pelayanan Dinas PUTR Kabupaten Garut yang dapat saya bantu, silakan sampaikan ya. Terima kasih atas pengertiannya. 🙏😊`
     );
   }
 
@@ -581,7 +581,7 @@ class AIOrchestrator {
           `- *Tingkat Prioritas:* ${isEmergency ? 'Kritis' : 'Tinggi'}\n` +
           `- *Sumber Tautan:* ${verified.resolvedUrl || verified.url}\n` +
           `*Langkah Penanganan:* Laporan diteruskan ke Unit Reaksi Cepat / Tim Teknis Bidang terkait untuk verifikasi dan tindak lanjut lapangan.\n\n` +
-          `Laporan telah dicatat ke Command Center GPS-CC Dinas PUPR Kab. Garut. 🙏`
+          `Laporan telah dicatat ke Command Center GPS-CC Dinas PUTR Kab. Garut. 🙏`
         );
       }
 
@@ -611,7 +611,7 @@ class AIOrchestrator {
       `🏛️ *PURI — Informasi Pemeriksaan Tautan*\n` +
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
       `Mohon maaf, tautan (${untrusted.join(', ')}) belum termasuk daftar domain tepercaya yang dapat diperiksa otomatis oleh PURI (saat ini mendukung tautan publik *TikTok* dan *Instagram*).\n\n` +
-      `Silakan tulis langsung lokasi dan keluhan infrastruktur PUPR Garut atau kirimkan foto lapangan agar PURI dapat mencatat laporannya. 🙏`
+      `Silakan tulis langsung lokasi dan keluhan infrastruktur PUTR Garut atau kirimkan foto lapangan agar PURI dapat mencatat laporannya. 🙏`
     );
   }
 
@@ -640,7 +640,7 @@ class AIOrchestrator {
     // 1. Task Classification
     const taskCategory = request.forceCategory || this.classifyTaskCategory(userText, media);
 
-    // 1b. Out-of-Scope Guardrail Check (Short-circuit for non-PUPR Garut queries)
+    // 1b. Out-of-Scope Guardrail Check (Short-circuit for non-PUTR Garut queries)
     // Cegah pemanggilan AI Cloud agar tidak ada token terbuang dan TIDAK membocorkan info instansi lain
     if (taskCategory === 'OUT_OF_SCOPE' || this.isOutOfScope(userText)) {
       const replyText = this.buildPoliteOutOfScopeReply(userText, request.senderName);
@@ -714,7 +714,7 @@ class AIOrchestrator {
       }
     }
 
-    // 3. RAG First Retrieval (7 Official PUPR Garut Domains)
+    // 3. RAG First Retrieval (7 Official PUTR Garut Domains)
     const ragResult = ragService.retrieveContext(enrichedUserText);
     
     // Build Comprehensive System Prompt using PURI Prompt Engine
@@ -982,7 +982,7 @@ class AIOrchestrator {
       } else if (ragResult && ragResult.found && ragResult.snippets && ragResult.snippets.length > 0) {
         const ragBody = ragResult.snippets.slice(0, 2).join('\n\n');
         fallbackReplyText =
-          `🏛️ *PURI — Asisten Virtual Dinas PUPR Kab. Garut*\n` +
+          `🏛️ *PURI — Asisten Virtual Dinas PUTR Kab. Garut*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
           `${ragBody}\n\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
@@ -993,7 +993,7 @@ class AIOrchestrator {
           `🙏 Terima kasih telah menggunakan layanan PURI.`;
 
       // ────────────────────────────────────────────────────────────────────────
-      // LAYER 1B: DI LUAR LINGKUP / BUKAN KEWENANGAN DINAS PUPR GARUT
+      // LAYER 1B: DI LUAR LINGKUP / BUKAN KEWENANGAN DINAS PUTR GARUT
       // ────────────────────────────────────────────────────────────────────────
       } else if (
         taskCategory === 'OUT_OF_SCOPE' ||
@@ -1024,14 +1024,14 @@ class AIOrchestrator {
           `• Saluran irigasi jebol → *TRC SDA (Sumber Daya Air)*.\n\n` +
           `📞 *Kontak Darurat 24 Jam:*\n` +
           `• BPBD Garut: *0262-233282*\n` +
-          `• Call Center PUPR Garut: *0262-232860*\n` +
+          `• Call Center PUTR Garut: *0262-232860*\n` +
           `• WhatsApp Pengaduan Darurat: *wa.me/6282318432610*\n` +
           `• BNPB Nasional: *117* (ext. 1)\n\n` +
           `📌 *Mohon sertakan:*\n` +
           `1. 📍 Lokasi lengkap (Desa/Kelurahan, Kecamatan, titik koordinat jika ada)\n` +
           `2. 📸 Foto atau video kondisi lapangan\n` +
           `3. ☎️ Nomor telepon yang dapat dihubungi\n\n` +
-          `Tim PURI akan segera meneruskan laporan ini ke *petugas lapangan Dinas PUPR Garut*.\n` +
+          `Tim PURI akan segera meneruskan laporan ini ke *petugas lapangan Dinas PUTR Garut*.\n` +
           `🙏 Tetap tenang dan utamakan keselamatan jiwa.`;
 
       // ────────────────────────────────────────────────────────────────────────
@@ -1054,7 +1054,7 @@ class AIOrchestrator {
         fallbackReplyText =
           `🏛️ *PURI — Informasi Kontak & Jadwal Pelayanan*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
-          `*📍 Alamat Kantor Dinas PUPR Kabupaten Garut:*\n` +
+          `*📍 Alamat Kantor Dinas PUTR Kabupaten Garut:*\n` +
           `Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih,\n` +
           `Tarogong Kidul, Kabupaten Garut, Jawa Barat 44151.\n\n` +
           `*🕐 Jam Pelayanan:*\n` +
@@ -1097,12 +1097,12 @@ class AIOrchestrator {
             `5. Surat Pernyataan Kelaikan Fungsi dari Pengkaji Teknis bersertifikat\n` +
             `6. As-built drawings (gambar sesuai kondisi terbangun) — jika ada perubahan dari DED awal\n\n` +
             `*🔄 Alur Proses SLF:*\n` +
-            `1. Pemohon melengkapi berkas & mengajukan ke Bidang Bangunan Gedung PUPR Garut\n` +
+            `1. Pemohon melengkapi berkas & mengajukan ke Bidang Bangunan Gedung PUTR Garut\n` +
             `2. Verifikasi administratif berkas (maks. 3 hari kerja)\n` +
             `3. Pemeriksaan lapangan / inspeksi teknis oleh pengkaji bersertifikat\n` +
             `4. Penerbitan SLF jika dinyatakan laik fungsi\n\n` +
             `*💰 Biaya: Rp 0,- (Gratis)*\n` +
-            `*📍 Lokasi: Bidang Bangunan Gedung, Kantor Dinas PUPR Garut*\n\n` +
+            `*📍 Lokasi: Bidang Bangunan Gedung, Kantor Dinas PUTR Garut*\n\n` +
             `Ketik *OPERATOR* untuk berbicara langsung dengan staf Bidang Bangunan Gedung. 🙏`;
         } else {
           fallbackReplyText =
@@ -1121,7 +1121,7 @@ class AIOrchestrator {
             `*🔄 Cara Pengajuan PBG:*\n` +
             `• *Online* : Melalui portal SIMBG (Sistem Informasi Manajemen Bangunan Gedung)\n` +
             `  → https://simbg.pu.go.id\n` +
-            `• *Offline* : Langsung ke Bidang Bangunan Gedung Dinas PUPR Kab. Garut\n\n` +
+            `• *Offline* : Langsung ke Bidang Bangunan Gedung Dinas PUTR Kab. Garut\n\n` +
             `*⏱️ Estimasi Waktu Proses:* 10 – 21 Hari Kerja\n` +
             `*💰 Biaya: Retribusi PBG (dihitung berdasarkan luas bangunan & indeks)\n\n` +
             `📌 Ketik *OPERATOR* untuk konsultasi langsung dengan petugas Bidang Bangunan Gedung (Senin–Jumat, 08:00–15:30 WIB). 🙏`;
@@ -1168,7 +1168,7 @@ class AIOrchestrator {
           `• OSS (Online Single Submission): https://oss.go.id\n` +
           `• RDTR Online Kab. Garut: https://gistaru.atrbpn.go.id\n\n` +
           `*💰 Biaya KRK: Rp 0,- (Gratis)*\n` +
-          `*📍 Lokasi: Bidang Penataan Ruang, Kantor Dinas PUPR Garut*\n\n` +
+          `*📍 Lokasi: Bidang Penataan Ruang, Kantor Dinas PUTR Garut*\n\n` +
           `Ketik *OPERATOR* untuk konsultasi teknis tata ruang dengan petugas kami. 🙏`;
 
       // ────────────────────────────────────────────────────────────────────────
@@ -1190,7 +1190,7 @@ class AIOrchestrator {
           `🏛️ *PURI — Layanan Bina Marga (Jalan & Jembatan)*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
           `*🛣️ Cakupan Layanan Bidang Bina Marga:*\n` +
-          `Bidang Bina Marga Dinas PUPR Kab. Garut bertanggung jawab atas:\n` +
+          `Bidang Bina Marga Dinas PUTR Kab. Garut bertanggung jawab atas:\n` +
           `• Pemeliharaan rutin & berkala *Jalan Kabupaten* (bukan jalan nasional/provinsi)\n` +
           `• Pembangunan & rehabilitasi *Jembatan Kabupaten*\n` +
           `• Pemasangan rambu lalu lintas, marka jalan, penerangan jalan\n` +
@@ -1204,9 +1204,9 @@ class AIOrchestrator {
           `• Rusak Berat : Penanganan terprogram maks. *24 jam* (survei awal)\n` +
           `• Rusak Ringan: Masuk antrian pemeliharaan rutin\n\n` +
           `*🗺️ Kewenangan Jalan di Garut:*\n` +
-          `• Jalan Nasional (merah): Kewenangan *Ditjen Bina Marga – PUPR RI*\n` +
-          `• Jalan Provinsi (oranye): Kewenangan *Dinas PUPR Prov. Jabar*\n` +
-          `• Jalan Kabupaten (kuning): Kewenangan *Dinas PUPR Kab. Garut* ✅\n` +
+          `• Jalan Nasional (merah): Kewenangan *Ditjen Bina Marga – PUTR RI*\n` +
+          `• Jalan Provinsi (oranye): Kewenangan *Dinas PUTR Prov. Jabar*\n` +
+          `• Jalan Kabupaten (kuning): Kewenangan *Dinas PUTR Kab. Garut* ✅\n` +
           `• Jalan Desa: Kewenangan *Pemerintah Desa*\n\n` +
           `Ketik *OPERATOR* untuk terhubung dengan Tim Bina Marga (jam kerja). 🙏`;
 
@@ -1244,7 +1244,7 @@ class AIOrchestrator {
           `• Perawatan Rutin Irigasi: Sesuai jadwal OP (Operasi & Pemeliharaan)\n\n` +
           `*⚠️ Penting — Sempadan Sungai:*\n` +
           `Dilarang mendirikan bangunan/timbunan dalam sempadan sungai tanpa izin. Pelanggaran dapat ditertibkan sesuai PP No. 38 Tahun 2011 tentang Sungai.\n\n` +
-          `Ketik *OPERATOR* untuk terhubung dengan Tim SDA Dinas PUPR Garut (jam kerja). 🙏`;
+          `Ketik *OPERATOR* untuk terhubung dengan Tim SDA Dinas PUTR Garut (jam kerja). 🙏`;
 
       // ────────────────────────────────────────────────────────────────────────
       // LAYER 8: AIR MINUM / AMPL
@@ -1273,10 +1273,10 @@ class AIOrchestrator {
           `*📢 Program Bantuan Air Bersih/Sanitasi:*\n` +
           `Untuk mengajukan bantuan infrastruktur air minum/sanitasi ke desa/RT-RW Anda:\n` +
           `1. Ajukan proposal melalui Musrenbang Desa → Kecamatan\n` +
-          `2. Atau ajukan langsung ke Bidang AMPL Dinas PUPR Garut\n` +
+          `2. Atau ajukan langsung ke Bidang AMPL Dinas PUTR Garut\n` +
           `3. Sertakan: data jumlah KK penerima manfaat, kondisi eksisting, & lokasi\n\n` +
           `*⚠️ Catatan Penting:*\n` +
-          `PDAM Tirta Intan Garut (air perpipaan perkotaan) dikelola oleh PDAM, bukan Dinas PUPR. Untuk gangguan PDAM, hubungi: *(0262) 231605*\n\n` +
+          `PDAM Tirta Intan Garut (air perpipaan perkotaan) dikelola oleh PDAM, bukan Dinas PUTR. Untuk gangguan PDAM, hubungi: *(0262) 231605*\n\n` +
           `Ketik *OPERATOR* untuk konsultasi program AMPL & sanitasi desa. 🙏`;
 
       // ────────────────────────────────────────────────────────────────────────
@@ -1309,7 +1309,7 @@ class AIOrchestrator {
           `• *SBU* (Sertifikat Badan Usaha) — untuk badan usaha jasa konstruksi\n` +
           `• *IUJK* (Izin Usaha Jasa Konstruksi) — melalui OSS: https://oss.go.id\n\n` +
           `*📋 Cara Mendaftar Pelatihan/Sertifikasi:*\n` +
-          `1. Hubungi langsung Bidang Jasa Konstruksi Dinas PUPR Garut\n` +
+          `1. Hubungi langsung Bidang Jasa Konstruksi Dinas PUTR Garut\n` +
           `2. Atau daftar via LPJK (Lembaga Pengembangan Jasa Konstruksi): https://lpjk.pu.go.id\n` +
           `3. Sertifikasi Kompetensi juga dapat melalui LSP (Lembaga Sertifikasi Profesi) terakreditasi\n\n` +
           `Ketik *OPERATOR* untuk info jadwal pelatihan & uji kompetensi terbaru. 🙏`;
@@ -1360,10 +1360,10 @@ class AIOrchestrator {
         lower.includes('bisa bantu')
       ) {
         fallbackReplyText =
-          `🏛️ *PURI — Asisten Virtual Dinas PUPR Kabupaten Garut*\n` +
+          `🏛️ *PURI — Asisten Virtual Dinas PUTR Kabupaten Garut*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
           `Assalamu'alaikum & Selamat datang! 😊\n` +
-          `Saya *PURI* (Pelayanan Umum Responsif dan Informatif), AI Assistant resmi Dinas PUPR Kab. Garut.\n\n` +
+          `Saya *PURI* (Pelayanan Umum Responsif dan Informatif), AI Assistant resmi Dinas PUTR Kab. Garut.\n\n` +
           `*📋 Layanan yang Tersedia:*\n` +
           `1️⃣ *PBG / IMB* — Persetujuan Bangunan Gedung\n` +
           `2️⃣ *SLF* — Sertifikat Laik Fungsi\n` +
@@ -1396,9 +1396,9 @@ class AIOrchestrator {
           `🏛️ *PURI — Panduan Pengaduan & Pelaporan*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
           `Terima kasih atas kepedulian Bapak/Ibu dalam melaporkan permasalahan infrastruktur. 🙏\n\n` +
-          `*📢 Saluran Pengaduan Resmi Dinas PUPR Garut:*\n` +
+          `*📢 Saluran Pengaduan Resmi Dinas PUTR Garut:*\n` +
           `1. *WhatsApp PURI* (saluran ini) — Aktif 24 jam\n` +
-          `2. *Datang langsung* ke Kantor Dinas PUPR Garut\n` +
+          `2. *Datang langsung* ke Kantor Dinas PUTR Garut\n` +
           `   Jl. Prof. KH. Cecep Syarifudin No. 117, Tarogong Kidul\n` +
           `3. *Telepon*: (0262) 232860 (Senin–Jumat, 08:00–15:30 WIB)\n` +
           `4. *LAPOR!* (Layanan Aspirasi dan Pengaduan Online Rakyat)\n` +
@@ -1440,18 +1440,18 @@ class AIOrchestrator {
           `🏛️ *PURI — Layanan PPID & Keterbukaan Informasi Publik*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
           `*Apa itu PPID?*\n` +
-          `PPID (Pejabat Pengelola Informasi dan Dokumentasi) adalah unit yang bertanggung jawab atas pengelolaan dan pelayanan informasi publik di Dinas PUPR Kabupaten Garut, sesuai *UU No. 14 Tahun 2008* tentang Keterbukaan Informasi Publik (KIP).\n\n` +
+          `PPID (Pejabat Pengelola Informasi dan Dokumentasi) adalah unit yang bertanggung jawab atas pengelolaan dan pelayanan informasi publik di Dinas PUTR Kabupaten Garut, sesuai *UU No. 14 Tahun 2008* tentang Keterbukaan Informasi Publik (KIP).\n\n` +
           `*📂 Jenis Informasi yang Dapat Dimohon:*\n` +
-          `• Dokumen anggaran & realisasi APBD Dinas PUPR\n` +
+          `• Dokumen anggaran & realisasi APBD Dinas PUTR\n` +
           `• Rencana Kerja & Rencana Strategis (Renstra) Dinas\n` +
           `• Daftar proyek/kegiatan pembangunan yang sedang berjalan\n` +
           `• Laporan Kinerja (LKj) & Laporan Pertanggungjawaban\n` +
-          `• Profil & struktur organisasi Dinas PUPR\n` +
+          `• Profil & struktur organisasi Dinas PUTR\n` +
           `• SOP layanan publik & standar pelayanan minimal (SPM)\n\n` +
           `*📋 Cara Mengajukan Permohonan Informasi:*\n` +
           `1. *Online* — Melalui portal PPID Pemkab Garut:\n` +
           `   → https://ppid.garutkab.go.id\n` +
-          `2. *Langsung* — Datang ke Sekretariat Dinas PUPR Garut\n` +
+          `2. *Langsung* — Datang ke Sekretariat Dinas PUTR Garut\n` +
           `   Bawa: KTP + Formulir Permohonan Informasi (tersedia di kantor)\n` +
           `3. *Tertulis* — Kirim surat permohonan resmi ke alamat kantor\n\n` +
           `*⏱️ Waktu Respons PPID:*\n` +
@@ -1460,7 +1460,7 @@ class AIOrchestrator {
           `• Informasi atas permohonan: Maks. *10 hari kerja* (dapat diperpanjang 7 hari)\n\n` +
           `*⚠️ Informasi yang Dikecualikan:*\n` +
           `Beberapa informasi bersifat rahasia sesuai UU KIP, seperti data intelijen, dokumen yang membahayakan pertahanan negara, & informasi yang melanggar privasi individu.\n\n` +
-          `Ketik *OPERATOR* untuk diarahkan ke petugas PPID Dinas PUPR Garut. 🙏`;
+          `Ketik *OPERATOR* untuk diarahkan ke petugas PPID Dinas PUTR Garut. 🙏`;
 
       // ────────────────────────────────────────────────────────────────────────
       // LAYER 14: REGULASI / PERDA / HUKUM / ATURAN
@@ -1480,9 +1480,9 @@ class AIOrchestrator {
         lower.includes('rdtr garut')
       ) {
         fallbackReplyText =
-          `🏛️ *PURI — Referensi Regulasi & Peraturan PUPR*\n` +
+          `🏛️ *PURI — Referensi Regulasi & Peraturan PUTR*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
-          `Berikut adalah referensi regulasi utama yang menjadi dasar layanan Dinas PUPR Kabupaten Garut:\n\n` +
+          `Berikut adalah referensi regulasi utama yang menjadi dasar layanan Dinas PUTR Kabupaten Garut:\n\n` +
           `*📜 Regulasi Bangunan Gedung & Tata Ruang:*\n` +
           `• *UU No. 26 Tahun 2007* — Penataan Ruang\n` +
           `• *UU No. 28 Tahun 2002* — Bangunan Gedung\n` +
@@ -1501,13 +1501,13 @@ class AIOrchestrator {
           `*📜 Regulasi Jasa Konstruksi:*\n` +
           `• *UU No. 2 Tahun 2017* — Jasa Konstruksi\n` +
           `• *PP No. 22 Tahun 2020* — Peraturan Pelaksanaan UU Jasa Konstruksi\n` +
-          `• *Permen PUPR No. 9 Tahun 2021* — Pedoman Pembangunan & Pengelolaan Jasa Konstruksi\n\n` +
+          `• *Permen PUTR No. 9 Tahun 2021* — Pedoman Pembangunan & Pengelolaan Jasa Konstruksi\n\n` +
           `*📜 Regulasi Air Minum & Sanitasi:*\n` +
           `• *PP No. 122 Tahun 2015* — Sistem Penyediaan Air Minum (SPAM)\n` +
-          `• *Permen PUPR No. 27 Tahun 2016* — Penyelenggaraan SPAM\n\n` +
+          `• *Permen PUTR No. 27 Tahun 2016* — Penyelenggaraan SPAM\n\n` +
           `📚 Untuk dokumen lengkap regulasi, kunjungi:\n` +
           `→ https://jdih.garutkab.go.id (JDIH Kab. Garut)\n` +
-          `→ https://jdih.pu.go.id (JDIH Kementerian PUPR RI)\n\n` +
+          `→ https://jdih.pu.go.id (JDIH Kementerian PUTR RI)\n\n` +
           `Ketik *OPERATOR* jika butuh klarifikasi teknis atas regulasi tertentu. 🙏`;
 
       // ────────────────────────────────────────────────────────────────────────
@@ -1528,7 +1528,7 @@ class AIOrchestrator {
         fallbackReplyText =
           `🏛️ *PURI — Informasi Biaya & Retribusi Layanan*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
-          `*💰 Rincian Biaya Layanan Dinas PUPR Kabupaten Garut:*\n\n` +
+          `*💰 Rincian Biaya Layanan Dinas PUTR Kabupaten Garut:*\n\n` +
           `✅ *LAYANAN GRATIS (Rp 0,-):*\n` +
           `• *KRK* (Keterangan Rencana Kabupaten) — Rp 0,-\n` +
           `• *SLF* (Sertifikat Laik Fungsi) — Rp 0,-\n` +
@@ -1544,8 +1544,8 @@ class AIOrchestrator {
           `    (tergantung fungsi & kompleksitas bangunan)\n` +
           `• *Izin Usaha Jasa Konstruksi (IUJK)* — sesuai Perda\n\n` +
           `⚠️ *PERINGATAN ANTI-PUNGLI:*\n` +
-          `Seluruh pelayanan di lingkungan Dinas PUPR Kabupaten Garut *tidak memungut biaya di luar ketentuan retribusi resmi*.\n` +
-          `Jika menemukan indikasi pungutan liar dalam proses layanan PUPR, silakan sampaikan pengaduan resmi melalui kanal PURI atau meja pengaduan Dinas PUPR Kabupaten Garut.\n\n` +
+          `Seluruh pelayanan di lingkungan Dinas PUTR Kabupaten Garut *tidak memungut biaya di luar ketentuan retribusi resmi*.\n` +
+          `Jika menemukan indikasi pungutan liar dalam proses layanan PUTR, silakan sampaikan pengaduan resmi melalui kanal PURI atau meja pengaduan Dinas PUTR Kabupaten Garut.\n\n` +
           `Untuk simulasi perhitungan retribusi PBG yang akurat, ketik *OPERATOR* untuk terhubung dengan petugas Bidang Bangunan Gedung. 🙏`;
 
       // ────────────────────────────────────────────────────────────────────────
@@ -1569,7 +1569,7 @@ class AIOrchestrator {
         fallbackReplyText =
           `🏛️ *PURI — Survei Kepuasan & Masukan Layanan*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
-          `Terima kasih atas masukan Bapak/Ibu! Pendapat Anda sangat berarti bagi peningkatan kualitas layanan Dinas PUPR Kabupaten Garut. 🙏\n\n` +
+          `Terima kasih atas masukan Bapak/Ibu! Pendapat Anda sangat berarti bagi peningkatan kualitas layanan Dinas PUTR Kabupaten Garut. 🙏\n\n` +
           `*📊 Survei Kepuasan Masyarakat (SKM):*\n` +
           `PURI menjalankan Survei Kepuasan Masyarakat (SKM) sesuai *Permenpan-RB No. 14 Tahun 2017* sebagai instrumen evaluasi berkala kualitas pelayanan publik.\n\n` +
           `*🌟 Aspek yang Dinilai dalam SKM:*\n` +
@@ -1583,11 +1583,11 @@ class AIOrchestrator {
           `8. Penanganan pengaduan — Responsivitas terhadap aduan\n` +
           `9. Sarana & prasarana — Kenyamanan fasilitas kantor\n\n` +
           `*📝 Cara Mengisi SKM:*\n` +
-          `• *Digital*: Scan QR Code SKM di kantor Dinas PUPR Garut\n` +
+          `• *Digital*: Scan QR Code SKM di kantor Dinas PUTR Garut\n` +
           `• *Online*: https://pupr.garutkab.go.id/skm\n` +
           `• *Langsung*: Isi formulir SKM fisik di meja pelayanan\n\n` +
           `*💬 Sampaikan Saran/Kritik Langsung:*\n` +
-          `Ketik saran atau kritik Anda sekarang dan PURI akan mencatatkan sebagai masukan resmi untuk pimpinan Dinas PUPR Garut.\n\n` +
+          `Ketik saran atau kritik Anda sekarang dan PURI akan mencatatkan sebagai masukan resmi untuk pimpinan Dinas PUTR Garut.\n\n` +
           `Apresiasi setinggi-tingginya atas partisipasi aktif Bapak/Ibu! 🌟`;
 
       // ────────────────────────────────────────────────────────────────────────
@@ -1613,7 +1613,7 @@ class AIOrchestrator {
           `🏛️ *PURI — Panduan Usulan Program & Musrenbang*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
           `*🗳️ Mekanisme Pengusulan Program Infrastruktur:*\n` +
-          `Pembangunan infrastruktur yang dibiayai APBD Kabupaten Garut melalui Dinas PUPR berasal dari 3 jalur resmi:\n\n` +
+          `Pembangunan infrastruktur yang dibiayai APBD Kabupaten Garut melalui Dinas PUTR berasal dari 3 jalur resmi:\n\n` +
           `*1. Musrenbang (Musyawarah Perencanaan Pembangunan):*\n` +
           `• Usulan masyarakat disampaikan di *Musrenbang Desa* (biasanya Jan–Feb)\n` +
           `• Diteruskan ke *Musrenbang Kecamatan* (Feb–Maret)\n` +
@@ -1623,7 +1623,7 @@ class AIOrchestrator {
           `• Aspirasi yang ditampung anggota DPRD dari daerah pemilihan (Dapil)\n` +
           `• Disampaikan saat pembahasan RAPBD bersama Pemkab\n\n` +
           `*3. Program Prioritas Dinas (Top-down):*\n` +
-          `• Berdasarkan hasil survei kondisi infrastruktur oleh Tim Teknis Dinas PUPR\n` +
+          `• Berdasarkan hasil survei kondisi infrastruktur oleh Tim Teknis Dinas PUTR\n` +
           `• Biasanya untuk infrastruktur yang kondisinya darurat/kritis\n\n` +
           `*📋 Tips Agar Usulan Berhasil Masuk APBD:*\n` +
           `1. Pastikan usulan sudah diajukan di Musrenbang Desa dengan dokumentasi lengkap\n` +
@@ -1631,7 +1631,7 @@ class AIOrchestrator {
           `3. Kawal usulan hingga ke tingkat Musrenbang Kecamatan & Kabupaten\n` +
           `4. Koordinasi dengan anggota BPD & perangkat desa\n\n` +
           `*💰 Dana Desa (DD) untuk Infrastruktur:*\n` +
-          `Untuk jalan desa & sanitasi desa, dapat dibiayai *Dana Desa (APBN)* yang dikelola Pemerintah Desa — bukan kewenangan Dinas PUPR Kabupaten. Koordinasikan dengan Kepala Desa & BPD setempat.\n\n` +
+          `Untuk jalan desa & sanitasi desa, dapat dibiayai *Dana Desa (APBN)* yang dikelola Pemerintah Desa — bukan kewenangan Dinas PUTR Kabupaten. Koordinasikan dengan Kepala Desa & BPD setempat.\n\n` +
           `Ketik *OPERATOR* jika membutuhkan pendampingan teknis dalam penyusunan proposal usulan infrastruktur. 🙏`;
 
       // ────────────────────────────────────────────────────────────────────────
@@ -1650,26 +1650,26 @@ class AIOrchestrator {
         const unitLabel = bidangLabels[detectedBidang] || bidangLabels.SEKRETARIAT;
 
         fallbackReplyText =
-          `🏛️ *PURI — Asisten Virtual Dinas PUPR Kabupaten Garut*\n` +
+          `🏛️ *PURI — Asisten Virtual Dinas PUTR Kabupaten Garut*\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
           `Terima kasih telah menghubungi *PURI*, Bapak/Ibu. 🙏\n\n` +
           `Pesan Anda telah diterima dan dicatat pada unit:\n` +
           `📌 *${unitLabel}*\n\n` +
           `Saat ini sistem AI kami sedang dalam pemulihan (maintenance), namun PURI tetap siap melayani melalui menu panduan di bawah:\n\n` +
-          `*🛎️ Panduan Cepat Layanan PUPR Garut:*\n` +
+          `*🛎️ Panduan Cepat Layanan PUTR Garut:*\n` +
           `• Ketik *PBG* — Persyaratan & cara mengurus Persetujuan Bangunan Gedung\n` +
           `• Ketik *SLF* — Informasi Sertifikat Laik Fungsi\n` +
           `• Ketik *KRK* — Keterangan Rencana Kabupaten (Tata Ruang)\n` +
           `• Ketik *JALAN* — Lapor kerusakan jalan/jembatan kabupaten\n` +
           `• Ketik *BANJIR* — Lapor saluran irigasi tersumbat atau banjir\n` +
           `• Ketik *AIR* — Informasi program air minum & sanitasi desa\n` +
-          `• Ketik *REGULASI* — Daftar peraturan perundang-undangan PUPR\n` +
+          `• Ketik *REGULASI* — Daftar peraturan perundang-undangan PUTR\n` +
           `• Ketik *BIAYA* — Info retribusi & tarif layanan\n` +
           `• Ketik *SURVEY* — Isi survei kepuasan atau sampaikan saran\n` +
           `• Ketik *MUSRENBANG* — Panduan mengusulkan program infrastruktur\n` +
           `• Ketik *PPID* — Permohonan informasi publik & dokumen dinas\n` +
           `• Ketik *LAPOR* — Cara melaporkan pengaduan infrastruktur\n` +
-          `• Ketik *KONTAK* — Alamat & jam pelayanan kantor PUPR Garut\n` +
+          `• Ketik *KONTAK* — Alamat & jam pelayanan kantor PUTR Garut\n` +
           `• Ketik *STATUS* — Cek perkembangan permohonan Anda\n` +
           `• Ketik *OPERATOR* — Hubungkan dengan petugas (jam kerja)\n` +
           `• Ketik *DARURAT* — Laporan kondisi infrastruktur darurat\n\n` +
@@ -1764,7 +1764,7 @@ class AIOrchestrator {
     // Jika terdeteksi leak, update routing decision ke DILUAR_KEWENANGAN
     if (guardResult.isLeaking) {
       routingDecision.intent = 'DILUAR_KEWENANGAN';
-      routingDecision.layanan = 'Luar Kewenangan Dinas PUPR';
+      routingDecision.layanan = 'Luar Kewenangan Dinas PUTR';
       routingDecision.smartLabels = ['Luar Kewenangan'];
       routingDecision.prioritas = 'RENDAH';
       routingDecision.slaDuration = 'Selesai (Di luar lingkup)';
@@ -1925,7 +1925,7 @@ class AIOrchestrator {
     }
 
     const extractionPrompt = [
-      'Anda adalah parser terstruktur laporan tindak lanjut lapangan Dinas PUPR Garut.',
+      'Anda adalah parser terstruktur laporan tindak lanjut lapangan Dinas PUTR Garut.',
       'Ekstrak pesan petugas UPT / Tim Bidang menjadi JSON valid TANPA markdown dengan field:',
       '{"tahap":"SURVEI|PENGERJAAN|KENDALA|SELESAI","progresPersen":number,"lokasi":"string","petugas":"string","uraianTindakan":"string","kendala":"string"}',
       'Jika kendala tidak ada, isi string kosong "". Pastikan progresPersen antara 0-100 dan SELESAI = 100.',

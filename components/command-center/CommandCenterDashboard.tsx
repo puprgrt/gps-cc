@@ -82,7 +82,7 @@ const SCREENS: Array<{ id: ScreenId; code: string; label: string; subtitle: stri
     id: 'executive',
     code: '01',
     label: 'Ringkasan Eksekutif',
-    subtitle: 'Kinerja pengaduan 7 bidang PUPR, tren harian, dan daftar eskalasi prioritas.',
+    subtitle: 'Kinerja pengaduan 7 bidang PUTR, tren harian, dan daftar eskalasi prioritas.',
   },
   {
     id: 'infrastructure',
@@ -322,8 +322,8 @@ export default function CommandCenterDashboard() {
           {/* Row 2: 7-Bidang Performance Chart + Daily Trend Area Chart */}
           <div className="grid gap-4 xl:grid-cols-12">
             <CcPanel
-              title="Kinerja Penanganan per Bidang PUPR"
-              description="Distribusi status laporan di 7 unit teknis Dinas PUPR Kabupaten Garut."
+              title="Kinerja Penanganan per Bidang PUTR"
+              description="Distribusi status laporan di 7 unit teknis Dinas PUTR Kabupaten Garut."
               className="xl:col-span-7"
               action={
                 <Link
@@ -726,8 +726,8 @@ export default function CommandCenterDashboard() {
             </CcPanel>
 
             <CcPanel
-              title="Portofolio 8 Layanan Publik PUPR"
-              description="Volume laporan pengaduan yang teridentifikasi sesuai klaster layanan Dinas PUPR."
+              title="Portofolio 8 Layanan Publik PUTR"
+              description="Volume laporan pengaduan yang teridentifikasi sesuai klaster layanan Dinas PUTR."
               className="xl:col-span-5"
             >
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-2">

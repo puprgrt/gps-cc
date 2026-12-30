@@ -97,11 +97,11 @@ class WhatsAppClient {
             }
             return;
           } catch (retryErr) {
-            console.warn('[PUPR Baileys] Gagal menyimpan creds.json setelah retry:', retryErr.message);
+            console.warn('[PUTR Baileys] Gagal menyimpan creds.json setelah retry:', retryErr.message);
             return;
           }
         }
-        console.warn('[PUPR Baileys] Warning saat menyimpan creds.json:', err.message);
+        console.warn('[PUTR Baileys] Warning saat menyimpan creds.json:', err.message);
       }
     };
 
@@ -124,11 +124,11 @@ class WhatsAppClient {
               }
               return;
             } catch (retryErr) {
-              console.warn('[PUPR Baileys] Gagal menyimpan auth keys setelah retry:', retryErr.message);
+              console.warn('[PUTR Baileys] Gagal menyimpan auth keys setelah retry:', retryErr.message);
               return;
             }
           }
-          console.warn('[PUPR Baileys] Warning saat menyimpan auth keys:', err.message);
+          console.warn('[PUTR Baileys] Warning saat menyimpan auth keys:', err.message);
         }
       },
     };
@@ -149,19 +149,19 @@ class WhatsAppClient {
         for (const entry of fs.readdirSync(sessionDir)) {
           fs.rmSync(path.join(sessionDir, entry), { recursive: true, force: true });
         }
-        console.log(`[PUPR Baileys] Directory sesi ${sessionDir} berhasil dibersihkan.`);
+        console.log(`[PUTR Baileys] Directory sesi ${sessionDir} berhasil dibersihkan.`);
         this.addLog('SESSION_CLEARED', `Sesi di ${sessionDir} dibersihkan karena logout / kredensial kadaluarsa`, 'warn');
       }
       this.ensureSessionDirExists(sessionDir);
     } catch (err) {
-      console.error('[PUPR Baileys] Gagal membersihkan direktori sesi:', err);
+      console.error('[PUTR Baileys] Gagal membersihkan direktori sesi:', err);
     }
   }
 
   scheduleAutoReconnect(reasonCode = null, customDelayMs = null) {
     // Guard: Do NOT auto-reconnect if user explicitly logged out
     if (this.isExplicitlyLoggedOut) {
-      console.log('[PUPR Baileys] Auto-reconnect DIBATALKAN karena user sudah logout secara manual.');
+      console.log('[PUTR Baileys] Auto-reconnect DIBATALKAN karena user sudah logout secara manual.');
       this.addLog('RECONNECT_SKIPPED', 'Auto-reconnect dibatalkan — sesi di-logout manual oleh user.', 'info');
       this.connectionState = 'disconnected';
       this.isReconnecting = false;
@@ -182,7 +182,7 @@ class WhatsAppClient {
     const baseDelay = customDelayMs || (isRestart ? 1000 : Math.min(2000 * Math.pow(1.3, Math.max(0, this.reconnectAttempts - 1)), 20000));
     const delayMs = Math.round(baseDelay);
 
-    console.log(`[PUPR Baileys Reconnect] Menjadwalkan penyambungan kembali (${isRestart ? 'Stream Restart' : `Percobaan #${this.reconnectAttempts}`}) dalam ${delayMs}ms...`);
+    console.log(`[PUTR Baileys Reconnect] Menjadwalkan penyambungan kembali (${isRestart ? 'Stream Restart' : `Percobaan #${this.reconnectAttempts}`}) dalam ${delayMs}ms...`);
     this.addLog('RECONNECT_SCHEDULED', `Penyambungan kembali otomatis dijadwalkan dalam ${(delayMs / 1000).toFixed(1)} detik.`, 'info');
 
     this.reconnectTimer = setTimeout(async () => {
@@ -190,7 +190,7 @@ class WhatsAppClient {
       try {
         await this.init(null);
       } catch (err) {
-        console.error('[PUPR Baileys] Reconnect attempt error:', err);
+        console.error('[PUTR Baileys] Reconnect attempt error:', err);
         this.scheduleAutoReconnect(null, 3000);
       }
     }, delayMs);
@@ -198,7 +198,7 @@ class WhatsAppClient {
 
   async init(phoneNumber = null) {
     if (this.isInitializing) {
-      console.log('[PUPR Baileys] Inisialisasi koneksi sudah berjalan, melewati panggilan duplikat.');
+      console.log('[PUTR Baileys] Inisialisasi koneksi sudah berjalan, melewati panggilan duplikat.');
       return;
     }
 
@@ -218,7 +218,7 @@ class WhatsAppClient {
       // Pastikan direktori ada sebelum memanggil useMultiFileAuthState
       this.ensureSessionDirExists(SESSION_PATH);
 
-      console.log(`[PUPR Baileys] SESSION_PATH (absolut): ${SESSION_PATH}`);
+      console.log(`[PUTR Baileys] SESSION_PATH (absolut): ${SESSION_PATH}`);
 
       const rawAuth = await getMultiFileAuthState(SESSION_PATH);
       const { state, saveCreds } = this.createSafeAuthState(
@@ -231,7 +231,7 @@ class WhatsAppClient {
 
       // Log apakah sesi yang tersimpan berisi credentials yang valid
       const hasExistingSession = !!(state.creds && state.creds.registered);
-      console.log(`[PUPR Baileys] Memulai koneksi Baileys ${version.join('.')} | Sesi tersimpan: ${hasExistingSession ? 'YA ✅' : 'TIDAK (perlu QR baru)'}`);
+      console.log(`[PUTR Baileys] Memulai koneksi Baileys ${version.join('.')} | Sesi tersimpan: ${hasExistingSession ? 'YA ✅' : 'TIDAK (perlu QR baru)'}`);
       this.addLog('SOCKET_INITIALIZING', `Memulai engine Baileys MD v${version.join('.')} | Sesi tersimpan: ${hasExistingSession ? 'Ya' : 'Tidak'}`);
       this.connectionState = 'connecting';
 
@@ -261,7 +261,7 @@ class WhatsAppClient {
           this.currentQrCode = qr;
           this.connectionState = 'qr_ready';
           this.isReconnecting = false;
-          console.log('[PUPR Baileys] QR Code baru dihasilkan dari Meta!');
+          console.log('[PUTR Baileys] QR Code baru dihasilkan dari Meta!');
           qrcodeTerminal.generate(qr, { small: true });
           this.addLog('QR_RECEIVED', 'QR Code autentikasi baru diterima dari Meta WhatsApp');
         }
@@ -276,17 +276,17 @@ class WhatsAppClient {
 
           if (isLoggedOut || statusCode === 440) {
             // Sesi dicabut oleh WhatsApp / user logout dari HP
-            console.warn(`[PUPR Baileys] Sesi ditolak / Dilogout dari WhatsApp (Kode: ${statusCode}). Membersihkan sesi lama.`);
+            console.warn(`[PUTR Baileys] Sesi ditolak / Dilogout dari WhatsApp (Kode: ${statusCode}). Membersihkan sesi lama.`);
             this.addLog('DISCONNECTED_LOGGED_OUT', `Sesi ditolak oleh Meta WhatsApp (Kode: ${statusCode}). Memerlukan scan QR baru.`, 'error');
             this.isExplicitlyLoggedOut = true;
             this.detachCurrentSocket();
             this.clearSessionAuth();
             this.isReconnecting = false;
-            console.log('[PUPR Baileys] Menunggu user untuk menghubungkan ulang secara manual (Scan QR / Pairing Code).');
+            console.log('[PUTR Baileys] Menunggu user untuk menghubungkan ulang secara manual (Scan QR / Pairing Code).');
             this.addLog('WAITING_FOR_USER', 'Sesi terputus. Menunggu user menghubungkan ulang secara manual.', 'info');
           } else {
             // Disconnect sementara (network issue, restart required, etc.) — reconnect otomatis DENGAN sesi yang ada
-            console.log(`[PUPR Baileys] Koneksi tertutup sementara. Status Code: ${statusCode}`);
+            console.log(`[PUTR Baileys] Koneksi tertutup sementara. Status Code: ${statusCode}`);
             this.addLog('DISCONNECTED', `Koneksi tertutup sementara (Kode: ${statusCode || 'Unknown'}). Reconnect otomatis dengan sesi tersimpan...`, 'warn');
             const delay = isRestartRequired ? 1000 : null;
             this.scheduleAutoReconnect(statusCode, delay);
@@ -294,7 +294,7 @@ class WhatsAppClient {
         }
 
         if (connection === 'open') {
-          console.log('[PUPR Baileys] Koneksi WhatsApp Socket Berhasil & Stabil!');
+          console.log('[PUTR Baileys] Koneksi WhatsApp Socket Berhasil & Stabil!');
           this.addLog('CONNECTED', 'Terhubung ke jaringan Meta WhatsApp', 'success');
           
           this.connectionState = 'connected';
@@ -317,7 +317,7 @@ class WhatsAppClient {
             const unrepliedReplyWorker = require('../workers/unrepliedReplyWorker');
             unrepliedReplyWorker.triggerInitialCatchup(6000);
           } catch (workerErr) {
-            console.warn('[PUPR Baileys] Failed to schedule initial unreplied catch-up:', workerErr.message);
+            console.warn('[PUTR Baileys] Failed to schedule initial unreplied catch-up:', workerErr.message);
           }
         }
       });
@@ -377,16 +377,16 @@ class WhatsAppClient {
             const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
             const code = await this.waSocket.requestPairingCode(cleanPhone);
             this.currentPairingCode = code;
-            console.log(`[PUPR Baileys] Kode Tautan Telepon: ${code}`);
+            console.log(`[PUTR Baileys] Kode Tautan Telepon: ${code}`);
             this.addLog('PAIRING_CODE_GEN', `Kode tautan dihasilkan: ${code}`);
           } catch (err) {
-            console.error('[PUPR Baileys] Gagal meminta kode tautan:', err);
+            console.error('[PUTR Baileys] Gagal meminta kode tautan:', err);
           }
         }, 3000);
       }
 
     } catch (error) {
-      console.error('[PUPR Baileys] Error menginisialisasi socket:', error);
+      console.error('[PUTR Baileys] Error menginisialisasi socket:', error);
       this.addLog('INIT_ERROR', `Gagal inisialisasi socket: ${error.message}`, 'error');
       this.connectionState = 'disconnected';
       this.scheduleAutoReconnect(null);
@@ -416,7 +416,7 @@ class WhatsAppClient {
     this.userInfo = null;
     this.clearSessionAuth();
     this.addLog('LOGOUT', 'Sesi WhatsApp berhasil diputuskan & dilogout oleh user. Auto-reconnect DINONAKTIFKAN sampai user login kembali.');
-    console.log('[PUPR Baileys] Logout berhasil. Auto-reconnect DINONAKTIFKAN. Sesi TIDAK akan login kembali sampai user menghubungkan ulang.');
+    console.log('[PUTR Baileys] Logout berhasil. Auto-reconnect DINONAKTIFKAN. Sesi TIDAK akan login kembali sampai user menghubungkan ulang.');
   }
 
   isSocketOpen() {
@@ -439,27 +439,27 @@ class WhatsAppClient {
       return true;
     }
 
-    console.log('[PUPR Baileys] Sesi tidak dalam keadaan tersambung aktif (ws closed/disconnected). Memastikan koneksi...');
+    console.log('[PUTR Baileys] Sesi tidak dalam keadaan tersambung aktif (ws closed/disconnected). Memastikan koneksi...');
     this.addLog('ENSURE_CONNECTED', 'Sesi tidak aktif saat pengiriman pesan. Menunggu / memulai koneksi ulang...', 'warn');
 
     if (!this.isReconnecting && this.connectionState === 'disconnected') {
       try {
         await this.init(null);
       } catch (err) {
-        console.error('[PUPR Baileys] Gagal inisialisasi koneksi:', err.message);
+        console.error('[PUTR Baileys] Gagal inisialisasi koneksi:', err.message);
       }
     }
 
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
       if (this.isSocketOpen()) {
-        console.log('[PUPR Baileys] Koneksi socket siap!');
+        console.log('[PUTR Baileys] Koneksi socket siap!');
         return true;
       }
       await new Promise(resolve => setTimeout(resolve, 500));
     }
 
-    console.warn('[PUPR Baileys] ensureConnected timeout setelah ' + timeoutMs + 'ms');
+    console.warn('[PUTR Baileys] ensureConnected timeout setelah ' + timeoutMs + 'ms');
     return false;
   }
 
@@ -486,7 +486,7 @@ class WhatsAppClient {
           const groupMsg = targetJid.includes('@g.us') 
             ? 'Akun WhatsApp Anda bukan anggota grup ini atau grup tersebut dikunci (Hanya Admin yang dapat mengirim pesan).' 
             : 'Akses ditolak oleh WhatsApp (403 Forbidden).';
-          console.warn(`[PUPR Baileys] Gagal mengirim pesan ke ${targetJid}: ${groupMsg}`);
+          console.warn(`[PUTR Baileys] Gagal mengirim pesan ke ${targetJid}: ${groupMsg}`);
           this.addLog('SEND_FORBIDDEN', `Pesan ke ${targetJid} ditolak: ${groupMsg}`, 'error');
           throw new Error(groupMsg);
         }
@@ -500,7 +500,7 @@ class WhatsAppClient {
           errMsg.includes('503') ||
           errMsg.includes('socket');
 
-        console.warn(`[PUPR Baileys] Gagal mengirim pesan ke ${targetJid} (Percobaan #${attempt}/${maxRetries}): ${errMsg}`);
+        console.warn(`[PUTR Baileys] Gagal mengirim pesan ke ${targetJid} (Percobaan #${attempt}/${maxRetries}): ${errMsg}`);
 
         if (attempt < maxRetries && isConnectionError) {
           this.addLog('SEND_RETRY', `Mengirim ulang pesan ke ${targetJid} (percobaan #${attempt}/${maxRetries}) setelah error: ${errMsg}`, 'warn');
@@ -568,7 +568,7 @@ class WhatsAppClient {
     }
     if (validContacts.length > 0) {
       supabaseService.upsertContacts(validContacts).catch(err => {
-        console.error('[PUPR Baileys] Error syncing contacts to Supabase:', err);
+        console.error('[PUTR Baileys] Error syncing contacts to Supabase:', err);
       });
     }
   }

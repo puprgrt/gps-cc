@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
  * POST /api/psic/chatwoot/reply
  * ============================================================================
  *
- * Endpoint untuk mengirim pesan balasan dari Operator Dinas PUPR Garut
+ * Endpoint untuk mengirim pesan balasan dari Operator Dinas PUTR Garut
  * di dasbor PSIC ke kanal Omnichannel (WhatsApp, Instagram, FB, dll.)
  * melalui REST API Chatwoot.
  */
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       await supabase.from('psic_messages').insert({
         conversation_id: String(conversationId),
         sender_type: isPrivateNote ? 'OPERATOR_NOTE' : 'OPERATOR',
-        sender_name: senderName || 'Operator PUPR Garut',
+        sender_name: senderName || 'Operator PUTR Garut',
         content,
         sentiment: 'POSITIF',
         emotion: 'SENANG',

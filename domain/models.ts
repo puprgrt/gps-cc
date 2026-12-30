@@ -39,8 +39,8 @@ export interface User {
   email: string;
   displayName: string;
   role: UserRole;
-  bidang?: string;               // Bidang di Dinas PUPR
-  kecamatan?: string;            // Kecamatan untuk akun UPT PUPR
+  bidang?: string;               // Bidang di Dinas PUTR
+  kecamatan?: string;            // Kecamatan untuk akun UPT PUTR
   uptId?: string;                // Slug UPT Kecamatan
   jabatan?: string;
   phoneNumber?: string;

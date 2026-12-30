@@ -55,7 +55,7 @@ export function UptFollowUpFormatCard({
     return buildFollowUpTemplate({
       ticketNumber: selectedTicket?.nomorTiket || 'TKT-YYYYMMDD-001',
       unitPelapor: selectedTicket?.bidangLabel || 'Bidang Bina Marga',
-      petugas: 'Tim TRC Bidang PUPR',
+      petugas: 'Tim TRC Bidang PUTR',
       status: 'SELESAI',
       progres: 100,
       lokasi: selectedTicket?.lokasi || `Kec. ${kecamatan}`,

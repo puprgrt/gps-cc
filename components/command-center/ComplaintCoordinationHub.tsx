@@ -954,7 +954,7 @@ export default function ComplaintCoordinationHub() {
                 <>
                   <CcPanel
                     title={`${selectedTicket.ticket_number} · ${selectedTicket.title}`}
-                    description={selectedTicket.description || 'Laporan pengaduan operasional PUPR'}
+                    description={selectedTicket.description || 'Laporan pengaduan operasional PUTR'}
                     action={
                       <div className="flex items-center gap-1.5">
                         <CcPriorityBadge priority={selectedTicket.priority} />
@@ -1376,7 +1376,7 @@ export default function ComplaintCoordinationHub() {
                   {/* Disposition Trail & 2-Way Coordination Chat */}
                   <CcPanel
                     title="Jejak Disposisi Berjenjang & Ruang Chat Tiket"
-                    description="Chat internal lintas tim PUPR dan komunikasi dua arah langsung dengan pelapor."
+                    description="Chat internal lintas tim PUTR dan komunikasi dua arah langsung dengan pelapor."
                   >
                     {(dispositionChain.length > 0 || assignments.length > 0) && (
                       <div className="mb-3 space-y-2">
@@ -1489,7 +1489,7 @@ export default function ComplaintCoordinationHub() {
                           }
                           className="rounded-md border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2 py-1 text-[11px] font-bold text-[var(--cc-text)] outline-none"
                         >
-                          <option value="INTERNAL">CHAT INTERNAL TIM PUPR</option>
+                          <option value="INTERNAL">CHAT INTERNAL TIM PUTR</option>
                           <option value="REPORTER">CHAT DUA ARAH PELAPOR (WA/PORTAL)</option>
                         </select>
                       </div>

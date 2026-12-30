@@ -162,14 +162,14 @@ export function NativeGatewayModal({ isOpen, onClose }: NativeGatewayModalProps)
                 { id: 'whatsapp', label: 'WhatsApp Baileys', desc: 'WebSocket Server Unmetered', color: 'text-[#2E7D32]' },
                 { id: 'telegram', label: 'Telegram Bot', desc: '@BotFather API Resmi', color: 'text-sky-700' },
                 { id: 'instagram', label: 'Instagram DM', desc: '@puprgarut Direct Messenger', color: 'text-pink-700' },
-                { id: 'facebook', label: 'Facebook Page', desc: 'Dinas PUPR Garut Messenger', color: 'text-[#0F4C81]' },
+                { id: 'facebook', label: 'Facebook Page', desc: 'Dinas PUTR Garut Messenger', color: 'text-[#0F4C81]' },
                 { id: 'threads', label: 'Threads', desc: '@puprgarut Public Thread', color: 'text-slate-700' },
                 { id: 'twitter', label: 'X / Twitter', desc: '@pupr_garut Tweet mentions', color: 'text-sky-700' },
                 { id: 'tiktok', label: 'TikTok', desc: '@puprkabgarut Video comment', color: 'text-sky-700' },
-                { id: 'youtube', label: 'YouTube TV', desc: 'PUPR Garut TV Channel', color: 'text-rose-700' },
+                { id: 'youtube', label: 'YouTube TV', desc: 'PUTR Garut TV Channel', color: 'text-rose-700' },
                 { id: 'google_business', label: 'Google Review', desc: 'Google Maps Ulasan Warga', color: 'text-amber-700' },
                 { id: 'website', label: 'Website Chat', desc: 'Supabase Direct Socket 0ms', color: 'text-teal-700' },
-                { id: 'portal_pengaduan', label: 'Portal Pemkab', desc: 'SIPPN / Lapor PUPR Garut', color: 'text-[#0F4C81]' },
+                { id: 'portal_pengaduan', label: 'Portal Pemkab', desc: 'SIPPN / Lapor PUTR Garut', color: 'text-[#0F4C81]' },
                 { id: 'email', label: 'Email Resmi', desc: 'pupr@garutkab.go.id IMAP', color: 'text-violet-400' },
               ].map((ch) => (
                 <div key={ch.id} className="p-2.5 rounded-lg bg-slate-100 border border-slate-200 space-y-1">
@@ -211,13 +211,13 @@ export function NativeGatewayModal({ isOpen, onClose }: NativeGatewayModalProps)
                     <option value="whatsapp">📱 WhatsApp Baileys (WA Warga)</option>
                     <option value="telegram">✈️ Telegram Bot (@warga_garut)</option>
                     <option value="instagram">📸 Instagram DM (@puprgarut)</option>
-                    <option value="facebook">👥 Facebook Messenger (Dinas PUPR)</option>
+                    <option value="facebook">👥 Facebook Messenger (Dinas PUTR)</option>
                     <option value="threads">🧵 Threads (@puprgarut)</option>
                     <option value="twitter">🐦 X / Twitter (@pupr_garut)</option>
                     <option value="tiktok">🎵 TikTok (@puprkabgarut)</option>
-                    <option value="youtube">▶️ YouTube Comment (PUPR Garut TV)</option>
-                    <option value="google_business">⭐ Google Maps Review (PUPR Garut)</option>
-                    <option value="website">🌐 Website Live Chat Dinas PUPR</option>
+                    <option value="youtube">▶️ YouTube Comment (PUTR Garut TV)</option>
+                    <option value="google_business">⭐ Google Maps Review (PUTR Garut)</option>
+                    <option value="website">🌐 Website Live Chat Dinas PUTR</option>
                     <option value="portal_pengaduan">🏛️ Portal Pengaduan Pemkab Garut</option>
                     <option value="email">📧 Email Resmi (pupr@garutkab.go.id)</option>
                   </select>
@@ -353,7 +353,7 @@ export function NativeGatewayModal({ isOpen, onClose }: NativeGatewayModalProps)
 
         {/* Modal Footer */}
         <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
-          <span>PURI AI Routing Engine v2.0 • Dinas PUPR Kabupaten Garut</span>
+          <span>PURI AI Routing Engine v2.0 • Dinas PUTR Kabupaten Garut</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold transition-colors"

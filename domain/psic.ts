@@ -1,12 +1,12 @@
 /**
  * ============================================================================
  * PURI SOCIAL INTELLIGENCE CENTER (PSIC) - DOMAIN MODELS
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  * 
  * Implementasi domain models murni untuk AI Omnichannel Social Media
  * Command Center (PSIC), mengikuti standar Clean Architecture (Tanpa import third-party).
- * Terintegrasi dengan 6-Tier Hierarchical AI Routing Engine dan 7 Bidang PUPR.
+ * Terintegrasi dengan 6-Tier Hierarchical AI Routing Engine dan 7 Bidang PUTR.
  */
 
 import type { BidangPUPR, TicketPriority, SmartLabelPUPR, AIPuriIntent } from './aiRouting';
@@ -222,7 +222,7 @@ export interface PSICCollaborationTicket {
 }
 
 /**
- * Indeks Reputasi Digital Dinas PUPR (AI Reputation Index)
+ * Indeks Reputasi Digital Dinas PUTR (AI Reputation Index)
  */
 export interface PSICReputationIndex {
   id: string;

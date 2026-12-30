@@ -20,7 +20,7 @@ Semua request memerlukan Content-Type `application/json`.
   "qr": null,
   "info": {
     "id": "6281234567890:1@s.whatsapp.net",
-    "name": "PUPR Garut Bot"
+    "name": "PUTR Garut Bot"
   }
 }
 ```

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * AI SMART ROUTING ENGINE (PURI) - DOMAIN MODELS
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  * 
  * Implementasi struktur Hierarchical AI Routing Engine:
@@ -9,7 +9,7 @@
  */
 
 /**
- * 7 Bidang Utama di Dinas PUPR Kabupaten Garut
+ * 7 Bidang Utama di Dinas PUTR Kabupaten Garut
  */
 export type BidangPUPR =
   | 'SEKRETARIAT'
@@ -42,7 +42,7 @@ export type AIPuriIntent =
 export type TicketPriority = 'RENDAH' | 'NORMAL' | 'TINGGI' | 'KRITIS';
 
 /**
- * Label Pintar (Smart Labels) Layanan PUPR Kabupaten Garut
+ * Label Pintar (Smart Labels) Layanan PUTR Kabupaten Garut
  */
 export type SmartLabelPUPR =
   | 'PBG'

@@ -43,7 +43,7 @@ const PRIORITY_STYLE: Record<string, string> = {
 
 export function BidangTicketQueue({
   complaints,
-  defaultStaffName = 'Tim Teknis Bidang PUPR',
+  defaultStaffName = 'Tim Teknis Bidang PUTR',
   isUpdating,
   onUpdateTicket,
   onForwardWa,

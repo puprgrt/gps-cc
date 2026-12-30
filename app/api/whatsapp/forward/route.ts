@@ -56,10 +56,10 @@ function formatForwardText(input: ForwardDispatchInput, contactName: string, tem
     '{{lokasi}}': input.lokasi || 'Kabupaten Garut',
     '{{kecamatan}}': input.kecamatan || 'Garut Kota',
     '{{kategori}}': input.layanan || 'Infrastruktur Publik',
-    '{{layanan}}': input.layanan || 'Layanan PUPR',
+    '{{layanan}}': input.layanan || 'Layanan PUTR',
     '{{deskripsi}}': input.deskripsi || input.judul || '-',
     '{{langkahPenanganan}}': input.langkahPenanganan || 'Segera lakukan koordinasi teknis dan peninjauan lapangan.',
-    '{{catatanDisposisi}}': input.catatanDisposisi || 'Diteruskan langsung dari Command Center Dinas PUPR Garut.'
+    '{{catatanDisposisi}}': input.catatanDisposisi || 'Diteruskan langsung dari Command Center Dinas PUTR Garut.'
   };
 
   let res = template;
@@ -193,14 +193,14 @@ export async function POST(req: NextRequest) {
       if (citizenTarget) {
         try {
           const citizenConfirmationText =
-            `🏛️ *DINAS PEKERJAAN UMUM & PENATAAN RUANG KAB. GARUT*\n` +
+            `🏛️ *DINAS PEKERJAAN UMUM & TATA RUANG KAB. GARUT*\n` +
             `────────────────────────\n` +
             `Halo Bapak/Ibu *${input.pelaporName || 'Warga Garut'}*,\n\n` +
             `Laporan/Permohonan Anda [${input.ticketNumber || 'Tiket Terdaftar'}] telah resmi *diteruskan (didisposisikan)* langsung ke tim teknis:\n\n` +
             `🏢 *Bidang Tujuan:* ${contact.namaBidang}\n` +
             `👤 *PIC / Koordinator:* ${contact.namaPejabat}\n` +
             `🚨 *Status:* Diteruskan ke WhatsApp Unit Reaksi Cepat / Pelayanan Bidang\n\n` +
-            `Tim kami akan menindaklanjuti laporan Anda sesuai SOP Pelayanan PUPR Garut. Terima kasih atas partisipasi aktif Anda. 🙏`;
+            `Tim kami akan menindaklanjuti laporan Anda sesuai SOP Pelayanan PUTR Garut. Terima kasih atas partisipasi aktif Anda. 🙏`;
 
           const notifyRes = await fetch(`${BAILEYS_URL}/api/send-message`, {
             method: 'POST',

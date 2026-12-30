@@ -147,7 +147,7 @@ export default function IntegrationsHub() {
   return (
     <CommandCenterShell
       title="Pusat Integrasi Data & Kanal Layanan Publik"
-      subtitle="Konektor PUPR-ID, WhatsApp Business Gateway PURI, Satu Data GIS Pemda Garut, interoperabilitas lintas OPD, dan notifikasi terpadu."
+      subtitle="Konektor PUTR-ID, WhatsApp Business Gateway PURI, Satu Data GIS Pemda Garut, interoperabilitas lintas OPD, dan notifikasi terpadu."
       dataSource={ccData.dataSource}
       lastUpdated={lastUpdated}
       refreshing={refreshing}
@@ -163,7 +163,7 @@ export default function IntegrationsHub() {
             <CcMetricCard
               label="Konektor Aktif"
               value={`${connectedCount} / ${connectors.length}`}
-              helper="PUPR-ID, WA Gateway, GIS Pemda, Lintas OPD"
+              helper="PUTR-ID, WA Gateway, GIS Pemda, Lintas OPD"
               tone="blue"
               icon={<Network size={18} />}
             />

@@ -1,5 +1,5 @@
 # 🤖 AI SMART ROUTING ENGINE (PURI)
-## Pelayanan Umum Responsif dan Informatif - Dinas PUPR Kabupaten Garut
+## Pelayanan Umum Responsif dan Informatif - Dinas PUTR Kabupaten Garut
 
 > **Spesifikasi Teknis & AI Engineering Rules Resmi**  
 > Dokumen ini mendefinisikan arsitektur **Hierarchical AI Routing Engine** untuk sistem GPS-CC (Garut Public Service - Command Center). Setiap pesan publik yang masuk diproses secara otomatis dengan tingkat akurasi tinggi melalui 6 tingkatan klasifikasi sebelum diteruskan ke operator.
@@ -15,7 +15,7 @@ Setiap pesan yang masuk dari berbagai kanal publik:
 - **Website Chat & Email**
 - **YouTube & Google Business Profile**
 
-**WAJIB** diproses secara otomatis oleh AI sebelum diterima oleh operator. AI bertindak sebagai **Front Office Digital** yang melakukan analisis, klasifikasi, penentuan SLA, penyusunan draf jawaban, dan distribusi tiket ke bidang yang berwenang di lingkungan Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut.
+**WAJIB** diproses secara otomatis oleh AI sebelum diterima oleh operator. AI bertindak sebagai **Front Office Digital** yang melakukan analisis, klasifikasi, penentuan SLA, penyusunan draf jawaban, dan distribusi tiket ke bidang yang berwenang di lingkungan Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut.
 
 ---
 
@@ -24,10 +24,10 @@ Setiap pesan yang masuk dari berbagai kanal publik:
 Sistem PURI menggunakan pemrosesan berjenjang dari kategori umum hingga penugasan individu:
 
 ```
-[Bidang PUPR] → [Layanan] → [Jenis Permohonan / Intent] → [Prioritas] → [Operator] → [SLA]
+[Bidang PUTR] → [Layanan] → [Jenis Permohonan / Intent] → [Prioritas] → [Operator] → [SLA]
 ```
 
-1. **Bidang PUPR**: Menentukan bidang penanggung jawab di lingkungan Dinas PUPR Kabupaten Garut.
+1. **Bidang PUTR**: Menentukan bidang penanggung jawab di lingkungan Dinas PUTR Kabupaten Garut.
 2. **Layanan**: Menentukan jenis layanan teknis atau administratif spesifik.
 3. **Jenis Permohonan (Intent)**: Menganalisis niat dan maksud komunikasi warga.
 4. **Prioritas**: Menilai tingkat kedaruratan dan dampak masalah.
@@ -51,7 +51,7 @@ Sistem PURI menggunakan pemrosesan berjenjang dari kategori umum hingga penugasa
                           │
                           ▼
                  Klasifikasi Bidang
-           (7 Bidang Dinas PUPR Kab. Garut)
+           (7 Bidang Dinas PUTR Kab. Garut)
                           │
                           ▼
                  Klasifikasi Layanan
@@ -92,7 +92,7 @@ Sistem PURI menggunakan pemrosesan berjenjang dari kategori umum hingga penugasa
 
 ---
 
-## 4. RUANG LINGKUP (SCOPE) & KATA KUNCI 7 BIDANG DINAS PUPR
+## 4. RUANG LINGKUP (SCOPE) & KATA KUNCI 7 BIDANG DINAS PUTR
 
 ### 4.1. Sekretariat
 - **AI Scope**: Informasi umum, jam pelayanan, lokasi kantor, kontak, surat masuk/keluar, pengaduan umum, website, PPID, informasi publik, permohonan data, administrasi, kepegawaian, keuangan, perencanaan, barang milik daerah.

@@ -1,5 +1,5 @@
 # SIPEKA (Sistem Penilaian Kerusakan Bangunan Gedung)
-## Bidang Bangunan Gedung — Dinas PUPR Kabupaten Garut
+## Bidang Bangunan Gedung — Dinas PUTR Kabupaten Garut
 ### Arsitektur SPBE & Standar Desain IDDS (Indonesian Digital Design System)
 
 ---
@@ -10,7 +10,7 @@ Aplikasi **SIPEKA** dirancang untuk mendigitalisasi, menstandardisasi, dan mempe
 
 Sistem ini mematuhi regulasi nasional dan daerah:
 1. **Peraturan Presiden No. 95 Tahun 2018** tentang Sistem Pemerintahan Berbasis Elektronik (SPBE).
-2. **Peraturan Menteri PUPR No. 24/PRT/M/2008** tentang Pedoman Pemeliharaan dan Perawatan Bangunan Gedung.
+2. **Peraturan Menteri PUTR No. 24/PRT/M/2008** tentang Pedoman Pemeliharaan dan Perawatan Bangunan Gedung.
 3. **Buku Panduan Identifikasi & Verifikasi Kerusakan Bangunan Sekolah & Madrasah KemenPUPR (2020)**.
 4. **Peraturan PermenPAN-RB No. 14 Tahun 2017** tentang Pedoman Survei Kepuasan Masyarakat (SKM).
 
@@ -26,13 +26,13 @@ sipeka/
 ├── types/
 │   └── index.ts                   # Domain types, Enums, Model Data, dan Metadata
 ├── constants/
-│   └── idds.ts                    # IDDS Design tokens (#F2A900 PUPR Gold, #0A2540 PUPR Navy) & 10 Tahap Workflow
+│   └── idds.ts                    # IDDS Design tokens (#F2A900 PUTR Gold, #0A2540 PUTR Navy) & 10 Tahap Workflow
 ├── engine/
 │   ├── calculator.ts              # Engine Kalkulasi 2-Tahap (Visual Safety Gate & Kuantitatif Volume/Bobot)
 │   ├── weightMatrices.ts          # Matriks Pembobotan Form Alt.A (1 Lt), Alt.B (2 Lt), Alt.C (3+ Lt)
-│   └── calculator.test.ts         # Unit Test 2-Tahap Engine PUPR
+│   └── calculator.test.ts         # Unit Test 2-Tahap Engine PUTR
 ├── storage/
-│   ├── googleDriveStorage.ts      # Delegated Google Drive Storage (0 MB Kuota PUPR, Metadata di PostgreSQL)
+│   ├── googleDriveStorage.ts      # Delegated Google Drive Storage (0 MB Kuota PUTR, Metadata di PostgreSQL)
 │   └── googleDriveStorage.test.ts # Unit Test Struktur Path & MD5 Checksum
 ├── workflow/
 │   ├── stateMachine.ts            # State Machine 10 Tahapan Alur Kerja & Penguncian Dokumen SKM
@@ -45,7 +45,7 @@ sipeka/
 
 ---
 
-## 🧮 3. Engine Kalkulasi Kerusakan 2-Tahap Standar PUPR
+## 🧮 3. Engine Kalkulasi Kerusakan 2-Tahap Standar PUTR
 
 ### Tahap 1: Visual Safety Gate (Pengamatan Visual & Keselamatan)
 Sistem melakukan audit keamanan struktural awal pada 7 komponen kritis:
@@ -60,10 +60,10 @@ Sistem melakukan audit keamanan struktural awal pada 7 komponen kritis:
 > **Aturan Kritis Keselamatan**: Jika salah satu komponen kritis terindikasi bahaya/patah/miring berlebih/runtuh, sistem otomatis menetapkan status **RUSAK BERAT** dengan `is_keselamatan_terancam = true` tanpa memandang hasil penjumlahan aritmatika komponen non-struktural.
 
 ### Tahap 2: Kuantitatif Volume & Bobot Komponen
-Perhitungan persentase kerusakan menggunakan rumus resultante PUPR:
+Perhitungan persentase kerusakan menggunakan rumus resultante PUTR:
 $$\text{Total Kerusakan (\%)} = \sum_{k=1}^n \left( \frac{\text{Volume Rusak}_k}{100} \times \text{Nilai Klasifikasi}_k \times \text{Bobot Komponen}_k \right)$$
 
-Tingkat Keparahan (7 Klasifikasi PUPR):
+Tingkat Keparahan (7 Klasifikasi PUTR):
 1. **Tidak Rusak** ($0.00$)
 2. **Rusak Sangat Ringan** ($0.20$)
 3. **Rusak Ringan** ($0.35$)
@@ -79,9 +79,9 @@ Ambang Batas Kategori:
 
 ---
 
-## ☁️ 4. Integrasi Google Drive Delegated Storage (0 MB Kuota PUPR)
+## ☁️ 4. Integrasi Google Drive Delegated Storage (0 MB Kuota PUTR)
 
-Untuk melindungi kuota penyimpanan internal Dinas PUPR Kabupaten Garut dari ratusan megabyte foto kerusakan beresolusi tinggi, SIPEKA menggunakan arsitektur **Delegated Storage**:
+Untuk melindungi kuota penyimpanan internal Dinas PUTR Kabupaten Garut dari ratusan megabyte foto kerusakan beresolusi tinggi, SIPEKA menggunakan arsitektur **Delegated Storage**:
 
 1. **OAuth 2.0 Authorization**: Pengelola BG / Sekolah memberikan izin delegasi penyimpanan berkas aplikasi via OAuth 2.0.
 2. **Automated Folder Tree**: Berkas otomatis terorganisir di Google Drive sekolah pemohon:
@@ -95,12 +95,12 @@ Untuk melindungi kuota penyimpanan internal Dinas PUPR Kabupaten Garut dari ratu
                    ├── bukti_foto_pondasi.jpg
                    └── surat_hasil_analisis_tte.pdf
    ```
-3. **PUPR Database Metadata**: PostgreSQL internal Dinas PUPR hanya menyimpan metadata:
+3. **PUTR Database Metadata**: PostgreSQL internal Dinas PUTR hanya menyimpan metadata:
    - `file_id` (Google Drive Unique File ID)
    - `view_link` (Direct sharing link untuk verifikasi pemeriksa)
    - `md5_checksum` (Audit integritas file anti-manipulasi)
    - `file_size`, `mime_type`, `folder_path`
-   - **Hasil: Kuota Dinas PUPR Garut tetap 0 MB terpakai!**
+   - **Hasil: Kuota Dinas PUTR Garut tetap 0 MB terpakai!**
 
 ---
 
@@ -125,8 +125,8 @@ Untuk melindungi kuota penyimpanan internal Dinas PUPR Kabupaten Garut dari ratu
 
 ## 🎨 6. Standar Antarmuka IDDS (Indonesian Digital Design System)
 
-- **PUPR Gold**: `#F2A900` (Warna identitas kedinasan primer, aksen tombol, sorotan aktif)
-- **PUPR Navy**: `#0A2540` (Header, sidebar, elemen status resmi)
+- **PUTR Gold**: `#F2A900` (Warna identitas kedinasan primer, aksen tombol, sorotan aktif)
+- **PUTR Navy**: `#0A2540` (Header, sidebar, elemen status resmi)
 - **WCAG 2.1 AA Compliant**: Kontras teks tinggi pada seluruh elemen input dan tombol.
 - **Mobile-First Responsive Stepper**: Wizard interaktif yang memandu pemohon maupun aparatur ASN dalam memantau posisi berkas secara real-time.
 

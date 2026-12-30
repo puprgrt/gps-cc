@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS wa_conversations (
   unread_count INT DEFAULT 0,
   status VARCHAR(30) DEFAULT 'pending', -- pending, active, bot_handling, resolved
   category VARCHAR(50) DEFAULT 'UMUM',
-  bidang VARCHAR(100) DEFAULT 'Sekretariat', -- 7 Bidang Resmi PUPR Garut
+  bidang VARCHAR(100) DEFAULT 'Sekretariat', -- 7 Bidang Resmi PUTR Garut
   prioritas VARCHAR(30) DEFAULT 'NORMAL', -- NORMAL, TINGGI, KRITIS
   layanan VARCHAR(150) DEFAULT 'Informasi Umum',
   smart_labels TEXT[] DEFAULT '{}',

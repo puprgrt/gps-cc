@@ -96,13 +96,13 @@ export function WhatsAppFrontLogin({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">WhatsApp Gateway PUPR Garut</h2>
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">WhatsApp Gateway PUTR Garut</h2>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[#2E7D32] text-xs font-mono border border-emerald-500/30 font-semibold">
                   Baileys MD v6.7
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-700 mt-1">
-                Pautkan akun WhatsApp resmi Dinas Pekerjaan Umum & Penataan Ruang Kabupaten Garut.
+                Pautkan akun WhatsApp resmi Dinas Pekerjaan Umum & Tata Ruang Kabupaten Garut.
               </p>
             </div>
           </div>
@@ -212,7 +212,7 @@ export function WhatsAppFrontLogin({
                     <span>Langkah Mudah Menghubungkan WhatsApp</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    Gunakan aplikasi WhatsApp di smartphone resmi PUPR Garut untuk memindai kode QR di sebelah kiri.
+                    Gunakan aplikasi WhatsApp di smartphone resmi PUTR Garut untuk memindai kode QR di sebelah kiri.
                   </p>
                 </div>
 
@@ -220,7 +220,7 @@ export function WhatsAppFrontLogin({
                   <li className="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                     <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">1</span>
                     <div>
-                      <strong className="text-slate-900 font-semibold">Buka WhatsApp</strong> di HP dinas PUPR Garut.
+                      <strong className="text-slate-900 font-semibold">Buka WhatsApp</strong> di HP dinas PUTR Garut.
                     </div>
                   </li>
                   <li className="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -372,7 +372,7 @@ export function WhatsAppFrontLogin({
                   <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                     <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-[#2E7D32] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border border-emerald-500/30">1</span>
                     <div>
-                      <strong className="text-slate-900 font-semibold">Buka WhatsApp</strong> di HP dinas PUPR Garut.
+                      <strong className="text-slate-900 font-semibold">Buka WhatsApp</strong> di HP dinas PUTR Garut.
                     </div>
                   </li>
                   <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -398,7 +398,7 @@ export function WhatsAppFrontLogin({
                 <div className="pt-1">
                   <p className="text-[11px] text-slate-500 text-center mt-2 flex items-center justify-center gap-1">
                     <Info className="w-3.5 h-3.5 text-[#0F4C81]" />
-                    Memasukkan kode ini akan menautkan sesi Baileys PUPR Garut secara otomatis.
+                    Memasukkan kode ini akan menautkan sesi Baileys PUTR Garut secara otomatis.
                   </p>
                 </div>
               </div>

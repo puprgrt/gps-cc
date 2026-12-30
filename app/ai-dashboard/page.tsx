@@ -348,7 +348,7 @@ export default function AIOrchestratorDashboard() {
               PURI Multi-Modal AI Orchestrator
             </h1>
             <p className="text-sm md:text-base text-slate-700 leading-relaxed">
-              Sistem Kendali Kecerdasan Buatan Pelayanan Umum & Informasi PUPR Kabupaten Garut.
+              Sistem Kendali Kecerdasan Buatan Pelayanan Umum & Informasi PUTR Kabupaten Garut.
               Menggabungkan <strong>Google Gemini, NVIDIA NIM AI Cloud, Kimi, dan Open-Weight Lokal (Qwen/Llama)</strong> melalui
               <em> Hierarchical AI Routing Engine 6-Tier</em> dan <em>0-Token Cache</em> untuk pelayanan 24/7 tanpa batas.
             </p>
@@ -604,7 +604,7 @@ export default function AIOrchestratorDashboard() {
                 <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-xs text-[#0F4C81] flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#0F4C81] shrink-0" />
                   <span>
-                    Strategi <strong>No-Exploit</strong> mematuhi batas kuota masing-masing penyedia sekaligus menjaga layanan Dinas PUPR tetap aktif 24/7.
+                    Strategi <strong>No-Exploit</strong> mematuhi batas kuota masing-masing penyedia sekaligus menjaga layanan Dinas PUTR tetap aktif 24/7.
                   </span>
                 </div>
               </CardContent>
@@ -690,7 +690,7 @@ export default function AIOrchestratorDashboard() {
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                        <span className="text-[10px] uppercase text-slate-500">1. Bidang PUPR</span>
+                        <span className="text-[10px] uppercase text-slate-500">1. Bidang PUTR</span>
                         <p className="text-xs font-bold text-[#0F4C81]">
                           {simResult.routingDecision?.primaryBidang || 'SEKRETARIAT'}
                         </p>
@@ -737,7 +737,7 @@ export default function AIOrchestratorDashboard() {
                         <span>PURI)</span>
                       </span>
                       <span className="text-xs text-slate-500">
-                        {simResult.routingDecision?.draftResponse?.knowledgeBaseSource || 'Knowledge Base PUPR Garut'}
+                        {simResult.routingDecision?.draftResponse?.knowledgeBaseSource || 'Knowledge Base PUTR Garut'}
                       </span>
                     </div>
                     <div className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed font-sans">
@@ -810,7 +810,7 @@ export default function AIOrchestratorDashboard() {
                     </label>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Spesialis membaca PDF besar, Vision RAG, dan konteks dokumen PUPR.
+                    Spesialis membaca PDF besar, Vision RAG, dan konteks dokumen PUTR.
                   </p>
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-700">Model Gemini (Active):</label>
@@ -910,7 +910,7 @@ export default function AIOrchestratorDashboard() {
                     </label>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Spesialis penalaran panjang, kapasitas token besar, dan analisis teknis PUPR.
+                    Spesialis penalaran panjang, kapasitas token besar, dan analisis teknis PUTR.
                   </p>
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-700">Model Kimi (Active):</label>

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * SELF-HEALING BUILD VALIDATOR FOR RAILWAY & CLOUD DEPLOYMENTS
- * PUPR Garut - PURI Multi-Modal AI Orchestrator 2026
+ * PUTR Garut - PURI Multi-Modal AI Orchestrator 2026
  * ============================================================================
  *
  * Ensures that `.next/BUILD_ID` exists before `next start` runs.

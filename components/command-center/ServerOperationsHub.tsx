@@ -730,7 +730,7 @@ export default function ServerOperationsHub() {
           <div className="grid gap-4 lg:grid-cols-2">
             <div>
               <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[var(--cc-text-muted)]">
-                Kesiapan Bidang Teknis PUPR
+                Kesiapan Bidang Teknis PUTR
               </p>
               <div className="space-y-2">
                 {bidangReadiness.map((b) => (

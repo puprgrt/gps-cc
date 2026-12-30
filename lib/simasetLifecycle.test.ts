@@ -19,13 +19,13 @@ function makeAsset(overrides: Partial<SimasetAssetRecord> = {}): SimasetAssetRec
   return {
     id: 'asset-perm-1',
     permanent_id: 'PERM-GRT-BM-001',
-    asset_code: 'PUPR-GRT-BM-261212-1001',
+    asset_code: 'PUTR-GRT-BM-261212-1001',
     name: 'Ruas Jalan Garut - Cikajang',
     asset_group: 'BINA_MARGA',
     subgroup: 'Jaringan Jalan',
     asset_type: 'BM_JALAN_KABUPATEN',
     owner_name: 'Pemkab Garut',
-    manager_name: 'Dinas PUPR',
+    manager_name: 'Dinas PUTR',
     bidang: 'BINA_MARGA',
     operational_status: 'OPERATIONAL',
     latitude: -7.25,
@@ -61,7 +61,7 @@ function makeAsset(overrides: Partial<SimasetAssetRecord> = {}): SimasetAssetRec
       },
     ],
     technical_attributes: {},
-    qr_token: 'QR-PUPR-GRT-BM-261212-1001',
+    qr_token: 'QR-PUTR-GRT-BM-261212-1001',
     district: 'Bayongbong',
     is_uninspected: false,
     last_inspected_at: '2026-09-01T08:00:00.000Z',
@@ -172,5 +172,5 @@ test('pairs before and after work photos cleanly and builds permanent dossier', 
   });
   assert.equal(dossier.permanentId, 'PERM-GRT-BM-001');
   assert.equal(dossier.totalBudgetCommitted, 125_000_000);
-  assert.equal(dossier.qrPath, '/aset/PUPR-GRT-BM-261212-1001');
+  assert.equal(dossier.qrPath, '/aset/PUTR-GRT-BM-261212-1001');
 });

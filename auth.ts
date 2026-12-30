@@ -308,7 +308,7 @@ async function authenticateWithSupabase(
     bidangContact?.namaBidang ||
     uptContact?.namaPejabat ||
     uptContact?.namaUpt ||
-    (mappedRole === "super_admin" ? "Super Admin PUPR Garut" : authUser.email || "User PUPR");
+    (mappedRole === "super_admin" ? "Super Admin PUTR Garut" : authUser.email || "User PUTR");
 
   return {
     id: authUser.id,
@@ -330,7 +330,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       issuer: resolveSafeUrl(process.env.AUTH_KEYCLOAK_ISSUER, "https://placeholder-keycloak.local"),
     }),
     CredentialsProvider({
-      name: "Akun PUPR",
+      name: "Akun PUTR",
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
@@ -350,18 +350,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         ) {
           return {
             id: "usr-admin-01",
-            name: "Super Admin PUPR Garut",
+            name: "Super Admin PUTR Garut",
             email: "admin@garutkab.go.id",
             role: "super_admin" as UserRole,
             bidang: "SEKRETARIAT",
-            jabatan: "Kepala Bidang TIK PUPR",
+            jabatan: "Kepala Bidang TIK PUTR",
           };
         }
 
         if (email === "operator@pupr.garutkab.go.id" && password === "Operator2026!") {
           return {
             id: "usr-operator-01",
-            name: "Operator TIK PUPR Garut",
+            name: "Operator TIK PUTR Garut",
             email: "operator@pupr.garutkab.go.id",
             role: "operator" as UserRole,
             bidang: "BINA_MARGA",
@@ -372,22 +372,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (email === "kadis.pupr@gps.cc" && password === "Kadis2026!") {
           return {
             id: "usr-kadis-01",
-            name: "Kepala Dinas PUPR Garut",
+            name: "Kepala Dinas PUTR Garut",
             email: "kadis.pupr@gps.cc",
             role: "kepala_dinas" as UserRole,
             bidang: "SEKRETARIAT",
-            jabatan: "Kepala Dinas PUPR",
+            jabatan: "Kepala Dinas PUTR",
           };
         }
 
         if (email === "sekdis.pupr@gps.cc" && password === "Sekdis2026!") {
           return {
             id: "usr-sekdis-01",
-            name: "Sekretaris Dinas PUPR Garut",
+            name: "Sekretaris Dinas PUTR Garut",
             email: "sekdis.pupr@gps.cc",
             role: "sekretaris_dinas" as UserRole,
             bidang: "SEKRETARIAT",
-            jabatan: "Sekretaris Dinas PUPR",
+            jabatan: "Sekretaris Dinas PUTR",
           };
         }
 

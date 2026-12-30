@@ -147,7 +147,7 @@ export async function PATCH(req: NextRequest) {
             (typeof body.jawabanPetugas === 'string' && body.jawabanPetugas.trim()) ||
             (typeof body.catatanPetugas === 'string' && body.catatanPetugas.trim()) ||
             item.tindakLanjut?.jawabanPetugas ||
-            'Pengaduan wilayah kecamatan telah ditindaklanjuti oleh Tim UPT PUPR.',
+            'Pengaduan wilayah kecamatan telah ditindaklanjuti oleh Tim UPT PUTR.',
           namaPetugas: actorName,
           waktuSelesai: new Date().toISOString(),
           buktiLampiran: mergedAttachments,
@@ -176,7 +176,7 @@ export async function PATCH(req: NextRequest) {
           `Tiket laporan *${item.nomorTiket}* (${item.lokasi}) kini berstatus:\n` +
           `*${statusLabelMap[item.status] || item.status}*\n` +
           `${item.tindakLanjut?.jawabanPetugas ? `\n📝 *Jawaban Petugas:* ${item.tindakLanjut.jawabanPetugas}\n` : ''}` +
-          `\nDitangani oleh: *${UPT_META_MAP[userUptId]?.namaUpt || 'UPT PUPR Garut'}* (${actorName}) 🙏`;
+          `\nDitangani oleh: *${UPT_META_MAP[userUptId]?.namaUpt || 'UPT PUTR Garut'}* (${actorName}) 🙏`;
 
         const firstImage = incomingAttachments.find(
           (att) => att.type === 'image' && (att.base64 || att.url)

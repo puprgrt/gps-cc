@@ -236,7 +236,7 @@ export function WhatsAppIntegrationsHub() {
                 </Badge>
               </h1>
               <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                Sambungkan obrolan WhatsApp Center PUPR Garut ke Chatwoot Omnichannel, n8n/Zapier Webhooks, Sistem SIMBG, Telegram TRC, dan Custom AI Pipeline.
+                Sambungkan obrolan WhatsApp Center PUTR Garut ke Chatwoot Omnichannel, n8n/Zapier Webhooks, Sistem SIMBG, Telegram TRC, dan Custom AI Pipeline.
               </p>
             </div>
           </div>
@@ -416,7 +416,7 @@ export function WhatsAppIntegrationsHub() {
                   🏛️
                 </div>
                 <Badge className="bg-emerald-500/20 text-[#2E7D32] border-emerald-500/40">
-                  7 Bidang PUPR Siap
+                  7 Bidang PUTR Siap
                 </Badge>
               </div>
               <h3 className="text-base font-bold text-slate-900">Nomor WA 7 Bidang & Disposisi</h3>
@@ -517,7 +517,7 @@ export function WhatsAppIntegrationsHub() {
               </div>
               <h3 className="text-base font-bold text-slate-900">Telegram TRC Emergency Bridge</h3>
               <p className="text-xs text-slate-700 leading-relaxed">
-                Meneruskan laporan aduan berkategori KRITIS (longsor, jembatan putus, banjir) langsung ke grup Telegram Tim Reaksi Cepat PUPR.
+                Meneruskan laporan aduan berkategori KRITIS (longsor, jembatan putus, banjir) langsung ke grup Telegram Tim Reaksi Cepat PUTR.
               </p>
             </div>
             <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
@@ -587,7 +587,7 @@ export function WhatsAppIntegrationsHub() {
                 <span>💬</span> Konfigurasi Chatwoot Omnichannel Inbox
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Hubungkan nomor WhatsApp Baileys PUPR Garut ke Chatwoot agar operator dapat membalas pesan warga melalui antarmuka web helpdesk Chatwoot.
+                Hubungkan nomor WhatsApp Baileys PUTR Garut ke Chatwoot agar operator dapat membalas pesan warga melalui antarmuka web helpdesk Chatwoot.
               </p>
             </div>
             <label className="flex items-center gap-2.5 cursor-pointer bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200">
@@ -829,7 +829,7 @@ export function WhatsAppIntegrationsHub() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700">Secret Token (Header X-PUPR-Signature HMAC)</label>
+                    <label className="text-xs font-semibold text-slate-700">Secret Token (Header X-PUTR-Signature HMAC)</label>
                     <Input
                       value={wh.secretToken || ''}
                       onChange={(e) => {
@@ -1083,7 +1083,7 @@ export function WhatsAppIntegrationsHub() {
                 <span>✈️</span> Telegram TRC Emergency Alert Bridge
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Kirim notifikasi otomatis ke Grup Telegram Tim Reaksi Cepat (TRC) PUPR Garut saat warga melaporkan keadaan darurat kritis di WhatsApp.
+                Kirim notifikasi otomatis ke Grup Telegram Tim Reaksi Cepat (TRC) PUTR Garut saat warga melaporkan keadaan darurat kritis di WhatsApp.
               </p>
             </div>
             <label className="flex items-center gap-2.5 cursor-pointer bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200">
@@ -1136,7 +1136,7 @@ export function WhatsAppIntegrationsHub() {
                   ...settings,
                   telegramBridge: { ...settings.telegramBridge, channelName: e.target.value }
                 })}
-                placeholder="Grup TRC Tim Tanggap Bencana PUPR Garut"
+                placeholder="Grup TRC Tim Tanggap Bencana PUTR Garut"
                 className="bg-slate-50 border-slate-200 text-xs"
               />
             </div>
@@ -1165,7 +1165,7 @@ export function WhatsAppIntegrationsHub() {
           <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-slate-200">
             <div>
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <span>🏛️</span> Integrasi SIMBG & Portal Perizinan PUPR Garut
+                <span>🏛️</span> Integrasi SIMBG & Portal Perizinan PUTR Garut
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 Kirim pemberitahuan otomatis ke WhatsApp pemohon setiap kali terdapat pembaruan status pendaftaran PBG atau SLF pada SIMBG.
@@ -1502,7 +1502,7 @@ export function WhatsAppIntegrationsHub() {
   -H "Authorization: Bearer pupr_live_simbg_YOUR_API_KEY" \\
   -d '{
     "phone": "6281234567890",
-    "message": "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut."
+    "message": "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUTR Garut."
   }'`}
 
                 {codeLang === 'nodejs' && `const response = await fetch('https://domain-pupr-garut.com/api/whatsapp/messages', {
@@ -1513,7 +1513,7 @@ export function WhatsAppIntegrationsHub() {
   },
   body: JSON.stringify({
     phone: '6281234567890',
-    message: 'Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut.'
+    message: 'Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUTR Garut.'
   })
 });
 const data = await response.json();
@@ -1528,7 +1528,7 @@ headers = {
 }
 payload = {
     "phone": "6281234567890",
-    "message": "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut."
+    "message": "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUTR Garut."
 }
 
 res = requests.post(url, json=payload, headers=headers)
@@ -1546,7 +1546,7 @@ curl_setopt_array($curl, [
   ],
   CURLOPT_POSTFIELDS => json_encode([
     "phone" => "6281234567890",
-    "message" => "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUPR Garut."
+    "message" => "Halo Bpk/Ibu, Permohonan PBG Anda nomor REG-2026-001 telah DIVERIFIKASI oleh Dinas PUTR Garut."
   ])
 ]);
 $response = curl_exec($curl);

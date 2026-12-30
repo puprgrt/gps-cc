@@ -249,7 +249,7 @@ export default function InfrastructureCenter() {
 
   return (
     <CommandCenterShell
-      title="SIMASET PUPR Garut · Pusat Infrastruktur & WebGIS"
+      title="SIMASET PUTR Garut · Pusat Infrastruktur & WebGIS"
       subtitle="Inventaris aset spasial (SDA, Bina Marga, AMPL, Gedung Negara), inspeksi kondisi tervalidasi, integrasi WhatsApp AI, dan manajemen pemeliharaan."
       dataSource={data.dataSource}
       lastUpdated={lastUpdated}

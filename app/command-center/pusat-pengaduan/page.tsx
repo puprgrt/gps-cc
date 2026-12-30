@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import ComplaintCoordinationHub from '@/components/command-center/ComplaintCoordinationHub';
 
 export const metadata = {
-  title: 'Pusat Pengaduan & Koordinasi | PUPR Command Center',
+  title: 'Pusat Pengaduan & Koordinasi | PUTR Command Center',
 };
 
 export default function PusatPengaduanPage() {

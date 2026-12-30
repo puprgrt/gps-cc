@@ -88,7 +88,7 @@ export function Topbar() {
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2 min-w-0">
               <h1 className="text-sm md:text-base font-bold text-slate-900 tracking-tight truncate">
-                Command Center PUPR Garut
+                Command Center PUTR Garut
               </h1>
               <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D32]" />
@@ -96,7 +96,7 @@ export function Topbar() {
               </span>
             </div>
             <p className="text-[11px] text-slate-500 hidden sm:block truncate">
-              Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Garut
+              Dinas Pekerjaan Umum dan Tata Ruang Kabupaten Garut
             </p>
           </div>
         </div>
@@ -183,7 +183,7 @@ export function Topbar() {
             </div>
             <div className="hidden md:flex flex-col leading-tight">
               <span className="text-xs font-semibold text-slate-900 truncate max-w-[130px]">
-                {user?.name || 'Admin PUPR'}
+                {user?.name || 'Admin PUTR'}
               </span>
               <span className="text-[10px] text-slate-500">{roleLabel}</span>
             </div>

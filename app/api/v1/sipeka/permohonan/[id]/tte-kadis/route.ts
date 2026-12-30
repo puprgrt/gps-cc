@@ -12,7 +12,7 @@ export async function POST(
 
     if (!signerNip) {
       return NextResponse.json(
-        { success: false, error: 'NIP Kepala Dinas PUPR penandatangan wajib disertakan.' },
+        { success: false, error: 'NIP Kepala Dinas PUTR penandatangan wajib disertakan.' },
         { status: 400 }
       );
     }
@@ -25,11 +25,11 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      message: 'Surat Hasil Analisis berhasil di-generate dan di-TTE oleh Kepala Dinas PUPR Garut. Akses unduh terkunci menunggu pengisian SKM.',
+      message: 'Surat Hasil Analisis berhasil di-generate dan di-TTE oleh Kepala Dinas PUTR Garut. Akses unduh terkunci menunggu pengisian SKM.',
       data: result,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Gagal mengeksekusi TTE Kadis PUPR.';
+    const message = err instanceof Error ? err.message : 'Gagal mengeksekusi TTE Kadis PUTR.';
     return NextResponse.json({ success: false, error: message }, { status: 400 });
   }
 }

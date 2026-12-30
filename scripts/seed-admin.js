@@ -27,7 +27,7 @@ const auth = admin.auth();
 async function seedAdmin() {
   const email = process.argv[2] || 'admin@garutkab.go.id';
   const password = process.argv[3] || 'PUPRAdmin2024!';
-  const displayName = 'Super Admin PUPR';
+  const displayName = 'Super Admin PUTR';
 
   try {
     console.log(`⏳ Membuat akun super_admin untuk: ${email}`);

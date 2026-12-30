@@ -1,6 +1,6 @@
 # 🌐 PURI Social Intelligence Center (PSIC)
 ## AI Omnichannel Social Media Command Center
-**Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut**
+**Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut**
 
 > **Dokumen Blueprint Arsitektur & Konsep Strategis Enterprise**  
 > Dokumen ini merupakan landasan arsitektur resmi untuk pengembangan **PURI Social Intelligence Center (PSIC)** yang terintegrasi dengan ekosistem **GPS-CC (Garut Public Service - Command Center)** dan **Hierarchical AI Routing Engine (PURI 6-Tier)**.
@@ -9,11 +9,11 @@
 
 ## 1. VISI & STRATEGI
 
-Membangun **Pusat Monitoring, Analitik, Pelayanan, Pengaduan, Reputasi Digital, dan Social Intelligence** Pemerintah Kabupaten Garut di bidang infrastruktur PUPR yang mampu:
+Membangun **Pusat Monitoring, Analitik, Pelayanan, Pengaduan, Reputasi Digital, dan Social Intelligence** Pemerintah Kabupaten Garut di bidang infrastruktur PUTR yang mampu:
 - 📡 **Memantau seluruh media sosial & kanal komunikasi publik** secara real-time (*Omnichannel Listening*).
 - 🧠 **Mengidentifikasi isu pelayanan publik & infrastruktur** (Jalan, Jembatan, Drainase, Irigasi, PBG, dll.) dengan AI.
-- 🤖 **Menjawab pertanyaan masyarakat secara otomatis** berbasis Knowledge Base resmi dan SOP Dinas PUPR.
-- 🔀 **Mendistribusikan pengaduan secara akurat** ke 7 Bidang Resmi di lingkungan Dinas PUPR Kabupaten Garut menggunakan **6-Tier Hierarchical AI Routing Engine**.
+- 🤖 **Menjawab pertanyaan masyarakat secara otomatis** berbasis Knowledge Base resmi dan SOP Dinas PUTR.
+- 🔀 **Mendistribusikan pengaduan secara akurat** ke 7 Bidang Resmi di lingkungan Dinas PUTR Kabupaten Garut menggunakan **6-Tier Hierarchical AI Routing Engine**.
 - 📊 **Mengukur sentimen publik & emosi warga** untuk memitigasi krisis informasi secara dini.
 - 🏛️ **Menyediakan Executive Smart Command Center** bagi Kepala Dinas dan jajaran pimpinan untuk pengambilan keputusan berbasis data (*Data-Driven Policy*).
 
@@ -95,7 +95,7 @@ Menyajikan matriks kendali operasional secara real-time:
 ## 4. KECERDASAN BUATAN (AI INTELLIGENCE SUITE)
 
 ### 4.1 AI Social Listener & Smart Search
-- **Daftar Kata Kunci (Keywords)**: `PUPR Garut`, `Dinas PU`, `Jalan Rusak`, `Jembatan`, `PBG`, `SLF`, `KRK`, `PKKPR`, `Drainase`, `Irigasi`, `Siteplan`, `Trotoar`, `Banjir`, `Longsor`, `Air Bersih`, `Sanitasi`, `RUMIJA`.
+- **Daftar Kata Kunci (Keywords)**: `PUTR Garut`, `Dinas PU`, `Jalan Rusak`, `Jembatan`, `PBG`, `SLF`, `KRK`, `PKKPR`, `Drainase`, `Irigasi`, `Siteplan`, `Trotoar`, `Banjir`, `Longsor`, `Air Bersih`, `Sanitasi`, `RUMIJA`.
 - **Ejaan & Istilah Lokal**: Mengenali bahasa Sunda (`jalan ruksak`, `cai saat`, `sasak parat`, `caah`), singkatan, dan typo.
 - **Smart Search Expansion**: Saat warga menulis `"Jalan rusak"`, AI secara otomatis memperluas kueri ke: `jalan berlubang`, `jalan ambles`, `jalan hancur`, `jalan rusak berat`, `jalan kabupaten`, `jalan retak`.
 
@@ -115,7 +115,7 @@ Menyajikan matriks kendali operasional secara real-time:
   ```
 
 ### 4.4 AI 6-Tier Hierarchical Routing (Standar PURI)
-Setiap percakapan diklasifikasikan ke dalam **7 Bidang Resmi Dinas PUPR Kab. Garut**:
+Setiap percakapan diklasifikasikan ke dalam **7 Bidang Resmi Dinas PUTR Kab. Garut**:
 1. `SEKRETARIAT` (Informasi umum, kepegawaian, surat)
 2. `PENATAAN_RUANG` (KRK, PKKPR, Siteplan, RUMIJA)
 3. `BANGUNAN_GEDUNG` (PBG, SLF, Gedung Pemerintah)
@@ -181,13 +181,13 @@ Operator klik "Buat Meeting" ──► PURI Meet Session ──► Link otomatis
 ## 6. INOVASI TINGKAT LANJUT (NEXT-GEN CAPABILITIES)
 
 ### 6.1 AI Reputation Index
-Mengukur Indeks Reputasi Digital Dinas PUPR Kabupaten Garut dari skala **0 - 100**, dihitung dari kombinasi:
+Mengukur Indeks Reputasi Digital Dinas PUTR Kabupaten Garut dari skala **0 - 100**, dihitung dari kombinasi:
 $$\text{Reputation Index} = w_1(\text{Sentimen Positif}) + w_2(\text{SLA Compliance}) + w_3(\text{Resolution Rate}) - w_4(\text{Crisis Severity})$$
 
 ### 6.2 AI Trend Forecast
 Memanfaatkan analisis deret waktu (*time-series forecasting*) untuk memprediksi puncak laporan musim hujan (banjir/drainase) atau kerusak-an jalan pasca-arus mudik, memungkinkan intervensi komunikasi proaktif dari Humas Dinas.
 
-### 6.3 AI Content Assistant (Humas PUPR)
+### 6.3 AI Content Assistant (Humas PUTR)
 Membantu tim Humas menghasilkan infografis, rilis pers, draf klarifikasi, dan konten edukasi Instagram/Facebook yang disesuaikan dengan topik yang sedang ramai dibicarakan (*trending topics*).
 
 ### 6.4 AI Executive Briefing (Daily & Weekly Brief)
@@ -210,7 +210,7 @@ Satu permasalahan publik sering melibatkan lebih dari satu bidang (misalnya: *lo
 [FASE 1: CORE READY] (Eksisting di GPS-CC)
  ├── WhatsApp Standalone Engine (Baileys) di server/
  ├── 6-Tier Hierarchical AI Routing (domain/aiRouting.ts)
- ├── 7 Bidang PUPR & SLA Monitoring
+ ├── 7 Bidang PUTR & SLA Monitoring
  └── PURI Meet Video Collaboration (app/puri-meet/)
 
 [FASE 2: SOCIAL GATEWAY & OMNICHANNEL INBOX] (Q3 2026)

@@ -197,7 +197,7 @@ export function SKMModal({ isOpen, onClose, permohonanId, pengelolaId, onSuccess
           {/* Saran dan Masukan */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700">
-              Saran, Kritik, atau Masukan untuk Pelayanan Dinas PUPR Garut:
+              Saran, Kritik, atau Masukan untuk Pelayanan Dinas PUTR Garut:
             </label>
             <textarea
               rows={3}

@@ -1,12 +1,12 @@
 /**
  * IDDS (Indonesian Digital Design System) & Theme Tokens for SIPEKA
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  */
 
 import { StatusPermohonan, UserRoleSipeka } from '../types';
 
 export const IDDS_COLORS = {
-  // Brand Resmi Dinas PUPR
+  // Brand Resmi Dinas PUTR
   puprGold: '#F2A900',          // Aksen utama, tombol primer, sorotan aktif
   puprNavy: '#0A2540',          // Header, sidebar, elemen kedinasan resmi
   puprBlueDark: '#071A2E',      // Background deep contrast
@@ -79,7 +79,7 @@ export const WORKFLOW_10_STAGES: WorkflowStageMeta[] = [
     label: 'Verifikasi & Gate Survey',
     shortDesc: 'Tim Teknis menilai kelengkapan bukti dan menentukan jadwal survey lapangan jika diperlukan',
     actor: 'TIM_TEKNIS',
-    actorLabel: 'Tim Teknis PUPR',
+    actorLabel: 'Tim Teknis PUTR',
     iconName: 'ClipboardCheck'
   },
   {
@@ -88,7 +88,7 @@ export const WORKFLOW_10_STAGES: WorkflowStageMeta[] = [
     label: 'Survey & Analisis 2-Tahap',
     shortDesc: 'Pemeriksaan visual safety gate dan kalkulasi kuantitatif Form Alt.A/B/C',
     actor: 'TIM_TEKNIS',
-    actorLabel: 'Tim Teknis PUPR',
+    actorLabel: 'Tim Teknis PUTR',
     iconName: 'Calculator'
   },
   {
@@ -113,9 +113,9 @@ export const WORKFLOW_10_STAGES: WorkflowStageMeta[] = [
     stageNumber: 8,
     status: 'APPROVAL_KADIS',
     label: 'Auto-Generate & TTE Kadis',
-    shortDesc: 'Penerbitan Surat Hasil Analisis resmi ber-KOP Dinas & TTE Kepala Dinas PUPR',
+    shortDesc: 'Penerbitan Surat Hasil Analisis resmi ber-KOP Dinas & TTE Kepala Dinas PUTR',
     actor: 'KADIS_PUPR',
-    actorLabel: 'Kepala Dinas PUPR Garut',
+    actorLabel: 'Kepala Dinas PUTR Garut',
     iconName: 'CheckCircle2'
   },
   {

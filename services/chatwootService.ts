@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * PURI SOCIAL INTELLIGENCE CENTER (PSIC) - CHATWOOT INTEGRATION SERVICE
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Service untuk mengelola integrasi bi-direksional dengan Chatwoot Omnichannel:
@@ -151,7 +151,7 @@ export class ChatwootService {
         confidenceScore: 96.0,
         slaHours: isApresiasi ? 24 : 6,
         suggestedReply: isApresiasi
-          ? `Hatur nuhun atas apresiasi dan dukungannya kepada Dinas PUPR Kabupaten Garut! Kami berkomitmen terus meningkatkan infrastruktur Kabupaten Garut. 😊`
+          ? `Hatur nuhun atas apresiasi dan dukungannya kepada Dinas PUTR Kabupaten Garut! Kami berkomitmen terus meningkatkan infrastruktur Kabupaten Garut. 😊`
           : `Terima kasih atas laporannya. Pengaduan jalan/jembatan rusak ini telah diteruskan ke **Bidang Bina Marga** (Tiket Prioritas Tinggi). Tim teknis akan segera melakukan peninjauan lapangan.`,
       };
     }
@@ -173,7 +173,7 @@ export class ChatwootService {
         emotion: 'SENANG',
         confidenceScore: 97.2,
         slaHours: 12,
-        suggestedReply: `Halo, untuk pelayanan persetujuan bangunan gedung (PBG) dan Sertifikat Laik Fungsi (SLF) di Kabupaten Garut, Anda dapat mendaftar via portal SIMBG Kementerian PUPR atau konsultasi di Mall Pelayanan Publik (MPP) Garut.`,
+        suggestedReply: `Halo, untuk pelayanan persetujuan bangunan gedung (PBG) dan Sertifikat Laik Fungsi (SLF) di Kabupaten Garut, Anda dapat mendaftar via portal SIMBG Kementerian PUTR atau konsultasi di Mall Pelayanan Publik (MPP) Garut.`,
       };
     }
 
@@ -194,7 +194,7 @@ export class ChatwootService {
         emotion: 'MENDESAK',
         confidenceScore: 94.8,
         slaHours: 8,
-        suggestedReply: `Terima kasih atas laporan mengenai drainase/irigasi. Laporan Anda telah diteruskan ke **Bidang Sumber Daya Air (SDA)** Dinas PUPR Kabupaten Garut untuk pengecekan.`,
+        suggestedReply: `Terima kasih atas laporan mengenai drainase/irigasi. Laporan Anda telah diteruskan ke **Bidang Sumber Daya Air (SDA)** Dinas PUTR Kabupaten Garut untuk pengecekan.`,
       };
     }
 
@@ -215,7 +215,7 @@ export class ChatwootService {
         emotion: 'NETRAL',
         confidenceScore: 93.5,
         slaHours: 24,
-        suggestedReply: `Halo, informasi Keterangan Rencana Kabupaten (KRK) dan Tata Ruang Kabupaten Garut dapat dikonsultasikan langsung dengan **Bidang Penataan Ruang** Dinas PUPR Garut.`,
+        suggestedReply: `Halo, informasi Keterangan Rencana Kabupaten (KRK) dan Tata Ruang Kabupaten Garut dapat dikonsultasikan langsung dengan **Bidang Penataan Ruang** Dinas PUTR Garut.`,
       };
     }
 
@@ -237,7 +237,7 @@ export class ChatwootService {
         emotion: 'MENDESAK',
         confidenceScore: 93.0,
         slaHours: 12,
-        suggestedReply: `Terima kasih atas laporannya. Pengaduan terkait air minum/sanitasi telah diteruskan ke **Bidang AMPL** Dinas PUPR Kabupaten Garut untuk ditindaklanjuti.`,
+        suggestedReply: `Terima kasih atas laporannya. Pengaduan terkait air minum/sanitasi telah diteruskan ke **Bidang AMPL** Dinas PUTR Kabupaten Garut untuk ditindaklanjuti.`,
       };
     }
 
@@ -260,7 +260,7 @@ export class ChatwootService {
         emotion: 'NETRAL',
         confidenceScore: 92.5,
         slaHours: 24,
-        suggestedReply: `Halo, untuk informasi terkait sertifikasi Badan Usaha Jasa Konstruksi (BUJK), SKA, SKT, atau SBU, silakan hubungi **Bidang Jasa Konstruksi** Dinas PUPR Kabupaten Garut.`,
+        suggestedReply: `Halo, untuk informasi terkait sertifikasi Badan Usaha Jasa Konstruksi (BUJK), SKA, SKT, atau SBU, silakan hubungi **Bidang Jasa Konstruksi** Dinas PUTR Kabupaten Garut.`,
       };
     }
 
@@ -274,7 +274,7 @@ export class ChatwootService {
       emotion: 'NETRAL',
       confidenceScore: 90.0,
       slaHours: 24,
-      suggestedReply: `Halo Bapak/Ibu, terima kasih telah menghubungi Dinas PUPR Kabupaten Garut. Pesan Anda telah kami terima dan sedang diverifikasi oleh petugas pelayanan umum. 🙏`,
+      suggestedReply: `Halo Bapak/Ibu, terima kasih telah menghubungi Dinas PUTR Kabupaten Garut. Pesan Anda telah kami terima dan sedang diverifikasi oleh petugas pelayanan umum. 🙏`,
     };
   }
 

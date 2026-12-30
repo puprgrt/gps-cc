@@ -195,15 +195,15 @@ export async function GET(req: NextRequest) {
       viewerName:
         sessionUser.name ||
         (mode === 'KEPALA_DINAS'
-          ? 'Kepala Dinas PUPR Kab. Garut'
-          : 'Sekretaris Dinas PUPR Kab. Garut'),
+          ? 'Kepala Dinas PUTR Kab. Garut'
+          : 'Sekretaris Dinas PUTR Kab. Garut'),
       viewerEmail: sessionUser.email || '',
       viewerRole: role,
       viewerJabatan:
         sessionUser.jabatan ||
         (mode === 'KEPALA_DINAS'
-          ? 'Kepala Dinas PUPR Kabupaten Garut'
-          : 'Sekretaris Dinas PUPR Kabupaten Garut'),
+          ? 'Kepala Dinas PUTR Kabupaten Garut'
+          : 'Sekretaris Dinas PUTR Kabupaten Garut'),
       summary: {
         totalPengaduan,
         menungguVerifikasi,
@@ -268,10 +268,10 @@ export async function PATCH(req: NextRequest) {
 
     const actorLabel =
       role === 'sekretaris_dinas'
-        ? 'Sekretaris Dinas PUPR'
+        ? 'Sekretaris Dinas PUTR'
         : role === 'kepala_dinas'
-          ? 'Kepala Dinas PUPR'
-          : sessionUser.name || 'Pimpinan PUPR';
+          ? 'Kepala Dinas PUTR'
+          : sessionUser.name || 'Pimpinan PUTR';
 
     const note = `[Arahan ${actorLabel} — ${new Date().toLocaleString('id-ID')}]\n${arahanPimpinan}`;
     const updated = await updateCanonicalIncident({

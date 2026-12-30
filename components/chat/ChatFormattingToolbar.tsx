@@ -21,7 +21,7 @@ const EMOJI_GROUPS: { label: string; items: string[] }[] = [
     items: ['✅', '⏳', '📌', '📋', '📝', '📍', '⚠️', '🚨', 'ℹ️', '✔️'],
   },
   {
-    label: 'Layanan PUPR',
+    label: 'Layanan PUTR',
     items: ['🏛️', '🛣️', '🏗️', '🌉', '💧', '🔧', '📷', '📞', '🕐', '📄'],
   },
 ];

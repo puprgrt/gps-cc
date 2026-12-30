@@ -44,7 +44,7 @@ export default function SocialMediaCommandCenter() {
             <Radio className="w-3 h-3" /> PSIC LIVE
           </span>
           <span className="text-xs font-semibold text-slate-800">
-            Pemantauan Kanal Publik &amp; Respon Pengaduan Dinas PUPR Kabupaten Garut
+            Pemantauan Kanal Publik &amp; Respon Pengaduan Dinas PUTR Kabupaten Garut
           </span>
         </div>
 
@@ -83,7 +83,7 @@ export default function SocialMediaCommandCenter() {
             </span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Pusat interaksi media sosial &amp; pemantauan sentimen publik Dinas PUPR Kabupaten Garut
+            Pusat interaksi media sosial &amp; pemantauan sentimen publik Dinas PUTR Kabupaten Garut
           </p>
         </div>
 

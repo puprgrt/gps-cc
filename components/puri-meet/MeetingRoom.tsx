@@ -62,7 +62,7 @@ export function MeetingRoom({ meeting, userName, userEmail, isHost = false, onLe
     // Interface config
     configParams.push(`config.subject="${encodeURIComponent(meeting.title)}"`);
     configParams.push('interfaceConfig.APP_NAME=PURI%20Meet');
-    configParams.push('interfaceConfig.PROVIDER_NAME=Dinas%20PUPR%20Kab.%20Garut');
+    configParams.push('interfaceConfig.PROVIDER_NAME=Dinas%20PUTR%20Kab.%20Garut');
     configParams.push('interfaceConfig.MOBILE_APP_PROMO=false');
     configParams.push('interfaceConfig.SHOW_JITSI_WATERMARK=false');
     configParams.push('interfaceConfig.SHOW_WATERMARK_FOR_GUESTS=false');

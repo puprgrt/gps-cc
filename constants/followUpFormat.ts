@@ -59,7 +59,7 @@ export function buildFollowUpTemplate(params: FollowUpTemplateParams = {}): stri
   return [
     followUpSpec.headerKeyword,
     `No. Tiket: ${params.ticketNumber || 'TKT-YYYYMMDD-001'}`,
-    `Unit Pelapor: ${params.unitPelapor || 'UPT PUPR Kec. ...'}`,
+    `Unit Pelapor: ${params.unitPelapor || 'UPT PUTR Kec. ...'}`,
     `Petugas: ${params.petugas || 'Nama Petugas Lapangan'}`,
     `Status: ${status}`,
     `Progres: ${progres}%`,

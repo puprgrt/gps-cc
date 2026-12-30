@@ -244,7 +244,7 @@ export function BidangSecondaryTabs({
   return (
     <div className="glass-card overflow-hidden">
       <div className="p-4 border-b border-slate-200">
-        <h3 className="text-sm font-bold text-slate-900">Direktori Akun Resmi 7 Bidang Dinas PUPR Garut</h3>
+        <h3 className="text-sm font-bold text-slate-900">Direktori Akun Resmi 7 Bidang Dinas PUTR Garut</h3>
         <p className="text-xs text-slate-500">
           Daftar unit kerja, akun login terdaftar, PIC pejabat, dan nomor WhatsApp disposisi resmi.
         </p>

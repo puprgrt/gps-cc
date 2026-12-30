@@ -77,7 +77,7 @@ function readForwardingSettings(): BidangForwardingSettings {
       namaBidang: meta.namaBidang,
       nomorWa: '',
       namaPejabat: 'Admin Bidang',
-      jabatan: 'Petugas Bidang PUPR Garut',
+      jabatan: 'Petugas Bidang PUTR Garut',
       email: meta.defaultEmail,
       isActive: true,
       autoForwardPengaduan: true,

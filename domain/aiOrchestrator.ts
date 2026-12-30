@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * PURI MULTI-MODAL AI ORCHESTRATOR 2026 - DOMAIN MODELS
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Domain types for Multi-Model AI Orchestration, Fallback Circuit Breaker,

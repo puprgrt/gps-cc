@@ -304,7 +304,7 @@ export function generateImmutableAssetCode(group: AssetGroup, seedSuffix?: strin
       .toString(36)
       .toUpperCase()
       .padStart(4, '0');
-  return `PUPR-GRT-${prefixMap[group]}-${yymmdd}-${rand}`;
+  return `PUTR-GRT-${prefixMap[group]}-${yymmdd}-${rand}`;
 }
 
 export function canInspectAssets(role: string): boolean {

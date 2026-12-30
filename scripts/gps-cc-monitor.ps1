@@ -140,7 +140,7 @@ $ColorText = [System.Drawing.Color]::FromArgb(24, 34, 48)
 $ColorMuted = [System.Drawing.Color]::FromArgb(100, 116, 139)
 
 $Form = New-Object System.Windows.Forms.Form
-$Form.Text = 'GPS-CC Server Monitor — Dinas PUPR Kab. Garut'
+$Form.Text = 'GPS-CC Server Monitor — Dinas PUTR Kab. Garut'
 $Form.Size = New-Object System.Drawing.Size(780, 610)
 $Form.MinimumSize = New-Object System.Drawing.Size(720, 560)
 $Form.StartPosition = 'CenterScreen'
@@ -173,7 +173,7 @@ $TitleLabel.AutoSize = $true
 $HeaderPanel.Controls.Add($TitleLabel)
 
 $SubTitleLabel = New-Object System.Windows.Forms.Label
-$SubTitleLabel.Text = 'Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut'
+$SubTitleLabel.Text = 'Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut'
 $SubTitleLabel.ForeColor = [System.Drawing.Color]::FromArgb(215, 228, 245)
 $SubTitleLabel.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 $SubTitleLabel.Location = New-Object System.Drawing.Point(19, 38)

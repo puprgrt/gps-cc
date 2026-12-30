@@ -1,12 +1,12 @@
 -- ============================================================================
 -- PURI SOCIAL INTELLIGENCE CENTER (PSIC) - OMNICHANNEL SUPABASE SCHEMA
--- Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+-- Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
 -- ============================================================================
 --
 -- File migrasi ini mendefinisikan tabel-tabel utama untuk mendukung
 -- arsitektur AI Omnichannel Social Media Command Center (PSIC)
 -- yang terintegrasi dengan 6-Tier Hierarchical AI Routing Engine (PURI)
--- dan 7 Bidang Resmi di lingkungan Dinas PUPR Kabupaten Garut.
+-- dan 7 Bidang Resmi di lingkungan Dinas PUTR Kabupaten Garut.
 --
 -- Jalankan skrip ini di Supabase SQL Editor untuk membuat tabel dan seed sample data.
 -- ============================================================================
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS public.psic_collaboration_tickets (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 6. TABEL INDEKS REPUTASI DIGITAL PUPR (psic_reputation_index)
+-- 6. TABEL INDEKS REPUTASI DIGITAL PUTR (psic_reputation_index)
 CREATE TABLE IF NOT EXISTS public.psic_reputation_index (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   score NUMERIC(5,2) NOT NULL DEFAULT 85.00, -- 0 - 100
@@ -209,14 +209,14 @@ INSERT INTO public.psic_channels (id, name, category, api_provider)
 VALUES 
   ('whatsapp', 'WhatsApp Bot (PURI)', 'MESSENGER', 'BAILEYS'),
   ('instagram', 'Instagram (@puprgarut)', 'SOCIAL_MEDIA', 'META'),
-  ('facebook', 'Facebook (Dinas PUPR Garut)', 'SOCIAL_MEDIA', 'META'),
+  ('facebook', 'Facebook (Dinas PUTR Garut)', 'SOCIAL_MEDIA', 'META'),
   ('threads', 'Threads (@puprgarut)', 'SOCIAL_MEDIA', 'META'),
   ('twitter', 'X (@pupr_garut)', 'SOCIAL_MEDIA', 'NATIVE'),
   ('tiktok', 'TikTok (@puprkabgarut)', 'SOCIAL_MEDIA', 'NATIVE'),
-  ('youtube', 'YouTube (PUPR Garut TV)', 'SOCIAL_MEDIA', 'NATIVE'),
-  ('telegram', 'Telegram Bot PUPR Garut', 'MESSENGER', 'NATIVE'),
-  ('google_business', 'Google Review PUPR Garut', 'REVIEW', 'NATIVE'),
-  ('website', 'Website Chat Dinas PUPR', 'PORTAL', 'NATIVE'),
+  ('youtube', 'YouTube (PUTR Garut TV)', 'SOCIAL_MEDIA', 'NATIVE'),
+  ('telegram', 'Telegram Bot PUTR Garut', 'MESSENGER', 'NATIVE'),
+  ('google_business', 'Google Review PUTR Garut', 'REVIEW', 'NATIVE'),
+  ('website', 'Website Chat Dinas PUTR', 'PORTAL', 'NATIVE'),
   ('portal_pengaduan', 'Portal Pengaduan Pemkab Garut', 'PORTAL', 'NATIVE'),
   ('email', 'Email Resmi pupr@garutkab.go.id', 'PORTAL', 'IMAP')
 ON CONFLICT (id) DO NOTHING;

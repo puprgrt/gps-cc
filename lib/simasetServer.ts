@@ -269,7 +269,7 @@ export async function upsertSimasetAsset(
   );
   const assetType = (refItem?.asset_type_code || input.asset_type || 'BM_JALAN_KABUPATEN').toUpperCase();
   const assetTypeLabel = input.asset_type_label || refItem?.asset_type_label || assetType;
-  const subgroup = input.subgroup || refItem?.subgroup || 'Infrastruktur PUPR';
+  const subgroup = input.subgroup || refItem?.subgroup || 'Infrastruktur PUTR';
   const bidang = (input.bidang || refItem?.default_bidang || assetGroup).toUpperCase();
 
   let geometry: GeoJsonGeometry;
@@ -299,7 +299,7 @@ export async function upsertSimasetAsset(
   const permanentId =
     existingAsset?.permanent_id ||
     input.permanent_id ||
-    `PERM-${assetCode.replace(/^PUPR-/, '')}`;
+    `PERM-${assetCode.replace(/^PUTR-/, '')}`;
   const condition = normalizeAssetCondition(input.condition || 'GOOD');
   const damageAssessment = assessAssetDamage(condition, input.damage_score ?? existingAsset?.damage_score);
   const operationalStatus = (
@@ -321,7 +321,7 @@ export async function upsertSimasetAsset(
     asset_type_label: assetTypeLabel,
     description: input.description || null,
     owner_name: input.owner_name || 'Pemerintah Kabupaten Garut',
-    manager_name: input.manager_name || 'Dinas PUPR Kabupaten Garut',
+    manager_name: input.manager_name || 'Dinas PUTR Kabupaten Garut',
     bidang,
     upt_code: input.upt_code || null,
     operational_status: operationalStatus,

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- MIGRATION SQL: PURI 6-Tier Smart Routing untuk WhatsApp Center GPS-CC 2026
--- Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+-- Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
 -- ============================================================================
 -- Skrip ini bersifat idempotent (aman dijalankan berulang tanpa eror)
 -- Gunakan skrip ini di Supabase SQL Editor untuk memperbarui skema tabel wa_conversations
@@ -13,7 +13,7 @@ ALTER TABLE IF EXISTS public.wa_conversations
   ADD COLUMN IF NOT EXISTS smart_labels TEXT[] DEFAULT '{}';
 
 -- 2. Ubah tipe data assigned_operator menjadi VARCHAR/TEXT agar mendukung ID string seperti 'OP-SEKRETARIAT-01'
--- (Jika sebelumnya UUID, kita ubah ke VARCHAR agar kompatibel dengan sistem operator online PUPR)
+-- (Jika sebelumnya UUID, kita ubah ke VARCHAR agar kompatibel dengan sistem operator online PUTR)
 DO $$ 
 BEGIN 
   IF EXISTS (

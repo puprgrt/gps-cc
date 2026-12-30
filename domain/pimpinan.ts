@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * DOMAIN MODEL: DASHBOARD EKSEKUTIF PIMPINAN (KEPALA & SEKRETARIS DINAS)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Pure TypeScript interfaces & types (Clean Architecture - No external imports)

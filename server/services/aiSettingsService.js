@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * AI SETTINGS SERVICE (PURI MULTI-MODEL ORCHESTRATOR 2026)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Manages configuration and default models for all PURI AI Engines:

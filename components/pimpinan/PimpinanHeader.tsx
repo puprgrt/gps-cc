@@ -33,8 +33,8 @@ export function PimpinanHeader({
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-lg font-bold text-slate-900 tracking-tight">
               {isKadis
-                ? 'Dashboard Eksekutif Kepala Dinas PUPR'
-                : 'Dashboard Koordinasi Sekretaris Dinas PUPR'}
+                ? 'Dashboard Eksekutif Kepala Dinas PUTR'
+                : 'Dashboard Koordinasi Sekretaris Dinas PUTR'}
             </h1>
             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#2E7D32]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D32]" />

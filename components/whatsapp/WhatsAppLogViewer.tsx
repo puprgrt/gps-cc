@@ -92,7 +92,7 @@ export const WhatsAppLogViewer: React.FC = () => {
           },
           {
             event: 'PRESENCE_UPDATE',
-            details: 'Aktivitas operator PUPR Garut: Chat disinkronkan',
+            details: 'Aktivitas operator PUTR Garut: Chat disinkronkan',
             level: 'info' as const,
             source: 'system' as const,
           },
@@ -144,7 +144,7 @@ export const WhatsAppLogViewer: React.FC = () => {
       level: 'info',
       source: 'baileys_socket',
       rawPayload: JSON.stringify({
-        operator: 'Admin PUPR',
+        operator: 'Admin PUTR',
         socketStatus: connectionStatus?.status || 'connected',
         timestamp: new Date().toISOString(),
       }, null, 2),

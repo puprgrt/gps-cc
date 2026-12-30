@@ -214,7 +214,7 @@ export function BidangForwardingTab() {
         lokasi: 'Garut Kota',
         kecamatan: 'Garut Kota',
         judul: 'Uji Coba Integrasi Forwarding WhatsApp Bidang',
-        deskripsi: 'Ini adalah pesan uji coba verifikasi sambungan dari WhatsApp Command Center Dinas PUPR Garut.',
+        deskripsi: 'Ini adalah pesan uji coba verifikasi sambungan dari WhatsApp Command Center Dinas PUTR Garut.',
         prioritas: 'NORMAL',
         langkahPenanganan: 'Pesan uji coba otomatis. Tidak memerlukan tindakan fisik di lapangan.',
         catatanDisposisi: 'Testing konektivitas nomor WA bidang.'
@@ -303,7 +303,7 @@ export function BidangForwardingTab() {
             <div className="flex items-center gap-2">
               <Building2 className="w-5 h-5 text-[#0F4C81]" />
               <h2 className="text-base font-bold text-slate-900">
-                Pengaturan Nomor WhatsApp & Disposisi 7 Bidang PUPR Garut
+                Pengaturan Nomor WhatsApp & Disposisi 7 Bidang PUTR Garut
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
@@ -728,7 +728,7 @@ export function BidangForwardingTab() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
               <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
-                Target Bidang PUPR
+                Target Bidang PUTR
               </label>
               <select
                 value={simBidang}

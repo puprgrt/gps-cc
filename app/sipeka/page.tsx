@@ -57,13 +57,13 @@ export default function SipekaDashboardPage() {
 
   return (
     <div className="space-y-5 max-w-[1440px] mx-auto pb-10">
-      {/* Header Kedinasan PUPR Garut */}
+      {/* Header Kedinasan PUTR Garut */}
       <div className="glass-card p-6 border-t-4 border-t-[#0F4C81]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-[#0F4C81] border border-amber-200">
               <Building2 className="w-3.5 h-3.5 text-[#F4B400]" />
-              <span>Bidang Bangunan Gedung • Dinas PUPR Kabupaten Garut</span>
+              <span>Bidang Bangunan Gedung • Dinas PUTR Kabupaten Garut</span>
             </div>
             <h1 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight">
               SIPEKA — Sistem Penilaian Kerusakan Bangunan Gedung
@@ -79,7 +79,7 @@ export default function SipekaDashboardPage() {
               className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0F4C81] border border-slate-200 hover:bg-slate-50 transition-colors flex items-center gap-1.5"
             >
               <Calculator className="w-4 h-4 text-[#F4B400]" />
-              <span>Kalkulator PUPR</span>
+              <span>Kalkulator PUTR</span>
             </Link>
 
             <Link

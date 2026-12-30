@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * WHATSAPP CENTER INTEGRATIONS & EXTERNAL GATEWAY - DOMAIN MODELS
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  * 
  * Pure TypeScript interfaces & types (Clean Architecture - No external imports)
@@ -168,7 +168,7 @@ export interface IntegrationSummaryOverview {
 /**
  * ============================================================================
  * BIDANG WHATSAPP CONTACT & FORWARDING DISPATCH DOMAIN MODELS
- * 7 Bidang Resmi Dinas PUPR Kabupaten Garut
+ * 7 Bidang Resmi Dinas PUTR Kabupaten Garut
  * ============================================================================
  */
 

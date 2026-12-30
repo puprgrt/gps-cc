@@ -36,9 +36,9 @@ export function AIAssistant({ message }: { message: any | null }) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          category: message.smartLabel || message.bidang || message.category || 'PUPR Garut',
+          category: message.smartLabel || message.bidang || message.category || 'PUTR Garut',
           senderName: message.author?.name || message.senderName || 'Warga',
-          content: message.title || message.preview || 'Laporan Pengaduan PUPR',
+          content: message.title || message.preview || 'Laporan Pengaduan PUTR',
           platform: message.channelType || message.platform || 'whatsapp',
         }),
       });
@@ -50,7 +50,7 @@ export function AIAssistant({ message }: { message: any | null }) {
         setDraft(
           `Halo ${
             message.author?.name || 'Bapak/Ibu'
-          }, terima kasih atas laporannya. Tim Dinas PUPR Kabupaten Garut (Bidang ${
+          }, terima kasih atas laporannya. Tim Dinas PUTR Kabupaten Garut (Bidang ${
             message.bidang?.replace(/_/g, ' ') || 'Bina Marga'
           }) akan segera menindaklanjuti informasi yang Anda sampaikan. 🙏`
         );
@@ -59,7 +59,7 @@ export function AIAssistant({ message }: { message: any | null }) {
       setDraft(
         `Halo ${
           message.author?.name || 'Bapak/Ibu'
-        }, terima kasih atas laporannya. Tim Dinas PUPR Kabupaten Garut (Bidang ${
+        }, terima kasih atas laporannya. Tim Dinas PUTR Kabupaten Garut (Bidang ${
           message.bidang?.replace(/_/g, ' ') || 'Bina Marga'
         }) akan segera menindaklanjuti informasi yang Anda sampaikan. 🙏`
       );
@@ -87,7 +87,7 @@ export function AIAssistant({ message }: { message: any | null }) {
         <Image src="/puri.png" alt="PURI" width={40} height={40} className="w-10 h-10 rounded-full object-contain mb-3" />
         <h3 className="text-sm font-bold text-slate-900 mb-1">PURI Smart Assistant</h3>
         <p className="text-xs text-slate-500">
-          Asisten AI PURI akan otomatis menganalisis intensi warga dan menyusun draf balasan resmi Dinas PUPR.
+          Asisten AI PURI akan otomatis menganalisis intensi warga dan menyusun draf balasan resmi Dinas PUTR.
         </p>
       </div>
     );
@@ -273,7 +273,7 @@ export function AIAssistant({ message }: { message: any | null }) {
               Crisis & SLA Warning (2 Jam)
             </span>
             <p className="text-[11px] text-rose-700/80 leading-normal">
-              Tiket ini diklasifikasikan sebagai pengaduan kritis infrastruktur. Bila tidak dijawab dalam 2 jam, notifikasi otomatis dikirim ke Kepala Dinas PUPR.
+              Tiket ini diklasifikasikan sebagai pengaduan kritis infrastruktur. Bila tidak dijawab dalam 2 jam, notifikasi otomatis dikirim ke Kepala Dinas PUTR.
             </p>
           </div>
         </div>

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * NVIDIA NIM AI CLOUD PROVIDER (2026 EDITION)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * NVIDIA NIM Cloud API adapter via OpenAI-compatible Chat Completions endpoint.
@@ -52,7 +52,7 @@ class NvidiaProvider extends AIProviderInterface {
     }
 
     const modelName = this.migrateModelName(options.model || this.defaultModel);
-    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUPR Kabupaten Garut.';
+    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUTR Kabupaten Garut.';
     const userText = payload.userText || '';
     const media = payload.media;
 

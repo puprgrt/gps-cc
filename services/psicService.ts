@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * PURI SOCIAL INTELLIGENCE CENTER (PSIC) - SERVICE LAYER
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Service layer untuk mengelola data AI Omnichannel Social Media Command

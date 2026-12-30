@@ -116,7 +116,7 @@ gantt
 |---|------|-----------|
 | 7.1 | AI chatbot page (Gemini integration) | P0 |
 | 7.2 | RAG pipeline: Knowledge Base → Gemini | P0 |
-| 7.3 | Context-aware prompting (layanan PUPR) | P1 |
+| 7.3 | Context-aware prompting (layanan PUTR) | P1 |
 | 7.4 | AI confidence scoring & handoff threshold | P1 |
 
 ### Sprint 8 (Minggu 10): WhatsApp Bot

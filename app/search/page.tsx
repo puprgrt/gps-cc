@@ -84,7 +84,7 @@ const ALL_SEARCH_ITEMS: SearchResultItem[] = [
     id: 'sla-1',
     title: 'Monitoring SLA & Respons Time',
     category: 'SLA',
-    description: 'Laporan kepatuhan batas waktu penanganan (SLA) per bidang teknis Dinas PUPR.',
+    description: 'Laporan kepatuhan batas waktu penanganan (SLA) per bidang teknis Dinas PUTR.',
     href: '/sla',
     icon: Clock,
     badgeText: '98.2% SLA',
@@ -156,7 +156,7 @@ function SearchContent() {
           Pencarian Modul Command Center
         </h1>
         <p className="text-xs text-slate-500">
-          Cari modul layanan publik, tiket pengaduan, atau basis pengetahuan di lingkungan Dinas PUPR Garut.
+          Cari modul layanan publik, tiket pengaduan, atau basis pengetahuan di lingkungan Dinas PUTR Garut.
         </p>
       </div>
 

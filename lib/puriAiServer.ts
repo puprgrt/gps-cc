@@ -162,7 +162,7 @@ export async function executePuriAiTask(params: {
     relevantSopSnippets: ragDocs.map((d) => `[${d.title}] ${d.content}`),
   };
 
-  const systemInstruction = `Anda adalah PURI AI (Pelayanan Umum Responsif & Informatif), asisten cerdas resmi Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut pada sistem GPS-CC.
+  const systemInstruction = `Anda adalah PURI AI (Pelayanan Umum Responsif & Informatif), asisten cerdas resmi Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut pada sistem GPS-CC.
 Aturan Mutlak Akses Data (RBAC):
 - Pengguna yang masuk: ${actor.name} (Role: ${actor.role}, Bidang: ${actor.bidang}, Kecamatan: ${actor.kecamatan || 'Pusat Garut'}).
 - Batasan Akses Data Resmi: "${scoped.scope.label}".
@@ -185,7 +185,7 @@ Petunjuk Khusus Berdasarkan Mode:
 - Jika damage_analysis: Rinci tingkat kerusakan aset kritis/berat, risiko struktural, dan tindakan tanggap darurat yang diperlukan.
 - Jika maintenance_priority: Jelaskan prioritas pemeliharaan teratas, estimasi anggaran, dan kesiapan program DPA.
 - Jika nl_asset_search: Buat ulasan aset yang cocok dengan kriteria pencarian dan jelaskan status fisiknya.
-- Jika leadership_report: Susun draf Nota Dinas / Laporan Eksekutif untuk Kepala Dinas PUPR / Bupati Garut lengkap dengan angka kinerja dan rekomendasi strategis.
+- Jika leadership_report: Susun draf Nota Dinas / Laporan Eksekutif untuk Kepala Dinas PUTR / Bupati Garut lengkap dengan angka kinerja dan rekomendasi strategis.
 - Jika anomaly_detection: Uraikan anomali SLA yang terlewati, deviasi kurva S anggaran, dan aset kritis tanpa jadwal pemeliharaan beserta langkah perbaikan konkret.`;
 
   let responseText = '';
@@ -256,10 +256,10 @@ function generateDeterministicFallback(params: {
 
   if (mode === 'sop_qa') {
     const docs = loadPuriRagDocs().slice(0, 2);
-    return `### Analisis Standar Operasional Prosedur (SOP) & Regulasi PUPR Garut
+    return `### Analisis Standar Operasional Prosedur (SOP) & Regulasi PUTR Garut
 **Cakupan Akses Pengguna:** ${scopeLabel}
 
-Berdasarkan basis data regulasi resmi Dinas PUPR Kabupaten Garut:
+Berdasarkan basis data regulasi resmi Dinas PUTR Kabupaten Garut:
 ${docs.map((d) => `#### ${d.title}\n${d.content}`).join('\n\n')}
 
 *Catatan Sistem:* Analisis dihasilkan berbasis basis data SOP terverifikasi GPS-CC. Kunci API Gemini belum aktif untuk sintesis bahasa alami penuh.`;
@@ -287,7 +287,7 @@ ${anomalies.slice(0, 6).map((a, i) => `${i + 1}. **[${a.severity}] ${a.title}**:
 2. Gelar rapat pembuktian keterlambatan (Show Cause Meeting) untuk paket pekerjaan dengan deviasi fisik di bawah rencana.`;
   }
 
-  return `### Analisis Terpadu PURI AI — Dinas PUPR Kabupaten Garut
+  return `### Analisis Terpadu PURI AI — Dinas PUTR Kabupaten Garut
 **Cakupan Akses Pengguna:** ${scopeLabel}
 - **Total Aset Terdata:** ${scoped.assets.length} unit (${Number(contextSummary.criticalAssetCount || 0)} kondisi kritis/rusak berat).
 - **Pengaduan Dalam Cakupan:** ${scoped.incidents.length} tiket (${Number(contextSummary.activeIncidentCount || 0)} aktif dalam penanganan).

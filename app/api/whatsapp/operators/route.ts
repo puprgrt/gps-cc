@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 let operatorsStore = [
-  { id: 'op-1', name: 'Admin PUPR (Super Admin)', status: 'online', activeTask: 'Super Admin Operator', email: 'admin.pupr@garutkab.go.id', assignedCount: 4 },
+  { id: 'op-1', name: 'Admin PUTR (Super Admin)', status: 'online', activeTask: 'Super Admin Operator', email: 'admin.pupr@garutkab.go.id', assignedCount: 4 },
   { id: 'op-2', name: 'Dinda Sekar, S.T.', status: 'busy', activeTask: 'Membalas Chat PBG', email: 'dinda.sekar@garutkab.go.id', assignedCount: 6 },
   { id: 'op-3', name: 'Rizky Maulana', status: 'online', activeTask: 'Verifikasi Dokumen SLF', email: 'rizky.m@garutkab.go.id', assignedCount: 3 },
   { id: 'op-4', name: 'Siti Aisyah', status: 'offline', activeTask: 'Shift Pagi (Offline)', email: 'siti.aisyah@garutkab.go.id', assignedCount: 0 },

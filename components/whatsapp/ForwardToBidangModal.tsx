@@ -115,10 +115,10 @@ export function ForwardToBidangModal({
       '{{lokasi}}': initialData.lokasi || 'Kabupaten Garut',
       '{{kecamatan}}': initialData.kecamatan || 'Garut Kota',
       '{{kategori}}': initialData.layanan || 'Infrastruktur Publik',
-      '{{layanan}}': initialData.layanan || 'Layanan PUPR',
+      '{{layanan}}': initialData.layanan || 'Layanan PUTR',
       '{{deskripsi}}': initialData.deskripsi || initialData.judul || '-',
       '{{langkahPenanganan}}': initialData.langkahPenanganan || 'Segera lakukan koordinasi teknis dan peninjauan lapangan.',
-      '{{catatanDisposisi}}': catatanDisposisi.trim() || 'Diteruskan langsung dari Command Center Dinas PUPR Garut.'
+      '{{catatanDisposisi}}': catatanDisposisi.trim() || 'Diteruskan langsung dari Command Center Dinas PUTR Garut.'
     };
 
     let res = rawTemplate;
@@ -262,7 +262,7 @@ export function ForwardToBidangModal({
           {/* Bidang Selector */}
           <div>
             <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
-              Pilih Bidang Dinas PUPR Tujuan
+              Pilih Bidang Dinas PUTR Tujuan
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {BIDANG_OPTIONS.map((opt) => {

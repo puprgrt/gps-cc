@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Foto berhasil disimpan di Google Drive Pengelola (Kuota PUPR: 0 MB). Metadata tersimpan di database.',
+      message: 'Foto berhasil disimpan di Google Drive Pengelola (Kuota PUTR: 0 MB). Metadata tersimpan di database.',
       data: metadata,
     });
   } catch (err: unknown) {

@@ -156,7 +156,7 @@ test('filters WebGIS points by layer visibility and coordinate validity', () => 
   assert.equal(hiddenAssets.assets.length, 0);
 });
 
-test('deduplicates latest heartbeats per service and matches PUPR service portfolio', () => {
+test('deduplicates latest heartbeats per service and matches PUTR service portfolio', () => {
   const heartbeats: CommandCenterHeartbeatRecord[] = [
     { id: 1, service_name: 'gps-cc-web', environment: 'prod', status: 'DEGRADED', observed_at: '2026-12-10T08:00:00Z' },
     { id: 2, service_name: 'gps-cc-web', environment: 'prod', status: 'ONLINE', observed_at: '2026-12-10T09:00:00Z' },

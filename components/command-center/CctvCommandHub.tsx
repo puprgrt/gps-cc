@@ -186,7 +186,7 @@ export default function CctvCommandHub() {
   return (
     <CommandCenterShell
       title="Pusat CCTV & Pengawasan Ruas Infrastruktur"
-      subtitle="Peta sebaran kamera CCTV real-time, dinding pantau multi-kamera (2x/3x/4x), dan registrasi endpoint stream Dishub / PUPR Kabupaten Garut."
+      subtitle="Peta sebaran kamera CCTV real-time, dinding pantau multi-kamera (2x/3x/4x), dan registrasi endpoint stream Dishub / PUTR Kabupaten Garut."
       dataSource={data.dataSource}
       lastUpdated={lastUpdated}
       refreshing={refreshing}
@@ -393,7 +393,7 @@ export default function CctvCommandHub() {
             <CcEmptyState
               icon={<Camera size={22} />}
               title="Belum ada feed CCTV terdaftar"
-              description="Daftarkan endpoint stream resmi (HLS / MJPEG / Snapshot) dari Dishub, Dinas PUPR, atau CCTV ruas jalan agar tampil di dinding pantau."
+              description="Daftarkan endpoint stream resmi (HLS / MJPEG / Snapshot) dari Dishub, Dinas PUTR, atau CCTV ruas jalan agar tampil di dinding pantau."
               action={
                 <button
                   type="button"
@@ -489,7 +489,7 @@ export default function CctvCommandHub() {
                   className="mt-1 w-full rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface-2)] px-2.5 py-2 text-xs text-[var(--cc-text)] outline-none"
                 >
                   <option value="DISHUB">DISHUB KAB. GARUT</option>
-                  <option value="PUPR">PUPR GARUT</option>
+                  <option value="PUTR">PUTR GARUT</option>
                   <option value="DISKOMINFO">DISKOMINFO GARUT</option>
                   <option value="BALAI">BALAI / KEMENTERIAN PU</option>
                 </select>

@@ -205,7 +205,7 @@ export async function POST(req: NextRequest) {
           messageId: `test_msg_${Date.now()}`,
           senderPhone: '+6281234567890',
           senderName: 'Warga Garut (Uji Coba Integrasi)',
-          text: sampleMessageText || 'Uji coba koneksi webhook dari WhatsApp Command Center Dinas PUPR Garut.',
+          text: sampleMessageText || 'Uji coba koneksi webhook dari WhatsApp Command Center Dinas PUTR Garut.',
           bidangClassification: 'BINA_MARGA',
           priority: 'TINGGI',
           confidenceScore: 98
@@ -216,14 +216,14 @@ export async function POST(req: NextRequest) {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         'User-Agent': 'Garut-Public-Service-Command-Center-Webhook/2.0',
-        'X-PUPR-Event': event || 'message_received',
-        'X-PUPR-Delivery': `dlv_${Date.now()}`
+        'X-PUTR-Event': event || 'message_received',
+        'X-PUTR-Delivery': `dlv_${Date.now()}`
       };
 
       if (secretToken) {
         const hmac = crypto.createHmac('sha256', secretToken);
         const signature = hmac.update(payloadString).digest('hex');
-        headers['X-PUPR-Signature'] = `sha256=${signature}`;
+        headers['X-PUTR-Signature'] = `sha256=${signature}`;
       }
 
       try {

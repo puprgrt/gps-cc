@@ -336,7 +336,7 @@ export function DamageCalculatorWidget({
         <div className="bg-white border border-[#F2A900]/30 rounded-2xl p-5 shadow-xl flex flex-col gap-4 sticky top-6">
           <div className="border-b border-slate-200 pb-3">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-              Hasil Kesimpulan PUPR
+              Hasil Kesimpulan PUTR
             </span>
             <div className="flex items-center justify-between mt-1">
               <span className="text-3xl font-black text-slate-900 tracking-tight">

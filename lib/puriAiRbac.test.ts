@@ -13,13 +13,13 @@ import type { AnnualActivityPlan, WorkPackageRecord } from './performanceBudget'
 const ASSETS: SimasetAssetRecord[] = [
   {
     id: 'a-bm',
-    asset_code: 'PUPR-GRT-BM-01',
+    asset_code: 'PUTR-GRT-BM-01',
     name: 'Ruas Jalan Cikajang',
     asset_group: 'BINA_MARGA',
     subgroup: 'Jalan',
     asset_type: 'BM_JALAN_KABUPATEN',
     owner_name: 'Pemkab Garut',
-    manager_name: 'Dinas PUPR',
+    manager_name: 'Dinas PUTR',
     bidang: 'BINA_MARGA',
     operational_status: 'OPERATIONAL',
     latitude: -7.36,
@@ -34,13 +34,13 @@ const ASSETS: SimasetAssetRecord[] = [
   },
   {
     id: 'a-sda',
-    asset_code: 'PUPR-GRT-SDA-02',
+    asset_code: 'PUTR-GRT-SDA-02',
     name: 'Bendung Copong',
     asset_group: 'SDA',
     subgroup: 'Bendung',
     asset_type: 'SDA_BENDUNG',
     owner_name: 'Pemkab Garut',
-    manager_name: 'Dinas PUPR',
+    manager_name: 'Dinas PUTR',
     bidang: 'SDA',
     operational_status: 'OPERATIONAL',
     latitude: -7.21,
@@ -152,7 +152,7 @@ test('strictly isolates Bidang and UPT actor scope so restricted users cannot se
 
   assert.equal(bidangScope.scope.scopeType, 'BIDANG_ONLY');
   assert.equal(bidangScope.assets.length, 1);
-  assert.equal(bidangScope.assets[0].asset_code, 'PUPR-GRT-SDA-02');
+  assert.equal(bidangScope.assets[0].asset_code, 'PUTR-GRT-SDA-02');
   assert.equal(bidangScope.incidents.length, 1);
   assert.equal(bidangScope.incidents[0].department, 'SDA');
   assert.equal(bidangScope.packages.length, 0);
@@ -186,7 +186,7 @@ test('supports natural-language asset search and detects overdue/unscheduled/dev
   });
 
   const matched = searchScopedAssetsNaturalLanguage('jalan kritis di cikajang', full.assets);
-  assert.equal(matched[0].asset_code, 'PUPR-GRT-BM-01');
+  assert.equal(matched[0].asset_code, 'PUTR-GRT-BM-01');
 
   const anomalies = detectScopedAnomalies(full, new Date('2026-12-12T00:00:00.000Z'));
   assert.ok(anomalies.some((a) => a.category === 'SLA_OVERDUE'));

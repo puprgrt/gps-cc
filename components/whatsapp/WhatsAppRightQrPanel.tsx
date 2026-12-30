@@ -91,7 +91,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
           </div>
           <div>
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">PEMAUTAN PERANGKAT</h3>
-            <p className="text-[10px] text-slate-500">Hubungkan WhatsApp Dinas PUPR Garut</p>
+            <p className="text-[10px] text-slate-500">Hubungkan WhatsApp Dinas PUTR Garut</p>
           </div>
         </div>
 
@@ -311,7 +311,7 @@ export const WhatsAppRightQrPanel: React.FC = () => {
               </p>
             )}
             <p className="text-[9px] text-slate-500 leading-tight">
-              Gunakan file <code className="text-amber-700">server/baileys-server.js</code> untuk menjalankan backend Baileys tersendiri pada server/VPS PUPR Garut.
+              Gunakan file <code className="text-amber-700">server/baileys-server.js</code> untuk menjalankan backend Baileys tersendiri pada server/VPS PUTR Garut.
             </p>
           </form>
         )}

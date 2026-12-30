@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * DOMAIN MODEL: COMPLAINT & TICKET MANAGEMENT (PURI AI COMMAND CENTER)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  */
 

@@ -1,6 +1,6 @@
 # 📖 DOKUMENTASI MENDALAM GPS-CC
 ## Garut Public Service AI Command Center
-**Versi Dokumen:** 1.0 | **Terakhir Diperbarui:** 31 Agustus 2026 | **Penulis:** Tim Pengembang PUPR Garut
+**Versi Dokumen:** 1.0 | **Terakhir Diperbarui:** 31 Agustus 2026 | **Penulis:** Tim Pengembang PUTR Garut
 
 > Dokumen ini merupakan referensi teknis menyeluruh untuk seluruh aspek sistem GPS-CC — dari arsitektur hingga panduan deployment dan maintenance. Ditujukan untuk pengembang, DevOps, dan stakeholder teknis.
 
@@ -31,7 +31,7 @@
 
 ### 1.1 Apa itu GPS-CC?
 
-GPS-CC (**Garut Public Service AI Command Center**) adalah platform *command center* digital berbasis AI untuk **Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut**. Platform ini merupakan ekosistem terpadu yang mengintegrasikan:
+GPS-CC (**Garut Public Service AI Command Center**) adalah platform *command center* digital berbasis AI untuk **Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut**. Platform ini merupakan ekosistem terpadu yang mengintegrasikan:
 
 - 🖥️ **Executive Dashboard** — Monitoring real-time 8 jenis layanan publik
 - 📱 **WhatsApp Command Center** — Bot AI PURI untuk pelayanan publik 24/7
@@ -58,7 +58,7 @@ Bot AI dalam sistem ini beridentitas **PURI** — singkatan dari **Pelayanan Umu
 | PBG | Persetujuan Bangunan Gedung | Izin mendirikan bangunan |
 | SLF | Sertifikat Laik Fungsi | Sertifikasi kelayakan bangunan |
 
-### 1.4 7 Bidang Dinas PUPR Kabupaten Garut
+### 1.4 7 Bidang Dinas PUTR Kabupaten Garut
 
 1. **SEKRETARIAT** — Informasi umum, administrasi, PPID
 2. **PENATAAN_RUANG** — KRK, PKKPR, RTRW, RDTR, Zonasi, Siteplan
@@ -540,7 +540,7 @@ interface User {
   email: string;
   displayName: string;
   role: UserRole;
-  bidang?: string;             // Bidang PUPR
+  bidang?: string;             // Bidang PUTR
   isActive: boolean;
 }
 ```
@@ -550,7 +550,7 @@ interface User {
 Definisi tipe untuk **6-Tier Hierarchical AI Routing Engine**:
 
 ```typescript
-// 7 Bidang Utama Dinas PUPR
+// 7 Bidang Utama Dinas PUTR
 type BidangPUPR = 'SEKRETARIAT' | 'PENATAAN_RUANG' | 'BANGUNAN_GEDUNG'
                 | 'BINA_MARGA' | 'SDA' | 'JASA_KONSTRUKSI' | 'AMPL';
 
@@ -784,7 +784,7 @@ Layer `services/` berisi logika bisnis dan API client yang menjembatani antara d
 |--------|-----------|
 | `fetchMetrics(period, bidang)` | Ambil 10 KPI utama |
 | `calculateSSS()` | Hitung Smart Service Score komposit |
-| `fetchBidangPerformance()` | Kinerja per bidang PUPR |
+| `fetchBidangPerformance()` | Kinerja per bidang PUTR |
 | `fetchOperatorPerformance()` | Leaderboard operator |
 | `fetchEarlyWarnings()` | Peringatan dini |
 | `fetchAIRecommendations()` | Rekomendasi AI |
@@ -1222,7 +1222,7 @@ Gemini (Primary) → OpenAI → Claude → Kimi → Qwen Local (Fallback terakhi
 Setiap pesan publik diproses melalui 6 tingkatan klasifikasi:
 
 ```
-Tier 1: BIDANG     → Tentukan bidang PUPR (7 bidang)
+Tier 1: BIDANG     → Tentukan bidang PUTR (7 bidang)
 Tier 2: LAYANAN    → Tentukan jenis layanan spesifik
 Tier 3: INTENT     → Analisis niat pesan (10 jenis intent)
 Tier 4: PRIORITAS  → Nilai tingkat urgensi (4 level)
@@ -1283,7 +1283,7 @@ flowchart LR
 ```
 
 **Knowledge Base Sources:**
-- SOP Dinas PUPR Kabupaten Garut
+- SOP Dinas PUTR Kabupaten Garut
 - Peraturan Bupati (Perbup)
 - FAQ per layanan (PBG, SLF, KRK, dll.)
 - Persyaratan administrasi
@@ -1343,7 +1343,7 @@ GPS-CC menggunakan **dual database architecture**:
 - unread_count (INT)
 - status (TEXT)                 -- 'active', 'resolved', 'bot_handling', 'pending'
 - category (TEXT)
-- bidang (TEXT)                 -- PURI 6-Tier: bidang PUPR
+- bidang (TEXT)                 -- PURI 6-Tier: bidang PUTR
 - intent (TEXT)                 -- PURI 6-Tier: intent
 - smart_label (TEXT)
 - priority (TEXT)               -- 'RENDAH', 'NORMAL', 'TINGGI', 'KRITIS'
@@ -1760,7 +1760,7 @@ npm run db:seed
 | Endpoint | Metode | Expected Response |
 |----------|--------|-------------------|
 | `http://localhost:3000` | GET | Next.js homepage |
-| `http://localhost:3001/` | GET | `{ status: 'ok', service: 'PUPR Garut Baileys Standalone Server' }` |
+| `http://localhost:3001/` | GET | `{ status: 'ok', service: 'PUTR Garut Baileys Standalone Server' }` |
 | `http://localhost:3001/health` | GET | `{ status: 'ok' }` |
 
 #### Background Workers

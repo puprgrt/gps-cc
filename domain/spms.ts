@@ -2,7 +2,7 @@
  * ============================================================================
  * SMART PUBLIC SERVICE PERFORMANCE MANAGEMENT SYSTEM (SPMS)
  * Domain Models & Type Definitions
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Sistem penilaian pelayanan publik yang objektif, transparan, real-time,
@@ -174,7 +174,7 @@ export interface SmartServiceScore {
 // ============================================================================
 
 /**
- * Kinerja per Bidang PUPR
+ * Kinerja per Bidang PUTR
  */
 export interface BidangPerformance {
   id: string;

@@ -298,7 +298,7 @@ export class WhatsAppService {
 
   static async getOperators(): Promise<OperatorStatus[]> {
     return [
-      { id: 'op-1', name: 'Admin PUPR (Anda)', status: 'online', activeTask: 'Super Admin Operator' }
+      { id: 'op-1', name: 'Admin PUTR (Anda)', status: 'online', activeTask: 'Super Admin Operator' }
     ];
   }
 
@@ -333,7 +333,7 @@ export class WhatsAppService {
     return {
       is_active: true,
       model: 'gemini-2.0-flash',
-      system_prompt: 'Anda adalah Asisten Virtual Resmi Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut untuk Layanan WhatsApp Center. Jawablah pertanyaan warga dengan sopan, akurat, dan ringkas dalam Bahasa Indonesia berdasarkan standar pelayanan dan kewenangan 7 Bidang Dinas PUPR Garut. DILARANG menjawab pertanyaan di luar konteks Dinas PUPR Garut; tolaklah secara sopan, santun, dan arahkan kembali ke konteks pelayanan PUPR Garut.',
+      system_prompt: 'Anda adalah Asisten Virtual Resmi Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut untuk Layanan WhatsApp Center. Jawablah pertanyaan warga dengan sopan, akurat, dan ringkas dalam Bahasa Indonesia berdasarkan standar pelayanan dan kewenangan 7 Bidang Dinas PUTR Garut. DILARANG menjawab pertanyaan di luar konteks Dinas PUTR Garut; tolaklah secara sopan, santun, dan arahkan kembali ke konteks pelayanan PUTR Garut.',
       min_text_length: 2
     };
   }

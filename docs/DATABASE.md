@@ -32,7 +32,7 @@ interface User {
   email: string;
   displayName: string;
   role: 'super_admin' | 'admin' | 'operator' | 'viewer';
-  bidang?: string;               // Bidang di Dinas PUPR
+  bidang?: string;               // Bidang di Dinas PUTR
   phoneNumber?: string;
   avatarUrl?: string;
   isActive: boolean;
@@ -369,7 +369,7 @@ Untuk mendukung **PURI Social Intelligence Center (PSIC)** sebagai *AI Omnichann
 - Kolom kunci: `id`, `name`, `category` (`SOCIAL_MEDIA`, `MESSENGER`, `REVIEW`, `PORTAL`), `api_provider` (`META`, `BAILEYS`, `N8N_WEBHOOK`, `CHATWOOT`).
 
 ### 2. `psic_conversations` (Percakapan Terintegrasi 6-Tier PURI)
-- Mengklasifikasikan pesan dari seluruh kanal ke dalam **7 Bidang Resmi Dinas PUPR Garut**.
+- Mengklasifikasikan pesan dari seluruh kanal ke dalam **7 Bidang Resmi Dinas PUTR Garut**.
 - Kolom kunci: `channel_type`, `external_id`, `author_id`, `bidang`, `intent`, `smart_label`, `priority`, `sentiment`, `emotion`, `feed_category`, `status`, `sla_deadline`, `kecamatan`, `desa`.
 
 ### 3. `psic_messages` (Aliran Pesan & AI Multimodal)
@@ -384,7 +384,7 @@ Untuk mendukung **PURI Social Intelligence Center (PSIC)** sebagai *AI Omnichann
 - Menangani 1 isu kompleks yang memerlukan tindakan dari beberapa bidang sekaligus.
 - Kolom kunci: `parent_conversation_id`, `title`, `sub_tasks` (JSONB), `status`.
 
-### 6. `psic_reputation_index` (Indeks Reputasi Digital PUPR)
-- Merekam skor reputasi digital harian Dinas PUPR Kabupaten Garut dari 0 - 100.
+### 6. `psic_reputation_index` (Indeks Reputasi Digital PUTR)
+- Merekam skor reputasi digital harian Dinas PUTR Kabupaten Garut dari 0 - 100.
 - Kolom kunci: `score`, `positive_percentage`, `negative_percentage`, `sla_compliance_rate`, `period_date`.
 

@@ -5,7 +5,7 @@ import aiOrchestrator from '@/server/core/AIOrchestrator';
  * POST /api/gemini/assistant
  * Integrated with PURI Multi-Modal AI Orchestrator 2026.
  * Serves web widget & dashboard AI Assistant with 0-Token Cache,
- * RAG First 7 Bidang PUPR, and Cloud -> Local Resilience.
+ * RAG First 7 Bidang PUTR, and Cloud -> Local Resilience.
  */
 export async function POST(req: NextRequest) {
   try {

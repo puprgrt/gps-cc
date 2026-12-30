@@ -1,15 +1,15 @@
 # 📋 PRD - Product Requirements Document
 ## GPS-CC: Garut Public Service AI Command Center
-**Version:** 1.0 | **Last Updated:** 2026-07-25 | **Author:** Tim Pengembang PUPR Garut
+**Version:** 1.0 | **Last Updated:** 2026-07-25 | **Author:** Tim Pengembang PUTR Garut
 
 ---
 
 ## 1. Executive Summary
 
-GPS-CC (Garut Public Service AI Command Center) adalah platform **command center** digital berbasis AI untuk Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut. Platform ini mengintegrasikan monitoring pelayanan publik, manajemen pengaduan warga, komunikasi WhatsApp otomatis, social media listening, dan analitik berbasis AI dalam satu dashboard terpadu.
+GPS-CC (Garut Public Service AI Command Center) adalah platform **command center** digital berbasis AI untuk Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut. Platform ini mengintegrasikan monitoring pelayanan publik, manajemen pengaduan warga, komunikasi WhatsApp otomatis, social media listening, dan analitik berbasis AI dalam satu dashboard terpadu.
 
 ### Visi
-> Menjadikan pelayanan publik Dinas PUPR Kabupaten Garut sebagai **pelayanan publik terbaik** di Indonesia melalui digitalisasi dan kecerdasan buatan.
+> Menjadikan pelayanan publik Dinas PUTR Kabupaten Garut sebagai **pelayanan publik terbaik** di Indonesia melalui digitalisasi dan kecerdasan buatan.
 
 ### Misi
 1. Mempercepat waktu respon pelayanan publik
@@ -73,7 +73,7 @@ GPS-CC (Garut Public Service AI Command Center) adalah platform **command center
 - Mobile native app (Android/iOS)
 - Payment gateway (retribusi)
 - Video call consultation
-- Multi-dinas (hanya PUPR untuk v1.0)
+- Multi-dinas (hanya PUTR untuk v1.0)
 
 ---
 
@@ -85,7 +85,7 @@ GPS-CC (Garut Public Service AI Command Center) adalah platform **command center
 - Regulasi: Harus comply dengan Perbup dan regulasi pelayanan publik
 
 ### Assumptions
-- Koneksi internet stabil di lingkungan kantor Dinas PUPR
+- Koneksi internet stabil di lingkungan kantor Dinas PUTR
 - Pegawai sudah familiar dengan WhatsApp
 - Data layanan existing bisa dimigrasi ke Firestore
 - API social media (Twitter/X, Instagram, Facebook) bisa diakses

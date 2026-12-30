@@ -1,9 +1,9 @@
 -- ============================================================================
 -- SUPABASE SQL SCHEMA (DEFAULT DATABASE FOR PURI AI ORCHESTRATOR 2026)
--- Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+-- Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
 -- ============================================================================
 
--- 1. Tabel RAG Knowledge Base untuk 7 Bidang Resmi PUPR Garut
+-- 1. Tabel RAG Knowledge Base untuk 7 Bidang Resmi PUTR Garut
 CREATE TABLE IF NOT EXISTS public.puri_rag_knowledge_base (
   id TEXT PRIMARY KEY,
   bidang TEXT NOT NULL,

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * MOONSHOT KIMI PROVIDER (2026 EDITION)
- * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUPR Kabupaten Garut
+ * PURI Multi-Modal AI Orchestrator 2026 - Dinas PUTR Kabupaten Garut
  * ============================================================================
  *
  * Moonshot Kimi adapter via standard REST API fetch.
@@ -65,7 +65,7 @@ class KimiProvider extends AIProviderInterface {
     }
 
     const modelName = this.migrateModelName(options.model || this.defaultModel);
-    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUPR Kabupaten Garut.';
+    const systemPrompt = payload.systemPrompt || 'Anda adalah PURI, Asisten Virtual AI Dinas PUTR Kabupaten Garut.';
     const userText = payload.userText || '';
 
     const messages = [

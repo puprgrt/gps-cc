@@ -82,7 +82,7 @@ const PUPR_QUICK_RESPONSES: QuickResponseTemplate[] = [
     title: 'Salam & Perkenalan',
     badge: 'Salam',
     color: 'bg-emerald-500/20 text-[#2E7D32] border-emerald-500/30',
-    text: `Halo Selamat Siang 🙏,\nPerkenalkan saya Petugas Layanan Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut. Ada yang dapat kami bantu terkait permohonan PBG/SLF, Tata Ruang, atau pelaporan infrastruktur?`
+    text: `Halo Selamat Siang 🙏,\nPerkenalkan saya Petugas Layanan Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut. Ada yang dapat kami bantu terkait permohonan PBG/SLF, Tata Ruang, atau pelaporan infrastruktur?`
   },
   {
     id: 'syarat-pbg',
@@ -103,21 +103,21 @@ const PUPR_QUICK_RESPONSES: QuickResponseTemplate[] = [
     title: 'Persyaratan KRK / PKKPR',
     badge: 'KRK',
     color: 'bg-amber-500/20 text-amber-700 border-amber-500/30',
-    text: `🗺️ *Persyaratan Keterangan Rencana Kabupaten (KRK) / PKKPR*:\n\n1. Surat Permohonan Resmi\n2. Fotokopi KTP & NPWP\n3. Fotokopi Bukti Kepemilikan Tanah (SHM/HGB) beserta koordinat bidang tanah (Polygon / SHP)\n4. Bukti bayar PBB tahun berjalan\n\n📌 Silakan berkonsultasi langsung dengan Bidang Penataan Ruang Dinas PUPR Garut atau melalui Mal Pelayanan Publik (MPP) Garut.`
+    text: `🗺️ *Persyaratan Keterangan Rencana Kabupaten (KRK) / PKKPR*:\n\n1. Surat Permohonan Resmi\n2. Fotokopi KTP & NPWP\n3. Fotokopi Bukti Kepemilikan Tanah (SHM/HGB) beserta koordinat bidang tanah (Polygon / SHP)\n4. Bukti bayar PBB tahun berjalan\n\n📌 Silakan berkonsultasi langsung dengan Bidang Penataan Ruang Dinas PUTR Garut atau melalui Mal Pelayanan Publik (MPP) Garut.`
   },
   {
     id: 'alamat-jam',
     title: 'Alamat & Jam Kerja',
     badge: 'Info Kantor',
     color: 'bg-purple-500/20 text-purple-700 border-purple-500/30',
-    text: `🏛️ *Kantor Dinas PUPR Kabupaten Garut*\n\n• *Alamat:* Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Kec. Tarogong Kidul, Kabupaten Garut, Jawa Barat 44151\n• *Jam Kerja:* Senin - Jumat (08:00 - 15:30 WIB)\n• *Website:* https://pupr.garutkab.go.id\n\nSilakan datang pada jam operasional kerja untuk konsultasi tatap muka.`
+    text: `🏛️ *Kantor Dinas PUTR Kabupaten Garut*\n\n• *Alamat:* Jl. Prof. KH. Cecep Syarifudin No. 117, Sukagalih, Kec. Tarogong Kidul, Kabupaten Garut, Jawa Barat 44151\n• *Jam Kerja:* Senin - Jumat (08:00 - 15:30 WIB)\n• *Website:* https://pupr.garutkab.go.id\n\nSilakan datang pada jam operasional kerja untuk konsultasi tatap muka.`
   },
   {
     id: 'laporan-trc',
     title: 'Konfirmasi Laporan TRC (Jalan/SDA)',
     badge: 'TRC Darurat',
     color: 'bg-rose-500/20 text-rose-700 border-rose-500/30',
-    text: `🚨 *Laporan Pengaduan Diterima*\n\nTerima kasih atas laporan Anda. Tim Unit Reaksi Cepat (URC) Dinas PUPR Kabupaten Garut telah menerima detail lokasi kejadian dan sedang melakukan penjadwalan survei lapangan.\n\nKami akan menginformasikan perkembangan penanganan melalui obrolan ini.`
+    text: `🚨 *Laporan Pengaduan Diterima*\n\nTerima kasih atas laporan Anda. Tim Unit Reaksi Cepat (URC) Dinas PUTR Kabupaten Garut telah menerima detail lokasi kejadian dan sedang melakukan penjadwalan survei lapangan.\n\nKami akan menginformasikan perkembangan penanganan melalui obrolan ini.`
   },
   {
     id: 'panduan-status',
@@ -131,7 +131,7 @@ const PUPR_QUICK_RESPONSES: QuickResponseTemplate[] = [
     title: 'Penutupan Tiket & Terima Kasih',
     badge: 'Selesai',
     color: 'bg-slate-400/20 text-slate-700 border-slate-400/30',
-    text: `🙏 *Sesi Layanan Selesai*\n\nTerima kasih telah menghubungi layanan Dinas PUPR Kabupaten Garut. Semoga informasi yang kami berikan bermanfaat.\n\nApabila ada kendala atau pertanyaan lain di kemudian hari, jangan ragu untuk menghubungi kami kembali. Selamat beraktivitas!`
+    text: `🙏 *Sesi Layanan Selesai*\n\nTerima kasih telah menghubungi layanan Dinas PUTR Kabupaten Garut. Semoga informasi yang kami berikan bermanfaat.\n\nApabila ada kendala atau pertanyaan lain di kemudian hari, jangan ragu untuk menghubungi kami kembali. Selamat beraktivitas!`
   }
 ];
 
@@ -307,7 +307,7 @@ export function WhatsAppDashboard() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-base font-extrabold text-slate-900 tracking-tight">
-                Smart Front Office — WhatsApp Center PUPR Garut
+                Smart Front Office — WhatsApp Center PUTR Garut
               </h1>
               <StatusIndicator statusKey="wa-online">
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-[#2E7D32] border border-emerald-500/30 flex items-center gap-1">
@@ -657,12 +657,12 @@ export function WhatsAppDashboard() {
               </button>
             </div>
 
-            {/* Filter Bidang PUPR (Ringkas & Bersih) */}
+            {/* Filter Bidang PUTR (Ringkas & Bersih) */}
             <div className="flex items-center gap-2">
               <select
                 value={filterBidang}
                 onChange={(e) => setFilterBidang(e.target.value)}
-                aria-label="Filter Bidang PUPR"
+                aria-label="Filter Bidang PUTR"
                 className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-slate-700 focus:outline-none focus:border-[#0F4C81]"
               >
                 {BIDANG_PUPR_LIST.map((b) => (
@@ -851,7 +851,7 @@ export function WhatsAppDashboard() {
                       type="button"
                       onClick={() => setShowForwardModal(true)}
                       className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-[11px] font-semibold text-[#2E7D32] flex items-center gap-1.5 transition-colors cursor-pointer"
-                      title="Disposisi pengaduan ke nomor WhatsApp Bidang PUPR"
+                      title="Disposisi pengaduan ke nomor WhatsApp Bidang PUTR"
                     >
                       <Share2 className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Disposisi</span>
@@ -897,7 +897,7 @@ export function WhatsAppDashboard() {
                     </span>
 
                     <span className="text-slate-500 whitespace-nowrap">
-                      Layanan: <strong className="text-slate-800 font-semibold">{activeConversation.layanan || 'Pelayanan PUPR'}</strong>
+                      Layanan: <strong className="text-slate-800 font-semibold">{activeConversation.layanan || 'Pelayanan PUTR'}</strong>
                     </span>
                   </div>
                 </div>
@@ -908,7 +908,7 @@ export function WhatsAppDashboard() {
                 {/* Status Separator */}
                 <div className="flex items-center justify-center my-1">
                   <span className="text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-xs">
-                    Riwayat Percakapan WhatsApp Resmi PUPR Garut
+                    Riwayat Percakapan WhatsApp Resmi PUTR Garut
                   </span>
                 </div>
 
@@ -946,7 +946,7 @@ export function WhatsAppDashboard() {
                                 ) : (
                                   <>
                                     <User className="w-3.5 h-3.5 text-[#0F4C81]" />
-                                    <span className="text-[#0F4C81]">{msg.senderName || 'Operator PUPR Garut'}</span>
+                                    <span className="text-[#0F4C81]">{msg.senderName || 'Operator PUTR Garut'}</span>
                                   </>
                                 )}
                               </span>
@@ -1004,7 +1004,7 @@ export function WhatsAppDashboard() {
                                   {msg.metadata?.fileName || msg.attachments?.[0]?.name || msg.text || 'Dokumen_Permohonan.pdf'}
                                 </p>
                                 <span className="text-[10px] font-mono text-slate-500 block mt-0.5">
-                                  {msg.metadata?.mimetype || 'PDF / Dokumen Resmi PUPR'} 
+                                  {msg.metadata?.mimetype || 'PDF / Dokumen Resmi PUTR'} 
                                   {msg.metadata?.size ? ` • ${(msg.metadata.size / (1024 * 1024)).toFixed(1)} MB` : ''}
                                 </span>
                               </div>
@@ -1131,7 +1131,7 @@ export function WhatsAppDashboard() {
                       >
                         <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
                           <span className="text-xs font-bold text-purple-700 flex items-center gap-1.5">
-                            ⚡ Balasan Cepat (Template Resmi PUPR Garut)
+                            ⚡ Balasan Cepat (Template Resmi PUTR Garut)
                           </span>
                           <button
                             type="button"
@@ -1457,7 +1457,7 @@ export function WhatsAppDashboard() {
                 {activeConversation && (
                   <div className="p-2.5 rounded-lg bg-slate-100 border border-slate-200 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500 text-[10px] font-bold uppercase">1. Bidang PUPR</span>
+                      <span className="text-slate-500 text-[10px] font-bold uppercase">1. Bidang PUTR</span>
                       <span className="text-[#0F4C81] font-bold bg-[#0F4C81]/10 px-2 py-0.5 rounded text-[10px] border border-[#0F4C81]/20">
                         {Array.isArray(activeConversation.bidang) ? activeConversation.bidang.join(' + ') : (activeConversation.bidang || 'Umum')}
                       </span>
@@ -1669,7 +1669,7 @@ export function WhatsAppDashboard() {
             pelaporName: activeConversation.contactName,
             pelaporPhone: activeConversation.contactNumber,
             lokasi: activeConversation.location || 'Kabupaten Garut',
-            layanan: activeConversation.layanan || 'Pelayanan PUPR',
+            layanan: activeConversation.layanan || 'Pelayanan PUTR',
             judul: activeConversation.lastMessage ? activeConversation.lastMessage.slice(0, 80) : 'Laporan dari Chat WhatsApp Warga',
             deskripsi: activeConversation.lastMessage || '-',
             prioritas: activeConversation.prioritas || 'NORMAL'

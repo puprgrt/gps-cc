@@ -122,7 +122,7 @@ export function CreateComplaintModal({
           <h2 className="text-base font-bold text-slate-900">Catat Pengaduan Warga Baru</h2>
         </div>
         <p className="text-xs text-slate-500 mb-4">
-          Pendaftaran tiket pengaduan manual oleh operator Dinas PUPR Kabupaten Garut.
+          Pendaftaran tiket pengaduan manual oleh operator Dinas PUTR Kabupaten Garut.
         </p>
 
         <AnimatePresence>
@@ -203,7 +203,7 @@ export function CreateComplaintModal({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Bidang PUPR
+                Bidang PUTR
               </label>
               <select
                 value={bidang}

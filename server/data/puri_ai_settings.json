@@ -21,7 +21,7 @@
     "provider": "KIMI",
     "name": "Moonshot Kimi",
     "model": "kimi-k2.6",
-    "isActive": true,
+    "isActive": false,
     "temperature": 0.5,
     "maxTokens": 2048,
     "description": "Coding, IFC/BIM Parser, GIS Spatial, dan Analisis Teknis"
@@ -30,7 +30,7 @@
     "provider": "LOCAL",
     "name": "Local AI (Ollama / On-Premise)",
     "model": "qwen2.5:7b",
-    "isActive": true,
+    "isActive": false,
     "temperature": 0.5,
     "maxTokens": 1024,
     "description": "Ultimate Zero-Cloud Fallback Engine (100% Offline Resilience)"

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * FOLLOW-UP FORMAT SERVICE (FORMAT BAKU TINDAK LANJUT LAPANGAN UPT & BIDANG)
- * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Garut
+ * Dinas Pekerjaan Umum dan Tata Ruang (PUTR) Kabupaten Garut
  * ============================================================================
  *
  * Single source of truth for parsing, formatting, and distributing the
@@ -284,7 +284,7 @@ function parseFollowUpMessage(text = '', options = {}) {
 
 function buildStandardFollowUpTemplate({
   ticketNumber = 'TKT-YYYYMMDD-001',
-  unitPelapor = 'UPT PUPR Kec. ...',
+  unitPelapor = 'UPT PUTR Kec. ...',
   petugas = 'Nama Petugas Lapangan',
   status = 'PENGERJAAN',
   progres,
@@ -310,7 +310,7 @@ function buildStandardFollowUpTemplate({
 
 function buildFormatInstructionBlock({
   ticketNumber = 'TKT-YYYYMMDD-001',
-  unitPelapor = 'UPT PUPR Kec. ...',
+  unitPelapor = 'UPT PUTR Kec. ...',
   petugas = 'Nama Petugas Lapangan',
   lokasi = 'Lokasi Kejadian',
   recipientRole = 'UPT',

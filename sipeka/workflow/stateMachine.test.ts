@@ -17,8 +17,8 @@ test('Workflow: Validasi Transisi Disposisi Kabid ke Subkoordinator', () => {
   assert.strictEqual(resultPengelola.allowed, false, 'Pengelola BG tidak boleh mendisposisikan');
 });
 
-test('Workflow: Validasi Transisi TTE Kadis PUPR menuju MENUNGGU_SKM', () => {
-  // Kadis PUPR diizinkan TTE dari APPROVAL_KADIS -> MENUNGGU_SKM
+test('Workflow: Validasi Transisi TTE Kadis PUTR menuju MENUNGGU_SKM', () => {
+  // Kadis PUTR diizinkan TTE dari APPROVAL_KADIS -> MENUNGGU_SKM
   const resKadis = SipekaWorkflowEngine.canTransition('APPROVAL_KADIS', 'MENUNGGU_SKM', 'KADIS_PUPR');
   assert.strictEqual(resKadis.allowed, true);
 

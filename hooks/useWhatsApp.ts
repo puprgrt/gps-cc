@@ -112,7 +112,7 @@ export const useWhatsAppStore = create<WhatsAppState>((set, get) => ({
     const newMsg: WhatsAppMessage = {
       id: `msg-${Date.now()}`,
       sender,
-      senderName: sender === 'operator' ? 'Admin PUPR' : 'AI Assistant PUPR',
+      senderName: sender === 'operator' ? 'Admin PUTR' : 'AI Assistant PUTR',
       text,
       timestamp: new Date(),
       status: 'sent',
@@ -137,7 +137,7 @@ export const useWhatsAppStore = create<WhatsAppState>((set, get) => ({
     try {
       const apiResult = await WhatsAppService.sendMessageApi(conversationId, text, sender);
       if (apiResult?.error) {
-        console.warn('[PUPR WhatsApp] Pesan gagal terkirim:', apiResult.error);
+        console.warn('[PUTR WhatsApp] Pesan gagal terkirim:', apiResult.error);
         set((state) => ({
           error: `Gagal mengirim pesan ke ${conversationId.replace('conv-', '')}: ${apiResult.error}`,
           conversations: state.conversations.map((c) => {
@@ -269,7 +269,7 @@ export const useWhatsAppStore = create<WhatsAppState>((set, get) => ({
         ? window.location.origin 
         : 'https://gps-cc.vercel.app';
       const surveyLink = `${origin}/spms/survei`;
-      const messageText = `Halo! Laporan/layanan Anda telah kami selesaikan. Sebagai upaya perbaikan layanan DPUPR Kabupaten Garut, mohon kesediaan Bapak/Ibu untuk mengisi Survei Kepuasan Masyarakat (SKM) melalui tautan berikut:\n\n${surveyLink}\n\nTerima kasih atas partisipasi Anda!`;
+      const messageText = `Halo! Laporan/layanan Anda telah kami selesaikan. Sebagai upaya perbaikan layanan DPUTR Kabupaten Garut, mohon kesediaan Bapak/Ibu untuk mengisi Survei Kepuasan Masyarakat (SKM) melalui tautan berikut:\n\n${surveyLink}\n\nTerima kasih atas partisipasi Anda!`;
       
       // Kirim pesan dari bot tanpa memblokir pembaruan status
       try {

@@ -217,7 +217,7 @@ export default function KnowledgeBaseCommandCenter() {
             </h1>
             <p className="text-sm md:text-base text-slate-700 leading-relaxed">
               Pusat referensi Regulasi, SOP Pelayanan Publik (PBG, SLF, KRK), Peraturan Daerah (Perda), dan 
-              <strong> 0-Token FAQ Semantic Cache</strong> yang menjadi acuan resmi kecerdasan buatan Dinas PUPR Kabupaten Garut.
+              <strong> 0-Token FAQ Semantic Cache</strong> yang menjadi acuan resmi kecerdasan buatan Dinas PUTR Kabupaten Garut.
             </p>
           </div>
 
@@ -256,7 +256,7 @@ export default function KnowledgeBaseCommandCenter() {
           </CardHeader>
           <CardContent>
             <p className="text-xs text-[#2E7D32] font-medium">
-              Terverifikasi • 7 Bidang Dinas PUPR Garut
+              Terverifikasi • 7 Bidang Dinas PUTR Garut
             </p>
           </CardContent>
         </Card>
@@ -367,7 +367,7 @@ export default function KnowledgeBaseCommandCenter() {
           {isLoading ? (
             <div className="flex items-center justify-center p-12 text-slate-500">
               <RefreshCw className="h-6 w-6 animate-spin mr-3 text-[#0F4C81]" />
-              <span>Memuat Dokumen Knowledge Base PUPR Garut...</span>
+              <span>Memuat Dokumen Knowledge Base PUTR Garut...</span>
             </div>
           ) : filteredDocuments.length === 0 ? (
             <Card className="bg-white border-slate-200 p-12 text-center space-y-3">
@@ -505,7 +505,7 @@ export default function KnowledgeBaseCommandCenter() {
 
                 <div className="space-y-2">
                   <label className="text-xs font-semibold uppercase text-slate-700">
-                    1. Bidang Resmi PUPR Garut
+                    1. Bidang Resmi PUTR Garut
                   </label>
                   <select
                     value={newBidang}

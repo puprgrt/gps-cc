@@ -11,7 +11,7 @@ export default function PelayananPage() {
         </div>
         <h1 className="text-xl font-bold text-slate-900">Modul Pelayanan Sedang Dikembangkan</h1>
         <p className="text-sm text-slate-600">
-          Halaman pengelolaan layanan terpadu Dinas PUPR Kabupaten Garut sedang disiapkan untuk rilis berikutnya.
+          Halaman pengelolaan layanan terpadu Dinas PUTR Kabupaten Garut sedang disiapkan untuk rilis berikutnya.
         </p>
         <Link
           href="/"

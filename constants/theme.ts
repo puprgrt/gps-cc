@@ -1,6 +1,6 @@
 /**
  * Design System Tokens & Theme Constants
- * Garut Public Service AI Command Center (GPS-CC) — PUPR & Kabupaten Garut Light Theme
+ * Garut Public Service AI Command Center (GPS-CC) — PUTR & Kabupaten Garut Light Theme
  */
 
 export const THEME_COLORS = {

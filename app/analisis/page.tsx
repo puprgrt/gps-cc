@@ -11,7 +11,7 @@ export default function AnalisisPage() {
         </div>
         <h1 className="text-xl font-bold text-slate-900">Modul Analytics Sedang Dikembangkan</h1>
         <p className="text-sm text-slate-600">
-          Halaman analitik lanjutan Dinas PUPR Kabupaten Garut akan segera hadir pada pembaruan berikutnya.
+          Halaman analitik lanjutan Dinas PUTR Kabupaten Garut akan segera hadir pada pembaruan berikutnya.
         </p>
         <Link
           href="/"

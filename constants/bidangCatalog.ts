@@ -140,7 +140,7 @@ export const BIDANG_SERVICE_CATALOG: Record<BidangPUPR, BidangServiceCatalogItem
       persyaratanUtama: ['KTP Pemohon', 'Denah Lokasi & Gambar Rencana Bukaan', 'Foto Titik Akses Jalan'],
       estimasiSla: '5 - 7 Hari Kerja',
       biaya: 'Sesuai Ketentuan Teknis',
-      kanalUtama: 'Loket Bina Marga DPUPR',
+      kanalUtama: 'Loket Bina Marga DPUTR',
     },
   ],
   SDA: [
@@ -151,7 +151,7 @@ export const BIDANG_SERVICE_CATALOG: Record<BidangPUPR, BidangServiceCatalogItem
       persyaratanUtama: ['KRK/PKKPR', 'Peta Kontur & Siteplan', 'Bukti Penguasaan Lahan'],
       estimasiSla: '7 - 10 Hari Kerja',
       biaya: 'Rp 0,- (Gratis)',
-      kanalUtama: 'Bidang SDA DPUPR',
+      kanalUtama: 'Bidang SDA DPUTR',
     },
     {
       id: 'sda-irigasi',
@@ -171,7 +171,7 @@ export const BIDANG_SERVICE_CATALOG: Record<BidangPUPR, BidangServiceCatalogItem
       persyaratanUtama: ['KTP', 'Sertifikat / Alas Hak Tanah', 'Denah Lokasi / Koordinat', 'SPPT PBB Terakhir'],
       estimasiSla: '5 - 7 Hari Kerja',
       biaya: 'Rp 0,- (Gratis)',
-      kanalUtama: 'Pelipur Tata Ruang DPUPR',
+      kanalUtama: 'Pelipur Tata Ruang DPUTR',
     },
     {
       id: 'tr-pkkpr',
@@ -200,7 +200,7 @@ export const BIDANG_SERVICE_CATALOG: Record<BidangPUPR, BidangServiceCatalogItem
       persyaratanUtama: ['Usulan RT/RW/Desa', 'Kesiapan Lahan Hibah Komunal', 'Data Penerima Manfaat'],
       estimasiSla: '5 Hari Kerja (Survei Awal)',
       biaya: 'Rp 0,- / Sesuai Retribusi IPLT',
-      kanalUtama: 'Bidang AMPL DPUPR',
+      kanalUtama: 'Bidang AMPL DPUTR',
     },
   ],
   JASA_KONSTRUKSI: [
@@ -236,7 +236,7 @@ export const BIDANG_SERVICE_CATALOG: Record<BidangPUPR, BidangServiceCatalogItem
     {
       id: 'sek-skm',
       namaLayanan: 'Survei Kepuasan Masyarakat (SKM) & Konsultasi Umum',
-      deskripsi: 'Pengelolaan umpan balik warga, koordinasi lintas bidang, dan administrasi kepegawaian Dinas PUPR Garut.',
+      deskripsi: 'Pengelolaan umpan balik warga, koordinasi lintas bidang, dan administrasi kepegawaian Dinas PUTR Garut.',
       persyaratanUtama: ['Identitas Responden / Pelapor', 'Layanan yang Dinilai'],
       estimasiSla: 'Real-time / 1 Hari Kerja',
       biaya: 'Rp 0,- (Gratis)',
